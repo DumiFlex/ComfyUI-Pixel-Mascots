@@ -51,7 +51,7 @@ The [guide](https://github.com/DumiFlex/pixel-mascots/blob/main/docs/guides/comf
 <a href="https://github.com/DumiFlex/pixel-mascots/blob/main/docs/guides/linux.md" title="Linux"><img src="https://raw.githubusercontent.com/DumiFlex/pixel-mascots/main/docs/icons/linux.svg" height="30" alt="Linux"></a>
 </p>
 
-You can also see all of them [on the website](https://dumiflex.github.io/pixel-mascots/).
+You can also see all of them [on the website](https://mascots.dumiflex.dev/).
 
 ## Code, questions and bugs
 

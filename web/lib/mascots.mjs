@@ -3364,34 +3364,34 @@ var require_react_dom_client_production = __commonJS({
       var fiber = workInProgress2.child;
       null !== fiber && (fiber.return = workInProgress2);
       for (; null !== fiber; ) {
-        var list6 = fiber.dependencies;
-        if (null !== list6) {
+        var list7 = fiber.dependencies;
+        if (null !== list7) {
           var nextFiber = fiber.child;
-          list6 = list6.firstContext;
-          a: for (; null !== list6; ) {
-            var dependency = list6;
-            list6 = fiber;
+          list7 = list7.firstContext;
+          a: for (; null !== list7; ) {
+            var dependency = list7;
+            list7 = fiber;
             for (var i = 0; i < contexts.length; i++)
               if (dependency.context === contexts[i]) {
-                list6.lanes |= renderLanes2;
-                dependency = list6.alternate;
+                list7.lanes |= renderLanes2;
+                dependency = list7.alternate;
                 null !== dependency && (dependency.lanes |= renderLanes2);
                 scheduleContextWorkOnParentPath(
-                  list6.return,
+                  list7.return,
                   renderLanes2,
                   workInProgress2
                 );
                 forcePropagateEntireTree || (nextFiber = null);
                 break a;
               }
-            list6 = dependency.next;
+            list7 = dependency.next;
           }
         } else if (18 === fiber.tag) {
           nextFiber = fiber.return;
           if (null === nextFiber) throw Error(formatProdErrorMessage(341));
           nextFiber.lanes |= renderLanes2;
-          list6 = nextFiber.alternate;
-          null !== list6 && (list6.lanes |= renderLanes2);
+          list7 = nextFiber.alternate;
+          null !== list7 && (list7.lanes |= renderLanes2);
           scheduleContextWorkOnParentPath(nextFiber, renderLanes2, workInProgress2);
           nextFiber = null;
         } else
@@ -15852,9 +15852,9 @@ var Odds = class {
     return BUSY[this.world.settings.wander];
   }
   /* what didn't come lately, or everything when there is too little to choose from */
-  fresh(kind2, list6, key) {
-    const last = this.pace.past.filter((x) => x.startsWith(kind2)), n = Math.min(AGAIN[kind2.split(":")[0]], list6.length - 1), out2 = n > 0 ? last.slice(-n) : [];
-    return list6.filter((x) => !out2.includes(kind2 + key(x)));
+  fresh(kind2, list7, key) {
+    const last = this.pace.past.filter((x) => x.startsWith(kind2)), n = Math.min(AGAIN[kind2.split(":")[0]], list7.length - 1), out2 = n > 0 ? last.slice(-n) : [];
+    return list7.filter((x) => !out2.includes(kind2 + key(x)));
   }
   rare(id4, asked) {
     const { chance, hours } = RARE[id4], at4 = this.pace.rare[id4];
@@ -16020,7 +16020,7 @@ var Album = class {
     this.bytes = 0;
   }
   name(pack3, id4, f, o) {
-    const { cycles, room: room4, from: from2, mix: mix8, ...look4 } = o;
+    const { cycles, room: room4, from: from2, mix: mix7, ...look4 } = o;
     if (from2 || !pack3.anims[id4]) return "";
     const n = nameOf(look4), at4 = n && calm(pack3, look4) ? round(pack3, id4, f, cycles) : void 0;
     if (!n) return "";
@@ -16094,12 +16094,12 @@ var mouthOf = (voice2, t) => {
   return 0;
 };
 var row = (pets, x, d, space = Infinity, k = 0.92) => {
-  const need = pets.reduce((n, p, i) => n + (i ? p.half + pets[i - 1].half : 0), 0) * k, tight = need > space ? Math.max(0, space / need) : 1, places3 = /* @__PURE__ */ new Map();
+  const need = pets.reduce((n, p, i) => n + (i ? p.half + pets[i - 1].half : 0), 0) * k, tight = need > space ? Math.max(0, space / need) : 1, places4 = /* @__PURE__ */ new Map();
   pets.forEach((p, i) => {
     if (i) x += d * (p.half + pets[i - 1].half) * k * tight;
-    places3.set(p, x);
+    places4.set(p, x);
   });
-  return places3;
+  return places4;
 };
 var el = (tag3, cls, parent) => {
   const e2 = document.createElement(tag3);
@@ -17697,16 +17697,16 @@ function makeUp(save, k, kind2, who2, today) {
   remember(save, k, kind2, who2, today);
 }
 function newDay(save, today) {
-  let any = false;
+  let any2 = false;
   for (const k of feuds(save)) {
     const f = tieOf(save, k)?.f;
     if (!f) entry(save, k).f = { by: "", day: today, tries: 0, last: "" };
     else if (since(f.day, today) >= FORGETS) makeUp(save, k, "over", k.split("|")[0], today);
     else if (f.day > today) f.day = today;
     else continue;
-    any = true;
+    any2 = true;
   }
-  return any;
+  return any2;
 }
 
 // player/story.js
@@ -17783,7 +17783,7 @@ function waitsFor(s, id4, others3, passed) {
 // player/wear.js
 var SLOTS = ["neck", "head", "hand"];
 var pieces = (wear) => String(wear || "").split("+");
-var has2 = (wear, list6) => list6.includes(wear) || pieces(wear).some((x) => list6.includes(x));
+var has2 = (wear, list7) => list7.includes(wear) || pieces(wear).some((x) => list7.includes(x));
 var slotOf = (pack3, id4) => SLOTS.findIndex((k) => pack3.slots?.[k]?.includes(id4));
 function fits(pack3, wear) {
   const l = pieces(wear);
@@ -17803,6 +17803,63 @@ function isOn(pack3, now2, id4) {
   const l = pieces(now2), slot = slotOf(pack3, id4);
   if (l.includes(id4)) return true;
   return id4 === pack3.wear[0].id && slot >= 0 && l.every((x) => slotOf(pack3, x) >= 0 && slotOf(pack3, x) !== slot);
+}
+
+// player/looks.js
+var LOOKS = 24;
+var GROUPS = 8;
+var FAVS = 12;
+var isId3 = (x) => typeof x === "string" && /^[\w:.-]{1,60}$/.test(x);
+var isWear = (x) => typeof x === "string" && /^[\w:.+-]{1,200}$/.test(x);
+var list = (x) => Array.isArray(x) ? x : [];
+var days = (x) => typeof x === "string" && /^\d{4}-\d\d-\d\d$/.test(x);
+var sameLook = (a2, b) => a2.wear === b.wear && a2.colour === b.colour && a2.back === b.back;
+function cleanKept(s) {
+  const looks3 = {}, daily = {};
+  for (const [id4, l] of Object.entries(s.looks && typeof s.looks === "object" ? s.looks : {})) {
+    const kept5 = [];
+    for (const x of list(l))
+      if (x && isWear(x.wear) && !kept5.some((y) => sameLook(x, y)))
+        kept5.push({ wear: x.wear, colour: isId3(x.colour) ? x.colour : "", back: isId3(x.back) ? x.back : "" });
+    if (isId3(id4) && kept5.length) looks3[id4] = kept5.slice(0, LOOKS);
+  }
+  for (const [id4, day3] of Object.entries(s.daily && typeof s.daily === "object" ? s.daily : {}))
+    if (isId3(id4)) daily[id4] = days(day3) ? day3 : "";
+  const groups = [];
+  for (const g of list(s.groups)) {
+    const name = typeof g?.name === "string" ? g.name.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 20) : "", pets = [...new Set(list(g?.pets))].filter(isId3).slice(0, 40);
+    if (name && pets.length && !groups.some((x) => x.name === name)) groups.push({ name, pets });
+  }
+  return {
+    looks: looks3,
+    daily,
+    groups: groups.slice(0, GROUPS),
+    favs: [...new Set(list(s.favs))].filter((x) => typeof x === "string" && /^(do|act|game|all):[\w:.-]{1,60}$/.test(x)).slice(0, FAVS)
+  };
+}
+var any = (l, luck) => l[Math.floor(luck() * l.length)];
+function dealt(pack3, own4, settings, backs, luck = Math.random) {
+  const mine = (kind2, x) => bought(kind2, x, own4, settings) && !sealed(kind2, x, own4), wear = pack3.wear.filter((x) => mine("wear", x)), whole9 = wear.filter((x) => slotOf(pack3, x.id) < 0), colours = pack3.colours.filter((x) => mine("colours", x));
+  let now2 = pack3.wear[0].id;
+  if (whole9.length > 1 && (!pack3.slots || luck() < 0.3)) now2 = any(whole9, luck).id;
+  else
+    SLOTS.forEach((_, n) => {
+      const l = wear.filter((x) => slotOf(pack3, x.id) === n && x !== pack3.wear[0]);
+      if (l.length && luck() < 0.6) now2 = putOn(pack3, now2, any(l, luck).id);
+    });
+  return { wear: now2, colour: any(colours, luck)?.id || "", back: any(backs, luck)?.id || "" };
+}
+var wearable = (pack3, own4, settings, { wear }) => pieces(wear).every((id4) => pack3.wear.some((x) => x.id === id4 && bought("wear", x, own4, settings)));
+function nextLook(pack3, own4, settings, backs, luck = Math.random) {
+  const kept5 = (settings.looks[pack3.id] || []).filter((x) => wearable(pack3, own4, settings, x)), now2 = { wear: own4.wear, colour: own4.colour, back: own4.back }, others3 = kept5.filter((x) => !sameLook(x, now2));
+  return kept5.length > 1 && others3.length ? any(others3, luck) : dealt(pack3, own4, settings, backs, luck);
+}
+function hushUntil(how, now2 = /* @__PURE__ */ new Date()) {
+  if (typeof how === "number") return now2.getTime() + how * 6e4;
+  const d = new Date(now2);
+  if (d.getHours() >= 5) d.setDate(d.getDate() + 1);
+  d.setHours(6, 0, 0, 0);
+  return d.getTime();
 }
 
 // player/rules.js
@@ -17832,14 +17889,24 @@ var DEFAULTS = {
   // while you type they sit with you, see company.js
   photos: true,
   // one of them may take a picture, where the host has the book of moments
-  askMe: false,
-  // and ask about it at once; otherwise it waits in the book
+  keeping: "wait",
+  // what becomes of it: they ask you at once, it stays by itself, or it waits in the book for your answer
   snail: true,
   // the snail post, where the host has it, see snailpost.js
   stories: true,
   // a story in small parts, where the host has it, see story.js
   quietFrom: "",
   quietTo: "",
+  hushTill: 0,
+  // quiet for a while, until this time
+  looks: {},
+  // what you keep of them, see looks.js: { mascot: [{ wear, colour, back }] }
+  daily: {},
+  // who puts on something else every day, and the day it last did
+  groups: [],
+  // [{ name, pets }]
+  favs: [],
+  // buttons of the panel, as `kind:id`
   bubbles: true,
   eyes: true,
   through: false,
@@ -17873,7 +17940,8 @@ var CHOICES = {
   sleep: [1, 5, 15, 0],
   quiet: ["off", "calm", "peek", "hidden"],
   panel: ["side", "window"],
-  ears: ["stereo", "single"]
+  ears: ["stereo", "single"],
+  keeping: ["ask", "keep", "wait"]
 };
 var SWITCHES = [
   "on",
@@ -17881,7 +17949,6 @@ var SWITCHES = [
   "quietTyping",
   "snail",
   "photos",
-  "askMe",
   "stories",
   "company",
   "eyes",
@@ -17904,16 +17971,17 @@ function luckOf(seed2, word5) {
   n = Math.imul(n ^ n >>> 13, 3266489909);
   return ((n ^ n >>> 16) >>> 0) / 2 ** 32;
 }
-var one = (list6) => list6[Math.floor(Math.random() * list6.length)];
+var one = (list7) => list7[Math.floor(Math.random() * list7.length)];
 var isTime2 = (t) => typeof t === "string" && /^([01]\d|2[0-3]):[0-5]\d$/.test(t);
 var text = (v, n) => typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, n) : "";
 var isAward = (x) => typeof x === "string" && /^[a-z][\w-]{0,40}$/i.test(x);
-var isId3 = (x) => /^[a-z][\w-]{0,40}$/i.test(x);
+var isId4 = (x) => /^[a-z][\w-]{0,40}$/i.test(x);
 var count2 = (v) => Number.isFinite(v) ? clamp3(Math.floor(v), 0, 1e7) : 0;
-var only = (list6, known4) => known4.filter((x) => Array.isArray(list6) && list6.includes(x));
-function cleanSettings(raw, { ids, places: places3, defaults = {}, fresh = [] }) {
-  const s = raw && typeof raw === "object" ? raw : {}, out2 = { ...DEFAULTS, pets: ids.slice(0, 1), places: places3.slice(0, 1), ...defaults };
+var only = (list7, known4) => known4.filter((x) => Array.isArray(list7) && list7.includes(x));
+function cleanSettings(raw, { ids, places: places4, defaults = {}, fresh = [] }) {
+  const s = raw && typeof raw === "object" ? raw : {}, out2 = { ...DEFAULTS, pets: ids.slice(0, 1), places: places4.slice(0, 1), ...defaults };
   for (const k in CHOICES) if (CHOICES[k].includes(s[k])) out2[k] = s[k];
+  if (s.askMe === true && !CHOICES.keeping.includes(s.keeping)) out2.keeping = "ask";
   if (s.ears === "stereo" && s.ownEars !== true) out2.ears = defaults.ears || DEFAULTS.ears;
   else if (s.ears === "stereo") out2.ownEars = true;
   for (const k of SWITCHES) if (typeof s[k] === "boolean") out2[k] = s[k];
@@ -17922,6 +17990,8 @@ function cleanSettings(raw, { ids, places: places3, defaults = {}, fresh = [] })
   if (Number.isFinite(s.volume)) out2.volume = clamp3(Math.round(s.volume), 0, MAX_VOLUME);
   if (typeof s.rival === "string" && /^[a-z]{0,20}$/.test(s.rival)) out2.rival = s.rival;
   for (const k of ["quietFrom", "quietTo"]) if (isTime2(s[k])) out2[k] = s[k];
+  if (Number.isFinite(s.hushTill) && s.hushTill > 0) out2.hushTill = s.hushTill;
+  Object.assign(out2, cleanKept(s));
   if (s.post && typeof s.post === "object" && /^[\w.+-]{1,40}$/.test(s.post.v))
     out2.post = {
       v: s.post.v,
@@ -17930,18 +18000,18 @@ function cleanSettings(raw, { ids, places: places3, defaults = {}, fresh = [] })
       hid: s.post.hid === true
     };
   if (Array.isArray(s.pets)) {
-    const l = [...new Set(s.pets)].filter((x) => typeof x === "string" && isId3(x));
+    const l = [...new Set(s.pets)].filter((x) => typeof x === "string" && isId4(x));
     out2.pets = [...l.filter((x) => ids.includes(x)), ...l.filter((x) => !ids.includes(x)).slice(0, 40)];
   }
   if (Array.isArray(s.muted))
     out2.muted = [...new Set(s.muted)].filter((k) => typeof k === "string" && /^[\w-]{1,40}:[\w-]{1,40}$/.test(k)).slice(0, 2e3);
-  if (Array.isArray(s.without)) out2.without = [...new Set(s.without)].filter((x) => typeof x === "string" && isId3(x)).slice(0, 40);
-  const absent2 = (l) => Array.isArray(l) ? [...new Set(l)].filter((x) => isForeign(x) && !places3.includes(x)).slice(0, 60) : [], saved = only(s.places, places3), later2 = places3.filter(
+  if (Array.isArray(s.without)) out2.without = [...new Set(s.without)].filter((x) => typeof x === "string" && isId4(x)).slice(0, 40);
+  const absent2 = (l) => Array.isArray(l) ? [...new Set(l)].filter((x) => isForeign(x) && !places4.includes(x)).slice(0, 60) : [], saved = only(s.places, places4), later2 = places4.filter(
     (p) => (Array.isArray(s.knows) ? !s.knows.includes(p) : fresh.includes(p)) && defaults.places?.includes(p)
   );
-  if (saved.length) out2.places = only([...saved, ...later2], places3);
-  out2.places = [...only(out2.places, places3), ...absent2(s.places)];
-  out2.knows = [...places3, ...absent2(s.knows)];
+  if (saved.length) out2.places = only([...saved, ...later2], places4);
+  out2.places = [...only(out2.places, places4), ...absent2(s.places)];
+  out2.knows = [...places4, ...absent2(s.knows)];
   return out2;
 }
 function along(x, was, is2, half2 = 0) {
@@ -17993,8 +18063,9 @@ var priceOf = (thing, dear = false) => {
   const r2 = RARITY[rarityOf(thing)];
   return thing.rarity && !thing.reward ? dear && r2.dear || r2.price : 0;
 };
-var byRarity = (list6) => [...list6].sort((a2, b) => !!a2.rarity - !!b.rarity || TIERS2.indexOf(rarityOf(a2)) - TIERS2.indexOf(rarityOf(b)));
+var byRarity = (list7) => [...list7].sort((a2, b) => !!a2.rarity - !!b.rarity || TIERS2.indexOf(rarityOf(a2)) - TIERS2.indexOf(rarityOf(b)));
 var keyOf = (kind2, id4) => `${kind2}:${id4}`;
+var mostOf = (pack3, own4, settings) => pack3.foods.filter((f) => bought("foods", f, own4, settings) && own4.snacks[f.id] > 0).sort((x, y) => own4.snacks[y.id] - own4.snacks[x.id])[0];
 var bought = (kind2, thing, own4, settings) => keyOf(kind2, thing.id) in own4.bought || !thing.reward && (settings.unlocked || !priceOf(thing));
 var onShow = (kind2, thing, own4) => !thing.reward || keyOf(kind2, thing.id) in own4.bought;
 var sealed = (kind2, thing, own4) => thing.reward === "tip" && !onShow(kind2, thing, own4);
@@ -18018,7 +18089,8 @@ function inQuietHours(s, d) {
   const n = d.getHours() * 60 + d.getMinutes(), a2 = minutes(s.quietFrom), b = minutes(s.quietTo);
   return a2 < b ? n >= a2 && n < b : n >= a2 || n < b;
 }
-var quietMode = (s, d = /* @__PURE__ */ new Date()) => s.quiet !== "off" ? s.quiet : inQuietHours(s, d) ? "peek" : "off";
+var hushedNow = (s, d = /* @__PURE__ */ new Date()) => s.quiet !== "off" || s.hushTill > d;
+var quietMode = (s, d = /* @__PURE__ */ new Date()) => s.quiet !== "off" ? s.quiet : s.hushTill > d || inQuietHours(s, d) ? "peek" : "off";
 var isWinter = (d) => [11, 0, 1].includes(d.getMonth());
 var seasonOf = (d) => isWinter(d) ? "winter" : ["spring", "summer", "autumn"][Math.floor((d.getMonth() - 2) / 3)];
 function easter(year) {
@@ -18118,8 +18190,8 @@ var cleanPurse = (raw) => {
   return {
     found: count2(p.found),
     made: count2(p.made),
-    rooms: paid(p.rooms, isId3),
-    trips: paid(p.trips, isId3),
+    rooms: paid(p.rooms, isId4),
+    trips: paid(p.trips, isId4),
     day: isDay(p.day) ? p.day : "",
     lucky: count2(p.lucky),
     won: isDay(p.won) ? p.won : ""
@@ -18149,7 +18221,7 @@ function cleanSave(raw, packs2) {
       xp: count2(q.xp),
       wear: q.wear && fitsLater(p, q.wear) ? q.wear : "",
       colour: p.colours.some((c) => c.id === q.colour) || isForeign(q.colour) ? q.colour : "",
-      back: typeof q.back === "string" && isId3(q.back) ? q.back : "",
+      back: typeof q.back === "string" && isId4(q.back) ? q.back : "",
       snacks: {
         ...Object.fromEntries(
           Object.entries(q.snacks || {}).filter(([k, v]) => isForeign(k) && count2(v) > 0).slice(0, 100).map(([k, v]) => [k, Math.min(MAX_SNACKS, count2(v))])
@@ -18187,7 +18259,7 @@ function cleanSave(raw, packs2) {
     tidyHat(own4);
   }
   for (const [id4, q] of Object.entries({ ...s.away, ...s.pets }).slice(0, 60))
-    if (!out2.pets[id4] && isId3(id4) && q && typeof q === "object")
+    if (!out2.pets[id4] && isId4(id4) && q && typeof q === "object")
       out2.away[id4] = {
         ...q,
         xp: count2(q.xp),
@@ -18201,12 +18273,12 @@ function cleanSave(raw, packs2) {
 function mergeSaves(a2, b, packs2) {
   const out2 = cleanSave(a2, packs2), other2 = cleanSave(b, packs2);
   out2.met = out2.anew === other2.anew ? [.../* @__PURE__ */ new Set([...out2.met, ...other2.met])] : out2.anew > other2.anew ? out2.met : other2.met;
-  const known4 = (s) => Object.values(s.pets).reduce((n, p) => n + p.xp, 0), again = (s, k) => k.split("|").reduce((n, id4) => n + (s.pets[id4]?.again || s.away[id4]?.again || 0), s.anew * 1e6), ahead = known4(other2) > known4(out2), [mine, theirs] = [out2.bonds, other2.bonds];
+  const known4 = (s) => Object.values(s.pets).reduce((n, p) => n + p.xp, 0), again = (s, k) => k.split("|").reduce((n, id4) => n + (s.pets[id4]?.again || s.away[id4]?.again || 0), s.anew * 1e6), ahead = known4(other2) > known4(out2), [mine, theirs2] = [out2.bonds, other2.bonds];
   const [ours2, others3] = [out2.ties, other2.ties];
   out2.bonds = {};
   out2.ties = {};
-  for (const k of new Set([mine, theirs, ours2, others3].flatMap(Object.keys))) {
-    const later2 = again(other2, k) - again(out2, k), take4 = later2 ? later2 > 0 : ahead ? k in theirs || k in others3 : !(k in mine || k in ours2), [n, tie] = take4 ? [theirs[k], others3[k]] : [mine[k], ours2[k]];
+  for (const k of new Set([mine, theirs2, ours2, others3].flatMap(Object.keys))) {
+    const later2 = again(other2, k) - again(out2, k), take4 = later2 ? later2 > 0 : ahead ? k in theirs2 || k in others3 : !(k in mine || k in ours2), [n, tie] = take4 ? [theirs2[k], others3[k]] : [mine[k], ours2[k]];
     if (n) out2.bonds[k] = n;
     if (tie) out2.ties[k] = tie;
   }
@@ -18857,7 +18929,7 @@ var STATES = {
   block: "Stands in the way with its arms out, for `block`",
   snip: "Cuts or pulls a cable, for `unplug`"
 };
-var GROUPS = {
+var GROUPS2 = {
   walk: "Walking. Needed",
   run: "Running. Without it, it walks faster",
   carry: "Walking with something in its hand",
@@ -19011,7 +19083,7 @@ var id = {
   schema: () => ({ type: "string", pattern: ID.source }),
   says: "short name: small letters, digits, dashes"
 };
-function closest(word5, list6) {
+function closest(word5, list7) {
   const far3 = (a2, b) => {
     let row3 = Array.from({ length: b.length + 1 }, (_, i) => i);
     for (let i = 1; i <= a2.length; i++) {
@@ -19022,23 +19094,23 @@ function closest(word5, list6) {
     }
     return row3[b.length];
   };
-  const w = String(word5).slice(0, 40), [best2, n] = list6.filter((x) => typeof x === "string").map((x) => [x, far3(w, x)]).sort((a2, b) => a2[1] - b[1])[0] || [];
+  const w = String(word5).slice(0, 40), [best2, n] = list7.filter((x) => typeof x === "string").map((x) => [x, far3(w, x)]).sort((a2, b) => a2[1] - b[1])[0] || [];
   return n <= Math.max(1, Math.floor(w.length / 3)) ? best2 : "";
 }
-var maybe = (word5, list6) => {
-  const x = closest(word5, list6);
+var maybe = (word5, list7) => {
+  const x = closest(word5, list7);
   return x ? `. Did you mean "${x}"?` : "";
 };
-var word = (list6, more = "") => ({
-  check: (v, at4, c) => typeof v === "string" && list6.includes(v) ? v : bad(
+var word = (list7, more = "") => ({
+  check: (v, at4, c) => typeof v === "string" && list7.includes(v) ? v : bad(
     c,
     at4,
-    `can't be ${show(v)}${maybe(v, list6) || (list6.length > 30 ? ". The guide has a list of them" : `. It has to be one of: ${list6.join(", ")}`)}`
+    `can't be ${show(v)}${maybe(v, list7) || (list7.length > 30 ? ". The guide has a list of them" : `. It has to be one of: ${list7.join(", ")}`)}`
   ),
-  schema: () => ({ enum: list6 }),
-  says: more || list6.map((x) => `\`${x}\``).join(" ")
+  schema: () => ({ enum: list7 }),
+  says: more || list7.map((x) => `\`${x}\``).join(" ")
 });
-var list = (of, max2, min2 = 0) => ({
+var list2 = (of, max2, min2 = 0) => ({
   check: (v, at4, c) => {
     if (!Array.isArray(v)) return bad(c, at4, `should be a list in [ ], not ${show(v)}`);
     if (v.length > max2) bad(c, at4, `has ${v.length} entries, ${max2} is the most`);
@@ -19193,12 +19265,12 @@ var STEPS3 = {
   turn: step("Turns round", { to: [word(["them", "me", "left", "right", "round"]), "Which way it looks then", true], who }),
   wait: step("Waits", { ms: [whole2(0, 1e4), "Thousandths of a second", true] }),
   say: step("Says something in a bubble", {
-    text: [either([isText, text2(120)], [Array.isArray, list(text2(120), 20, 1)]), "The words, or a list to take one from", true],
+    text: [either([isText, text2(120)], [Array.isArray, list2(text2(120), 20, 1)]), "The words, or a list to take one from", true],
     ms: [whole2(500, 1e4), "How long it stays there"],
     who
   }),
   burst: step("Little squares fly off", {
-    colours: [list(colour, 12, 1), "Which colours they have", true],
+    colours: [list2(colour, 12, 1), "Which colours they have", true],
     from: [word(["head", "middle", "feet", "front"]), "Where they come from"],
     count: [whole2(1, 40), "How many"],
     far: [whole2(10, 200), "How far they fly"],
@@ -19241,7 +19313,7 @@ var STEPS3 = {
   repeat: step("Does some steps several times", { times: [whole2(1, 20), "How often", true], steps: [steps, "What", true] }),
   all: step("Does several steps at the same time", { steps: [steps, "What", true] }),
   "one-of": step("Takes one of several lists by chance", {
-    lists: [list(steps, 8, 1), "The lists of steps", true]
+    lists: [list2(steps, 8, 1), "The lists of steps", true]
   }),
   if: step("Only when something is so", {
     is: [cond, "All of these", true],
@@ -19261,23 +19333,23 @@ var animation = object(
     row: [whole2(0, 200), "Which row of the sheet, the top one is 0"],
     from: [whole2(0, 200), "The first column, when it isn’t 0"],
     frames: [
-      either([isNumber, whole2(1, 60)], [Array.isArray, list(whole2(0, 400), 120, 1)]),
+      either([isNumber, whole2(1, 60)], [Array.isArray, list2(whole2(0, 400), 120, 1)]),
       "How many pictures, or their columns in the order they play, like `[0, 1, 2, 1]`. Without it: all that are drawn in the row"
     ],
     fps: [number(1, 30), "Pictures per second. 8 without it"],
-    times: [list(whole2(20, 5e3), 120, 1), "How long each picture stays, in ms, instead of `fps`"],
+    times: [list2(whole2(20, 5e3), 120, 1), "How long each picture stays, in ms, instead of `fps`"],
     once: [yes, "Ends on its last picture instead of starting over"],
     intro: [whole2(0, 60), "So many pictures at the start play only once, such as taking something out"],
     outro: [whole2(0, 60), "So many at the end play only once, such as putting it away"],
     speed: [number(0.05, 12), "For walking: drawn pixels it moves per picture, so the feet don’t slide"],
-    for: [list(word(Object.keys(STATES)), 40), "Moments it is used for, on top of the one it is named after"],
+    for: [list2(word(Object.keys(STATES)), 40), "Moments it is used for, on top of the one it is named after"],
     name: [text2(40), "What it is called in lists"],
     head: [
-      either([isOff, off], [Array.isArray, list(point, 120, 1)]),
+      either([isOff, off], [Array.isArray, list2(point, 120, 1)]),
       "Where the head is in each picture, for hats. `false`: no hat here"
     ],
-    neck: [either([isOff, off], [Array.isArray, list(point, 120, 1)]), "The same for what goes round the neck"],
-    hand: [either([isOff, off], [Array.isArray, list(point, 120, 1)]), "The same for what it holds"],
+    neck: [either([isOff, off], [Array.isArray, list2(point, 120, 1)]), "The same for what goes round the neck"],
+    hand: [either([isOff, off], [Array.isArray, list2(point, 120, 1)]), "The same for what it holds"],
     sounds: [
       either([isOff, off], [() => true, map(heard, 60, { ...whole2(0, 119), check: nth })]),
       'What is heard on which picture, the first one is 0: `{ "0": "step", "3": "happy" }`. Without it they are put where the mouth opens and the feet come down. `false`: silent'
@@ -19360,11 +19432,11 @@ var WHEN = object({
   ],
   of: [whole2(1, 1e4), "How often"],
   secrets: [whole2(1, 60), "So many easter eggs found"],
-  secretsOf: [list(id, 60, 1), "These easter eggs found"],
+  secretsOf: [list2(id, 60, 1), "These easter eggs found"],
   level: [whole2(2, 20), "This level"],
   days: [whole2(2, 365), "So many days in a row"]
 });
-var types = { bad, tip, text: text2, number, whole: whole2, yes, colour, id, word, list, some, map, object, either, steps };
+var types = { bad, tip, text: text2, number, whole: whole2, yes, colour, id, word, list: list2, some, map, object, either, steps };
 var MASCOT = object(
   {
     format: [whole2(1, 99), `The version of this format: ${FORMAT}`, true],
@@ -19465,7 +19537,7 @@ var MASCOT = object(
       object(
         {
           eyes: [
-            list(some(4, whole2(0, 512), "left, top, width, height"), 6, 1),
+            list2(some(4, whole2(0, 512), "left, top, width, height"), 6, 1),
             "Boxes round its eyes on the first standing picture, a little larger than the eyes. What is inside moves towards the pointer"
           ],
           ahead: [text2(40), "An animation for when the pointer is in front of it, instead of moving the eyes"],
@@ -19480,7 +19552,7 @@ var MASCOT = object(
       "How it looks at the pointer while it has nothing to do. Without it, it leans over a little. Needs version 1.2.0 of the plugin for more"
     ],
     things: [
-      list(
+      list2(
         object({
           ...goods,
           picture: [picture2, "What it looks like", true],
@@ -19494,11 +19566,11 @@ var MASCOT = object(
       "What it brings you. Without any: a present, a flower and an egg"
     ],
     foods: [
-      list(object({ ...goods, picture: [picture2, "What it looks like", true], ...shop }), 16),
+      list2(object({ ...goods, picture: [picture2, "What it looks like", true], ...shop }), 16),
       "What it eats. Without any: a cookie and an apple"
     ],
     outfits: [
-      list(
+      list2(
         object({
           ...goods,
           on: [word(["head", "neck", "hand", "full"]), "Where it goes. One of each can be on at once, `full` goes alone", true],
@@ -19515,7 +19587,7 @@ var MASCOT = object(
       "Clothes"
     ],
     colours: [
-      list(
+      list2(
         object({
           ...goods,
           swatch: [colour, "The dot in the list", true],
@@ -19526,9 +19598,9 @@ var MASCOT = object(
       ),
       "Other colours for it"
     ],
-    sayings: [list(text2(120), 60), "For things with `says`"],
+    sayings: [list2(text2(120), 60), "For things with `says`"],
     secrets: [
-      list(
+      list2(
         object({
           ...goods,
           hint: [text2(100), "What people read before they have found it", true],
@@ -19565,9 +19637,9 @@ var MASCOT = object(
       ),
       "Easter eggs: they happen by themselves now and then. Without any it gets three simple ones"
     ],
-    tricks: [list(object({ ...goods, ...egg }), 24), "What people can ask it for, a button each"],
+    tricks: [list2(object({ ...goods, ...egg }), 24), "What people can ask it for, a button each"],
     when: [
-      list(
+      list2(
         object({
           on: [
             word(Object.keys(EVENTS)),
@@ -19591,7 +19663,7 @@ var MASCOT = object(
       "How it reacts to what happens"
     ],
     together: [
-      list(
+      list2(
         object({
           ...goods,
           with: [
@@ -19614,7 +19686,7 @@ var MASCOT = object(
       "Scenes with the others"
     ],
     achievements: [
-      list(object({ ...goods, how: [text2(100), "How to get it", true], when: [when, "What has to be reached", true] }), 40),
+      list2(object({ ...goods, how: [text2(100), "How to get it", true], when: [when, "What has to be reached", true] }), 40),
       "On top of the ones everybody has. When it counts to 3, 5, 7, 10, 25, 50 or 100 and `how` says that number, it gets bronze, silver and gold"
     ]
   },
@@ -19665,7 +19737,7 @@ function check(raw, { taken = [], known: known4 = [], aseprite = false } = {}) {
     if (late2) tip(c, `${p}.sounds.${late2}`, `is never heard, the last picture is ${most2}`);
     if (l && (a2.intro || 0) + (a2.outro || 0) >= l)
       bad(c, `${p}.intro`, "and outro leave nothing in between that could go on and on");
-    if (!Object.hasOwn(STATES, n) && !Object.hasOwn(GROUPS, n) && !a2.for) a2.own = true;
+    if (!Object.hasOwn(STATES, n) && !Object.hasOwn(GROUPS2, n) && !a2.for) a2.own = true;
   }
   for (const l of LISTS) {
     const seen3 = /* @__PURE__ */ new Set();
@@ -19823,12 +19895,12 @@ var HEADS2 = {
   nimbo: 25,
   brick: 27
 };
-var { bad: bad2, tip: tip2, text: text3, whole: whole3, colour: colour2, id: id2, list: list2, some: some2, map: map2, object: object2 } = types;
+var { bad: bad2, tip: tip2, text: text3, whole: whole3, colour: colour2, id: id2, list: list3, some: some2, map: map2, object: object2 } = types;
 var INK4 = "#17131f";
 var KEYS2 = { check: (k, at4, c) => [...k].length === 1 && !". ".includes(k) ? k : bad2(c, at4, "should be one letter") };
 var one2 = object2(
   {
-    rows: [list2(text3(SIZES2.head[0]), SIZES2.head[1], 1), "The picture: a letter is a pixel, a dot is nothing", true],
+    rows: [list3(text3(SIZES2.head[0]), SIZES2.head[1], 1), "The picture: a letter is a pixel, a dot is nothing", true],
     pin: [
       some2(2, whole3(-20, 60), "two whole numbers like [8, 11]"),
       "The pixel that sits on top of the head, or at the throat",
@@ -19860,7 +19932,7 @@ var FIELDS = object2(
     name: [text3(30), "What it is called", true],
     about: [text3(120), "One line about it"],
     by: [text3(60), "Who made it"],
-    for: [list2(id2, 40, 1), "Only for these mascots. Without it: for everybody, those who come later as well"],
+    for: [list3(id2, 40, 1), "Only for these mascots. Without it: for everybody, those who come later as well"],
     head: [part2, "What is on the head"],
     neck: [part2, "What is round the neck"],
     tones: [some2(3, colour2, "three colours, from dark to light"), "The colours of the body"]
@@ -20797,7 +20869,7 @@ var Crew = class {
 // player/steps.js
 var LONGEST2 = 45e3;
 var GROUND = 4;
-function runner({ pics, mixed: mixed2, has: has13 }) {
+function runner({ pics, mixed: mixed3, has: has13 }) {
   const ok2 = (is2, pet, them) => {
     const w = pet.world, s = pet.ground, d = /* @__PURE__ */ new Date(), other2 = Array.isArray(them) ? them[0] : them, q = other2?.pet || other2;
     if (!is2) return true;
@@ -20843,7 +20915,7 @@ function runner({ pics, mixed: mixed2, has: has13 }) {
     };
     const anim = (x, p, a2) => {
       const own4 = a2 === mine && has13(x.what), id4 = own4 ? x.what : p.pack.anims[x.what] && !p.pack.states[x.what] && a2 !== mine ? x.what : p.pick(p.pack.states[x.what] ? x.what : x.or || "moment");
-      return x.move && a2 === mine ? mixed2(own4 ? x.what : id4, x.move) : id4;
+      return x.move && a2 === mine ? mixed3(own4 ? x.what : id4, x.move) : id4;
     };
     const leap = async (x, p, a2, i) => {
       const on2 = typeof x.to === "string" && x.to.startsWith("on-"), key = p.on || p.hopped || p.key, from3 = [p.x, p.y], q = on2 && (x.to === "on-me" ? mine.pet : facing2(a2)), high2 = (x.high || 26) * u;
@@ -21538,7 +21610,7 @@ function custom(m, images, tags = null) {
   }
   if (A.eat) for (const l of [cues, ends2]) l.eat && (l["auto-eat"] = l.eat);
   else cues["auto-eat"] = moved("eat", "munch", Math.round(MOVE_FRAMES));
-  const mixed2 = (n, move) => {
+  const mixed3 = (n, move) => {
     const id4 = `${n}~${move}`;
     if (!plan[id4]) {
       const p = plan[n] || plan[states[n]?.[0]] || plan.idle;
@@ -21664,7 +21736,7 @@ function custom(m, images, tags = null) {
       anims[`roof:${n}`] = { ...anims[n], name: `${anims[n].name}, upside down` };
       for (const l of [cues, daily, ends2]) if (l[n]) l[`roof:${n}`] = l[n];
     }
-  const run2 = runner({ id: m.id, pics, mixed: mixed2, has: (n) => !!A[n] }), scene = (l) => (s) => run2(s, l), what2 = (x, more = {}) => ({
+  const run2 = runner({ id: m.id, pics, mixed: mixed3, has: (n) => !!A[n] }), scene = (l) => (s) => run2(s, l), what2 = (x, more = {}) => ({
     ...more,
     play: x.steps ? scene(x.steps) : A[x.play || x.id] ? x.play || x.id : states[x.play || x.id]?.[0]
   }), foods = m.foods?.length ? m.foods : [
@@ -21985,10 +22057,10 @@ var NAMES2 = {
 };
 var slug = (s) => s.normalize("NFKD").replace(/([a-z])([A-Z])/g, "$1-$2").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^[-0-9]+|-+$/g, "").slice(0, 30).replace(/-+$/, "");
 function tagsOf(json) {
-  const list6 = Array.isArray(json?.frames) ? json.frames : json?.frames && typeof json.frames === "object" ? Object.values(json.frames) : [];
-  if (!list6.length || list6.length > LIMITS.frames) return `has ${list6.length} frames`;
+  const list7 = Array.isArray(json?.frames) ? json.frames : json?.frames && typeof json.frames === "object" ? Object.values(json.frames) : [];
+  if (!list7.length || list7.length > LIMITS.frames) return `has ${list7.length} frames`;
   const frames = [];
-  for (const f of list6) {
+  for (const f of list7) {
     const r2 = f?.frame, s = f?.spriteSourceSize || {}, n = (v) => Number.isInteger(v) && v >= 0 && v <= LIMITS.side ? v : null;
     if (!r2 || [r2.x, r2.y, r2.w, r2.h].some((v) => n(v) === null)) return "has a frame without a place on the sheet";
     if (f.rotated) return 'has turned frames. Export it again without "Rotated"';
@@ -22150,7 +22222,7 @@ async function read(files, { taken = [], known: known4 = [], decode = pixels }) 
 var GAP2 = 2e4;
 var MOST3 = { outfits: 40, colours: 16, snacks: 16, tricks: 24, animations: 40, places: 12, mascots: 4 };
 var LARGEST = { head: [44, 32], neck: [44, 32], snack: [16, 16], frame: [128, 128], prop: [64, 64], icon: [11, 11] };
-var { bad: bad3, text: text4, number: number2, whole: whole4, yes: yes2, colour: colour3, id: id3, word: word2, list: list3, some: some3, map: map3, object: object3, either: either2, steps: steps2 } = types;
+var { bad: bad3, text: text4, number: number2, whole: whole4, yes: yes2, colour: colour3, id: id3, word: word2, list: list4, some: some3, map: map3, object: object3, either: either2, steps: steps2 } = types;
 var fn = {
   check: (v, at4, c) => typeof v === "function" ? v : bad3(c, at4, "should be a function"),
   says: "function"
@@ -22178,7 +22250,7 @@ var drawing2 = {
 var image = [either2([isText2, id3], [isThing, drawing2]), "A picture, or the name of one in `pictures`", true];
 var point2 = some3(2, number2(-64, 256), "two numbers like [8, 11]");
 var goods2 = { id: [id3, "", true], name: [text4(40), "", true] };
-var forWhom = { for: [list3(id3, 40, 1), "Only for these mascots"] };
+var forWhom = { for: [list4(id3, 40, 1), "Only for these mascots"] };
 var price = { rarity: [word2(Object.keys(RARITY)), ""] };
 var piece = either2([isText2, id3], [isThing, object3({ picture: image, pin: [point2, ""] })]);
 var DESCRIPTION = object3({
@@ -22187,10 +22259,10 @@ var DESCRIPTION = object3({
   icon: [image[0], ""],
   colour: [colour3, ""],
   pictures: [map3(drawing2, 80), ""],
-  places: [list3(object3({ ...goods2, elements: [fn, "", true], at: [fn, ""], hang: [yes2, ""], on: [yes2, ""] }), MOST3.places), ""],
+  places: [list4(object3({ ...goods2, elements: [fn, "", true], at: [fn, ""], hang: [yes2, ""], on: [yes2, ""] }), MOST3.places), ""],
   avoid: [fn, ""],
   outfits: [
-    list3(
+    list4(
       object3({
         ...goods2,
         on: [word2(["head", "neck", "full"]), "", true],
@@ -22208,32 +22280,32 @@ var DESCRIPTION = object3({
     ""
   ],
   colours: [
-    list3(
+    list4(
       object3({ ...goods2, tones: [some3(3, colour3, "three colours, from dark to light"), "", true], ...forWhom, ...price }),
       MOST3.colours
     ),
     ""
   ],
-  snacks: [list3(object3({ ...goods2, picture: image, ...forWhom, ...price }), MOST3.snacks), ""],
+  snacks: [list4(object3({ ...goods2, picture: image, ...forWhom, ...price }), MOST3.snacks), ""],
   animations: [
-    list3(
+    list4(
       object3({
         id: goods2.id,
         name: [text4(40), ""],
-        frames: [list3(image[0], 120, 1), "", true],
+        frames: [list4(image[0], 120, 1), "", true],
         feet: [point2, ""],
         fps: [number2(1, 30), ""],
         once: [yes2, ""],
-        moments: [list3(word2(Object.keys(STATES)), 20), ""],
-        for: [list3(id3, 40, 1), "", true]
+        moments: [list4(word2(Object.keys(STATES)), 20), ""],
+        for: [list4(id3, 40, 1), "", true]
       }),
       MOST3.animations
     ),
     ""
   ],
-  tricks: [list3(object3({ ...goods2, steps: [steps2, "", true], ...forWhom }), MOST3.tricks), ""],
+  tricks: [list4(object3({ ...goods2, steps: [steps2, "", true], ...forWhom }), MOST3.tricks), ""],
   mascots: [
-    list3(
+    list4(
       {
         check: (v, at4, c) => isText2(v) || v instanceof Uint8Array ? v : bad3(c, at4, "should be the address of a .mascot, or its bytes")
       },
@@ -22384,8 +22456,8 @@ var Addon = class {
   }
   /* The steps as this mascot plays them */
   play(pack3, l) {
-    const { mixed: mixed2 } = lend(pack3);
-    return (stage2) => runner({ id: pack3.id, pics: this.pics, mixed: mixed2, has: (n) => !!pack3.anims[n] })(stage2, l);
+    const { mixed: mixed3 } = lend(pack3);
+    return (stage2) => runner({ id: pack3.id, pics: this.pics, mixed: mixed3, has: (n) => !!pack3.anims[n] })(stage2, l);
   }
   /* Everything of it for one mascot. What it gives back takes it out again */
   fit(pack3) {
@@ -22472,21 +22544,21 @@ var Addon = class {
     treasures(pack3);
   }
 };
-function createAddons({ store, places: places3, rules }) {
+function createAddons({ store, places: places4, rules }) {
   const all2 = [];
   const spots2 = (x, on2) => {
     for (const p of x.d.places || []) {
       const id4 = x.named(p.id);
       if (on2) {
         const safe = (f, none2) => f && ((e2) => attempt(x, () => f(e2)) ?? none2);
-        places3.push({ ...p, id: id4, from: x.from, elements: safe(p.elements, []), at: safe(p.at) });
+        places4.push({ ...p, id: id4, from: x.from, elements: safe(p.elements, []), at: safe(p.at) });
         rules.places.push(id4);
-        rules.defaults.places ??= [places3[0].id];
+        rules.defaults.places ??= [places4[0].id];
         if (p.on !== false) rules.defaults.places.push(id4);
       } else {
         drop(
-          places3,
-          places3.find((q) => q.id === id4)
+          places4,
+          places4.find((q) => q.id === id4)
         );
         drop(rules.places, id4);
         drop(rules.defaults.places, id4);
@@ -22689,7 +22761,7 @@ function carolFor(ids, heights2) {
 var hum = (k, n, d) => k.chip(0, d, k.note(n), { w: k.TRI, vib: [5, 0.12], env: k.sung(d) });
 
 // player/tunes.js
-var tunesOf = ({ chip: chip2, mix: mix8, note: note3, TRI: TRI2, DOWN: DOWN6, FADE: FADE2, SWELL: SWELL2 }) => {
+var tunesOf = ({ chip: chip2, mix: mix7, note: note3, TRI: TRI2, DOWN: DOWN6, FADE: FADE2, SWELL: SWELL2 }) => {
   const STEP8 = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }, half2 = (s) => 12 * (+s.at(-1) + 1) + STEP8[s[0]] + (s[1] === "#" ? 1 : s[1] === "b" ? -1 : 0);
   const line5 = (text6, step3, o) => {
     let at4 = 0;
@@ -22705,7 +22777,7 @@ var tunesOf = ({ chip: chip2, mix: mix8, note: note3, TRI: TRI2, DOWN: DOWN6, FA
     s: (at4) => chip2(at4, 0.11, 3400, { w: "noise", env: DOWN6, g: 0.6 }),
     h: (at4) => chip2(at4, 0.035, 9e3, { w: "noise", env: DOWN6, g: 0.3 })
   };
-  const song = (step3, lead2, bass, { drums = "", lead2: lead22, loud = 0.65, echo, low: low2 = {}, ...o } = {}) => mix8(
+  const song = (step3, lead2, bass, { drums = "", lead2: lead22, loud = 0.65, echo, low: low2 = {}, ...o } = {}) => mix7(
     [
       line5(lead2, step3, { duty: 0.25, vib: [6, 0.12], ...o }),
       lead22 ? line5(lead22, step3, { duty: 0.125, g: 0.45, ...o }) : [],
@@ -25789,7 +25861,6 @@ var runs = (p) => p.pack.moves.flee || p.pack.moves.run || p.pack.moves.walk;
 var face3 = (p, x) => {
   p.dir = x < p.x ? -1 : 1;
 };
-var mix3 = (l) => l.map((x) => [Math.random(), x]).sort((a2, b) => a2[0] - b[0]).map((x) => x[1]);
 var until2 = (p, ok2, most2 = 8e3) => {
   const t0 = now();
   return p.every(() => ok2() || now() - t0 > most2);
@@ -26245,7 +26316,13 @@ var PLAYS2 = {
     several: true,
     mood: 2,
     play: async (s, l) => {
-      const p = s.pet, u = s.u, big = l.find((g) => tough(g.pet)), riders = [...mix3(l.filter((g) => g !== big)).slice(0, big ? 2 : 3), ...big ? [big] : []], [a2, b] = p.range(), room4 = Math.min(110 * u, (b - a2) / 2);
+      const p = s.pet, u = s.u, big = l.find((g) => tough(g.pet)), riders = [
+        ...s.mixed(
+          "riders",
+          l.filter((g) => g !== big)
+        ).slice(0, big ? 2 : 3),
+        ...big ? [big] : []
+      ], [a2, b] = p.range(), room4 = Math.min(110 * u, (b - a2) / 2);
       await s.walk(clamp3(p.x, a2 + room4, b - room4), "run");
       await s.gather(l);
       const water3 = jet(s, p), { top: top2, foot } = water3;
@@ -26268,7 +26345,7 @@ var PLAYS2 = {
             x.y = top2() + 4 * u;
             return off2;
           });
-          await x.fall(one([-1, 1]) * rnd4(170, 260), -240);
+          await x.fall(s.pickOne("falls to", [-1, 1]) * rnd4(170, 260), -240);
           if (!tough(x)) await x.walk(x.room());
           face3(x, p.x);
           await x.act(tough(x) ? "failed" : "tap", { rate: 1.3 });
@@ -26453,7 +26530,7 @@ var PLAYS2 = {
       const p = s.pet, u = s.u, [g] = s.invite(true, q);
       if (!g) return;
       let on2 = q.wears;
-      if (!single(q) || !headOf(q)) on2 = one(hatsOf(q));
+      if (!single(q) || !headOf(q)) on2 = s.pickOne("hat", hatsOf(q));
       const bare4 = without(q, on2), hat3 = hatPic(q, on2, bare4);
       if (!hat3) return;
       const [a2, b] = p.range(), side2 = q.x - a2 > b - q.x ? 1 : -1;
@@ -26532,7 +26609,10 @@ var PLAYS2 = {
     play: async (s, q) => {
       const p = s.pet, u = s.u, T2 = p.pack.tongue, [g] = s.invite(true, q);
       if (!g) return;
-      const [a2, b] = p.range(), side2 = q.x - a2 > b - q.x ? -1 : 1, food = one(q.pack.foods.filter((f) => onShow("foods", f, q.own))), picture8 = q.pack.thing(food.id), own4 = !!q.pack.hands?.items[food.id] && !!q.pack.states.take;
+      const [a2, b] = p.range(), side2 = q.x - a2 > b - q.x ? -1 : 1, food = s.pickOne(
+        "food",
+        q.pack.foods.filter((f) => onShow("foods", f, q.own))
+      ), picture8 = q.pack.thing(food.id), own4 = !!q.pack.hands?.items[food.id] && !!q.pack.states.take;
       if (q.key !== p.key) await s._(g.do((x) => x.jump(p.ground, x.x)));
       const x0 = own4 ? q.x + side2 * q.apart(food.id) : clamp3(q.x + side2 * (q.half + (picture8.w / 2 + 4) * u), a2, b), y0 = s.ground.y;
       const free4 = p.room(clamp3(x0 + side2 * rnd4(120, 190) * u, a2, b)), from2 = (free4 - x0) * side2 > 80 * u ? free4 : clamp3(x0 + side2 * 150 * u, a2, b);
@@ -26769,12 +26849,12 @@ var PLAYS2 = {
     several: true,
     mood: 1,
     play: async (s, l) => {
-      const p = s.pet, u = s.u, { x0, x1 } = s.ground, [a2, b] = p.range(), left = p.x - a2 < b - p.x, d = left ? 1 : -1, need = Math.max(...l.map((g) => g.pet.half * 2)) + 26 * u, n = Math.min(l.length, Math.max(1, Math.floor((x1 - x0 - p.half * 4) / need))), hiders = mix3(l).slice(0, n), step3 = (x1 - x0 - p.half * 3) / n, winter = s.world.settings.season && [11, 0, 1].includes((/* @__PURE__ */ new Date()).getMonth());
+      const p = s.pet, u = s.u, { x0, x1 } = s.ground, [a2, b] = p.range(), left = p.x - a2 < b - p.x, d = left ? 1 : -1, need = Math.max(...l.map((g) => g.pet.half * 2)) + 26 * u, n = Math.min(l.length, Math.max(1, Math.floor((x1 - x0 - p.half * 4) / need))), hiders = s.mixed("hiders", l).slice(0, n), step3 = (x1 - x0 - p.half * 3) / n, winter = s.world.settings.season && [11, 0, 1].includes((/* @__PURE__ */ new Date()).getMonth());
       const spots2 = hiders.map((g, i) => (left ? x0 + p.half * 3 : x1 - p.half * 3) + d * step3 * (i + 0.5));
       await s.walk(left ? a2 : b, "run");
       p.dir = -d;
       p.loop(p.pick("quiet"));
-      const kinds = mix3([BUSH, CRATE, winter ? SNOWY : BUSH, BUSH, CRATE]), bare4 = (g) => has4(g.pet, "hide");
+      const kinds = s.mixed("hiding places", [BUSH, CRATE, winter ? SNOWY : BUSH, BUSH, CRATE]), bare4 = (g) => has4(g.pet, "hide");
       const props = hiders.map((g, i) => bare4(g) ? null : stand(s, kinds[i % kinds.length], spots2[i], STANDS));
       await put2(s, props.filter(Boolean));
       const found2 = /* @__PURE__ */ new Set(), hidden2 = /* @__PURE__ */ new Set();
@@ -26866,10 +26946,10 @@ var PLAYS2 = {
     several: true,
     mood: 1,
     play: async (s, l) => {
-      const p = s.pet, u = s.u, tell2 = teller(s, l), all2 = everyone(s, l), { x0, x1, y } = s.ground, mid = (x0 + x1) / 2, right = p.x < mid, d = right ? 1 : -1, keeper = s.pickOne("keeper", l).pet, line5 = (right ? x1 : x0) - d * (30 * u + keeper.half), team = all2.filter((q) => q !== keeper), most2 = Math.max(...team.map((q) => q.half)), queue = team.reduce((n, q) => n + q.half * 1.8, 0), free4 = x1 - x0 - 60 * u - keeper.half * 2 - most2 * 2.2 - 26 * u, spot6 = line5 - d * clamp3(free4 - queue, 90 * u, 240 * u), k = Math.min(1, Math.max(0.4, (free4 - Math.abs(line5 - spot6)) / queue)), places3 = /* @__PURE__ */ new Map();
+      const p = s.pet, u = s.u, tell2 = teller(s, l), all2 = everyone(s, l), { x0, x1, y } = s.ground, mid = (x0 + x1) / 2, right = p.x < mid, d = right ? 1 : -1, keeper = s.pickOne("keeper", l).pet, line5 = (right ? x1 : x0) - d * (30 * u + keeper.half), team = all2.filter((q) => q !== keeper), most2 = Math.max(...team.map((q) => q.half)), queue = team.reduce((n, q) => n + q.half * 1.8, 0), free4 = x1 - x0 - 60 * u - keeper.half * 2 - most2 * 2.2 - 26 * u, spot6 = line5 - d * clamp3(free4 - queue, 90 * u, 240 * u), k = Math.min(1, Math.max(0.4, (free4 - Math.abs(line5 - spot6)) / queue)), places4 = /* @__PURE__ */ new Map();
       let at4 = spot6 - d * (most2 * 2.2 + 26 * u);
       for (const q of team) {
-        places3.set(q, at4 - d * q.half * 0.9 * k);
+        places4.set(q, at4 - d * q.half * 0.9 * k);
         at4 -= d * q.half * 1.8 * k;
       }
       const net = { ...GOAL };
@@ -26885,7 +26965,7 @@ var PLAYS2 = {
       await s.all(
         team.map(
           (q) => tell2(q, async (x) => {
-            await come(x, s, clamp3(places3.get(x), ...x.range()));
+            await come(x, s, clamp3(places4.get(x), ...x.range()));
             x.dir = d;
             x.loop(x.idle());
           })
@@ -26935,7 +27015,7 @@ var PLAYS2 = {
             await s.wait(700);
             continue;
           }
-          await tell2(q, (x) => x.walk(clamp3(places3.get(x), ...x.range())));
+          await tell2(q, (x) => x.walk(clamp3(places4.get(x), ...x.range())));
         }
         const plug = !plugged && keeper.pack.plugs && s.rare("plug"), save = plug || s.luck("save") < 0.42, high2 = rnd4(4, 26) * u, into = (right ? x1 : x0) - d * 12 * u, hands = line5 - d * keeper.half * 0.6;
         await tell2(q, async (x) => {
@@ -26973,7 +27053,7 @@ var PLAYS2 = {
           s.world.count(keeper, "saves");
           await s.wait(900);
           tell2(q, async (x) => {
-            await x.walk(clamp3(places3.get(x), ...x.range()));
+            await x.walk(clamp3(places4.get(x), ...x.range()));
             x.dir = d;
             x.loop(x.idle());
           });
@@ -26982,7 +27062,7 @@ var PLAYS2 = {
         tell2(q, (x) => x.act("kick", { rate: 1.6 }));
         tell2(keeper, async (x) => {
           await x.wait(120);
-          if (save || Math.random() < 0.5) await x.jump(s.ground, x.x - d * 4 * u, { high: 24 * u });
+          if (save || s.luck("leaps") < 0.5) await x.jump(s.ground, x.x - d * 4 * u, { high: 24 * u });
           else await x.act("scared", { rate: 1.6 });
           x.dir = -d;
           x.loop(x.idle());
@@ -27020,7 +27100,7 @@ var PLAYS2 = {
         await s.wait(900);
         s.endShot();
         tell2(q, async (x) => {
-          await x.walk(clamp3(places3.get(x), ...x.range()));
+          await x.walk(clamp3(places4.get(x), ...x.range()));
           x.dir = d;
           x.loop(x.idle());
         });
@@ -27082,7 +27162,7 @@ var PLAYS2 = {
     whole: true,
     mood: 2,
     play: async (s, l, { early = s.rare("early") } = {}) => {
-      const p = s.pet, u = s.u, tell2 = teller(s, l), all2 = everyone(s, l), singer = all2.find((q) => has4(q, "mic")) || all2.find((q) => sings(q.pack.sounds?.plays)), others3 = mix3(all2).filter((q) => q !== singer);
+      const p = s.pet, u = s.u, tell2 = teller(s, l), all2 = everyone(s, l), singer = all2.find((q) => has4(q, "mic")) || all2.find((q) => sings(q.pack.sounds?.plays)), others3 = s.mixed("who plays", all2).filter((q) => q !== singer);
       const tuning = Promise.resolve(s.world.sounds.jam?.(all2));
       s.risks.push(() => tuning.then((m) => m?.stop()));
       await s.gather(l);
@@ -27172,9 +27252,7 @@ var PLAYS2 = {
       });
       s.wait(start2 + (gear.size + 1) * step3 + 1200 - now()).then(() => now() < end && s.shot([s.pet]));
       await s.all(
-        mix3([...gear]).map(
-          (q, i) => tell2(q, async (x) => (await listen2(x, start2 + (i + 1) * step3, end, on2), nod(x)), end - start2 + 9e3)
-        )
+        s.mixed("gear", [...gear]).map((q, i) => tell2(q, async (x) => (await listen2(x, start2 + (i + 1) * step3, end, on2), nod(x)), end - start2 + 9e3))
       );
       while (on2() && now() < end) await s.wait(200);
       s.endShot();
@@ -27449,7 +27527,7 @@ var PLAYS2 = {
     play: async (s, q) => {
       const p = s.pet, u = s.u, [g] = s.invite(true, q);
       if (!g) return;
-      const sour = s.world.together.mood(p, q) < -2, d = q.x > p.x ? 1 : -1, all2 = p.pack.foods.filter((f) => onShow("foods", f, p.own)), foods = all2.filter((f) => !WHOLE.includes(f.id)), food = one(foods.length ? foods : all2), thing = p.pack.thing(food.id);
+      const sour = s.world.together.mood(p, q) < -2, d = q.x > p.x ? 1 : -1, all2 = p.pack.foods.filter((f) => onShow("foods", f, p.own)), foods = all2.filter((f) => !WHOLE.includes(f.id)), food = s.pickOne("food", foods.length ? foods : all2), thing = p.pack.thing(food.id);
       g.do(async (x) => {
         if (x.key !== p.key) await x.jump(p.ground, x.x);
         if (sour) {
@@ -27755,7 +27833,7 @@ var Sheet = class {
     this.part(this.poly([[-1, w / 2], [h, 0], [-1, -w / 2]].map(([u, v]) => [x + u * c - v * s, y + u * s + v * c])), FIN);
   }
 };
-var mix4 = (a2, b, t) => a2.map((p, i) => p.map((v, k) => v + (b[i][k] - v) * t));
+var mix3 = (a2, b, t) => a2.map((p, i) => p.map((v, k) => v + (b[i][k] - v) * t));
 var FOLDED = [[76, 51], [83, 43], [91, 36], [111, 41], [111, 51], [103, 59], [88, 61]];
 var RAISED = [[76, 51], [82, 38], [92, 25], [115, 13], [120, 28], [112, 43], [89, 58]];
 var LOWERED = [[76, 51], [87, 48], [98, 50], [120, 62], [112, 69], [102, 70], [90, 60]];
@@ -27855,19 +27933,19 @@ var LEGS = [
   [false, 1]
 ];
 function round32(P2) {
-  const { yaw, face: face12 = yaw, feet = [], wag = 0, nod: nod2 = 0, eyes = "look", hold: hold2, tongue: tongue3 = "", out: out2 = 1, ly = 0 } = P2, s = new Sheet(W3, H4), AXIS = MIDDLE - LEFT, [nx, ny] = neckOf({ ...P2, sit: 0 }), list6 = [], at4 = ([x, y, z], a2 = yaw) => {
+  const { yaw, face: face12 = yaw, feet = [], wag = 0, nod: nod2 = 0, eyes = "look", hold: hold2, tongue: tongue3 = "", out: out2 = 1, ly = 0 } = P2, s = new Sheet(W3, H4), AXIS = MIDDLE - LEFT, [nx, ny] = neckOf({ ...P2, sit: 0 }), list7 = [], at4 = ([x, y, z], a2 = yaw) => {
     const near6 = z * Math.cos(a2) - (x - AXIS) * Math.sin(a2);
     return [AXIS + (x - AXIS) * Math.cos(a2) + z * Math.sin(a2), y + near6 * 0.07 * Math.sin(a2), near6];
   }, [hx, hy, hz] = at4([nx, ny, 0]), of = ([x, y, z]) => {
     const u = (x - 62) * Math.cos(nod2) - (y - 36) * Math.sin(nod2), v = (x - 62) * Math.sin(nod2) + (y - 36) * Math.cos(nod2);
     return [hx + u * Math.cos(face12) + z * Math.sin(face12), hy + v, hz + z * Math.cos(face12) - u * Math.sin(face12)];
-  }, flat3 = (l) => l.map(([x, y]) => [x, y]), tube2 = (l) => l.map(([p, r2]) => [p[0], p[1], r2]), add = (near6, paint2) => list6.push([near6, paint2]);
+  }, flat3 = (l) => l.map(([x, y]) => [x, y]), tube2 = (l) => l.map(([p, r2]) => [p[0], p[1], r2]), add = (near6, paint2) => list7.push([near6, paint2]);
   s.to = ([x, y]) => [x + LEFT, y + TOP2];
   const chest4 = [69, 57, 0], hip = [100, 57, 0];
   const tail = [[103, 57, 0, 6.4], [116, 54, 2 * wag, 5], [128, 49, 8 * wag, 3.9], [137, 42, 13 * wag, 2.9]].map(([x, y, z, r2]) => [at4([x, y, z]), r2]);
   add(tail[2][0][2], () => {
-    const along5 = smooth(tube2(tail), false, 10), [e2, q] = [tail[3][0], tail[2][0]], wide5 = Math.max(0.55, Math.abs(Math.cos(yaw))), lean2 = Math.max(-0.7, Math.min(0.7, (e2[0] - q[0]) * 0.08));
-    for (const k of [8, 14, 20, 26]) s.spike(along5[k][0], along5[k][1] - along5[k][2], -Math.PI / 2 + lean2, 5 * wide5, 6);
+    const along6 = smooth(tube2(tail), false, 10), [e2, q] = [tail[3][0], tail[2][0]], wide5 = Math.max(0.55, Math.abs(Math.cos(yaw))), lean2 = Math.max(-0.7, Math.min(0.7, (e2[0] - q[0]) * 0.08));
+    for (const k of [8, 14, 20, 26]) s.spike(along6[k][0], along6[k][1] - along6[k][2], -Math.PI / 2 + lean2, 5 * wide5, 6);
     s.part(s.poly([[-2, 3], [-6, 1], [-4, -5], [0, -12], [5, -5], [6, 1], [2, 3]].map(([u, v]) => [e2[0] + u * wide5 - v * lean2, e2[1] - 1 + v + u * lean2])), FIN);
     s.part(s.tube(tube2(tail)), SKIN2, { deep: 2 });
   });
@@ -27915,7 +27993,7 @@ function round32(P2) {
     s.swap(shade2, [SKIN2[1], SKIN2[2]], SKIN2[0]);
     s.swap(shade2, [BELLY[1], BELLY[2]], BELLY[0]);
   });
-  list6.sort((a2, b) => a2[0] - b[0]).forEach(([, paint2]) => paint2());
+  list7.sort((a2, b) => a2[0] - b[0]).forEach(([, paint2]) => paint2());
   const c = Math.cos(face12), parts4 = [], put4 = (near6, paint2) => parts4.push([near6, paint2]);
   for (const side2 of [1, -1]) {
     const x = 61 + side2 * 5 * c, horn = [[x, 13, 6, 3.2], [x + 3, 5, 8, 2.6], [x + 10, -1, 10, 1.9], [x + 17, -1, 10, 1.1]].map(([u, v, z, r2]) => [of([u, v, side2 * z]), r2]), e2 = P2.ear || 0, ear = [[67, 16], [76, 14 - e2], [86, 18 - 4 * e2], [82, 24 - 2 * e2], [87, 31 - 5 * e2], [80, 33 - 3 * e2], [80 + 2 * e2, 41 - 6 * e2], [72, 35], [66, 25]].map(([u, v]) => of([u, v, side2 * (8 + (u - 66) * 0.85)]));
@@ -28033,7 +28111,7 @@ function draw3(P2) {
   } = P2, s = new Sheet(W3, H4), t = 1 - sit, go = bodyOf(P2), base = ([x, y]) => [x + LEFT, y + TOP2], high2 = (p) => [p[0], p[1] - lift, ...p.slice(2)], [nx, ny] = neckOf(P2);
   s.to = base;
   const lerp3 = (a2, b) => a2 + (b - a2) * t, chest4 = [lerp3(74, 69) - 2 * bow2 + 3 * brake - go.long * 0.6, lerp3(63, 57) + 13 * bow2 + 5 * low2 + brake - lift - go.chest], hip = [lerp3(87, 100) - 3 * brake + go.long * 0.6, lerp3(71, 57) - 4 * bow2 + 5 * low2 + 8 * brake - lift - go.hip];
-  const at4 = [chest4[0] - 74, chest4[1] - 63], spread = (up >= 0 ? mix4(FOLDED, RAISED, up) : mix4(FOLDED, LOWERED, -up)).map(([x, y]) => [
+  const at4 = [chest4[0] - 74, chest4[1] - 63], spread = (up >= 0 ? mix3(FOLDED, RAISED, up) : mix3(FOLDED, LOWERED, -up)).map(([x, y]) => [
     x + at4[0] + 7 * t,
     y + at4[1] - 1 * t
   ]);
@@ -28048,9 +28126,9 @@ function draw3(P2) {
     [root[0] + lerp3(14, 13), root[1] + lerp3(1, -3) - 5 * bow2, 5],
     [root[0] + lerp3(26, 25) + sway * 0.3, root[1] + lerp3(-3, -8) - 9 * bow2 - Math.abs(sway) * 0.1, 3.9],
     [root[0] + lerp3(30, 34) + sway, root[1] + lerp3(-13, -15) - 12 * bow2 + Math.abs(sway) * 0.35, 2.9]
-  ], along5 = smooth(tail, false, 10);
+  ], along6 = smooth(tail, false, 10);
   for (const k of [8, 14, 20, 26]) {
-    const q = along5[k], n = along5[k + 1], a2 = Math.atan2(n[1] - q[1], n[0] - q[0]) - Math.PI / 2;
+    const q = along6[k], n = along6[k + 1], a2 = Math.atan2(n[1] - q[1], n[0] - q[0]) - Math.PI / 2;
     s.spike(q[0] + Math.cos(a2) * q[2], q[1] + Math.sin(a2) * q[2], a2, 5, 6);
   }
   const [ex, ey] = tail[3], [px, py] = tail[2], turn4 = Math.atan2(ey - py, ex - px) + Math.PI / 2 - 0.25, c = 1.15 * Math.cos(turn4), z = 1.15 * Math.sin(turn4);
@@ -28955,9 +29033,9 @@ var DOUBLES = {
       }
       let down2 = false;
       const up = [];
-      for (const [r2, list6] of rows3.entries()) {
+      for (const [r2, list7] of rows3.entries()) {
         if (!r2) continue;
-        for (const [p, x] of list6) {
+        for (const [p, x] of list7) {
           let on2 = false;
           up.push(
             tell2(p, async (q) => {
@@ -29213,11 +29291,11 @@ var DOUBLES = {
       s.sound("fanfare", { loud: 0.4 });
       await s.wait(900);
       const blow = (p, rate = 1.25) => tell2(p, (x) => x.play("spout", { at: 10, rate }).then(() => x.loop("idle")));
-      const turn4 = async (list6, ms, rate) => {
+      const turn4 = async (list7, ms, rate) => {
         const l = [];
-        for (const [i, p] of list6.entries()) {
+        for (const [i, p] of list7.entries()) {
           l.push(blow(p, rate));
-          if (i < list6.length - 1) await s.wait(ms);
+          if (i < list7.length - 1) await s.wait(ms);
         }
         await s.all(l);
       };
@@ -32896,9 +32974,9 @@ var TRY = [
       for (const h of halves) h.prop.at(mid + (h.k ? 1 : -1) * (w / 2 + 3 * t) * u, y - 6 * u * hill(t));
       bow2.at(mid, y - bread.h * u * (1 - t * t) - 10 * u * hill(t));
     });
-    const his = halves[d > 0 ? 0 : 1], theirs = halves[d > 0 ? 1 : 0];
+    const his = halves[d > 0 ? 0 : 1], theirs2 = halves[d > 0 ? 1 : 0];
     p.loop(p.idle());
-    await s.all([s._(bite(s, p, his)), g.do((x) => bite(s, x, theirs))]);
+    await s.all([s._(bite(s, p, his)), g.do((x) => bite(s, x, theirs2))]);
     s.best?.([p, q]);
     hearts(s, q);
     s.react("laugh");
@@ -35747,12 +35825,12 @@ var TWISTS = {
       };
       let whole9 = true;
       const low2 = [0.25, 0.5, 0.75];
-      const along5 = (k) => {
+      const along6 = (k) => {
         const [a2, b, c, e2] = sag(), len = Math.abs(c - a2);
         return [lerp(a2, c, k), lerp(b, e2, k) + hill(k) * Math.min(12 * u, len * 0.22)];
       };
       [0, ...low2].forEach(
-        (k, i) => s.line("#f2c14e", 1.5 * u, () => whole9 ? [...along5(k), ...along5([...low2, 1][i])] : null, [p, q])
+        (k, i) => s.line("#f2c14e", 1.5 * u, () => whole9 ? [...along6(k), ...along6([...low2, 1][i])] : null, [p, q])
       );
       await s.wait(700);
       plate4.down();
@@ -36064,14 +36142,14 @@ var TWISTS = {
       const hook = s.prop(HOOK, hx, roof2, "", { of: q });
       let tied3 = true;
       let left = 3, cutAt2 = null;
-      const HIDE2 = [-99, -99, -99, -99], along5 = (from3, to2) => () => {
+      const HIDE2 = [-99, -99, -99, -99], along6 = (from3, to2) => () => {
         if (!end) return null;
         const [a2, b] = end, full3 = Math.hypot(a2 - hx, b - roof2) || 1, at4 = cutAt2 ? how.eats ? full3 - 9 * s.u : full3 * clamp3((cutAt2[1] - roof2) / (b - roof2), 0, 1) : full3, put4 = (k) => clamp3(k === 0 ? 0 : k === 3 ? full3 : at4 + (k === 1 ? -3.5 : 3.5) * s.u, 0, full3) / full3, [i, j] = [put4(from3), put4(to2)];
         return j > i ? [lerp(hx, a2, i), lerp(roof2, b, i), lerp(hx, a2, j), lerp(roof2, b, j)] : HIDE2;
       };
-      s.line(WIRE2, s.u, along5(0, 1), q, DARK);
-      s.line(WIRE2, s.u, along5(2, 3), q, DARK);
-      const thin = along5(1, 2);
+      s.line(WIRE2, s.u, along6(0, 1), q, DARK);
+      s.line(WIRE2, s.u, along6(2, 3), q, DARK);
+      const thin = along6(1, 2);
       s.line(WIRE2, s.u, () => left > 2 ? thin() : end && HIDE2, q, DARK);
       s.line(DARK, 2 * s.u, () => left === 2 ? thin() : end && HIDE2, q);
       s.line(DARK, s.u, () => left === 1 ? thin() : end && HIDE2, q);
@@ -36597,6 +36675,154 @@ var DROWSY = {
   }
 };
 
+// player/room.js
+var TURN = 5e4;
+var SMALL4 = 8e3;
+var NEAR2 = 24;
+function places2(halves, wide5, luck) {
+  const gap = halves.map((_, i) => 1.15 + luck(`gap${i}`) * 0.9), size3 = (i) => halves[i] * 2 * gap[i], all2 = halves.reduce((n, _, i) => n + size3(i), 0), k = Math.min(1, wide5 / Math.max(1, all2));
+  let x = (wide5 - all2 * k) * luck("where");
+  return halves.map((half2, i) => {
+    const at4 = x + size3(i) * k / 2;
+    x += size3(i) * k;
+    return clamp3(at4, Math.min(half2, wide5 / 2), Math.max(wide5 - half2, wide5 / 2));
+  });
+}
+var mixed = (list7, luck) => list7.map((x, i) => [luck(`order${i}`), i, x]).sort((a2, b) => a2[0] - b[0] || a2[1] - b[1]).map((x) => x[2]);
+var Room = class {
+  constructor(together) {
+    this.t = together;
+    this.on = "";
+  }
+  get w() {
+    return this.t.world;
+  }
+  /* { ids, rests, seed, clock() }, or nothing where the host has no such clock */
+  get now() {
+    const r2 = this.t.room;
+    return r2?.clock ? r2 : null;
+  }
+  luck(...what2) {
+    return luckOf(this.now.seed, what2.join(":"));
+  }
+  pets(rests = false) {
+    const { room: room4 } = this.t;
+    return room4.ids.filter((id4) => !!room4.rests?.includes(id4) === rests).map((id4) => this.w.pets.find((p) => p.id === id4 && !p.gone)).filter(Boolean);
+  }
+  grounds(p) {
+    const l = this.w.standing(p).filter((s) => !s.hang), floors3 = l.filter((s) => s.place === "floor");
+    return floors3.length ? floors3 : l.some((s) => !s.high) ? l.filter((s) => !s.high) : l;
+  }
+  /* The floor. With several screens the one yours is on, and there they stay as long as it is there */
+  stage(p) {
+    const l = this.grounds(p), size3 = (s2) => s2.x1 - s2.x0, most2 = Math.max(...l.map(size3)), mine = this.w.pets.find((q) => !q.friend && this.t.inRoom(q));
+    const s = l.find((s2) => s2.key === this.on && size3(s2) > Math.min(most2 * 0.4, 500 * this.w.unit)) || l.find((s2) => s2.key === mine?.key && size3(s2) > most2 * 0.4) || l.find((s2) => size3(s2) === most2);
+    this.on = s?.key || "";
+    return s;
+  }
+  /* you have put yours down on another screen: everybody comes along */
+  moved(p) {
+    if (this.now && !p.friend && this.t.inRoom(p) && this.grounds(p).some((s) => s.key === p.key)) this.on = p.key;
+  }
+  /* where this one stands in turn k */
+  seat(p, k) {
+    const s = this.stage(p), l = mixed(this.pets(), (x) => this.luck(k, x)), n = l.indexOf(p);
+    if (!s || n < 0) return void 0;
+    const [a2, b] = s.pad || [0, 0];
+    return s.x0 + a2 + places2(l.map((q) => q.half), s.x1 - s.x0 - a2 - b, (x) => this.luck(k, x))[n];
+  }
+  /* whoever is away naps at the right end, out of the way */
+  bed(p) {
+    const s = this.stage(p);
+    let x = s.x1 - (s.pad?.[1] || 0);
+    for (const q of this.pets(true)) {
+      if (q === p) return Math.max(s.x0 + p.half, x - p.half);
+      x -= q.half * 2.1;
+    }
+    return p.x;
+  }
+  /* over there, from wherever it is */
+  async to(p, x, how) {
+    const s = this.stage(p);
+    if (!s) return;
+    if (p.roof) await p.down();
+    if (p.key !== s.key) await p.jump(s, x);
+    if (p.key === s.key && Math.abs(p.x - x) > 4) await p.walk(x, how);
+  }
+  /* true when it was its turn to think in here: then it does nothing else by itself */
+  think(p) {
+    const { w } = this;
+    if (!this.now || !this.t.inRoom(p)) return false;
+    if (this.t.resting(p)) {
+      if (!p.friend) return false;
+      if (p.asleep || p.busy || p.status !== "idle" || w.still) return true;
+      const x2 = this.bed(p);
+      if (p.key === this.on && Math.abs(p.x - x2) < NEAR2 * w.unit) p.sleep();
+      else p.go(() => this.to(p, x2));
+      p.dozed = true;
+      return true;
+    }
+    if (p.asleep) {
+      if (p.dozed) p.go(() => p.back());
+      p.dozed = false;
+      return true;
+    }
+    if (p.busy || p.status !== "idle") return true;
+    if (p.food) return void p.go(() => p.dine()) || true;
+    if (w.still || w.calm() || this.t.hush?.open) return true;
+    if (!p.friend && !this.playing && (w.odds.due("fresh") || w.odds.due("egg")) && p.secret()) return true;
+    const t = this.now.clock(), i = this.now.ids.indexOf(p.id), turn4 = Math.floor(t / TURN), k = t - turn4 * TURN > this.luck(turn4, "sets off", i) * TURN * 0.08 ? turn4 : turn4 - 1, x = this.seat(p, k);
+    if (x === void 0) return true;
+    if (p.key !== this.on || Math.abs(p.x - x) > NEAR2 * w.unit) {
+      p.go(async () => {
+        await this.to(p, x, this.luck(k, "runs", i) < 0.3 ? "run" : void 0);
+        const q = this.beside(p);
+        if (q) p.dir = q.x < p.x ? -1 : 1;
+        p.loop(p.idle());
+      });
+      return true;
+    }
+    const n = Math.floor((t + i * 2300) / SMALL4);
+    if (p.did === n) return true;
+    const late2 = p.did === void 0 || (t + i * 2300) % SMALL4 > 2500;
+    p.did = n;
+    if (!late2) this.small(p, n, i);
+    return true;
+  }
+  /* Do they stand where they do on every screen? A scene that begins on the way there begins with everybody somewhere else on each of
+     them, and looks like another one */
+  get settled() {
+    const t = this.now?.clock() || 0, part7 = t % TURN / TURN, l = this.pets();
+    return part7 > 0.25 && part7 < 0.85 && l.every(
+      (p) => p.key !== this.on || Math.abs(p.x - this.seat(p, Math.floor(t / TURN))) < NEAR2 * 2 * this.w.unit || p.held || p.air
+    );
+  }
+  /* is something going on that is for everybody? */
+  get playing() {
+    return this.w.pets.some((p) => this.t.inRoom(p) && (p.scene?.shared || p.scene?.secret));
+  }
+  /* who stands next to it */
+  beside(p) {
+    return this.pets().filter((q) => q !== p && q.key === p.key).sort((a2, b) => Math.abs(a2.x - p.x) - Math.abs(b.x - p.x))[0];
+  }
+  small(p, n, i) {
+    const r2 = this.luck(n, "small", i), from2 = (l) => l[Math.floor(this.luck(n, "which", i) * l.length)], { states } = p.pack, play = (q2, id4) => q2.go(async () => (await q2.play(id4), await q2.back()));
+    if (r2 < 0.3) return;
+    if (r2 < 0.7) return void play(p, from2(states.moment || states.idle));
+    const q = this.beside(p), kind2 = from2(["hello", "meet", "tickle", "meet"].filter((x) => states[x]));
+    if (!q || q.busy || q.asleep || q.held || q.air || !kind2) return void play(p, from2(states.idle));
+    p.dir = q.x < p.x ? -1 : 1;
+    play(p, states[kind2][0]);
+    q.go(async () => {
+      q.dir = p.x < q.x ? -1 : 1;
+      q.loop(q.idle());
+      await q.wait(900);
+      await q.play((q.pack.states[kind2 === "tickle" ? "tickle" : "meet"] || q.pack.states.idle)[0]);
+      await q.back();
+    });
+  }
+};
+
 // player/together.js
 var COLOURS2 = ["#ff5f6d", "#ffd45e", "#5fd0c0", "#c39bff", "#7fd46a", "#6cc4ec"];
 var rnd10 = (a2, b) => a2 + Math.random() * (b - a2);
@@ -36625,8 +36851,9 @@ function planRace(l, shared) {
   });
   return out2;
 }
-var LINED_UP = 7e3;
+var LINED_UP = 9e3;
 var WHOLE2 = ["party", "heroes", "race"];
+var ALONE = ["wake", "revenge", "huff", "rub", "line", "tellhim", "keep", "sorry", "steal", "court", "kings", "dragon"];
 var BUSY2 = ["held", "drop", "thrown", "secret", "moment", "group", "danger", "play"];
 var Guest = class {
   constructor(pet, lead2) {
@@ -36728,9 +36955,9 @@ var GROUP = {
   },
   race: async (s, l) => {
     const p0 = s.pet, { x0, x1 } = s.ground, left = p0.x - x0 > x1 - p0.x, d = left ? -1 : 1, u = s.u, all2 = [p0, ...l.map((g) => g.pet)].sort((a2, b) => b.high - a2.high), n = all2.length, tall = s.ground.y - s.screen.y0, step3 = clamp3(Math.min(tall * 0.26, tall - all2[0].high * 1.3) / n, 0, 8 * u), runs5 = (q) => q.pack.moves.run || q.pack.moves.walk, nose = new Map(all2.map((q) => [q, (q.dir = d, q.front(runs5(q).id, 0))])), tail = Math.max(...all2.map((q) => q.half + nose.get(q))), from2 = (left ? x1 : x0) + d * tail, lean2 = (i) => d * (n - 1 - i) * step3 * 0.9, goal = (left ? x0 : x1) - d * Math.min((x1 - x0) * 0.3, 60 * u + step3 * n);
-    const tell2 = (p, fn2) => {
+    const tell2 = (p, fn2, most3 = 15e3) => {
       const g = l.find((q) => q.pet === p);
-      return g ? g.do(fn2, 15e3) : s._(fn2(p));
+      return g ? g.do(fn2, most3) : s._(fn2(p));
     };
     const deep6 = step3 * (n - 1) + 3 * u, track2 = s.box(x0, s.ground.y - deep6, x1 - x0, deep6, "z-index:0;overflow:hidden").el.appendChild(el("div", "pxm-track"));
     track2.style.setProperty("--lane", step3 + "px");
@@ -36810,31 +37037,39 @@ var GROUP = {
         at: s.shared ? s.shared.cast.indexOf(q.id) : 0
       })),
       !!s.shared
-    );
+    ), ahead = s.shared && field3[plan.reduce((a2, x, i) => x.time < plan[a2].time ? i : a2, 0)], still3 = (q) => !!q && (q === p0 || !!l.find((g) => g.pet === q)?.here);
+    const most2 = 1e4 + Math.max(...plan.map((x) => x.time)) * 1e3 * Math.abs(goal - from2) / (COURSE * u);
     await s.all(
       all2.filter((q) => q !== out2).map(
-        (p) => tell2(p, async (q) => {
-          const m = runs5(q), { pace: fast, late: late2 } = plan[field3.indexOf(p)], pace2 = { ...m, through: true, rate: (m.rate || 1) * fast / speed(q) }, end = goal + lean2(all2.indexOf(q)) - d * nose.get(q);
-          if (q === falls) {
-            const from3 = q.x, began = now();
-            await q.stride(lerp(from3, end, rnd10(0.35, 0.65)), pace2);
-            const ran = now() - began, way = Math.abs(q.x - from3), fell = now();
-            await q.act("slip", { rate: 1.7 });
-            const left2 = Math.abs(end - q.x) * ran / Math.max(1, way), long2 = Math.abs(end - from3) / (COURSE * u), more = (now() - fell) * (long2 - 1) + late2 * long2 * 1e3;
-            pace2.rate *= clamp3(left2 / Math.max(1, left2 + more), 0.6, 2.2);
-          }
-          await q.stride(end, pace2);
-          if (!first) s.burst(goal, q.y - q.high, COLOURS2, 22, 80, s.u * 2);
-          first ||= q;
-          if (last) behind3 += (last.half + q.half) * 0.85;
-          last = q;
-          const mine = clamp3((left ? x0 : x1) - d * (first.half + behind3), ...q.range());
-          const was = q.lane;
-          q.over(500, (t) => q.lane = was * (1 - t));
-          await q.stride(mine, runs5(q));
-          q.dir = -d;
-          q.loop(q === first ? q.pick("party") : q.idle());
-        })
+        (p) => tell2(
+          p,
+          async (q) => {
+            const m = runs5(q), { pace: fast, late: late2 } = plan[field3.indexOf(p)], pace2 = { ...m, through: true, rate: (m.rate || 1) * fast / speed(q) }, end = goal + lean2(all2.indexOf(q)) - d * nose.get(q);
+            if (q === falls) {
+              const from3 = q.x, began = now();
+              await q.stride(lerp(from3, end, rnd10(0.35, 0.65)), pace2);
+              const ran = now() - began, way = Math.abs(q.x - from3), fell = now();
+              await q.act("slip", { rate: 1.7 });
+              const left2 = Math.abs(end - q.x) * ran / Math.max(1, way), long2 = Math.abs(end - from3) / (COURSE * u), more = (now() - fell) * (long2 - 1) + late2 * long2 * 1e3;
+              pace2.rate *= clamp3(left2 / Math.max(1, left2 + more), 0.6, 2.2);
+            }
+            await q.stride(end, pace2);
+            const best2 = first || (still3(ahead) ? ahead : q);
+            if (!first && q === best2) {
+              s.burst(goal, q.y - q.high, COLOURS2, 22, 80, s.u * 2);
+              first = q;
+            }
+            if (last) behind3 += (last.half + q.half) * 0.85;
+            last = q;
+            const mine = clamp3((left ? x0 : x1) - d * (best2.half + behind3), ...q.range());
+            const was = q.lane;
+            q.over(500, (t) => q.lane = was * (1 - t));
+            await q.stride(mine, runs5(q));
+            q.dir = -d;
+            q.loop(q === best2 ? q.pick("party") : q.idle());
+          },
+          most2
+        )
       )
     );
     for (const q of all2) q.clumsy = void 0;
@@ -36914,7 +37149,7 @@ var KIND = {
 var brought = (packs2) => new Map(
   packs2.flatMap(
     (pack3) => (pack3.scenes || []).map((x) => {
-      const mine = (p) => p.pack.id === pack3.id, fits3 = (p) => !mine(p) && (KIND[x.with]?.(p) ?? p.pack.id === x.with), theirs = x.starts === "them", several = x.with === "everybody";
+      const mine = (p) => p.pack.id === pack3.id, fits3 = (p) => !mine(p) && (KIND[x.with]?.(p) ?? p.pack.id === x.with), theirs2 = x.starts === "them", several = x.with === "everybody";
       const may = (me, q) => !me.world || (!x.only || me.world.together.tie(me.id, q.id) === x.only) && (!x.if || pack3.ok(x.if, me, q));
       return [
         `${pack3.id}:${x.id}`,
@@ -36923,11 +37158,11 @@ var brought = (packs2) => new Map(
           often: x.often,
           mood: x.mood ?? 0,
           several,
-          lead: theirs ? fits3 : mine,
-          with: (q, lead2) => theirs ? mine(q) && may(q, lead2) : fits3(q) && may(lead2, q),
+          lead: theirs2 ? fits3 : mine,
+          with: (q, lead2) => theirs2 ? mine(q) && may(q, lead2) : fits3(q) && may(lead2, q),
           play: async (s, who2) => {
             const them = several ? who2 : s.invite(true, who2)[0];
-            if (them) await (theirs ? x.play(s, them, s.pet) : x.play(s, void 0, them));
+            if (them) await (theirs2 ? x.play(s, them, s.pet) : x.play(s, void 0, them));
           }
         }
       ];
@@ -36964,7 +37199,7 @@ var MEMORY = {
 var TEMPER2 = 0.1;
 var TEMPER_SORRY = 0.35;
 var LONGEST3 = 75e3;
-var NEAR2 = 380;
+var NEAR3 = 380;
 var TRY2 = 0.4;
 var pickBy = (l, weight, luck = Math.random()) => {
   let n = luck * l.reduce((sum2, x) => sum2 + weight(x), 0);
@@ -36983,6 +37218,7 @@ var Together = class {
     this.brought = brought(world.packs);
     this.score = /* @__PURE__ */ new Map();
     this.spots = /* @__PURE__ */ new WeakMap();
+    this.shared = new Room(this);
   }
   /* a mascot moved in or out */
   know() {
@@ -37003,7 +37239,8 @@ var Together = class {
     );
   }
   /* ---- with friends ---- */
-  /* room: { ids, rests, host, start(id, lead, cast) } while friends' mascots are here. ids: those who are in it, one of them
+  /* room: { ids, rests, host, seed, clock(), start(id, lead, cast) } while friends' mascots are here, ids in the same order on every
+     screen. What they do between two scenes is in room.js. ids: those who are in it, one of them
      yours. rests: those of them who are let alone, since you or whoever they belong to is working or away.
      They play with each other, on every screen the same, so whoever begins something asks the room first */
   inRoom(p) {
@@ -37017,17 +37254,20 @@ var Together = class {
     const x = p.shared;
     return x && (p.scene?.shared === x || now() < x.until) ? x : null;
   }
-  /* Everybody has been told: cast begins this, the first of them leads. Somebody may be in the air or in your hand here, so it
-     waits for them, ten seconds at most. True when it has begun; a newer one takes its place */
+  /* Everybody has been told: cast begins this, the first of them leads. Somebody may be in the air or in your hand here, or up on
+     a window, so they are called to the stage first. After six seconds it begins without whoever still isn't there, as long as
+     anybody is. True when it has begun; a newer one takes its place */
   async perform(id4, cast3, luck) {
     const mine = this.next = {}, at4 = now();
     for (let i = 0; i < 50 && this.next === mine; i++) {
       const l = cast3.map((id5) => this.world.pets.find((p) => p.id === id5)), [lead2] = l;
       if (l.includes(void 0) || this.world.still || !(GROUP[id4] || this.scene(id4))) return false;
-      if (!lead2.held && !lead2.air && !lead2.silent) {
+      const late2 = this.shared.now && now() - at4 > 6e3, up = this.shared.now ? this.call(l) : 0;
+      if (!lead2.held && !lead2.air && !lead2.silent && up < (late2 ? 2 : 1)) {
         lead2.shared = { cast: cast3, luck, at: at4, until: now() + 15e3 };
-        if (this.others(lead2, true).length === l.length - 1 && this.ready(id4, lead2, true)) {
-          this.play(id4, lead2, true);
+        const n = this.others(lead2, true).length;
+        if ((n === l.length - 1 || late2 && n) && this.ready(id4, lead2, true)) {
+          this.begin(id4, lead2, true);
           return true;
         }
         lead2.shared = null;
@@ -37036,6 +37276,41 @@ var Together = class {
     }
     return false;
   }
+  /* Whoever isn't on the stage comes there. What we wait for: 2 the first of them, 1 somebody else, 0 nobody */
+  call(l) {
+    const s = this.shared.stage(l[0]);
+    if (!s) return 0;
+    for (const p of l)
+      if (p.key !== s.key && !p.held && !p.air && !p.silent && !((this.called.get(p) || 0) > now())) {
+        this.called.set(p, now() + 4e3);
+        p.go(async () => {
+          await this.shared.to(p, clamp3(p.x, s.x0 + p.half, s.x1 - p.half), "run");
+          p.loop(p.idle());
+        });
+      }
+    return l[0].key !== s.key ? 2 : +l.some((p) => p.key !== s.key || p.air);
+  }
+  /* What could they all play now, for whoever's turn it is to think of something: [id, lead], or nothing. In a room more of it
+     is for everybody than at home */
+  propose() {
+    const all2 = this.shared.pets().filter((p) => !p.held && !p.air && !p.silent && p.status === "idle"), leads = all2.filter((p) => p.id !== this.led).sort(() => Math.random() - 0.5);
+    if (all2.length < 2) return null;
+    for (const lead2 of leads) {
+      const l = [...this.wishes(lead2), ...this.choices.map((id4) => [id4, 2])].filter(
+        ([id4, k]) => k > 0 && !ALONE.includes(id4) && !this.had.includes(id4) && this.ready(id4, lead2, true)
+      ), n = all2.length, weigh = ([id4, k]) => WHOLE2.includes(id4) || this.scene(id4)?.whole || this.scene(id4)?.several ? 6 + n * 3 : Math.min(k, 9), got = l.length && pickBy(l, weigh);
+      if (got) return [got[0], lead2];
+    }
+    return null;
+  }
+  /* it has been played: not the same again for a while, nor always the same one who begins */
+  remember(id4, lead2) {
+    this.led = lead2;
+    this.had = [...this.had.filter((x) => x !== id4), id4].slice(-8);
+  }
+  had = [];
+  called = /* @__PURE__ */ new WeakMap();
+  // who is on the way to the stage, and until when we wait before calling again
   /* the scenes that make sense right now */
   get choices() {
     const s = this.world.settings;
@@ -37141,29 +37416,7 @@ var Together = class {
     if (sorry) lead2 = sorry;
     const l = this.others(lead2);
     if (!l.length || odds.lead === lead2.id && !sorry || this.inRoom(lead2) && !this.room.host) return false;
-    const can2 = (id5) => this.ready(id5, lead2), close = l.some((q) => this.mood(lead2, q) >= FRIENDS), sour = l.some((q) => this.mood(lead2, q) <= RIVALS), tired = l.some((q) => this.tired(lead2, q)), fed = l.some((q) => q === this.culprit() && (this.score.get(q.id) || 0) >= 2);
-    const wish = [
-      /* what it is like: the one who has something in mind mostly does that */
-      ...Object.entries(lead2.pack.pranks || {}).map(([id5, k]) => [id5, id5 === "wake" ? 0 : k * 4]),
-      ["revenge", fed ? 30 : 0],
-      ["share", close ? 8 : 2],
-      ["sit", close ? 6 : 0],
-      ["huff", sour ? 4 : 0],
-      ["rub", tired ? 60 : 0],
-      ...["line", "tellhim"].map((id5) => [id5, sour ? 7 : 0]),
-      ...["shake", "finish"].map((id5) => [id5, close ? 9 : 0]),
-      ["keep", absent(lead2).length ? 6 : 0],
-      ["standup", lead2.pack.sorry ? 3 : 0],
-      ...Object.keys(PAIRS).map((id5) => [id5, 16]),
-      ...["hide", "goal", "copy", "band", "photo", "yawn"].map((id5) => [id5, 3]),
-      ...["behind", "shove"].map((id5) => [id5, sour ? 6 : 2]),
-      ["ice", 3],
-      ["court", 8],
-      ["kings", 12],
-      ["dragon", 5],
-      ["carol", isChristmas(/* @__PURE__ */ new Date()) && this.world.settings.season ? 9 : 0],
-      ...[...this.brought].map(([id5, x]) => [id5, x.lead(lead2) ? x.often * 2 : 0])
-    ].filter(([id5, k]) => k > 0 && can2(id5));
+    const can2 = (id5) => this.ready(id5, lead2), wish = this.wishes(lead2).filter(([id5, k]) => k > 0 && can2(id5));
     wish.push(["", 5], ...this.choices.filter((id5) => !WHOLE2.includes(id5) || can2(id5)).map((id5) => [id5, 2]));
     const [id4] = sorry ? ["sorry"] : pickBy(
       odds.fresh("scene:", wish, (x) => x[0]),
@@ -37175,6 +37428,32 @@ var Together = class {
     odds.lead = lead2.id;
     odds.took("scene", "scene:" + id4);
     return true;
+  }
+  /* what this one has in mind with the others, and how much */
+  wishes(lead2) {
+    const l = this.others(lead2), close = l.some((q) => this.mood(lead2, q) >= FRIENDS), sour = l.some((q) => this.mood(lead2, q) <= RIVALS), tired = l.some((q) => this.tired(lead2, q)), fed = l.some((q) => q === this.culprit() && (this.score.get(q.id) || 0) >= 2);
+    return [
+      /* what it is like: the one who has something in mind mostly does that */
+      ...Object.entries(lead2.pack.pranks || {}).map(([id4, k]) => [id4, id4 === "wake" ? 0 : k * 4]),
+      ["revenge", fed ? 30 : 0],
+      ["share", close ? 8 : 2],
+      ["sit", close ? 6 : 0],
+      ["huff", sour ? 4 : 0],
+      ["rub", tired ? 60 : 0],
+      ...["line", "tellhim"].map((id4) => [id4, sour ? 7 : 0]),
+      ...["shake", "finish"].map((id4) => [id4, close ? 9 : 0]),
+      ["keep", absent(lead2).length ? 6 : 0],
+      ["standup", lead2.pack.sorry ? 3 : 0],
+      ...Object.keys(PAIRS).map((id4) => [id4, 16]),
+      ...["hide", "goal", "copy", "band", "photo", "yawn"].map((id4) => [id4, 3]),
+      ...["behind", "shove"].map((id4) => [id4, sour ? 6 : 2]),
+      ["ice", 3],
+      ["court", 8],
+      ["kings", 12],
+      ["dragon", 5],
+      ["carol", isChristmas(/* @__PURE__ */ new Date()) && this.world.settings.season ? 9 : 0],
+      ...[...this.brought].map(([id4, x]) => [id4, x.lead(lead2) ? x.often * 2 : 0])
+    ];
   }
   /* Somebody dozed off next to one who can't leave that alone. Not all the time: a nap has to be possible */
   rouse(lead2) {
@@ -37215,13 +37494,18 @@ var Together = class {
   }
   /* who: the one it is about, where a scene is for two */
   play(id4, lead2, asked = false, who2 = null) {
-    if (lead2 && this.inRoom(lead2) && !this.sharing(lead2)) {
+    if (lead2 && this.inRoom(lead2)) {
       if (!asked && !this.room.host || this.resting(lead2)) return;
       if (id4 !== "steal" && this.ready(id4, lead2, asked)) this.room.start(id4, lead2, [lead2, ...this.others(lead2, asked)]);
       return;
     }
+    this.begin(id4, lead2, asked, who2);
+  }
+  /* here and now. In a room only `perform` may do that, also while they are in the middle of another one: or it would play on this
+     screen alone */
+  begin(id4, lead2, asked = false, who2 = null) {
     if (id4 === "steal") return this.steal(lead2, asked);
-    if (this.scene(id4)) return this.prank(id4, lead2, asked, who2);
+    if (this.scene(id4)) return lead2 ? this.dare(id4, lead2, asked, who2) : this.prank(id4, null, asked, who2);
     if (!GROUP[id4] || this.world.still || !lead2) return;
     lead2.go(async () => {
       await lead2.down();
@@ -37249,7 +37533,10 @@ var Together = class {
   /* one of the scenes in pranks.js: somebody has something in mind with somebody else */
   prank(id4, lead2, asked = false, who2 = null) {
     lead2 ||= one(this.world.pets.filter((p) => this.ready(id4, p, asked)));
-    if (!lead2 || this.world.still || !this.ready(id4, lead2, asked) || this.inRoom(lead2) && !this.sharing(lead2)) return;
+    if (lead2 && !this.inRoom(lead2)) this.dare(id4, lead2, asked, who2);
+  }
+  dare(id4, lead2, asked, who2) {
+    if (this.world.still || !this.ready(id4, lead2, asked)) return;
     lead2.go(async () => {
       await lead2.down();
       lead2.cast = lead2;
@@ -37325,7 +37612,7 @@ var Together = class {
   onStage(p, stage2) {
     const w = this.world;
     if (w.still) return;
-    this.others(p).filter((q) => Math.abs(q.x - p.x) < NEAR2 * w.unit + p.half + q.half).forEach((q) => {
+    this.others(p).filter((q) => Math.abs(q.x - p.x) < NEAR3 * w.unit + p.half + q.half).forEach((q) => {
       const { wakes, nosy } = temperOf(q);
       setTimeout(
         () => {
@@ -37352,7 +37639,7 @@ var Together = class {
     if (w.still) return;
     for (const q of w.pets) {
       if (q === p || q.busy || q.asleep || q.held || q.air || q.silent || q.roof || q.status !== "idle") continue;
-      if (Math.abs(q.x - p.x) > NEAR2 * w.unit + p.half + q.half) continue;
+      if (Math.abs(q.x - p.x) > NEAR3 * w.unit + p.half + q.half) continue;
       q.go(async () => {
         q.loop(q.pick("quiet"));
         q.looks = () => ({ x: p.x, y: p.y - p.high * 0.5 });
@@ -37388,14 +37675,14 @@ var Together = class {
   /* is somebody of the scene it stands in the way of on the move just now, walking or being carried along? */
   passing(q) {
     const s = this.show(q), t = now();
-    let any = false;
+    let any2 = false;
     for (const p of s ? this.world.pets.filter((p2) => showOf(p2) === s) : []) {
       const was = this.spots.get(p);
       if (!was || t - was.t > 400) this.spots.set(p, { x: p.x, t, moves: true });
       else if (t - was.t > 90) this.spots.set(p, { x: p.x, t, moves: Math.abs(p.x - was.x) > 2 * this.world.unit });
-      any ||= !!p.way || this.spots.get(p).moves;
+      any2 ||= !!p.way || this.spots.get(p).moves;
     }
-    return any;
+    return any2;
   }
   /* how far from p it has to stand so as not to be in its drawing */
   beside(q, p) {
@@ -37487,7 +37774,7 @@ var Together = class {
   /* is somebody's easter egg on right now, close by? One show at a time, unless you ask for more */
   showing(p) {
     return this.world.pets.some(
-      (q) => q !== p && q.busy === "secret" && q.key === p.key && Math.abs(q.x - p.x) < NEAR2 * 1.5 * this.world.unit + p.half + q.half
+      (q) => q !== p && q.busy === "secret" && q.key === p.key && Math.abs(q.x - p.x) < NEAR3 * 1.5 * this.world.unit + p.half + q.half
     );
   }
   /* time for somebody to steal the show again? In one of these easter eggs, and not the same thief as last time */
@@ -38028,9 +38315,14 @@ var Scene = class {
     return a2 + this.luck(what2, p) * (b - a2);
   }
   /* one of these mascots or guests, whatever order they happen to stand in here */
-  pickOne(what2, list6) {
-    const at4 = (x) => this.shared.cast.indexOf((x.pet || x).id), l = this.shared ? [...list6].sort((a2, b) => at4(a2) - at4(b)) : list6;
+  pickOne(what2, list7) {
+    const at4 = (x) => this.shared.cast.indexOf((x.pet || x).id), l = this.shared ? [...list7].sort((a2, b) => at4(a2) - at4(b)) : list7;
     return l[Math.floor(this.luck(what2) * l.length)];
+  }
+  /* the same list in another order */
+  mixed(what2, list7) {
+    const at4 = (x) => this.shared.cast.indexOf((x.pet || x).id), l = this.shared ? [...list7].sort((a2, b) => at4(a2) - at4(b)) : [...list7];
+    return l.map((x) => [this.luck(what2), x]).sort((a2, b) => a2[0] - b[0]).map((x) => x[1]);
   }
   rare(id4) {
     return this.shared ? this.luck(id4) < RARE[id4].chance : this.world.odds.rare(id4, this.asked);
@@ -38120,8 +38412,8 @@ var Scene = class {
   _(p) {
     return Promise.resolve(p).then((v) => this.open ? v : NEVER);
   }
-  all(list6) {
-    return this._(Promise.all(list6));
+  all(list7) {
+    return this._(Promise.all(list7));
   }
   wait(ms) {
     return this._(new Promise((ok2) => setTimeout(ok2, this.still ? Math.min(ms, 300) : ms)));
@@ -38188,8 +38480,8 @@ var Scene = class {
   }
   /* It leaves the ground: up and along, in drawn pixels, to the side with more room and never higher than the drawing fits under
      the top of the window, nor the drawing `big` that comes next. Gives the side */
-  async soar(id4, { up = 80, along: along5 = 90, ms = 2200, big = id4, side: side2 = this.side(along5 * this.u + this.pet.half * 2) } = {}) {
-    const p = this.pet, { x: x0, y: y0 } = p, wide5 = Math.max(p.half, p.front(id4, 0)), x1 = this.inside(x0 + side2 * along5 * this.u, wide5), y1 = Math.min(y0, Math.max(p.view.y0 + p.crestOf(big) + 2 * this.u, y0 - up * this.u));
+  async soar(id4, { up = 80, along: along6 = 90, ms = 2200, big = id4, side: side2 = this.side(along6 * this.u + this.pet.half * 2) } = {}) {
+    const p = this.pet, { x: x0, y: y0 } = p, wide5 = Math.max(p.half, p.front(id4, 0)), x1 = this.inside(x0 + side2 * along6 * this.u, wide5), y1 = Math.min(y0, Math.max(p.view.y0 + p.crestOf(big) + 2 * this.u, y0 - up * this.u));
     p.dir = side2;
     this.show(x0, y0);
     this.set(id4);
@@ -38323,8 +38615,8 @@ var Scene = class {
   carry(ms, fn2) {
     return this._(this.pet.over(ms, fn2));
   }
-  async sizes(list6, ms = 110) {
-    for (const k of list6) {
+  async sizes(list7, ms = 110) {
+    for (const k of list7) {
       this.pet.size = k;
       await this.wait(this.still ? 0 : ms);
     }
@@ -38692,8 +38984,8 @@ var Shake = class {
   move(x, y) {
     const p = this.far ||= { x, y }, d = [x - p.x, y - p.y], long2 = Math.hypot(...d);
     if (long2 < (this.way ? 6 : SWING)) return;
-    const to = [d[0] / long2, d[1] / long2], along5 = this.way ? to[0] * this.way[0] + to[1] * this.way[1] : 1;
-    if (along5 > -0.4)
+    const to = [d[0] / long2, d[1] / long2], along6 = this.way ? to[0] * this.way[0] + to[1] * this.way[1] : 1;
+    if (along6 > -0.4)
       this.far = { x, y };
     else if (long2 > SWING) {
       this.far = { x, y };
@@ -38998,7 +39290,7 @@ var Post = class {
 var PAPER = ["#ff5f6d", "#ffd34d", "#5fd38a", "#6ea0ff", "#ffffff"];
 
 // player/pet.js
-var TURN = 170;
+var TURN2 = 170;
 var PEEKS = 0.35;
 var RUNUP = 1.4;
 var SOON = 1.7;
@@ -39166,10 +39458,10 @@ var Pet = class {
     return a2 < b ? [a2, b] : [(s.x0 + s.x1) / 2, (s.x0 + s.x1) / 2];
   }
   homeX(s = this.ground) {
-    const [a2, b] = this.range(s), mine = this.world.pets.indexOf(this), row3 = this.world.pets.slice(0, Math.max(0, mine)), along5 = row3.length ? row3.reduce((sum2, p) => sum2 + p.half * 2 + 14 * this.world.unit, this.half - row3[0].half) : 0, side2 = this.world.settings.side, at4 = this.own.at;
+    const [a2, b] = this.range(s), mine = this.world.pets.indexOf(this), row3 = this.world.pets.slice(0, Math.max(0, mine)), along6 = row3.length ? row3.reduce((sum2, p) => sum2 + p.half * 2 + 14 * this.world.unit, this.half - row3[0].half) : 0, side2 = this.world.settings.side, at4 = this.own.at;
     if (at4 !== null && s.place === this.own.place) return a2 + (b - a2) * at4;
-    if (side2 === "middle") return clamp3((a2 + b) / 2 + along5, a2, b);
-    return (side2 === "auto" ? this.world.homeSide(s.place) : side2) === "left" ? Math.min(b, a2 + 18 + along5) : Math.max(a2, b - 18 - along5);
+    if (side2 === "middle") return clamp3((a2 + b) / 2 + along6, a2, b);
+    return (side2 === "auto" ? this.world.homeSide(s.place) : side2) === "left" ? Math.min(b, a2 + 18 + along6) : Math.max(a2, b - 18 - along6);
   }
   /* x, or the nearest spot where it stands in front of nothing and nobody */
   free(x, s = this.ground) {
@@ -39223,6 +39515,7 @@ var Pet = class {
   stay() {
     const s = this.ground, [a2, b] = this.range(s);
     this.stray = 0;
+    this.world.together.shared.moved(this);
     this.own.place = s.place;
     this.perched = now() + (s.high || s.hang ? 6e5 : 0);
     this.own.at = b > a2 ? clamp3((this.x - a2) / (b - a2), 0, 1) : 0;
@@ -39355,6 +39648,11 @@ var Pet = class {
         this.world.wake?.();
       })
     );
+  }
+  /* How many pictures' worth of way it makes in one go when the screen gets behind. A few, or it would jump across it; in a scene
+     with friends as many as were left out, or it would still be under way here when it is over everywhere else */
+  get catchUp() {
+    return (this.scene || this.part)?.shared ? 60 : 4;
   }
   /* frames(n) runs whenever the drawing moves on, so the legs keep time with the way. True ends it. On the screen it doesn't
      jump from one of these places to the next but glides there while the picture lasts, see `trail` */
@@ -39549,7 +39847,7 @@ var Pet = class {
       this.loop(m.id, { rate: rate * (m.ice || slow ? 1 : this.speedUp(Math.abs(this.x - from2), Infinity)), item: this.item });
       slips = false;
       await this.each((n) => {
-        const left = goal() - this.x, d = Math.min(Math.abs(left), m.speed * this.cell * Math.min(n, 4));
+        const left = goal() - this.x, d = Math.min(Math.abs(left), m.speed * this.cell * Math.min(n, this.catchUp));
         this.x += Math.sign(left) * d;
         if (m.ice) ice3.lay(this);
         else slips = ice3.under(this);
@@ -40397,6 +40695,7 @@ var Pet = class {
       });
       return;
     }
+    if (w.together.shared.think(this)) return;
     if (w.spots.thinks(this, t)) return;
     if (this.makeWay(t)) return;
     if (this.busy || this.status !== "idle") return;
@@ -40507,9 +40806,9 @@ var Pet = class {
       });
   }
   /* dressed for it: one of these outfits, or for snow any other of the cold months, a whole Christmas costume too */
-  suits(list6) {
+  suits(list7) {
     const cold = (id4) => ["winter", "christmas"].includes(this.pack.wear.find((x) => x.id === id4)?.season);
-    return has2(this.wears, list6) || list6.some(cold) && String(this.wears).split("+").some(cold);
+    return has2(this.wears, list7) || list7.some(cold) && String(this.wears).split("+").some(cold);
   }
   /* something only for the cold months */
   get wintry() {
@@ -41353,11 +41652,11 @@ var Pet = class {
         this.turning = null;
         return flip;
       }
-      this.turning = { to: flip, since: q ? t - Math.max(0, TURN - (t - q.since)) : t, thin: 1 };
+      this.turning = { to: flip, since: q ? t - Math.max(0, TURN2 - (t - q.since)) : t, thin: 1 };
     }
     const w = this.turning;
     if (!w) return flip;
-    const k = (t - w.since) / TURN;
+    const k = (t - w.since) / TURN2;
     if (k >= 1) {
       this.turning = null;
       return flip;
@@ -41501,9 +41800,9 @@ var Pet = class {
 
 // player/finds.js
 var LINE2 = "#2b1b33";
-var NEAR3 = [-2, -1, 0, 1, 2];
+var NEAR4 = [-2, -1, 0, 1, 2];
 function islands(px, W16) {
-  const near6 = NEAR3.flatMap((y) => NEAR3.map((x) => y * W16 + x)), seen3 = /* @__PURE__ */ new Set(), out2 = [];
+  const near6 = NEAR4.flatMap((y) => NEAR4.map((x) => y * W16 + x)), seen3 = /* @__PURE__ */ new Set(), out2 = [];
   px.forEach((c, i) => {
     if (!c || seen3.has(i)) return;
     const l = [], next = [i];
@@ -42692,7 +42991,7 @@ var SnailPost = class _SnailPost {
         const shiver = trembles && k > 0.45 ? Math.floor(k * ms / 45) % 2 ? 1 : -1 : 0;
         tie({ sway: way * Math.round(3 * e2) + shiver, flat: -Math.round(3 * e2), light: glow && k > 0.3 ? glow : "" });
       });
-    }, slip = async () => {
+    }, slip2 = async () => {
       w.sounds.effect("boing", { x: b.x, loud: 0.4, pitch: 1.4 });
       const at5 = p.x;
       s.carry(200, (k) => p.x = lerp(at5, from2, ease(k)));
@@ -42712,7 +43011,7 @@ var SnailPost = class _SnailPost {
       eyes({ eyes: "wide" });
       const off2 = this.shine(s, b.x, base - 12 * u, glow, rank);
       await pull(420, 4);
-      await slip();
+      await slip2();
       if (rank > 3) {
         w.sounds.effect("drumroll", { x: b.x, loud: 0.7, asked: p.asked });
         for (const high2 of [4, 7]) {
@@ -43310,8 +43609,8 @@ var AROUND = [
   [0, 1],
   [0, -1]
 ];
-function some4(list6, island3) {
-  const seen3 = (x, y) => x >= 0 && y >= 0 && x < W5 && y < H6 && paper2(x, y) && list6.includes(partOf2(x, y));
+function some4(list7, island3) {
+  const seen3 = (x, y) => x >= 0 && y >= 0 && x < W5 && y < H6 && paper2(x, y) && list7.includes(partOf2(x, y));
   let [a2, b, c, d] = [W5, 0, H6, 0];
   for (let y = 0; y < H6; y++)
     for (let x = 0; x < W5; x++) if (seen3(x, y)) [a2, b, c, d] = [Math.min(a2, x), Math.max(b, x), Math.min(c, y), Math.max(d, y)];
@@ -43494,7 +43793,7 @@ var icicles = (s) => {
 var PUDDLE = sheet2(66, 54, 2, puddle);
 var SHARDS = sheet2(66, 54, 2, ...shards);
 var thawed = () => sheet2(66, 54, 2, puddle, chest(33, 50), ...shards, icicles);
-var mix5 = (a2, b, k) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(a2.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join("");
+var mix4 = (a2, b, k) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(a2.slice(i, i + 2), 16) * (1 - k) + parseInt(b.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join("");
 var CRACKS = [
   [[4, 6], [9, 12], [8, 18], [15, 25], [13, 31]],
   [[44, 3], [36, 11], [39, 19], [30, 24], [33, 36]],
@@ -43509,7 +43808,7 @@ var BLOCKS = [0, 1, 2, 3].map(
           for (let i = 0; i < 46; i++) {
             if ((i < 2 || i > 43) && (j < 2 - i % 44 || j > 38 && i % 45 === 0)) continue;
             const inside5 = SHUT.px[(j - 10) * 34 + i - 6], ice3 = j < 5 ? "#ecfaff" : i > 40 ? "#8cc8e8" : (i + j * 0.6) % 26 < 5 ? "#dff6ff" : "#b4e0f4";
-            p(j > 9 && j < 36 && i > 5 && i < 40 && inside5 ? mix5(inside5, ice3, 0.5) : ice3, i, j);
+            p(j > 9 && j < 36 && i > 5 && i < 40 && inside5 ? mix4(inside5, ice3, 0.5) : ice3, i, j);
           }
       },
       24,
@@ -44252,13 +44551,13 @@ var hash = (n) => {
   const v = Math.sin(n * 127.1 + 11.7) * 43758.5453;
   return v - Math.floor(v);
 };
-var mix6 = (a2, b, t) => {
+var mix5 = (a2, b, t) => {
   const p = parse(a2), q = parse(b);
   return "#" + [0, 1, 2].map(
     (i) => Math.round(p[i] + (q[i] - p[i]) * t).toString(16).padStart(2, "0")
   ).join("");
 };
-var tones = (c) => [mix6(c, "#1a1030", 0.42), c, mix6(c, "#fff0cf", 0.28), mix6(c, "#fff6e0", 0.58)];
+var tones = (c) => [mix5(c, "#1a1030", 0.42), c, mix5(c, "#fff0cf", 0.28), mix5(c, "#fff6e0", 0.58)];
 var BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
 var step2 = (v, x, y, n) => Math.floor(v * n + 0.5 + (BAYER[y % 4 * 4 + x % 4] / 16 - 0.5) * 0.45) / n;
 var Picture = class _Picture {
@@ -44359,7 +44658,7 @@ var Picture = class _Picture {
       else if (hash(x * 3 + y + j * 7) > 0.45) {
         const at4 = hash(x + j * 13 + y) * w, long2 = 2 + hash(x + j * 5) * w * 0.35;
         for (let i = 0; i < long2; i++)
-          if (at4 + i > 1 && at4 + i < w - 2) this.put(x + at4 + i, y + j, j % 2 ? mix6(c, a2, 0.4) : mix6(c, d, 0.5));
+          if (at4 + i > 1 && at4 + i < w - 2) this.put(x + at4 + i, y + j, j % 2 ? mix5(c, a2, 0.4) : mix5(c, d, 0.5));
       }
     }
   }
@@ -44490,7 +44789,7 @@ function high(p, cols) {
     }
 }
 function crown3(p, x, y, r2, c, seed2 = 1, flat3 = 0.72) {
-  const [a2, b, d, e2] = tones(c), deep6 = mix6(a2, INK17, 0.3), size3 = Math.max(2.6, Math.min(5.4, r2 * 0.34)), heaps2 = [], high2 = r2 * flat3;
+  const [a2, b, d, e2] = tones(c), deep6 = mix5(a2, INK17, 0.3), size3 = Math.max(2.6, Math.min(5.4, r2 * 0.34)), heaps2 = [], high2 = r2 * flat3;
   for (let j = -high2 + size3 * 0.8, k = 0; j <= high2 - size3 * 0.5; j += size3 * 0.92, k++) {
     const half2 = r2 * Math.sqrt(Math.max(0, 1 - (j / high2) ** 2)) - size3 * 0.55, n = Math.max(1, Math.round(half2 * 2 / (size3 * 1.25)) + 1);
     for (let i = 0; i < n; i++)
@@ -44510,7 +44809,7 @@ function crown3(p, x, y, r2, c, seed2 = 1, flat3 = 0.72) {
       }
   for (const [k, [i, j]] of own4) {
     const Y3 = mod2(k, 4096) - 1024, X4 = Math.round((k - Y3 - 1024) / 4096), whole9 = (x - X4) / r2 * 0.26 - (Y3 - y) / (high2 + 1) * 0.46, v = -i * 0.46 - j * 0.86 + whole9 + (hash(hash(Math.floor((X4 + (Y3 & 1)) / 2)) * 97 + Y3) - 0.5) * 0.4;
-    p.put(X4, Y3, v > 0.94 ? mix6(d, e2, 0.6) : v > 0.42 ? d : v > -0.26 ? b : v > -0.74 ? a2 : deep6);
+    p.put(X4, Y3, v > 0.94 ? mix5(d, e2, 0.6) : v > 0.42 ? d : v > -0.26 ? b : v > -0.74 ? a2 : deep6);
   }
 }
 function tree(p, x, y, h, r2, c, { bark = "#6e4a3a", seed: seed2 = 1, flat: flat3 = 0.72, ink: ink4 } = {}) {
@@ -44542,7 +44841,7 @@ function rock(p, x, y, c, seed2 = 1, w = 15, h = 10) {
   p.put(
     x,
     y,
-    edge4 < 1.3 ? mix6(a2, INK17, 0.45) : edge4 < 3.2 && v > 0.2 ? d : v > 0.34 ? mix6(b, d, 0.5) : v > -0.3 ? b : mix6(a2, b, 0.45)
+    edge4 < 1.3 ? mix5(a2, INK17, 0.45) : edge4 < 3.2 && v > 0.2 ? d : v > 0.34 ? mix5(b, d, 0.5) : v > -0.3 ? b : mix5(a2, b, 0.45)
   );
 }
 var shadow2 = (p, x, y, w) => {
@@ -44705,8 +45004,8 @@ var back5 = (p) => {
 var side = (u, i, j) => {
   const n = Math.floor((u + 1) * 8), gap = (u + 1) * 8 - n < 0.13, c = "#b97a48";
   if (j === 5 || j === 6 || j === 12 || j === 13) return u < -0.5 ? "#e8c070" : u > 0.5 ? "#8a6430" : "#c09448";
-  if (gap) return mix6(c, INK17, 0.45);
-  return u < -0.55 ? mix6(c, "#fff0cf", 0.3) : u > 0.6 ? mix6(c, INK17, 0.3) : n % 2 ? c : mix6(c, "#fff0cf", 0.1);
+  if (gap) return mix5(c, INK17, 0.45);
+  return u < -0.55 ? mix5(c, "#fff0cf", 0.3) : u > 0.6 ? mix5(c, INK17, 0.3) : n % 2 ? c : mix5(c, "#fff0cf", 0.1);
 };
 var front = (p) => {
   p.part((q) => {
@@ -45211,7 +45510,7 @@ var rings = (p, high2, w) => {
           q.put(
             x,
             Math.min(0, top2 + j),
-            j === 0 ? mix6(c, "#ffffff", 0.65) : j === 1 ? mix6(c, "#ffffff", 0.3) : j >= n - 1 || x / wide5 > 0.88 ? mix6(c, "#3a1a50", 0.3) : c
+            j === 0 ? mix5(c, "#ffffff", 0.65) : j === 1 ? mix5(c, "#ffffff", 0.3) : j >= n - 1 || x / wide5 > 0.88 ? mix5(c, "#3a1a50", 0.3) : c
           );
       }
     })
@@ -45331,8 +45630,8 @@ var LOOP5 = 8;
 var MS4 = 7e3;
 var brick = (t, x, y, w, c) => {
   t.rect(x, y, w, 5, c);
-  t.rect(x, y, w, 1, mix6(c, "#fff0cf", 0.35));
-  t.rect(x, y + 4, w, 1, mix6(c, INK17, 0.25));
+  t.rect(x, y, w, 1, mix5(c, "#fff0cf", 0.35));
+  t.rect(x, y + 4, w, 1, mix5(c, INK17, 0.25));
 };
 var BRICKS2 = [];
 var GAP3 = [-18, 17];
@@ -45342,7 +45641,7 @@ for (let r2 = 0; r2 < 6; r2++) {
     let x0 = k * 12 + off2, x1 = x0 + 11;
     if (r2 < 4 && x1 > a2 && x0 < b) {
       const d0 = Math.max(a2 + 1, x0), d1 = Math.min(b, x1);
-      if (d1 - d0 > 1) BRICKS2.push({ x: d0, y, w: d1 - d0, c: mix6("#6b3f34", "#7c4a3c", hash(k * 5 + r2)), dark: true });
+      if (d1 - d0 > 1) BRICKS2.push({ x: d0, y, w: d1 - d0, c: mix5("#6b3f34", "#7c4a3c", hash(k * 5 + r2)), dark: true });
       if (x0 >= a2 && x1 <= b) continue;
       if (x0 < a2) x1 = a2;
       else x0 = b + 1;
@@ -45350,7 +45649,7 @@ for (let r2 = 0; r2 < 6; r2++) {
     if (r2 < 4 && x0 > b && x0 - b < 6) x0 = b + 1;
     if (r2 < 4 && x1 < a2 && a2 - x1 < 6) x1 = a2;
     if (r2 === 5 && (k === -4 || k > 1) || x0 < -42 || x1 > 44 || x1 - x0 < 4) continue;
-    BRICKS2.push({ x: x0, y, w: x1 - x0, c: mix6("#c8603f", "#e08a68", hash(k * 7 + r2 * 3) * 0.7) });
+    BRICKS2.push({ x: x0, y, w: x1 - x0, c: mix5("#c8603f", "#e08a68", hash(k * 7 + r2 * 3) * 0.7) });
   }
 }
 var lays = (p, l) => {
@@ -45522,7 +45821,7 @@ var [DARK3, CARD2, PALE2] = tones("#cf9f66");
 var INSIDE = "#8a6238";
 var PRINT2 = "#8a4a2c";
 var back6 = (p, k) => {
-  p.part((t) => t.poly([[-HALF2, -HIGH6], [HALF2, -HIGH6], [HALF2 - 2, -HIGH6 - 4 * k], [2 - HALF2, -HIGH6 - 4 * k]], mix6(INSIDE, INK17, 0.2)));
+  p.part((t) => t.poly([[-HALF2, -HIGH6], [HALF2, -HIGH6], [HALF2 - 2, -HIGH6 - 4 * k], [2 - HALF2, -HIGH6 - 4 * k]], mix5(INSIDE, INK17, 0.2)));
   p.part((t) => t.rect(2 - HALF2, -HIGH6 - 1, HALF2 * 2 - 3, 3, INSIDE));
 };
 var flap2 = (p, s, k) => {
@@ -45747,7 +46046,7 @@ var flower = (p, x, c, k) => {
   if (k <= 0) return;
   const top2 = Math.round(-12 - 7 * k);
   p.rect(x, top2 + 2, 1, -11 - top2, "#3f8449");
-  if (k < 0.6) return p.part((t) => t.rect(x, top2, 1, 2, mix6(c, "#3f8449", 0.4)));
+  if (k < 0.6) return p.part((t) => t.rect(x, top2, 1, 2, mix5(c, "#3f8449", 0.4)));
   p.part((t) => {
     t.rect(x - 1, top2, 3, 1, c);
     t.rect(x, top2 - 1, 1, 3, c);
@@ -46240,7 +46539,7 @@ var cable = (p, points, c, edge4 = EDGE2) => {
   const low2 = points.map(([x, y]) => [Math.round(x), Math.min(-1, Math.round(y))]);
   p.part((t) => {
     for (const [x, y] of low2) t.rect(x, y, 2, 2, c);
-    for (const [x, y] of low2) t.put(x, y, mix6(c, "#ffffff", 0.5));
+    for (const [x, y] of low2) t.put(x, y, mix5(c, "#ffffff", 0.5));
   }, edge4);
 };
 var bow = (r2, y, deep6, off2, k) => {
@@ -46261,7 +46560,7 @@ var FRONT = Array.from({ length: 24 }, (_, k) => ({
 var BACK = Array.from({ length: 12 }, (_, i) => {
   const k = i + 40;
   return {
-    c: mix6(COLOURS3[k % 7], EDGE2, 0.3),
+    c: mix5(COLOURS3[k % 7], EDGE2, 0.3),
     l: bow(29 + hash(k) * 6, -10 - i / 12 * 7, -3 - hash(k * 5) * 2, (hash(k * 7) - 0.5) * 6, k)
   };
 });
@@ -46284,9 +46583,9 @@ var ends = (p) => {
 };
 var kept2 = {};
 var heap = (n) => kept2[n] ??= {
-  far: picture5((p) => BACK.slice(0, n * 2).forEach((q) => cable(p, q.l, q.c, mix6(q.c, EDGE2, 0.78)))),
+  far: picture5((p) => BACK.slice(0, n * 2).forEach((q) => cable(p, q.l, q.c, mix5(q.c, EDGE2, 0.78)))),
   near: picture5((p) => {
-    FRONT.slice(0, n * 4).forEach((q) => cable(p, q.l, q.c, mix6(q.c, EDGE2, 0.78)));
+    FRONT.slice(0, n * 4).forEach((q) => cable(p, q.l, q.c, mix5(q.c, EDGE2, 0.78)));
     for (const [at4, x, y, r2, c] of RINGS2) if (n > at4) cable(p, ring(x, y, r2), c);
     if (n === N4) ends(p);
   })
@@ -47692,8 +47991,8 @@ var Tag = class {
 // player/manners.js
 var AGAIN4 = { bow: 75e3, halt: 2e5, mimic: 24e4, knight: 15e4, guest: 15e4, rival: 3e5, ninja: 24e4, same: 9e5 };
 var SAME = { top: "tophat", beanie: "warm", winter: "warm", woolly: "warm", bowtie: "bow" };
-var LOOKS = ["santa", "tophat", "party", "straw", "crown", "postie", "bow", "scarf", "flowers", "bunny", "shades", "warm"];
-var looks = (p) => String(p.wears || "").split("+").map((id4) => SAME[id4] || id4).filter((id4) => LOOKS.includes(id4));
+var LOOKS2 = ["santa", "tophat", "party", "straw", "crown", "postie", "bow", "scarf", "flowers", "bunny", "shades", "warm"];
+var looks = (p) => String(p.wears || "").split("+").map((id4) => SAME[id4] || id4).filter((id4) => LOOKS2.includes(id4));
 var inBoth = (p, q) => looks(p).find((id4) => looks(q).includes(id4));
 var about = (p) => !p.held && !p.air && !p.gone && !p.side && !p.sink && !p.asleep && !p.roof && !p.parting;
 var idle = (p) => about(p) && !p.busy && p.status === "idle";
@@ -47983,7 +48282,7 @@ var Manners = class {
 // player/company.js
 var between2 = ([a2, b]) => a2 + Math.random() * (b - a2);
 var STEPS5 = 900;
-var LOOKS2 = 8;
+var LOOKS3 = 8;
 var ASIDE = 120;
 var HALF3 = (n) => Math.round(n * 2) / 2;
 var Company = class {
@@ -48033,7 +48332,7 @@ var Company = class {
     const p = this.world.pets.find((p2) => p2.has(state) && !this.sized.get(p2.player.dress)?.includes(p2.pack.id + state));
     if (!p) return true;
     const { dress } = p.player;
-    reach2(p, state, LOOKS2);
+    reach2(p, state, LOOKS3);
     this.sized.set(dress, [...this.sized.get(dress) || [], p.pack.id + state]);
     return false;
   }
@@ -48122,7 +48421,7 @@ var Company = class {
   /* The side its things fit on, so that nothing of them is in front of somebody else or past the edge. 0: neither */
   side(p, state = "types", at4 = p.x) {
     const s = p.ground, { x0, x1 } = p.view, ends2 = (q, dir, state2, x = q.x) => {
-      const [a2, b] = reach2(q, state2, LOOKS2).map((n) => (n + 2) * q.cell);
+      const [a2, b] = reach2(q, state2, LOOKS3).map((n) => (n + 2) * q.cell);
       return q.pack.turn === "flip" && dir !== q.pack.faces ? [x - b, x + a2] : [x - a2, x + b];
     }, by = this.world.pets.filter((q) => q !== p && !q.gone && !q.air && q.key === p.key).map((q) => ends2(q, q.dir, q.has("mind") ? "mind" : "quiet")), fits3 = (d) => {
       const [a2, b] = ends2(p, d, state, at4);
@@ -51040,7 +51339,7 @@ var LIST = {
   sneak: { play: sneak, ok: (p, w) => w.points && !!p.pack.hands && !!p.pack.states.take && !!p.pack.states.give }
 };
 var ASKS = 9e3;
-var NEAR4 = 420;
+var NEAR5 = 420;
 var Games = class {
   /* invites: may somebody ask you for one by itself, right now */
   constructor(world, invites = () => false) {
@@ -51140,7 +51439,7 @@ var Games = class {
     if (!this.invites() || w.settings.surprises === "never" || w.still || w.calm() || w.state.waiting || !w.pointer) return;
     if (!w.odds.due("game")) return;
     const near6 = w.pets.filter(
-      (p) => !p.busy && !p.roof && !p.bubble && w.free(p) && now() - w.touched < 4e3 && Math.hypot(w.look.x - p.x, w.look.y - p.y) < NEAR4 * Math.max(1, w.unit)
+      (p) => !p.busy && !p.roof && !p.bubble && w.free(p) && now() - w.touched < 4e3 && Math.hypot(w.look.x - p.x, w.look.y - p.y) < NEAR5 * Math.max(1, w.unit)
     );
     if (!near6.length || w.pets.some((p) => p.scene)) return;
     this.ask(one(near6));
@@ -51349,7 +51648,7 @@ var Wishes = class {
       p.taps = 3;
       p.tap();
     });
-    if (s.quiet === "off") add("quiet", this.words("wishQuiet"), MOON, "quiet", () => this.quiet(p));
+    if (!hushedNow(s)) add("quiet", this.words("wishQuiet"), MOON, "quiet", () => this.quiet(p));
     this.own(p, add);
     return out2;
   }
@@ -51426,7 +51725,7 @@ var Wishes = class {
   keep(t, gone) {
     const w = this.world, o = this.on, p = o.pet;
     if (!w.pets.includes(p)) return this.drop();
-    if (o.needs === "quiet" && w.settings.quiet !== "off") return this.saw(p, "quiet");
+    if (o.needs === "quiet" && hushedNow(w.settings)) return this.saw(p, "quiet");
     if (o.asked) {
       if (t - o.asked < LATE2 || p.busy) return;
       o.asked = 0;
@@ -51520,7 +51819,7 @@ var World = class {
     layer,
     packs: packs2,
     cast: cast3 = [],
-    places: places3,
+    places: places4,
     settings,
     save,
     t,
@@ -51557,7 +51856,7 @@ var World = class {
       layer,
       packs: packs2,
       cast: cast3,
-      places: places3,
+      places: places4,
       settings,
       save,
       t,
@@ -52510,7 +52809,7 @@ var SLOW = 45e3;
 var same = (a2, b) => JSON.stringify(a2) === JSON.stringify(b);
 function createMascots({
   packs: packs2,
-  places: places3,
+  places: places4,
   key = "pixel-mascots",
   defaults = {},
   t = plain3,
@@ -52544,13 +52843,13 @@ function createMascots({
     treasures(p);
     hats(p);
   }
-  places3 = [...places3];
+  places4 = [...places4];
   defaults = { ...defaults, ...defaults.places && { places: [...defaults.places] } };
   const home = () => packs2.filter((p) => !p.custom), moved4 = () => home().filter((p) => s.met.includes(p.id)).length;
   const ears = /* @__PURE__ */ new Set(), rules = {
     ids: packs2.map((p) => p.id),
-    places: places3.map((p) => p.id),
-    fresh: places3.filter((p) => p.fresh).map((p) => p.id),
+    places: places4.map((p) => p.id),
+    fresh: places4.filter((p) => p.fresh).map((p) => p.id),
     defaults
   };
   const read4 = (k) => {
@@ -52573,7 +52872,7 @@ function createMascots({
   let remote = null, alone3 = null, soon = 0, slow = 0, dirty = false;
   const s = {
     packs: packs2,
-    places: places3,
+    places: places4,
     open: null,
     tab: "care",
     offered: null,
@@ -52669,7 +52968,7 @@ function createMascots({
     /* a trip nobody paid for any more, and it is back at home */
     scene(id4) {
       const l = s.backs(id4);
-      return l.find((x) => x.id === s.save.pets[id4].back && x.open) || l[0];
+      return l.find((x) => x.id === s.save.pets[id4]?.back && x.open) || l[0];
     },
     back(id4, back7) {
       if (!s.writable || !s.backs(id4).some((x) => x.id === back7 && x.open)) return false;
@@ -52841,8 +53140,31 @@ function createMascots({
       s.push();
     },
     reset() {
-      const { pets, rival, post: post2 } = s.settings;
-      s.set({ ...cleanSettings({}, rules), pets, rival, post: post2 });
+      const { pets, unlocked, rival, post: post2, looks: looks3, daily, groups, favs } = s.settings;
+      s.set({ ...cleanSettings({}, rules), pets, unlocked, rival, post: post2, looks: looks3, daily, groups, favs });
+    },
+    /* quiet for so many minutes, until 'tomorrow', until you say so (true), or no longer (0) */
+    hush: (how) => s.set({ quiet: how === true ? "peek" : "off", hushTill: how && how !== true ? hushUntil(how) : 0 }),
+    get hushed() {
+      return hushedNow(s.settings);
+    },
+    /* a whole look: outfit, colour and background as one */
+    look: (id4) => ({ wear: s.wears(s.pack(id4)), colour: coloured(s.pack(id4), s.save.pets[id4], s.settings), back: s.scene(id4).id }),
+    putLook(id4, { wear, colour: colour4, back: back7 }) {
+      s.wear(id4, wear);
+      if (colour4) s.colour(id4, colour4);
+      if (back7) s.back(id4, back7);
+    },
+    keepLook(id4) {
+      const l = s.settings.looks[id4] || [];
+      s.set({ looks: { ...s.settings.looks, [id4]: [s.look(id4), ...l].slice(0, LOOKS) } });
+    },
+    dropLook(id4, look4) {
+      s.set({ looks: { ...s.settings.looks, [id4]: (s.settings.looks[id4] || []).filter((x) => !sameLook(x, look4)) } });
+    },
+    dealLook(id4) {
+      const open3 = s.backs(id4).filter((x) => x.open);
+      s.putLook(id4, dealt(s.pack(id4), s.save.pets[id4], s.settings, open3));
     },
     offer(news2) {
       const x = news2 && { ...news2, key: news2.version || news2.key };
@@ -52886,9 +53208,10 @@ function createMascots({
     },
     pet: (id4) => s.world?.pets.find((p) => p.id === id4),
     hand: (id4) => s.pet(id4) || elsewhere?.hand(id4),
-    pack: (id4) => packs2.find((p) => p.id === id4),
+    /* also of a friend's mascot, whose id is `gus@…` */
+    pack: (id4) => packs2.find((p) => p.id === id4) || (id4?.includes("@") ? packs2.find((p) => p.id === id4.split("@")[0]) : void 0),
     wears: (p) => wearing(p, s.save.pets[p.id], s.settings),
-    nameOf: (id4) => s.save.pets[id4].name || s.pack(id4).name,
+    nameOf: (id4) => s.world?.friends.get(id4)?.own.name || s.save.pets[id4]?.name || s.pack(id4)?.name || "",
     show(id4, tab) {
       s.open = id4;
       if (tab) s.tab = tab;
@@ -52935,7 +53258,7 @@ function createMascots({
         layer,
         packs: packs2,
         cast: cast3,
-        places: places3,
+        places: places4,
         settings: here2(),
         save: s.save,
         t,
@@ -53179,15 +53502,23 @@ function createMascots({
   };
   const settle = () => {
     const l = s.met.filter((id4) => !starter || s.pack(id4).custom || s.save.met.includes(id4) || s.settings.pets.includes(id4));
-    let any = false;
-    for (const id4 of l) any = moveIn(s.save.pets[id4]) || any;
-    if (any) s.keep();
+    let any2 = false;
+    for (const id4 of l) any2 = moveIn(s.save.pets[id4]) || any2;
+    if (any2) s.keep();
   };
   const today = () => {
     const w = s.world, date = dayOf(/* @__PURE__ */ new Date());
     settle();
     if (!w) return;
     for (const p of w.pets) if (greet(p.own)) w.check(p);
+    const { daily } = s.settings, others3 = w.family.filter((p) => p.id in daily && daily[p.id] !== date);
+    if (others3.length && s.writable) {
+      s.set({ daily: { ...daily, ...Object.fromEntries(others3.map((p) => [p.id, date])) } });
+      for (const { id: id4 } of others3) {
+        const open3 = s.backs(id4).filter((x) => x.open);
+        s.putLook(id4, nextLook(s.pack(id4), s.save.pets[id4], s.settings, open3));
+      }
+    }
     if (s.settings.unlocked) return;
     for (const id4 of s.met) {
       const l = gifts(s.pack(id4), s.save.pets[id4]);
@@ -53209,7 +53540,7 @@ function createMascots({
     w.coin(w.family[Math.floor(Math.random() * w.family.length)], t("coinToday"));
   };
   let wish = cleanSettings(read4("settings"), rules);
-  const addons = createAddons({ store: s, places: places3, rules });
+  const addons = createAddons({ store: s, places: places4, rules });
   const fit = () => {
     if (addons.tune(wish.without)) wish = cleanSettings(wish, rules);
     s.settings = wish;
@@ -53543,7 +53874,7 @@ async function holding(s, taken) {
 }
 
 // player/tidy.js
-var SMALL4 = 0.05;
+var SMALL5 = 0.05;
 function tidy(pack3, px) {
   const { W: W16 } = pack3, of = new Int32Array(px.length), pieces3 = [];
   px.forEach((on2, i) => {
@@ -53565,7 +53896,7 @@ function tidy(pack3, px) {
   if (pieces3.length < 2) return px;
   const body2 = pieces3.reduce((a2, b) => b.l.length > a2.l.length ? b : a2), out2 = [...px];
   for (const p of pieces3)
-    if (p.l.length < body2.l.length * SMALL4 && (p.y1 < body2.y0 || p.x1 < body2.x0 || p.x0 > body2.x1))
+    if (p.l.length < body2.l.length * SMALL5 && (p.y1 < body2.y0 || p.x1 < body2.x0 || p.x0 > body2.x1))
       for (const i of p.l) out2[i] = null;
   return out2;
 }
@@ -53596,12 +53927,12 @@ __export(backgrounds_exports, {
 
 // player/backgrounds/cave.js
 var column = (p, x, w, top2, low2, c, seed2) => {
-  const [a2, b, d, e2] = tones(c), dark3 = mix6(a2, INK17, 0.45), l = Math.max(2, Math.round(w * 0.27)), r2 = w - l, bow2 = (i) => i < l ? Math.floor(i * 2 / l) : i >= r2 ? Math.floor((w - 1 - i) * 2 / l) : 2;
+  const [a2, b, d, e2] = tones(c), dark3 = mix5(a2, INK17, 0.45), l = Math.max(2, Math.round(w * 0.27)), r2 = w - l, bow2 = (i) => i < l ? Math.floor(i * 2 / l) : i >= r2 ? Math.floor((w - 1 - i) * 2 / l) : 2;
   for (let i = 0; i < w; i++) {
     const side2 = i < l ? d : i < r2 ? b : a2, from2 = top2 + bow2(i);
-    for (let y = top2 - bow2(i) + 1; y < from2; y++) p.put(x + i, y, mix6(d, e2, i < l ? 0.75 : 0.4));
+    for (let y = top2 - bow2(i) + 1; y < from2; y++) p.put(x + i, y, mix5(d, e2, i < l ? 0.75 : 0.4));
     p.put(x + i, from2, i >= r2 ? b : e2);
-    for (let y = from2 + 1; y < low2; y++) p.put(x + i, y, i === w - 1 ? dark3 : i === 0 ? mix6(d, b, 0.4) : side2);
+    for (let y = from2 + 1; y < low2; y++) p.put(x + i, y, i === w - 1 ? dark3 : i === 0 ? mix5(d, b, 0.4) : side2);
     for (let y = top2 + 9 + hash(seed2) * 16, k = 0; y < low2; k++, y += 9 + hash(seed2 + k * 3 + 1) * 27) {
       const at4 = Math.round(y) + bow2(i);
       if (at4 >= low2 - 1) break;
@@ -53618,16 +53949,16 @@ var columns = (p, from2, to, w, c, seed2, top2, low2) => {
   for (let i = Math.floor(from2 / w) - 1; i * w < to; i++) {
     const x = i * w + Math.round(hash(i + seed2) * 2), y = top2(x + w / 2, i);
     if (y !== null && x + w > from2 && x < to)
-      column(p, x, w + 1, Math.round(y), low2, mix6(c, INK17, hash(i * 3 + seed2) * 0.16), i + seed2 * 17);
+      column(p, x, w + 1, Math.round(y), low2, mix5(c, INK17, hash(i * 3 + seed2) * 0.16), i + seed2 * 17);
   }
 };
 var hanging = (p, w, c, seed2, low2) => {
   for (let i = Math.floor(L2 / w) - 1; i * w < R5; i++) {
-    const x = i * w, [a2, b, d] = tones(mix6(c, INK17, hash(i * 7 + seed2) * 0.2)), y = Math.round(low2(x + w / 2, i)), l = Math.max(2, Math.round(w * 0.27));
+    const x = i * w, [a2, b, d] = tones(mix5(c, INK17, hash(i * 7 + seed2) * 0.2)), y = Math.round(low2(x + w / 2, i)), l = Math.max(2, Math.round(w * 0.27));
     for (let j = 0; j < w; j++) {
       const up = j < l ? Math.floor(j * 2 / l) : j >= w - l ? Math.floor((w - 1 - j) * 2 / l) : 2;
       for (let q = T; q < y - up; q++) p.put(x + j, q, j === 0 ? INK17 : j < l ? d : j < w - l ? b : a2);
-      for (let q = y - up; q < y + up; q++) p.put(x + j, q, mix6(a2, INK17, 0.35));
+      for (let q = y - up; q < y + up; q++) p.put(x + j, q, mix5(a2, INK17, 0.35));
       p.put(x + j, y + up, INK17);
       for (let k = 0, q = y - 9 - hash(i + seed2) * 8; q > T; k++, q -= 9 + hash(i + k * 5) * 12) p.put(x + j, q - up, INK17);
     }
@@ -53739,11 +54070,11 @@ function cave(more, { up, down: down2 } = {}) {
   for (let x = L2; x < R5; x++) {
     const edge4 = 88 + Math.round(rough(Math.floor((x + 3) / 7), 31, 3) * 3);
     for (let y = edge4; y < B2; y++) {
-      const [gap, k, , dy] = cell(x, y - 88, 13, 8, 0, 0.16), c = mix6("#5c4660", "#46344e", k);
+      const [gap, k, , dy] = cell(x, y - 88, 13, 8, 0, 0.16), c = mix5("#5c4660", "#46344e", k);
       p.put(
         x,
         y,
-        y === edge4 ? "#e08850" : gap < 1.7 ? "#231730" : dy < -2 ? mix6(c, "#e8a07a", 0.32) : dy > 2 ? mix6(c, INK17, 0.25) : c
+        y === edge4 ? "#e08850" : gap < 1.7 ? "#231730" : dy < -2 ? mix5(c, "#e8a07a", 0.32) : dy > 2 ? mix5(c, INK17, 0.25) : c
       );
     }
   }
@@ -53785,7 +54116,7 @@ function cave(more, { up, down: down2 } = {}) {
 // player/backgrounds/nature.js
 var same2 = (c) => c;
 function mountains(p, { tops, base, to, c, seed: seed2 = 1, snow = "#ffffff", cap = 0.42, haze, at: at4 = same2, jag = 4, cool = "#4a5a94" }) {
-  const rock2 = [mix6(c, cool, 0.62), mix6(c, cool, 0.36), c, mix6(c, "#fff4e0", 0.24), mix6(c, "#fff8ec", 0.46)].map((q) => at4(q)), white = snow && [mix6(snow, cool, 0.5), mix6(snow, cool, 0.3), mix6(snow, c, 0.2), snow, snow].map((q) => at4(q)), mist = haze && at4(haze[0]);
+  const rock2 = [mix5(c, cool, 0.62), mix5(c, cool, 0.36), c, mix5(c, "#fff4e0", 0.24), mix5(c, "#fff8ec", 0.46)].map((q) => at4(q)), white = snow && [mix5(snow, cool, 0.5), mix5(snow, cool, 0.3), mix5(snow, c, 0.2), snow, snow].map((q) => at4(q)), mist = haze && at4(haze[0]);
   for (let x = L2; x < R5; x++) {
     let best2 = null;
     for (const t of tops) {
@@ -53797,7 +54128,7 @@ function mountains(p, { tops, base, to, c, seed: seed2 = 1, snow = "#ffffff", ca
       const d = y - (base - h), u = x - m - (rough(d, seed2 + m, 9) - 0.5) * d * 0.34, side2 = u < 0 ? -1 : 1, q = Math.abs(u) - d * wide5 * 0.52 + rough(d, seed2 + 5, 13) * 7, k = seed2 + m * 0.13 + side2, slope2 = bump(q + 1.6, k, 5.5) - bump(q - 1.6, k, 5.5) + (bump(q * 2 + d * 0.6, k + 4, 3.4) - 0.5) * 0.3, v = -side2 * 0.34 + slope2 * side2 * -0.9 + (th(x, y) - 0.5) * 0.12, s = v > 0.62 ? 4 : v > 0.24 ? 3 : v > -0.12 ? 2 : v > -0.5 ? 1 : 0, line5 = h * cap * (0.72 + bump(q, k + 9, 4) * 0.75) - (slope2 * side2 > 0.18 ? 3 : 0);
       let one3 = white && d < line5 && !(d > 5 && s === 0 && hash(x * 1.7 + y * 3.1) > 0.45) ? white[s] : rock2[s];
       if (y === top2) one3 = white && d < line5 ? white[3] : rock2[4];
-      if (haze && y > haze[1] && (y - haze[1]) / (to - haze[1]) + (th(x, y) - 0.5) * 0.35 > 0.5) one3 = mix6(one3, mist, 0.42);
+      if (haze && y > haze[1] && (y - haze[1]) / (to - haze[1]) + (th(x, y) - 0.5) * 0.35 > 0.5) one3 = mix5(one3, mist, 0.42);
       p.put(x, y, one3);
     }
   }
@@ -53847,7 +54178,7 @@ function pebbles2(p, n, from2, to, c, { seed: seed2 = 1, skip } = {}) {
   const [a2, b, d, e2] = tones(c);
   strew(n, from2, to, seed2, skip, (x, y, near6, k) => {
     const w = k > 0.6 ? 4 : k > 0.25 ? 3 : 2;
-    p.rect(x, y + 1, w + 1, 1, mix6(a2, INK17, 0.3) + "90");
+    p.rect(x, y + 1, w + 1, 1, mix5(a2, INK17, 0.3) + "90");
     if (w > 2) p.rect(x + 1, y - 1, w - 2, 1, e2);
     p.rect(x, y, w, 1, b);
     p.put(x, y, d);
@@ -53863,12 +54194,12 @@ function plaster(p, x, y, w, h, c, { seed: seed2 = 1, foot = "#a89a92" } = {}) {
       p.put(
         x + i,
         y + j,
-        j < 1 ? mix6(a2, b, 0.35) : j < 2 ? mix6(a2, b, 0.7) : i > w * 0.82 ? mix6(a2, b, k > 0.85 ? 0.45 : 0.66) : k > 0.93 ? mix6(a2, b, 0.7) : k < 0.12 || i < 1 ? d : b
+        j < 1 ? mix5(a2, b, 0.35) : j < 2 ? mix5(a2, b, 0.7) : i > w * 0.82 ? mix5(a2, b, k > 0.85 ? 0.45 : 0.66) : k > 0.93 ? mix5(a2, b, 0.7) : k < 0.12 || i < 1 ? d : b
       );
     }
   const bx = x + 2 + Math.floor(hash(seed2 + 4) * (w - 9)), by = y + 3 + Math.floor(hash(seed2 + 8) * Math.max(1, h - 9));
-  p.rect(bx, by, 4, 1, mix6("#b8604a", c, 0.35));
-  p.rect(bx + 1, by + 1, 4, 1, mix6("#9c4c3e", c, 0.35));
+  p.rect(bx, by, 4, 1, mix5("#b8604a", c, 0.35));
+  p.rect(bx + 1, by + 1, 4, 1, mix5("#9c4c3e", c, 0.35));
   const [fa, fb, fd] = tones(foot);
   for (let i = 0; i < w; i++) {
     const k = Math.floor((x + i) / 3);
@@ -53904,7 +54235,7 @@ var windows = (p, x, y, w, h, lit3, c, seed2, sx = 4, sy = 5) => {
   for (let j = y + 3; j < y + h - 2; j += sy)
     for (let i = x + 2; i < x + w - 2; i += sx) {
       const v = hash(i * 1.3 + j * 7.7 + seed2);
-      if (v > 0.42) p.rect(i, j, 2, sy > 4 ? 3 : 2, v > 0.7 ? lit3 : mix6(lit3, c, 0.6));
+      if (v > 0.42) p.rect(i, j, 2, sy > 4 ? 3 : 2, v > 0.7 ? lit3 : mix5(lit3, c, 0.6));
     }
 };
 
@@ -53976,12 +54307,12 @@ function dunes(more, { up, down: down2 } = {}) {
   ])
     disc(p, MOON2[0] + x, MOON2[1] + y, r2, "#d6d2f0");
   const dune = (seed2, base, tall, long2, c, night3) => {
-    const [a2, b, d, e2] = tones(c), dark3 = mix6(a2, night3, 0.5);
+    const [a2, b, d, e2] = tones(c), dark3 = mix5(a2, night3, 0.5);
     for (let x = L2; x < R5; x++) {
       const y0 = Math.round(base - bump(x, seed2, long2) * (tall - T * 0.06));
       for (let y = y0; y < B2; y++) {
         const q = x + (y - y0) * 1.7, s = bump(q + 2, seed2, long2) - bump(q - 2, seed2, long2) + (th(x, y) - 0.5) * 0.02, w = mod2(y + Math.sin(x / 8 + y / 3) * 1.6, 5) < 1;
-        p.put(x, y, y === y0 ? e2 : s > 0.012 ? w ? mix6(dark3, b, 0.4) : dark3 : w ? mix6(b, a2, 0.25) : y - y0 < 4 ? d : b);
+        p.put(x, y, y === y0 ? e2 : s > 0.012 ? w ? mix5(dark3, b, 0.4) : dark3 : w ? mix5(b, a2, 0.25) : y - y0 < 4 ? d : b);
       }
     }
   };
@@ -53992,7 +54323,7 @@ function dunes(more, { up, down: down2 } = {}) {
     const edge4 = 84 + Math.round(rough(x, 14, 40) * 4);
     for (let y = edge4; y < B2; y++) {
       const u = (y - edge4) / (HIGH2 - edge4), w = mod2(y + Math.sin(x / 9 + y / 4) * 1.8, 4.5) < 1;
-      p.put(x, y, y === edge4 ? "#ffd8b4" : w ? mix6("#c98a80", "#a8708a", u) : mix6("#e4a88c", "#cb8e8c", u));
+      p.put(x, y, y === edge4 ? "#ffd8b4" : w ? mix5("#c98a80", "#a8708a", u) : mix5("#e4a88c", "#cb8e8c", u));
       if (y > edge4 + 4 && hash(x * 3.7 + y * 9) > 0.985) p.put(x, y, "#ffe6c8");
     }
   }
@@ -54001,7 +54332,7 @@ function dunes(more, { up, down: down2 } = {}) {
     for (let x = POOL2[0] - 52; x < POOL2[0] + 52; x++) {
       if (inPool(x, y)) {
         const k = (y - POOL2[1] + POOL2[3]) / (POOL2[3] * 2);
-        p.put(x, y, !inPool(x, y - 1) ? "#1a2458" : mix6("#8a68b0", "#2c3c88", k + (th(x, y) - 0.5) * 0.3));
+        p.put(x, y, !inPool(x, y - 1) ? "#1a2458" : mix5("#8a68b0", "#2c3c88", k + (th(x, y) - 0.5) * 0.3));
       } else if (inPool(x, y, 3 + rough(x, 3, 6) * 3)) p.put(x, y, hash(x + y * 5) > 0.6 ? "#4c7a6c" : "#3a6464");
     }
   for (const [y, w] of [
@@ -54038,7 +54369,7 @@ function dunes(more, { up, down: down2 } = {}) {
       const u = (x - 165) / 45, top2 = 97 - Math.cos(u * Math.PI / 2) ** 1.25 * 32 - rough(x, 9, 11) * 2;
       for (let y = Math.round(top2); y < 97; y++) {
         const w = mod2(y + Math.sin(x / 7 + y / 3) * 1.5, 5) < 1, night3 = x - 172 - (y - 66) * 0.55 + rough(y, 4, 6) * 3 > 0;
-        t.put(x, y, y < top2 + 1 ? e2 : night3 ? w ? mix6(a2, b, 0.6) : mix6(a2, b, 0.35) : y < top2 + 4 ? d : w ? mix6(b, a2, 0.3) : b);
+        t.put(x, y, y < top2 + 1 ? e2 : night3 ? w ? mix5(a2, b, 0.6) : mix5(a2, b, 0.35) : y < top2 + 4 ? d : w ? mix5(b, a2, 0.3) : b);
       }
     }
   }, "#5a3458");
@@ -54100,11 +54431,11 @@ var wall3 = (p) => {
   for (let y = T; y < FLOOR2; y++) {
     const row3 = Math.floor((y + 400) / 9), j = mod2(y + 400, 9);
     for (let x = L2; x < R5; x++) {
-      const at4 = x + 4e3 + row3 % 2 * 11, i = mod2(at4, 22), k = hash(Math.floor(at4 / 22) * 3.1 + row3 * 7.7), c = mix6(STONE2, k > 0.6 ? "#c8b4a4" : "#7f6f80", Math.abs(k - 0.6) * 0.42), grain2 = hash(x * 3.3 + y * 17.1);
+      const at4 = x + 4e3 + row3 % 2 * 11, i = mod2(at4, 22), k = hash(Math.floor(at4 / 22) * 3.1 + row3 * 7.7), c = mix5(STONE2, k > 0.6 ? "#c8b4a4" : "#7f6f80", Math.abs(k - 0.6) * 0.42), grain2 = hash(x * 3.3 + y * 17.1);
       p.put(
         x,
         y,
-        j === 8 || i === 21 ? mix6(STONE2, "#4a3c54", 0.42) : j === 0 || i === 0 ? mix6(c, "#f4e4cc", 0.3) : j === 7 ? mix6(c, "#5a4a60", 0.2) : grain2 > 0.965 ? mix6(c, "#5a4a60", 0.26) : grain2 < 0.03 ? mix6(c, "#f4e4cc", 0.24) : c
+        j === 8 || i === 21 ? mix5(STONE2, "#4a3c54", 0.42) : j === 0 || i === 0 ? mix5(c, "#f4e4cc", 0.3) : j === 7 ? mix5(c, "#5a4a60", 0.2) : grain2 > 0.965 ? mix5(c, "#5a4a60", 0.26) : grain2 < 0.03 ? mix5(c, "#f4e4cc", 0.24) : c
       );
     }
   }
@@ -54147,7 +54478,7 @@ var glass = (p, cx2, top2, foot, w, lights2) => {
         p.put(
           X4,
           y,
-          small2 ? lead2 ? "#3a2c48" : mix6(tint, "#fff4d0", hash(cell2 * 5) * 0.35) : i >= wide5 && mod2(Math.round(i), 2) ? "#8a7880" : "#cabab2"
+          small2 ? lead2 ? "#3a2c48" : mix5(tint, "#fff4d0", hash(cell2 * 5) * 0.35) : i >= wide5 && mod2(Math.round(i), 2) ? "#8a7880" : "#cabab2"
         );
         continue;
       }
@@ -54157,7 +54488,7 @@ var glass = (p, cx2, top2, foot, w, lights2) => {
       else if (edge4 < 2.4) c = mod2(y, 6) === 0 ? "#3a2c48" : RIM3[mod2(Math.floor(y / 6) + n, 4)];
       else if (edge4 < 3.2) c = "#5a4a68";
       else if (q) c = "#a88c78";
-      else c = mix6(PALE3[Math.floor(hash(pane2 + n) * PALE3.length)], "#ffffff", sun * 0.3 + (hash(pane2 * 3) > 0.7 ? 0.25 : 0));
+      else c = mix5(PALE3[Math.floor(hash(pane2 + n) * PALE3.length)], "#ffffff", sun * 0.3 + (hash(pane2 * 3) > 0.7 ? 0.25 : 0));
       p.put(X4, y, c);
     }
   }
@@ -54183,10 +54514,10 @@ var column2 = (p, x, top2) => {
         t.put(
           x + i,
           y,
-          flute ? mix6(a2, b, i < 0 ? 0.55 : 0.3) : i < -3 ? d : i < -1 ? "#ffffff" : i < 2 ? b : i < 4 ? mix6(b, a2, 0.35) : mix6(b, a2, 0.62)
+          flute ? mix5(a2, b, i < 0 ? 0.55 : 0.3) : i < -3 ? d : i < -1 ? "#ffffff" : i < 2 ? b : i < 4 ? mix5(b, a2, 0.35) : mix5(b, a2, 0.62)
         );
         if (Math.abs(i - Math.sin(y / 7 + x) * 4 - Math.sin(y / 2.7) * 0.8) < 0.5 && hash(y + x) > 0.35)
-          t.put(x + i, y, mix6(b, "#9a7f96", 0.5));
+          t.put(x + i, y, mix5(b, "#9a7f96", 0.5));
       }
   });
   p.block(x - 6, top2 + 5, 13, 2, GOLD7);
@@ -54205,7 +54536,7 @@ var column2 = (p, x, top2) => {
   p.block(x - 10, top2 - 5, 21, 4, MARBLE);
   p.block(x - 6, 78, 13, 2, GOLD7);
   p.block(x - 7, 80, 15, 3, MARBLE);
-  p.block(x - 9, 83, 19, 4, mix6(MARBLE, "#a08c90", 0.25));
+  p.block(x - 9, 83, 19, 4, mix5(MARBLE, "#a08c90", 0.25));
 };
 var sconce = (p, x) => {
   p.part((t) => {
@@ -54232,7 +54563,7 @@ var banner = (p, cx2, y, long2, c) => {
         t.put(
           cx2 + i,
           y + j,
-          rim ? fold3 > 0.3 ? "#ffe08a" : fold3 > -0.5 ? "#e8ac3a" : "#b47820" : fold3 > 0.45 ? d : fold3 > -0.45 ? b : mix6(b, a2, 0.6)
+          rim ? fold3 > 0.3 ? "#ffe08a" : fold3 > -0.5 ? "#e8ac3a" : "#b47820" : fold3 > 0.45 ? d : fold3 > -0.45 ? b : mix5(b, a2, 0.6)
         );
       }
     }
@@ -54255,7 +54586,7 @@ var banner = (p, cx2, y, long2, c) => {
   );
   for (const j of [0.5, 0.72])
     for (const i of [-5, 0, 5])
-      p.art(cx2 + i - 1, y + Math.round(long2 * j), [".g.", "ggg", ".g."], { g: mix6("#ffd45e", c, 0.25) });
+      p.art(cx2 + i - 1, y + Math.round(long2 * j), [".g.", "ggg", ".g."], { g: mix5("#ffd45e", c, 0.25) });
   p.part((t) => {
     t.rect(cx2 - 14, y - 2, 29, 2, GOLD7);
     t.rect(cx2 - 14, y - 2, 29, 1, "#ffe08a");
@@ -54265,7 +54596,7 @@ var banner = (p, cx2, y, long2, c) => {
 var armour = (p, x) => {
   const S3 = "#a4b0c8", [a2, b, d, e2] = tones(S3);
   shadow2(p, x, 92, 26);
-  p.block(x - 11, 86, 22, 6, mix6(MARBLE, "#a08c90", 0.3));
+  p.block(x - 11, 86, 22, 6, mix5(MARBLE, "#a08c90", 0.3));
   p.block(x + 11, 34, 1, 52, "#8a5a38");
   p.part(
     (t) => t.art(
@@ -54309,7 +54640,7 @@ var armour = (p, x) => {
     for (let j = 0; j < 16; j++) {
       const h = j < 9 ? 8 : 8 - (j - 8) * 0.35;
       for (let i = -h; i <= h; i++)
-        t.put(x + i, 45 + j, i < -h + 2 ? d : Math.abs(i) < 0.6 ? e2 : i < 0 ? mix6(b, d, 0.4) : i > h - 2 ? a2 : b);
+        t.put(x + i, 45 + j, i < -h + 2 ? d : Math.abs(i) < 0.6 ? e2 : i < 0 ? mix5(b, d, 0.4) : i > h - 2 ? a2 : b);
     }
     t.rect(x - 6, 59, 13, 2, "#8a4a30");
     t.rect(x - 1, 59, 3, 2, "#ffd45e");
@@ -54356,7 +54687,7 @@ var throne2 = (p, x, top2) => {
     for (let y = top2 + 8; y < 80; y++)
       for (let i = -21; i <= 21; i++) {
         const f = Math.sin(i * 0.72);
-        t.put(x + i, y, mix6(BLUE, "#141638", f > 0.4 ? 0.2 : f > -0.4 ? 0.36 : 0.52));
+        t.put(x + i, y, mix5(BLUE, "#141638", f > 0.4 ? 0.2 : f > -0.4 ? 0.36 : 0.52));
       }
   });
   for (let y = top2 + 14; y < 78; y += 9) for (const i of [-15, 15]) p.art(x + i - 1, y, ["c.c", "ccc"], { c: "#8a7ac0" });
@@ -54366,7 +54697,7 @@ var throne2 = (p, x, top2) => {
         const v = y < 56 ? (y - top2) / (56 - top2) : 1 - (y - 56) / 40, wide5 = 12 - v * v * 6;
         for (let i = 0; i < wide5; i++) {
           const f = Math.sin(i / wide5 * 9 + 0.6);
-          t.put(x + s * (23 - i), y, f > 0.4 ? d : f > -0.3 ? b : mix6(b, a2, 0.7));
+          t.put(x + s * (23 - i), y, f > 0.4 ? d : f > -0.3 ? b : mix5(b, a2, 0.7));
         }
       }
       t.rect(x + s * 20 - 3, 55, 6, 2, "#ffd45e");
@@ -54375,7 +54706,7 @@ var throne2 = (p, x, top2) => {
   p.part((t) => {
     for (let i = -25; i <= 25; i++) {
       const u = mod2(i + 25, 10), deep6 = 5 + Math.sqrt(Math.max(0, 25 - (u - 5) ** 2)) * 0.6;
-      for (let j = 0; j < deep6; j++) t.put(x + i, top2 + 3 + j, j > deep6 - 2 ? "#ffd45e" : u < 3 ? d : u < 7 ? b : mix6(b, a2, 0.6));
+      for (let j = 0; j < deep6; j++) t.put(x + i, top2 + 3 + j, j > deep6 - 2 ? "#ffd45e" : u < 3 ? d : u < 7 ? b : mix5(b, a2, 0.6));
     }
     t.rect(x - 26, top2, 53, 4, GOLD7);
     t.rect(x - 26, top2, 53, 1, "#ffe08a");
@@ -54413,7 +54744,7 @@ var throne2 = (p, x, top2) => {
         t.put(
           x + i,
           y,
-          e2 < 1 ? i < 0 ? "#ffe08a" : "#b47820" : e2 < 2.6 ? i < 0 ? "#f0b840" : GOLD7 : e2 < 3.4 ? "#8a4a20" : i < -3 ? d : i < 4 ? b : mix6(b, a2, 0.5)
+          e2 < 1 ? i < 0 ? "#ffe08a" : "#b47820" : e2 < 2.6 ? i < 0 ? "#f0b840" : GOLD7 : e2 < 3.4 ? "#8a4a20" : i < -3 ? d : i < 4 ? b : mix5(b, a2, 0.5)
         );
       }
     }
@@ -54425,7 +54756,7 @@ var throne2 = (p, x, top2) => {
       p.put(X4, Y3, "#ffd45e");
       p.put(X4 - 1, Y3 + 1, a2);
       p.put(X4 + 1, Y3 + 1, a2);
-      p.put(X4, Y3 - 1, mix6(b, a2, 0.5));
+      p.put(X4, Y3 - 1, mix5(b, a2, 0.5));
     }
   p.part((t) => {
     t.art(x - 5, 22, ["g....g....g", "gg..ggg..gg", "ggg.ggg.ggg", "ggggggggggg", "gbggrrrggbg", "ggggrrrgggg", ".ddddddddd."], {
@@ -54555,7 +54886,7 @@ function throneRoom(more, { up, down: down2 } = {}) {
     for (let x = L2; x < R5; x++) {
       const u = (x - 97) * 30 / d2 / 17 + 500.5, odd = (Math.floor(u) + Math.floor(v / 9)) % 2, rim = u - Math.floor(u) < 0.045, vein = hash(Math.floor(x / 3 + y * 2.3) * 1.7 + y) > 0.93;
       const c = odd ? "#e8dac8" : "#9c8494";
-      p.put(x, y, rim ? mix6(c, "#5a4860", 0.3) : vein ? mix6(c, odd ? "#b8a0a0" : "#b8a0b0", 0.55) : c);
+      p.put(x, y, rim ? mix5(c, "#5a4860", 0.3) : vein ? mix5(c, odd ? "#b8a0a0" : "#b8a0b0", 0.55) : c);
     }
   }
   p.rect(L2, FLOOR2, R5 - L2, 1, "#4a3c50");
@@ -54586,7 +54917,7 @@ function throneRoom(more, { up, down: down2 } = {}) {
       p.put(
         x,
         y,
-        j === 0 || j === 8 ? "#6a1428" : j === 1 || j === 7 ? q % 3 === 0 ? "#b47820" : j === 1 ? "#ffd870" : "#e0a030" : Math.abs(q - 6) + Math.abs(j - 4) === 2 || q === 6 && j === 4 ? mix6("#ffd45e", RED4, 0.3) : rug3 > 0.86 ? mix6(b, d, 0.6) : rug3 < 0.14 ? mix6(b, a2, 0.35) : b
+        j === 0 || j === 8 ? "#6a1428" : j === 1 || j === 7 ? q % 3 === 0 ? "#b47820" : j === 1 ? "#ffd870" : "#e0a030" : Math.abs(q - 6) + Math.abs(j - 4) === 2 || q === 6 && j === 4 ? mix5("#ffd45e", RED4, 0.3) : rug3 > 0.86 ? mix5(b, d, 0.6) : rug3 < 0.14 ? mix5(b, a2, 0.35) : b
       );
     }
   for (const [x, y] of candles()) if (mod2(x - 97 - BAY / 2, BAY) === 0) p.glow(x, y - 2, 26, 26, "#ffb85a", 0.34);
@@ -54655,7 +54986,7 @@ function spring(more, { up, down: down2 } = {}) {
       const top2 = Math.round(base - rough(x, seed2, long2) * tall);
       for (let y = top2; y < 80; y++) {
         const v = (y - top2) / (80 - top2);
-        p.put(x, y, y === top2 ? mix6(c, "#ffd0c0", 0.35) : v + (th(x, y) - 0.5) * 0.2 > 0.62 ? mist : c);
+        p.put(x, y, y === top2 ? mix5(c, "#ffd0c0", 0.35) : v + (th(x, y) - 0.5) * 0.2 > 0.62 ? mist : c);
       }
     }
   for (let k = Math.floor(L2 / 6) - 1; k * 6 < R5 + 6; k++) {
@@ -54730,7 +55061,7 @@ function spring(more, { up, down: down2 } = {}) {
     for (let x = L2; x < R5; x++) {
       const e2 = ((x - 98) / 80) ** 2 + ((y - 84) / 8.5) ** 2;
       if (e2 < 1) continue;
-      const r2 = y < 95 ? 0 : 1, k = Math.floor((x + r2 * 13) / 24), c = mix6("#8a7280", "#9d8490", hash(k + r2 * 9)), f = mod2(x + r2 * 13, 24);
+      const r2 = y < 95 ? 0 : 1, k = Math.floor((x + r2 * 13) / 24), c = mix5("#8a7280", "#9d8490", hash(k + r2 * 9)), f = mod2(x + r2 * 13, 24);
       p.put(
         x,
         y,
@@ -54918,7 +55249,7 @@ var leaf = (p, x, y, dx, dy, w, c, bend3 = 0, cuts = 0) => p.part((t) => {
       t.put(
         mx + nx * s,
         my + ny * s,
-        vein ? s < 0 ? b : a2 : s < -h * 0.55 ? d : s < 0 ? mix6(b, d, 0.5) : s > h * 0.6 ? a2 : b
+        vein ? s < 0 ? b : a2 : s < -h * 0.55 ? d : s < 0 ? mix5(b, d, 0.5) : s > h * 0.6 ? a2 : b
       );
     }
   }
@@ -54947,14 +55278,14 @@ function rainforest(more, { up, down: down2 } = {}) {
       for (let y = T; y < 90; y++) {
         const m = x + Math.sin(y / 19 + x) * 1.6, h = k + Math.max(0, y - 66) ** 1.5 * 0.035;
         p.rect(m - h, y, h * 2, 1, c);
-        p.rect(m - h, y, Math.max(1, h * 0.5), 1, mix6(c, "#e8ffc0", 0.18));
+        p.rect(m - h, y, Math.max(1, h * 0.5), 1, mix5(c, "#e8ffc0", 0.18));
         if (w > 2)
           for (let i = Math.ceil(-h) + 1; i < h; i++) {
             const k2 = hash(i * 7 + Math.floor((y + hash(i + x) * 9) / 6) * 3 + x);
-            if (k2 > 0.72) p.put(m + i, y, mix6(c, k2 > 0.9 ? "#a8e08a" : "#1c4c48", k2 > 0.9 ? 0.4 : 0.3));
+            if (k2 > 0.72) p.put(m + i, y, mix5(c, k2 > 0.9 ? "#a8e08a" : "#1c4c48", k2 > 0.9 ? 0.4 : 0.3));
           }
       }
-      crown3(p, x, T + top2 + hash(x + seed2) * 8, 17, mix6(c, "#5fc07a", 0.35), Math.floor(seed2 + x), 0.62);
+      crown3(p, x, T + top2 + hash(x + seed2) * 8, 17, mix5(c, "#5fc07a", 0.35), Math.floor(seed2 + x), 0.62);
     }
   };
   trunks(3, 25, 1.6, "#7fbd92", 10);
@@ -55124,7 +55455,7 @@ function pond(more, { up, down: down2 } = {}) {
     for (let x = L2; x < R5; x++) {
       const top2 = Math.round(base - rough(x, seed2, long2) * up2);
       for (let y = top2; y < 84; y++)
-        p.put(x, y, y === top2 ? mix6(c2, "#ffffc0", 0.4) : (x + (y - top2) * 3) % 14 === 0 ? mix6(c2, "#205030", 0.16) : c2);
+        p.put(x, y, y === top2 ? mix5(c2, "#ffffc0", 0.4) : (x + (y - top2) * 3) % 14 === 0 ? mix5(c2, "#205030", 0.16) : c2);
     }
   };
   hill4(4, 64, 18, 46, "#9fd492");
@@ -55437,7 +55768,7 @@ function harbour(more, { up, down: down2 } = {}) {
   }
   for (let y = 90; y < B2; y++)
     for (let x = L2; x < R5; x++) {
-      const q = 97 + (x - 97) / (1 + (y - 90) * 0.02), k = Math.floor((q + 400) / 11), f = (q + 400) % 11, c = mix6("#a87c58", "#c09468", hash(k));
+      const q = 97 + (x - 97) / (1 + (y - 90) * 0.02), k = Math.floor((q + 400) / 11), f = (q + 400) % 11, c = mix5("#a87c58", "#c09468", hash(k));
       p.put(
         x,
         y,
@@ -55513,7 +55844,7 @@ function street(more, { up, down: down2 } = {}) {
       p.part((t) => {
         const n2 = Math.ceil(w / 2) + 2;
         for (let j = 0; j < n2; j++)
-          t.rect(m - j, top2 - n2 + j + 1, j * 2 + 1, 1, j < 2 || j % 3 === 2 ? mix6(roof2, "#fff0cf", 0.25) : roof2);
+          t.rect(m - j, top2 - n2 + j + 1, j * 2 + 1, 1, j < 2 || j % 3 === 2 ? mix5(roof2, "#fff0cf", 0.25) : roof2);
       });
     }
     if (how === 1)
@@ -55524,7 +55855,7 @@ function street(more, { up, down: down2 } = {}) {
     p.block(x, top2, w, h, c);
     if (how === 2) {
       p.block(x - 1, top2 - 3, w + 2, 3, roof2);
-      for (let q = x; q < x + w; q += 3) p.rect(q, top2 - 2, 1, 2, mix6(roof2, INK17, 0.4));
+      for (let q = x; q < x + w; q += 3) p.rect(q, top2 - 2, 1, 2, mix5(roof2, INK17, 0.4));
     }
     const lit3 = (k2) => hash(seed2 * 9 + k2) > 0.28;
     const n = Math.max(2, Math.floor((w - 2) / 9)), gap = (w - n * 5) / (n + 1);
@@ -55541,9 +55872,9 @@ function street(more, { up, down: down2 } = {}) {
       }
     const d = Math.round(x + gap), sh = Math.round(x + w - gap - 8);
     p.part((t) => {
-      t.rect(d, 73, 6, 13, mix6(roof2, "#2a4a80", 0.35));
+      t.rect(d, 73, 6, 13, mix5(roof2, "#2a4a80", 0.35));
       t.rect(d, 73, 6, 3, "#ffd884");
-      t.rect(d, 73, 1, 13, mix6(roof2, "#fff0cf", 0.4));
+      t.rect(d, 73, 1, 13, mix5(roof2, "#fff0cf", 0.4));
     });
     p.put(d + 4, 80, "#ffe27a");
     if (w > 20) {
@@ -55584,7 +55915,7 @@ function street(more, { up, down: down2 } = {}) {
   for (let y = 93; y < B2; y++)
     for (let x = L2; x < R5; x++) {
       const r2 = Math.floor((y - 93) / 4), f = mod2(x + r2 * 4, 8), g = (y - 93) % 4, k = hash(Math.floor((x + r2 * 4) / 8) * 5 + r2 * 11);
-      p.put(x, y, f === 7 || g === 3 ? "#3c3660" : g === 0 && f > 0 && f < 6 ? "#8a80a8" : mix6("#5f5684", "#736a98", k));
+      p.put(x, y, f === 7 || g === 3 ? "#3c3660" : g === 0 && f > 0 && f < 6 ? "#8a80a8" : mix5("#5f5684", "#736a98", k));
     }
   const lamp3 = (x) => {
     shadow2(p, x, 97, 12);
@@ -55710,7 +56041,7 @@ function pasture(more, { up, down: down2 } = {}) {
         p.put(
           x,
           y,
-          y === top2 || d < 1 ? mix6(c, "#fff0a8", 0.42) : row3 ? mix6(c, "#3a5a30", 0.2) : hash(x * 3.1 + y * 7) > 0.86 ? mix6(c, "#fff0a8", 0.25) : c
+          y === top2 || d < 1 ? mix5(c, "#fff0a8", 0.42) : row3 ? mix5(c, "#3a5a30", 0.2) : hash(x * 3.1 + y * 7) > 0.86 ? mix5(c, "#fff0a8", 0.25) : c
         );
       } else {
         const joint = mod2(x + Math.floor(d) * 2, 5) < 1;
@@ -55725,7 +56056,7 @@ function pasture(more, { up, down: down2 } = {}) {
       p.put(
         x,
         y,
-        y === edge4 ? "#dcd884" : k > 0.62 ? mix6("#b4b458", "#98a04a", u) : k > 0.36 ? mix6("#a4a850", "#868f42", u) : mix6("#929a48", "#747f3c", u)
+        y === edge4 ? "#dcd884" : k > 0.62 ? mix5("#b4b458", "#98a04a", u) : k > 0.36 ? mix5("#a4a850", "#868f42", u) : mix5("#929a48", "#747f3c", u)
       );
     }
   }
@@ -55733,8 +56064,8 @@ function pasture(more, { up, down: down2 } = {}) {
     for (let x = from2; x < to; x++) {
       const end = Math.min(x - from2, to - 1 - x), top2 = 76 + Math.round(rough(Math.floor(x / 5), 33, 2) * 3) + Math.max(0, 3 - end) * 2;
       for (let y = top2; y < 88; y++) {
-        const [gap, k, dx, dy] = cell(x, y, 7, 5, 4, 0.5), c = mix6("#a89a88", "#857a78", k), [a2, , d] = tones(c);
-        t.put(x, y, gap < 1.1 ? "#4c4448" : y === top2 || dy < -1 ? d : dy > 1.2 || dx > 2.4 ? mix6(c, a2, 0.5) : c);
+        const [gap, k, dx, dy] = cell(x, y, 7, 5, 4, 0.5), c = mix5("#a89a88", "#857a78", k), [a2, , d] = tones(c);
+        t.put(x, y, gap < 1.1 ? "#4c4448" : y === top2 || dy < -1 ? d : dy > 1.2 || dx > 2.4 ? mix5(c, a2, 0.5) : c);
       }
     }
   });
@@ -55789,7 +56120,7 @@ function hut(p, x, y) {
     for (let j = 0; j < 22; j++)
       for (let i = -14; i < 14; i++) {
         const k = hash(i * 2.3 + j * 7.1 + 4);
-        t.put(x + i, y - 22 + j, j < 2 ? a2 : i > 9 ? mix6(a2, b, 0.6) : k > 0.93 ? mix6(a2, b, 0.6) : k < 0.09 || i < -12 ? d : b);
+        t.put(x + i, y - 22 + j, j < 2 ? a2 : i > 9 ? mix5(a2, b, 0.6) : k > 0.93 ? mix5(a2, b, 0.6) : k < 0.09 || i < -12 ? d : b);
       }
     for (let j = 0; j < 5; j++)
       for (let i = -14; i < 14; i++)
@@ -55943,13 +56274,13 @@ function sill2(more, { up, down: down2 } = {}) {
     p.rect(x - 4, T, 1, SILL - T, INK17);
     p.rect(x + 5, T, 1, SILL - T, INK17);
     p.rect(x - 3, T, 2, SILL - T, "#fffaf0");
-    p.rect(x + 3, T, 2, SILL - T, mix6(wood, a2, 0.5));
-    p.rect(x, T, 1, SILL - T, mix6(wood, a2, 0.35));
+    p.rect(x + 3, T, 2, SILL - T, mix5(wood, a2, 0.5));
+    p.rect(x, T, 1, SILL - T, mix5(wood, a2, 0.35));
   };
   const rail = (y) => {
     full(p, y, 4, wood);
     full(p, y, 1, d);
-    full(p, y + 3, 1, mix6(wood, a2, 0.5));
+    full(p, y + 3, 1, mix5(wood, a2, 0.5));
     full(p, y - 1, 1, INK17);
     full(p, y + 4, 1, INK17);
   };
@@ -55994,7 +56325,7 @@ var bricks = (p, x, y, w, h, c, seed2 = 0) => {
       p.put(
         x + i,
         y + j,
-        j % 4 === 3 || f === 7 ? mix6(a2, "#c8a894", 0.42) : j % 4 === 0 ? mix6(b, d, 0.75) : k > 0.7 ? mix6(b, d, 0.42) : k < 0.25 ? mix6(b, a2, 0.4) : b
+        j % 4 === 3 || f === 7 ? mix5(a2, "#c8a894", 0.42) : j % 4 === 0 ? mix5(b, d, 0.75) : k > 0.7 ? mix5(b, d, 0.42) : k < 0.25 ? mix5(b, a2, 0.4) : b
       );
     }
 };
@@ -56006,7 +56337,7 @@ var lattice = (p, x, y, long2, w, up) => p.part((t) => {
   const [a2, b, , e2] = tones(CRANE);
   for (let k = 0; k < long2; k++) {
     const z = mod2(k, w * 2) < w ? mod2(k, w * 2) : w * 2 - mod2(k, w * 2), put4 = (i, c) => up ? t.put(x + i, y + k, c) : t.put(x + k, y + i, c);
-    put4(z, mix6(a2, b, 0.5));
+    put4(z, mix5(a2, b, 0.5));
     put4(0, e2);
     put4(w, a2);
     if (k % (w * 2) === 0) for (let i = 1; i < w; i++) put4(i, b);
@@ -56167,7 +56498,7 @@ function site(more, { up, down: down2 } = {}) {
   p.rect(cx2 - 9, J + 7, 6, 5, "#5aa8d4");
   p.rect(cx2 - 9, J + 7, 2, 2, "#c4ecff");
   for (let x = L2 - mod2(L2, 7) - 7, i = Math.floor(x / 7); x < R5; i++, x += 7)
-    p.wood(x, 73 + (hash(i) > 0.8 ? 1 : 0), 6, 15, mix6("#c49a68", "#a87c50", hash(i + 5)));
+    p.wood(x, 73 + (hash(i) > 0.8 ? 1 : 0), 6, 15, mix5("#c49a68", "#a87c50", hash(i + 5)));
   full(p, 77, 2, "#e0b880");
   full(p, 79, 1, "#7a5638");
   p.block(74, 74, 12, 9, "#3f7ac8");
@@ -56250,7 +56581,7 @@ function site(more, { up, down: down2 } = {}) {
       for (let j = 0; j < 15; j++) {
         const h = 2 + j * 1.2 + rough(j, 4, 4) * 2;
         for (let i = -h; i <= h; i++)
-          t.put(230 + i, 83 + j, i / h + th(i & 15, j) * 0.3 < -0.5 ? e2 : i / h < 0.05 ? d : i / h < 0.6 ? b : mix6(a2, b, 0.5));
+          t.put(230 + i, 83 + j, i / h + th(i & 15, j) * 0.3 < -0.5 ? e2 : i / h < 0.05 ? d : i / h < 0.6 ? b : mix5(a2, b, 0.5));
       }
     });
     p.block(238, 66, 1, 22, "#b07a48");
@@ -56290,7 +56621,7 @@ function walls(p, { wall: wall4, skirt, floor: floor2, stone: stone3, tile = 1 }
     }
   }
   for (let i = 0; i < W8 / 5.7; i++)
-    p.rect(hash(i + 3) * W8, WALL3 + 3 + hash(i + 50) * 20, 2 + hash(i + 9) * 5, 1, i % 2 ? mix6(b, a2, 0.45) : mix6(b, c, 0.5));
+    p.rect(hash(i + 3) * W8, WALL3 + 3 + hash(i + 50) * 20, 2 + hash(i + 9) * 5, 1, i % 2 ? mix5(b, a2, 0.45) : mix5(b, c, 0.5));
   p.rect(0, WALL3 - 5, W8, 5, tones(skirt)[1]);
   p.rect(0, WALL3 - 5, W8, 1, tones(skirt)[2]);
   p.rect(0, WALL3 - 1, W8, 1, tones(skirt)[0]);
@@ -56379,7 +56710,7 @@ var shelves = (p, x, y, w, h, c, rows3) => {
   const [a2] = tones(c), step3 = (h - 3) / rows3.length;
   rows3.forEach((fill4, i) => {
     const top2 = Math.round(y + 3 + i * step3), low2 = Math.round(y + 3 + (i + 1) * step3) - 3;
-    p.rect(x + 3, top2, w - 6, low2 - top2, mix6(a2, INK17, 0.45));
+    p.rect(x + 3, top2, w - 6, low2 - top2, mix5(a2, INK17, 0.45));
     p.rect(x + 3, top2, w - 6, 2, INK17);
     fill4(x + 3, low2, w - 6);
   });
@@ -56845,7 +57176,7 @@ var UP2 = {
     p.part((t) => {
       for (let x = -30; x <= 30; x++) {
         const low2 = Math.cos(x / 30 * 1.5) * 11, c = ["#e0705a", "#fff0d8", "#2f8f98", "#fff0d8"][Math.floor((x + 30) / 4) % 4];
-        for (let j = 0; j < 6; j++) t.put(x, y + low2 - 4 + j, j === 5 ? mix6(c, "#3a2038", 0.4) : c);
+        for (let j = 0; j < 6; j++) t.put(x, y + low2 - 4 + j, j === 5 ? mix5(c, "#3a2038", 0.4) : c);
       }
     });
     p.part((t) => (t.ell(-9, y + 4, 8, 3.4, "#8264cf"), t.ell(-10, y + 3, 6, 1.6, "#a98ff0")));
@@ -56913,7 +57244,7 @@ var UP2 = {
       [20, -43, "#e89a5a", "#5a7a5e"]
     ])
       frame(p, x, y, 24, 24, "#c9973c", (t) => {
-        view(t, [wall4, mix6(wall4, INK17, 0.2)]);
+        view(t, [wall4, mix5(wall4, INK17, 0.2)]);
         t.rect(3, 15, 14, 5, "#b8402f");
         catHead(t, 5, 6, c);
       });
@@ -57442,7 +57773,7 @@ var BAYS = {
       p.wood(16, 58, 34, 26, "#8f5a38", 9);
       for (const y of [62, 71, 80]) p.rect(30, y, 6, 1, "#e8c05a");
       p.block(22, 47, 20, 11, "#c98a52");
-      p.ell(28, 52, 3, 3, mix6("#c98a52", INK17, 0.6));
+      p.ell(28, 52, 3, 3, mix5("#c98a52", INK17, 0.6));
       p.rect(34, 50, 6, 2, "#ffe8a0");
       p.rect(35, 54, 2, 2, "#f4ecdc");
       p.rect(39, 36 + 6, 1, 5, "#8a93a0");
@@ -57463,7 +57794,7 @@ var BAYS = {
         t.rect(20, 54, 27, 24, b);
         t.rect(22, 50, 3, 22, d);
         t.rect(43, 54, 3, 20, a2);
-        t.rect(20, 72, 27, 8, mix6(b, d, 0.5));
+        t.rect(20, 72, 27, 8, mix5(b, d, 0.5));
         t.rect(20, 79, 27, 1, a2);
       });
       for (const x of [15, 44]) p.block(x, 65, 6, 17, "#4a7e96");
@@ -57535,13 +57866,13 @@ function cobble(p) {
       (q) => {
         for (let r2 = 0; r2 < 9; r2++)
           for (let i = -1; i < W8 / 20; i++) {
-            const x = i * 20 + r2 % 2 * 10, y = r2 * 9, c = mix6("#4f3f50", "#5d4a5a", hash(r2 * 9 + i));
+            const x = i * 20 + r2 % 2 * 10, y = r2 * 9, c = mix5("#4f3f50", "#5d4a5a", hash(r2 * 9 + i));
             q.rect(x, y, 19, 8, c);
-            q.rect(x, y, 19, 1, mix6(c, "#d8b0b0", 0.22));
-            q.rect(x, y + 7, 19, 1, mix6(c, INK17, 0.3));
+            q.rect(x, y, 19, 1, mix5(c, "#d8b0b0", 0.22));
+            q.rect(x, y + 7, 19, 1, mix5(c, INK17, 0.3));
             q.rect(x + 19, y, 1, 9, "#33273a");
             q.rect(x, y + 8, 20, 1, "#33273a");
-            if (hash(r2 * 5 + i * 3) > 0.7) q.rect(x + 4 + hash(i) * 8, y + 3, 3, 1, mix6(c, INK17, 0.25));
+            if (hash(r2 * 5 + i * 3) > 0.7) q.rect(x + 4 + hash(i) * 8, y + 3, 3, 1, mix5(c, INK17, 0.25));
           }
       }
     ],
@@ -57742,7 +58073,7 @@ function bruno(p) {
       "#c08a58",
       (q) => {
         for (let x = 0; x < W8; x += 12) {
-          q.rect(x, 0, 11, WALL3, mix6("#bd8756", "#cc9a68", hash(x)));
+          q.rect(x, 0, 11, WALL3, mix5("#bd8756", "#cc9a68", hash(x)));
           q.rect(x, 0, 1, WALL3, "#dcb07c");
           q.rect(x + 11, 0, 1, WALL3, "#8d5d38");
           for (let j = 0; j < 9; j++) q.rect(x + 2 + hash(x + j) * 6, hash(x + j * 3) * 76, 1, 3 + hash(j + x) * 6, "#a9764a");
@@ -58152,7 +58483,7 @@ function moby(p) {
       (q) => {
         for (let y = 0; y < WALL3; y += 20)
           for (let x = 0; x < W8; x += 45) {
-            q.rect(x, y, 44, 19, mix6("#2d5b88", "#356a99", hash(x + y)));
+            q.rect(x, y, 44, 19, mix5("#2d5b88", "#356a99", hash(x + y)));
             q.rect(x, y, 44, 1, "#5a90ba");
             q.rect(x, y, 1, 19, "#477ca8");
             q.rect(x, y + 19, 45, 1, "#1d3f63");
@@ -58255,8 +58586,8 @@ function brick2(p) {
             const one3 = c[Math.floor(hash(r2 * 7 + i * 3) * 4)];
             q.rect(x - 1, y - 1, 12, 7, "#8f7a68");
             q.rect(x, y, 10, 5, one3);
-            q.rect(x, y, 10, 1, mix6(one3, "#ffd9b0", 0.35));
-            q.rect(x, y + 4, 10, 1, mix6(one3, INK17, 0.3));
+            q.rect(x, y, 10, 1, mix5(one3, "#ffd9b0", 0.35));
+            q.rect(x, y + 4, 10, 1, mix5(one3, INK17, 0.3));
           }
       }
     ],
@@ -58830,7 +59161,7 @@ function noodle(p) {
         t.put(
           x,
           y,
-          (x - 44) % 11 === 0 || Math.floor(y - top2) % 7 === 6 ? mix6(c, "#2a1c58", 0.4) : y < top2 + 1 ? mix6(c, "#ffffff", 0.45) : c
+          (x - 44) % 11 === 0 || Math.floor(y - top2) % 7 === 6 ? mix5(c, "#2a1c58", 0.4) : y < top2 + 1 ? mix5(c, "#ffffff", 0.45) : c
         );
       }
     }
@@ -59052,7 +59383,7 @@ var EXTRA = {
       [38, "#ffc93c", 0],
       [47, "#5fe07a", 1]
     ]) {
-      p.ell(-14.5, y, 3.4, 3.4, on2 ? c : mix6(c, "#20242e", 0.62));
+      p.ell(-14.5, y, 3.4, 3.4, on2 ? c : mix5(c, "#20242e", 0.62));
       if (on2) p.rect(-16, y - 2, 2, 1, "#e0ffd8");
     }
     p.glow(-14, 47, 16, 16, "#5fe07a", 0.4);
@@ -59218,7 +59549,7 @@ var EXTRA = {
       for (let i = 0; i < 2; i++) {
         const c = ["#ff8fb0", "#6cc4f4", "#ffd45e", "#8fd08a", "#b89aff", "#ff9a5a", "#6cc4f4", "#ff8fb0"][r2 * 2 + i], x = 145.5 + i * 9;
         p.part((t) => (t.ell(x, y + 5, 3.6, 3.4, c), t.ell(x, y + 5, 1.4, 1.4, "#4a2c34")));
-        p.rect(x - 2, y + 2, 3, 1, mix6(c, "#ffffff", 0.5));
+        p.rect(x - 2, y + 2, 3, 1, mix5(c, "#ffffff", 0.5));
       }
     }
   },
@@ -59261,7 +59592,7 @@ var EXTRA = {
         const in_ = (j / 11) ** 2 * 5;
         t.rect(-26 + in_, 70 + j, 28 - in_ * 2, 1, b);
         t.rect(-26 + in_, 70 + j, 4, 1, d);
-        t.rect(-2 - in_, 70 + j, 4, 1, mix6(a2, b, 0.4));
+        t.rect(-2 - in_, 70 + j, 4, 1, mix5(a2, b, 0.4));
       }
       for (const x of [-21, -7]) t.rect(x, 82, 4, 4, "#d8a83c");
     });
@@ -59340,9 +59671,9 @@ function city(more, { up, down: down2 } = {}) {
     while (x < R5) {
       const w = Math.round(w0 * (0.7 + hash(i * 3 + seed2) * 0.8)), h = Math.round(lo + hash(i * 5 + seed2) * (hi - lo)), top2 = base - h;
       p.rect(x, top2, w, h, c);
-      p.rect(x, top2, w, 1, mix6(c, "#ff9ab0", 0.3));
-      p.rect(x + w - 1, top2, 1, h, mix6(c, INK17, 0.35));
-      p.rect(x, top2, 1, h, mix6(c, "#c0a0ff", 0.18));
+      p.rect(x, top2, w, 1, mix5(c, "#ff9ab0", 0.3));
+      p.rect(x + w - 1, top2, 1, h, mix5(c, INK17, 0.35));
+      p.rect(x, top2, 1, h, mix5(c, "#c0a0ff", 0.18));
       const k = hash(i * 11 + seed2);
       if (k > 0.72) {
         p.rect(x + w / 2, top2 - 9, 1, 9, c);
@@ -59352,7 +59683,7 @@ function city(more, { up, down: down2 } = {}) {
       for (let y = top2 + 3; y < base; y += n)
         for (let q = x + 2; q < x + w - 2; q += 3) {
           const v = hash(q * 1.3 + y * 7.7 + seed2);
-          if (v > 0.55) p.rect(q, y, n > 4 ? 2 : 1, n > 4 ? 3 : 2, v > 0.93 ? "#7fe0ff" : v > 0.7 ? lit3 : mix6(lit3, c, 0.55));
+          if (v > 0.55) p.rect(q, y, n > 4 ? 2 : 1, n > 4 ? 3 : 2, v > 0.93 ? "#7fe0ff" : v > 0.7 ? lit3 : mix5(lit3, c, 0.55));
         }
       x += w;
       i++;
@@ -59399,7 +59730,7 @@ function city(more, { up, down: down2 } = {}) {
       [240, 12, 15, "#f2e8f0"]
     ]) {
       p.block(x, 57, w, h, c);
-      p.rect(x + w - 3, 59, 1, h - 3, mix6(c, "#3d2f74", 0.35));
+      p.rect(x + w - 3, 59, 1, h - 3, mix5(c, "#3d2f74", 0.35));
     }
   }
   const tx = 32;
@@ -59766,11 +60097,11 @@ function moon(more, { up, down: down2 } = {}) {
       const z = Math.sqrt(Math.max(0.04, 1 - (x2 * x2 + y * y) / (er * er + er))), u = (Math.atan2(x2 / er, z) * 20 + 60) * 1.1, w = Math.asin(Math.max(-1, Math.min(1, y / (er + 0.5)))) * 20 + 80, land3 = field(u, w, 5, 15) * 0.72 + field(u, w, 9, 6) * 0.28, cloud2 = field(u * 0.55 + w * 0.2, w * 1.5, 21, 8) * 0.7 + field(u, w * 2, 33, 4) * 0.3, v = (x2 * 0.8 - y * 0.35) / er + (th(ex + x2, ey + y - T) - 0.5) * 0.12;
       let c = land3 > 0.56 ? land3 > 0.72 ? "#d8bc7c" : land3 > 0.64 ? "#8cc068" : "#56a862" : land3 > 0.52 ? "#5cb8e4" : "#2c78d0";
       if (Math.abs(y) > er - 3 + field(u, 0, 3, 5) * 2) c = "#f4fbff";
-      if (cloud2 > 0.6) c = cloud2 > 0.66 ? "#ffffff" : mix6(c, "#ffffff", 0.55);
+      if (cloud2 > 0.6) c = cloud2 > 0.66 ? "#ffffff" : mix5(c, "#ffffff", 0.55);
       p.put(
         ex + x2,
         ey + y,
-        v < -0.6 ? mix6(c, "#080824", 0.86) : v < -0.36 ? mix6(c, "#0a0a34", 0.62) : v < -0.14 ? mix6(c, "#0a0a40", 0.3) : v > 0.62 ? mix6(c, "#d8f4ff", 0.3) : c
+        v < -0.6 ? mix5(c, "#080824", 0.86) : v < -0.36 ? mix5(c, "#0a0a34", 0.62) : v < -0.14 ? mix5(c, "#0a0a40", 0.3) : v > 0.62 ? mix5(c, "#d8f4ff", 0.3) : c
       );
     }
   const hill4 = (base, up2, seed2, long2, c) => {
@@ -59781,7 +60112,7 @@ function moon(more, { up, down: down2 } = {}) {
         p.put(
           x2,
           y,
-          d < 1 ? mix6(c, "#ffffff", 0.5) : v > 0.2 ? mix6(c, "#ffffff", 0.26) : v < -0.2 ? mix6(c, "#14143a", 0.3) : d < 4 ? mix6(c, "#ffffff", 0.12) : c
+          d < 1 ? mix5(c, "#ffffff", 0.5) : v > 0.2 ? mix5(c, "#ffffff", 0.26) : v < -0.2 ? mix5(c, "#14143a", 0.3) : d < 4 ? mix5(c, "#ffffff", 0.12) : c
         );
       }
     }
@@ -59980,14 +60311,14 @@ function desert(more, { up, down: down2 } = {}) {
       const steep = y < face12, half2 = w / 2 + (steep ? (y - top2) * 0.07 + (y > top2 + 5 ? 1 : 0) : (face12 - top2) * 0.07 + 2 + (y - face12) * 0.95);
       for (let i = Math.round(-half2 - rough(y, seed2, 5) * 1.6); i <= half2 + rough(y, seed2 + 4, 5) * 1.6; i++) {
         const u = i / half2, band2 = bump(y + rough(x + i, seed2, 30) * 3, seed2, 4), groove = hash(Math.floor((x + i + rough(y, seed2 + 2, 14) * 2) / 3) + seed2);
-        let q = mix6(c, band2 > 0.62 ? "#ffc090" : band2 < 0.3 ? "#7a3458" : c, band2 > 0.62 ? 0.3 : 0.24);
-        if (y === top2) q = mix6(e2, "#ffe8c0", 0.5);
+        let q = mix5(c, band2 > 0.62 ? "#ffc090" : band2 < 0.3 ? "#7a3458" : c, band2 > 0.62 ? 0.3 : 0.24);
+        if (y === top2) q = mix5(e2, "#ffe8c0", 0.5);
         else if (y < top2 + 2) q = d;
-        else if (steep && groove > 0.74) q = mix6(q, a2, 0.6);
-        else if (steep && groove < 0.2) q = mix6(q, d, 0.5);
-        else if (!steep && hash(x + i * 3.1 + y * 7) > 0.9) q = mix6(q, a2, 0.5);
+        else if (steep && groove > 0.74) q = mix5(q, a2, 0.6);
+        else if (steep && groove < 0.2) q = mix5(q, d, 0.5);
+        else if (!steep && hash(x + i * 3.1 + y * 7) > 0.9) q = mix5(q, a2, 0.5);
         const lit3 = x < 118 ? u : -u;
-        q = lit3 > 0.62 ? mix6(q, "#ffd8a0", 0.34) : lit3 < -0.2 ? mix6(q, "#4a2a5c", 0.36) : q;
+        q = lit3 > 0.62 ? mix5(q, "#ffd8a0", 0.34) : lit3 < -0.2 ? mix5(q, "#4a2a5c", 0.36) : q;
         p.put(x + i, y, q);
       }
     }
@@ -60006,7 +60337,7 @@ function desert(more, { up, down: down2 } = {}) {
       const y0 = Math.round(base - bump(x, seed2, long2) * up2);
       for (let y = y0; y < B2; y++) {
         const q = x + (y - y0) * 1.7, s = bump(q + 2, seed2, long2) - bump(q - 2, seed2, long2) + (th(x, y) - 0.5) * 0.02, w = mod2(y + Math.sin(x / 8 + y / 3) * 1.6, 5) < 1;
-        p.put(x, y, y === y0 ? e2 : s > 0.012 ? w ? b : mix6(a2, b, 0.55) : w ? mix6(b, a2, 0.25) : y - y0 < 4 ? d : b);
+        p.put(x, y, y === y0 ? e2 : s > 0.012 ? w ? b : mix5(a2, b, 0.55) : w ? mix5(b, a2, 0.25) : y - y0 < 4 ? d : b);
       }
     }
   };
@@ -60114,11 +60445,11 @@ function woods(more, { up, down: down2 } = {}) {
       for (let y = T; y < 92; y++) {
         const m = x + Math.sin(y / 17 + x) * 1.8 + lean2 * (1 - y / 92), h = k + Math.max(0, y - 72) ** 1.6 * 0.05;
         p.rect(m - h, y, h * 2, 1, c);
-        p.put(m + (x < 104 ? h : -h), y, mix6(c, "#a8f4f0", 0.35));
+        p.put(m + (x < 104 ? h : -h), y, mix5(c, "#a8f4f0", 0.35));
         if (w > 2)
           for (let i = -Math.floor(h) + 1; i < h - 1; i++) {
             const k2 = hash(Math.round(i) * 7 + Math.floor((y + hash(i + x) * 9) / 7) * 3 + x);
-            if (k2 > 0.78) p.put(m + i, y, mix6(c, k2 > 0.9 ? "#7ad0e0" : "#0c1c40", k2 > 0.9 ? 0.22 : 0.4));
+            if (k2 > 0.78) p.put(m + i, y, mix5(c, k2 > 0.9 ? "#7ad0e0" : "#0c1c40", k2 > 0.9 ? 0.22 : 0.4));
           }
       }
       for (const [at4, side2] of [
@@ -60191,7 +60522,7 @@ function woods(more, { up, down: down2 } = {}) {
       }
       const k = w / 2 - 1;
       for (let i = -k; i <= k; i++) {
-        t.put(x + i, y - h + 3, mix6(a2, INK17, 0.3));
+        t.put(x + i, y - h + 3, mix5(a2, INK17, 0.3));
         if (Math.abs(i) < k - 2) t.put(x + i, y - h + 4, mod2(Math.round(i), 3) ? "#d8c0c8" : "#8c7490");
         if (Math.abs(i) < k - 5) t.put(x + i, y - h + 5, mod2(Math.round(i), 3) ? "#b8a0b4" : "#74607c");
       }
@@ -60206,7 +60537,7 @@ function woods(more, { up, down: down2 } = {}) {
         if (size3 > 1.2) t.put(x + u + 1, y - h - n + v + 4, "#e0c8cc");
       }
     });
-    p.glow(x, y - h + 6, w * 0.7, 18, mix6(c, "#ffffff", 0.3), 0.4);
+    p.glow(x, y - h + 6, w * 0.7, 18, mix5(c, "#ffffff", 0.3), 0.4);
   };
   shroom(166, 97, 20, 46, "#e0508a", true);
   p.part((t) => {
@@ -60252,7 +60583,7 @@ function cabin(more, { up, down: down2 } = {}) {
       const y0 = base + Math.sin(x / 26 + seed2) * 7 + rough(x, seed2, 20) * 7, k = tall * (0.55 + rough(x, seed2 + 4, 9) * 0.7);
       for (let j = 0; j < k; j++) {
         const u = j / k;
-        p.put(x, y0 - j, mix6(a2, b, u) + (u < 0.12 ? "b0" : u < 0.35 ? "84" : u < 0.65 ? "52" : "28"));
+        p.put(x, y0 - j, mix5(a2, b, u) + (u < 0.12 ? "b0" : u < 0.35 ? "84" : u < 0.65 ? "52" : "28"));
       }
     }
   const night3 = { c: "#5272a4", cool: "#101c4c", snow: "#d4ecf8", haze: ["#5c88b0", 66], to: 90 };
@@ -60472,7 +60803,7 @@ var leafDown = (p, f, i, [x, y, w, h], cols) => {
   const t = f / (50 + hash(i) * 26) + hash(i + 2), u = mod2(t, 1), m = x + hash(i * 3 + Math.floor(t)) * w + Math.sin(u * 13 + i) * 5;
   if (u > 0.96) return;
   p.rect(m, y + u * h, Math.sin(u * 13 + i) > 0 ? 2 : 1, 1, cols[i % cols.length]);
-  p.put(m, y + u * h + 1, mix6(cols[i % cols.length], INK17, 0.3));
+  p.put(m, y + u * h + 1, mix5(cols[i % cols.length], INK17, 0.3));
 };
 var bubbles = (p, f, i, x, y, high2) => {
   const u = mod2(f / (34 + hash(i) * 20) + hash(i + 5), 1), r2 = hash(i + 9) > 0.5 ? 1 : 0, m = x + Math.sin(u * 12 + i) * 2, q = y - u * high2;
@@ -60679,7 +61010,7 @@ var live = {
     flags.forEach(([x2, y2], i) => {
       const k = Math.sin(f / 2.4 - i * 0.9), c = FLAGS[i % 5];
       for (let j = 0; j < 4; j++)
-        p.rect(x2 - 1 + Math.round(j / 3 * k * 1.4), y2 + 1 + j, 3 - (j > 2), 1, j ? c : mix6(c, "#ffffff", 0.35));
+        p.rect(x2 - 1 + Math.round(j / 3 * k * 1.4), y2 + 1 + j, 3 - (j > 2), 1, j ? c : mix5(c, "#ffffff", 0.35));
     });
     const a2 = f / 26, x = 92 + Math.cos(a2) * 46, y = 20 + Math.sin(a2) * 7 + T * 0.4, beat = mod2(f, 60) < 6 ? mod2(f, 2) ? 1 : -1 : 0;
     p.rect(x - 1, y, 3, 1, "#2c2a3c");
@@ -60787,7 +61118,7 @@ var live = {
       for (let j = 0; j < h; j++) {
         const m = x + Math.sin(j / 4 - f / 5 + x) * (j / h) * 2.6;
         p.rect(m, 96 - j, 2, 1, c);
-        if (j % 4 === 1) p.rect(m + (j % 8 < 4 ? 2 : -2), 96 - j, 2, 1, mix6(c, "#e8ffb0", 0.3));
+        if (j % 4 === 1) p.rect(m + (j % 8 < 4 ? 2 : -2), 96 - j, 2, 1, mix5(c, "#e8ffb0", 0.3));
       }
     const b = Math.round(Math.sin(f / 7) * 1.4);
     p.part(
@@ -60842,7 +61173,7 @@ var live = {
       const l = along3(pts), at4 = Math.floor(mod2(f * 2.2 + i * 23, l.length + 26));
       for (let j = 0; j < 4; j++) {
         const q = l[at4 - j];
-        if (q) p.rect(q[0], q[1], 1, j < 2 ? 2 : 1, j < 1 ? "#ffffff" : mix6(c, "#ffffff", 0.6 - j * 0.15));
+        if (q) p.rect(q[0], q[1], 1, j < 2 ? 2 : 1, j < 1 ? "#ffffff" : mix5(c, "#ffffff", 0.6 - j * 0.15));
       }
     });
     if (hash(Math.floor(f / 3)) > 0.4) p.ell(161, 90, 5, 5, "#ffc87a60");
@@ -60939,7 +61270,7 @@ var inside3 = {
       [38, "#ffc93c"],
       [47, "#5fe07a"]
     ].forEach(([y, c], i) => {
-      p.ell(-14.5, y, 3.4, 3.4, i === on2 ? c : mix6(c, "#20242e", 0.62));
+      p.ell(-14.5, y, 3.4, 3.4, i === on2 ? c : mix5(c, "#20242e", 0.62));
       if (i === on2) p.rect(-16, y - 2, 2, 1, "#ffffff");
     });
   },
@@ -61066,7 +61397,7 @@ var LAND = {
 };
 var NIGHT = "#1c1e52";
 function meadow(more, { season = "summer", dark: dark3 = false, up, down: down2 } = {}) {
-  const p = sheet3(more, up, down2), at4 = (c, t = 0.6) => dark3 ? mix6(c, NIGHT, t) : c, land3 = LAND[season], snow = season === "winter";
+  const p = sheet3(more, up, down2), at4 = (c, t = 0.6) => dark3 ? mix5(c, NIGHT, t) : c, land3 = LAND[season], snow = season === "winter";
   sky2(
     p,
     dark3 ? ["#101238", "#181a48", "#242760", "#353a78", "#4b5090"] : snow ? ["#8fbde6", "#a8cfee", "#c2dff4", "#dcedf8", "#eff6fa"] : ["#5fb0ec", "#7fc2f1", "#a2d4f5", "#c6e6f9", "#e4f3f8"],
@@ -61122,7 +61453,7 @@ function meadow(more, { season = "summer", dark: dark3 = false, up, down: down2 
     ...far3,
     tops: chain2(4, 34 - T * 0.28, 58, 1.05),
     base: 76,
-    c: mix6(land3.far, "#ffffff", 0.2),
+    c: mix5(land3.far, "#ffffff", 0.2),
     cap: snow ? 0.8 : 0.44
   });
   mountains(p, {
@@ -61130,7 +61461,7 @@ function meadow(more, { season = "summer", dark: dark3 = false, up, down: down2 
     seed: 9,
     tops: chain2(9, 20 - T * 0.12, 43, 1.1),
     base: 80,
-    c: mix6(land3.far, "#5a78a0", 0.22),
+    c: mix5(land3.far, "#5a78a0", 0.22),
     snow: snow ? "#ffffff" : null
   });
   const hill4 = (seed2, base, up2, long2, c) => {
@@ -61141,12 +61472,12 @@ function meadow(more, { season = "summer", dark: dark3 = false, up, down: down2 
         p.put(
           x,
           y,
-          y === top2 ? mix6(c, "#ffffff", dark3 ? 0.16 : 0.4) : k > 0.62 ? mix6(c, "#ffffff", 0.14) : k < 0.34 ? mix6(c, "#205060", 0.13) : c
+          y === top2 ? mix5(c, "#ffffff", dark3 ? 0.16 : 0.4) : k > 0.62 ? mix5(c, "#ffffff", 0.14) : k < 0.34 ? mix5(c, "#205060", 0.13) : c
         );
       }
     }
   };
-  hill4(4, 80, 16, 40, at4(mix6(land3.near, land3.far, 0.45)));
+  hill4(4, 80, 16, 40, at4(mix5(land3.near, land3.far, 0.45)));
   hill4(9, 84, 11, 34, at4(land3.near));
   const hx = 74, hy = Math.round(80 - rough(hx + 8, 9, 34) * 8);
   p.block(hx + 14, hy - 25, 4, 10, at4("#a5685a"), at4(INK17, 0.1));
@@ -61199,7 +61530,7 @@ function meadow(more, { season = "summer", dark: dark3 = false, up, down: down2 
               t.put(
                 x + i,
                 y - 3 - h + j,
-                at4(j % 7 < 2 ? i < v * 0.4 ? "#ffffff" : "#c8dcee" : i < 0 ? land3.leaf : mix6(land3.leaf, "#17334a", 0.4))
+                at4(j % 7 < 2 ? i < v * 0.4 ? "#ffffff" : "#c8dcee" : i < 0 ? land3.leaf : mix5(land3.leaf, "#17334a", 0.4))
               );
           }
         },
@@ -61217,7 +61548,7 @@ function meadow(more, { season = "summer", dark: dark3 = false, up, down: down2 
             );
         }
       });
-      p.part((t) => crown3(t, x + 0.5, y - r2 * 1.6, r2, at4(land3.leaf), seed2), at4(mix6(land3.leaf, INK17, 0.75), 0.4));
+      p.part((t) => crown3(t, x + 0.5, y - r2 * 1.6, r2, at4(land3.leaf), seed2), at4(mix5(land3.leaf, INK17, 0.75), 0.4));
     }
   };
   const grown2 = Math.round(-T * 0.13);
@@ -61229,15 +61560,15 @@ function meadow(more, { season = "summer", dark: dark3 = false, up, down: down2 
   for (let x = L2; x < R5; x++) {
     const top2 = Math.round(88 + rough(x, 15, 30) * 2);
     for (let y = top2; y < B2; y++) {
-      const v = (y - top2) / 16 + (th(x, y) - 0.5) * 0.2, c = snow ? v < 0.35 ? "#ffffff" : v < 0.75 ? "#e6f1fa" : "#cfe2f2" : v < 0.3 ? land3.top : mix6(land3.top, "#2f7a3c", v < 0.72 ? 0.16 : 0.3);
+      const v = (y - top2) / 16 + (th(x, y) - 0.5) * 0.2, c = snow ? v < 0.35 ? "#ffffff" : v < 0.75 ? "#e6f1fa" : "#cfe2f2" : v < 0.3 ? land3.top : mix5(land3.top, "#2f7a3c", v < 0.72 ? 0.16 : 0.3);
       p.put(
         x,
         y,
         at4(
-          y === top2 ? mix6(land3.top, "#ffffff", 0.45) : season === "autumn" && v >= 0.3 ? mix6(land3.top, "#9a6a34", v < 0.72 ? 0.2 : 0.36) : c
+          y === top2 ? mix5(land3.top, "#ffffff", 0.45) : season === "autumn" && v >= 0.3 ? mix5(land3.top, "#9a6a34", v < 0.72 ? 0.2 : 0.36) : c
         )
       );
-      if (!snow && hash(x * 2.7 + y * 19) > 0.97) p.rect(x, y - 1, 1, 2, at4(mix6(land3.top, "#2f6a34", 0.45)));
+      if (!snow && hash(x * 2.7 + y * 19) > 0.97) p.rect(x, y - 1, 1, 2, at4(mix5(land3.top, "#2f6a34", 0.45)));
     }
   }
   if (snow) {
@@ -61249,7 +61580,7 @@ function meadow(more, { season = "summer", dark: dark3 = false, up, down: down2 
       46,
       91,
       B2 - 1,
-      [mix6(g, "#1f5a34", 0.5), mix6(g, "#2f7a3c", 0.24), mix6(g, "#fdffd0", 0.45)].map((c) => at4(c)),
+      [mix5(g, "#1f5a34", 0.5), mix5(g, "#2f7a3c", 0.24), mix5(g, "#fdffd0", 0.45)].map((c) => at4(c)),
       { seed: 5 }
     );
   }
@@ -61262,7 +61593,7 @@ function meadow(more, { season = "summer", dark: dark3 = false, up, down: down2 
       p.put(x, y, at4("#f0a030", 0.4));
     }
   }
-  if (!dark3 && !snow) full(p, B2 - 1, 1, mix6(land3.top, "#2f6a34", 0.4));
+  if (!dark3 && !snow) full(p, B2 - 1, 1, mix5(land3.top, "#2f6a34", 0.4));
   return p;
 }
 
@@ -61290,7 +61621,7 @@ var boat = (p, x, y, c, seat) => {
     t.rect(x - 2, y - 2, 3, 3, d);
     t.rect(x + 32, y - 1, 3, 2, b);
   });
-  p.rect(x + 3, y + 1, 28, 1, mix6(c, INK17, 0.6));
+  p.rect(x + 3, y + 1, 28, 1, mix5(c, INK17, 0.6));
   for (const i of [8, 20]) p.rect(x + i, y, 5, 2, seat);
 };
 var post = (p, x, y, h) => {
@@ -61333,7 +61664,7 @@ function river(more, { up, down: down2 } = {}) {
         p.put(
           x,
           y,
-          y === top2 ? mix6(c, "#fff6d0", 0.42) : v > 0.34 ? mix6(c, "#f4e6d0", 0.5) : v > 0.16 ? mix6(c, "#f4e6d0", 0.25) : c
+          y === top2 ? mix5(c, "#fff6d0", 0.42) : v > 0.34 ? mix5(c, "#f4e6d0", 0.5) : v > 0.16 ? mix5(c, "#f4e6d0", 0.25) : c
         );
       }
     }
@@ -61359,7 +61690,7 @@ function river(more, { up, down: down2 } = {}) {
   for (let y = TOP7; y < BANK + 4; y++)
     for (let x = L2; x < R5; x++) {
       const v = (y - TOP7) / (BANK - TOP7) + (th(x, y) - 0.5) * 0.2, l = hash(Math.floor((x + y * 5) / (5 + (y - TOP7) / 4)) + y * 31), sun = Math.abs(x - 131) < 5 + (y - TOP7) * 0.4 && l > 0.5, c = WATER2[Math.max(0, Math.min(4, Math.floor(v * 5)))];
-      p.put(x, y, sun ? mix6(c, "#ffedc0", 0.7) : l > 0.9 ? mix6(c, "#dff0f4", 0.5) : l < 0.1 ? mix6(c, "#26506e", 0.3) : c);
+      p.put(x, y, sun ? mix5(c, "#ffedc0", 0.7) : l > 0.9 ? mix5(c, "#dff0f4", 0.5) : l < 0.1 ? mix5(c, "#26506e", 0.3) : c);
     }
   full(p, TOP7, 1, "#4f7a66");
   for (let x = FROM2 - 3; x < TO + 3; x++)
@@ -61374,7 +61705,7 @@ function river(more, { up, down: down2 } = {}) {
       for (let y = y0; y < TOP7 + 4; y++) {
         if (hole4(x, y)) continue;
         const r2 = Math.floor((y - y0) / 4), i = Math.floor((x + r2 % 2 * 4) / 8), joint = (y - y0) % 4 === 3 || (x + r2 % 2 * 4) % 8 === 0, k = hash(i * 7 + r2 * 13);
-        t.put(x, y, joint ? mix6(b, a2, 0.6) : k > 0.78 ? d : k < 0.2 ? mix6(b, a2, 0.35) : b);
+        t.put(x, y, joint ? mix5(b, a2, 0.6) : k > 0.78 ? d : k < 0.2 ? mix5(b, a2, 0.35) : b);
         if (y > TOP7 + 1) t.put(x, y, hash(x) > 0.4 ? "#6f8a5c" : "#5a7450");
       }
       t.rect(x, y0 - 1, 1, 1, e2);
@@ -61509,9 +61840,9 @@ var hull = (t, from2, to, left, right) => {
       const j = y - top2, band2 = Math.floor(j / 4), k = hash(band2 * 7 + Math.floor((x + band2 * 9) / 17)), seam = j % 4 === 3 || mod2(x + band2 * 9, 17) === 0;
       let c = j < 2 ? "#d0aa7c" : seam ? "#4a3838" : WOOD4[Math.min(3, Math.floor(k * 1.6 + j / 15))];
       if (j > 9 && j < 13) c = j === 12 ? "#4a3838" : j === 10 ? "#c89a5c" : "#a87a48";
-      if (!seam && j % 4 === 0 && j > 2 && (j < 9 || j > 13)) c = mix6(c, "#e0c498", 0.22);
+      if (!seam && j % 4 === 0 && j > 2 && (j < 9 || j > 13)) c = mix5(c, "#e0c498", 0.22);
       if (j > 26 && hash(x * 1.7 + y * 3) > 0.72) c = "#5a7a58";
-      t.put(x, y, mix6(c, "#2a6a9c", 0.12));
+      t.put(x, y, mix5(c, "#2a6a9c", 0.12));
     }
   }
 };
@@ -61522,7 +61853,7 @@ var weedy = (t, x, y, n) => {
   }
 };
 function wreck(p, more) {
-  const shade2 = (c) => mix6(c, "#2a6a9c", 0.12), [ma, mb, md, me] = tones(shade2("#8a6a50")), up = Math.min(6, 6 + Math.round(T * 0.4)), lean2 = (y) => 163 + Math.round((60 - y) / 7), pole4 = (t, y0, y1, w) => {
+  const shade2 = (c) => mix5(c, "#2a6a9c", 0.12), [ma, mb, md, me] = tones(shade2("#8a6a50")), up = Math.min(6, 6 + Math.round(T * 0.4)), lean2 = (y) => 163 + Math.round((60 - y) / 7), pole4 = (t, y0, y1, w) => {
     for (let y = y0; y < y1; y++) {
       const x = lean2(y);
       t.rect(x, y, w, 1, mb);
@@ -61578,7 +61909,7 @@ function wreck(p, more) {
           const j = y - 60 - Math.round((x - 216) * -0.07), band2 = Math.floor(j / 4), k = hash(band2 * 7 + Math.floor((x + band2 * 9) / 17)), seam = mod2(j, 4) === 3 || mod2(x + band2 * 9, 17) === 0;
           let c = y - top2 < 2 ? "#d0aa7c" : seam ? "#4a3838" : WOOD4[Math.min(3, Math.floor(k * 1.6 + Math.max(0, j) / 15))];
           if (j > 9 && j < 13) c = j === 12 ? "#4a3838" : j === 10 ? "#c89a5c" : "#a87a48";
-          else if (!seam && mod2(j, 4) === 0 && y - top2 > 2) c = mix6(c, "#e0c498", 0.22);
+          else if (!seam && mod2(j, 4) === 0 && y - top2 > 2) c = mix5(c, "#e0c498", 0.22);
           if (!seam && hash(x * 2.1 + y * 5) > 0.94) c = "#5c4640";
           if (y > 86 && hash(x * 1.7 + y * 3) > 0.72) c = "#5a7a58";
           if (x > back7(y) - 2) c = "#c89a5c";
@@ -61702,7 +62033,7 @@ function seafloor(more, { up, down: down2 } = {}) {
     for (let y = Math.round(top2); y < 92; y++) {
       const m = x + Math.sin(y / 13 + k) * 2.2;
       p.put(m, y, c);
-      if (near6) p.put(m + 1, y, mix6(c, "#205694", 0.4));
+      if (near6) p.put(m + 1, y, mix5(c, "#205694", 0.4));
       if (mod2(y + k, 7) < 3)
         p.rect(
           mod2(y + k, 14) < 7 ? m + 1 : m - 3 + (mod2(y + k, 7) === 0 ? 1 : 0),
@@ -61719,10 +62050,10 @@ function seafloor(more, { up, down: down2 } = {}) {
       const lean2 = rough(x + 3, seed2, long2) - rough(x - 3, seed2, long2);
       for (let y = top2; y < B2; y++) {
         const d = y - top2, v = lean2 * 2.2 + (rough(x + d * 0.5, seed2 + 3, 7) - 0.5) * 1.5 + (rough(d - x * 0.2, seed2 + 6, 5) - 0.5) * 0.8 - d * 0.012;
-        p.put(x, y, d < 1 ? mix6(c, "#9fe8f0", 0.36) : v > 0.42 ? mix6(c, "#7fd0e8", 0.2) : v < -0.4 ? mix6(c, "#0c2c60", 0.34) : c);
+        p.put(x, y, d < 1 ? mix5(c, "#9fe8f0", 0.36) : v > 0.42 ? mix5(c, "#7fd0e8", 0.2) : v < -0.4 ? mix5(c, "#0c2c60", 0.34) : c);
       }
       if (hash(x * 2.3 + seed2) > 0.72)
-        for (let j = 1; j < 2 + hash(x + seed2) * 5; j++) p.put(x + (j > 3 ? 1 : 0), top2 - j, mix6(c, "#3fae9c", 0.4));
+        for (let j = 1; j < 2 + hash(x + seed2) * 5; j++) p.put(x + (j > 3 ? 1 : 0), top2 - j, mix5(c, "#3fae9c", 0.4));
     }
   };
   reef(5, 84, 34, 24, "#24629e");
@@ -61803,7 +62134,7 @@ function seafloor(more, { up, down: down2 } = {}) {
       p.part((t) => {
         const [a2, b, d] = tones("#8a6ae0");
         for (let j = 0; j < h; j++)
-          for (let i = 0; i < w; i++) t.put(x + i, 97 - j, i < 2 ? d : i > w - 3 ? a2 : j % 4 ? b : mix6(a2, b, 0.5));
+          for (let i = 0; i < w; i++) t.put(x + i, 97 - j, i < 2 ? d : i > w - 3 ? a2 : j % 4 ? b : mix5(a2, b, 0.5));
         t.rect(x, 97 - h, w, 1, "#c8b0ff");
         t.rect(x + 1, 98 - h, w - 2, 1, "#3a2470");
       });
@@ -61872,9 +62203,9 @@ function savanna(more, { up, down: down2, on: on2 = 1 } = {}) {
     for (const s of [-1, 1]) for (let j = 0; j < 7 * k; j++) p.rect(x + s * j * 0.9, y - 7 * k - j * 0.6, k > 0.8 ? 2 : 1, 1, c);
     if (k < 0.8) {
       p.ell(x, y - 11 * k, 9 * k, 1.6, g);
-      p.ell(x + 1, y - 13 * k, 6 * k, 1.2, mix6(g, "#ffe0a0", 0.3));
+      p.ell(x + 1, y - 13 * k, 6 * k, 1.2, mix5(g, "#ffe0a0", 0.3));
     } else crown3(p, x + 1, y - 14 * k, 11 * k, g, x, 0.26);
-    if (k > 0.8) crown3(p, x - 3 * k, y - 11 * k, 8 * k, mix6(g, "#4a3020", 0.2), x + 3, 0.22);
+    if (k > 0.8) crown3(p, x - 3 * k, y - 11 * k, 8 * k, mix5(g, "#4a3020", 0.2), x + 3, 0.22);
   };
   for (const [x, k] of [
     [86, 0.5],
@@ -61947,9 +62278,9 @@ var houses = (p, seed2, base, lo, hi, w0, c, lit3, { edge: edge4, roofs, sx, sy 
   for (; x < R5; i++) {
     const w = Math.round(w0 * (0.7 + hash(i * 3 + seed2) * 0.7)), h = Math.round(lo + hash(i * 5 + seed2) * (hi - lo)), y = base - h;
     p.rect(x, y, w, B2 - y, c);
-    p.rect(x, y, w, 1, edge4 || mix6(c, "#ffffff", 0.25));
-    p.rect(x, y, 1, h, mix6(c, "#ffffff", 0.14));
-    p.rect(x + w - 1, y, 1, h, mix6(c, INK17, 0.35));
+    p.rect(x, y, w, 1, edge4 || mix5(c, "#ffffff", 0.25));
+    p.rect(x, y, 1, h, mix5(c, "#ffffff", 0.14));
+    p.rect(x + w - 1, y, 1, h, mix5(c, INK17, 0.35));
     const k = hash(i * 11 + seed2);
     if (roofs) {
       if (k > 0.7) {
@@ -62062,22 +62393,22 @@ function wetstreet(more, { up, down: down2 } = {}) {
   const front4 = (x2, w, top2, c, awn, lit3) => {
     p.part((t) => {
       t.rect(x2, top2, w, 87 - top2, c);
-      for (let j = top2 + 2; j < 86; j += 4) for (let i = j % 8 / 2; i < w; i += 7) t.rect(x2 + i, j, 4, 1, mix6(c, INK17, 0.14));
-      t.rect(x2, top2, w, 2, mix6(c, "#c0d0ff", 0.3));
-      t.rect(x2 + w - 2, top2, 2, 87 - top2, mix6(c, INK17, 0.3));
+      for (let j = top2 + 2; j < 86; j += 4) for (let i = j % 8 / 2; i < w; i += 7) t.rect(x2 + i, j, 4, 1, mix5(c, INK17, 0.14));
+      t.rect(x2, top2, w, 2, mix5(c, "#c0d0ff", 0.3));
+      t.rect(x2 + w - 2, top2, 2, 87 - top2, mix5(c, INK17, 0.3));
     });
     for (let i = x2 + 4; i < x2 + w - 6; i += 9)
       for (let j = top2 + 6; j < 62; j += 12) {
         const on2 = hash(i * 3 + j) > 0.45;
         p.rect(i - 1, j - 1, 7, 9, INK17);
         p.rect(i, j, 5, 7, on2 ? lit3 : "#2a3560");
-        p.rect(i + 2, j, 1, 7, mix6(c, INK17, 0.4));
+        p.rect(i + 2, j, 1, 7, mix5(c, INK17, 0.4));
         if (on2) p.rect(i, j, 5, 1, "#fff6d0");
-        p.rect(i - 1, j + 8, 7, 1, mix6(c, "#c0d0ff", 0.4));
+        p.rect(i - 1, j + 8, 7, 1, mix5(c, "#c0d0ff", 0.4));
       }
     p.rect(x2 + 3, 71, w - 6, 16, INK17);
     p.rect(x2 + 4, 72, w - 8, 14, lit3);
-    p.rect(x2 + 4, 80, w - 8, 6, mix6(lit3, "#a05a3a", 0.5));
+    p.rect(x2 + 4, 80, w - 8, 6, mix5(lit3, "#a05a3a", 0.5));
     for (let i = x2 + 9; i < x2 + w - 5; i += 8) p.rect(i, 72, 1, 14, INK17);
     p.part((t) => {
       for (let j = 0; j < 5; j++)
@@ -62357,7 +62688,7 @@ function pines(more, { up, down: down2 } = {}) {
     for (let j = 0; j < h; j++) {
       const w = (j % 5 + 1.5 + j * 0.42) * 0.62;
       for (let i = -w; i <= w; i++)
-        p.put(x + i, y - h + j, i < -w * 0.3 ? mix6(c, "#c8f0a0", 0.22) : i > w * 0.4 ? mix6(c, INK17, 0.3) : c);
+        p.put(x + i, y - h + j, i < -w * 0.3 ? mix5(c, "#c8f0a0", 0.22) : i > w * 0.4 ? mix5(c, INK17, 0.3) : c);
     }
   };
   for (let x = Math.floor(L2 / 6) * 6; x < R5 + 6; x += 6) pine(x + hash(x) * 4, 96, 15 + hash(x + 3) * 9, "#4f8a74");
@@ -62414,7 +62745,7 @@ var spruce = (p, x, y, h, c, { snow, wide: wide5 = 0.62 } = {}) => {
       p.put(
         x + i,
         y - h + j,
-        snow && j % 5 < 2 && i < w * 0.5 ? i < -w * 0.2 ? "#ffffff" : snow : i < -w * 0.3 ? mix6(c, "#c8f0c0", 0.2) : i > w * 0.4 ? mix6(c, INK17, 0.3) : c
+        snow && j % 5 < 2 && i < w * 0.5 ? i < -w * 0.2 ? "#ffffff" : snow : i < -w * 0.3 ? mix5(c, "#c8f0c0", 0.2) : i > w * 0.4 ? mix5(c, INK17, 0.3) : c
       );
   }
 };
@@ -62506,7 +62837,7 @@ function temple(more, { up, down: down2 } = {}) {
       [84, "#2f6fa8"],
       [87, "#c8503c"]
     ])
-      for (let i = -7; i <= 7; i++) p.rect(x + i, y, 1, 2, i > 3 ? mix6(q, INK17, 0.4) : q);
+      for (let i = -7; i <= 7; i++) p.rect(x + i, y, 1, 2, i > 3 ? mix5(q, INK17, 0.4) : q);
     const S3 = [".##.#..#####..#.", "#.#..#..#...#...", ".#..###..#..#.#.", "####..#..#..####"];
     for (let k = 0; k < 6; k++)
       for (let i = 0; i < 16; i++)
@@ -62641,7 +62972,7 @@ function maples(more, { up, down: down2 } = {}) {
     });
     p.part((t) => {
       crown3(t, x + 5, y - h - 2, 15, c, s, 0.6);
-      crown3(t, x - 7, y - h + 5, 11, mix6(c, "#7a2030", 0.25), s + 4, 0.6);
+      crown3(t, x - 7, y - h + 5, 11, mix5(c, "#7a2030", 0.25), s + 4, 0.6);
     });
   };
   maple(48, 96, 36, "#d8483a", 2);
@@ -62748,7 +63079,7 @@ function loch(more, { up, down: down2 } = {}) {
   const hill4 = (seed2, tall, c, d, long2) => {
     for (let x = L2; x < R5; x++) {
       const y = Math.round(73 - rough(x, seed2, long2) * tall);
-      for (let j = y; j < 74; j++) p.put(x, j, j === y ? d : th(x, j) * 14 > 73 - j + 8 ? mix6(c, "#dce4e4", 0.4) : c);
+      for (let j = y; j < 74; j++) p.put(x, j, j === y ? d : th(x, j) * 14 > 73 - j + 8 ? mix5(c, "#dce4e4", 0.4) : c);
     }
   };
   hill4(3, 44, "#8c9ea4", "#a4b4b8", 54);
@@ -62783,7 +63114,7 @@ function icesea(more, { up, down: down2 } = {}) {
       t.poly(pts, c);
     }, "#1c3054");
     const m = pts.reduce((a2, q) => q[1] < a2[1] ? q : a2);
-    p.poly([m, ...pts.slice(pts.indexOf(m) + 1)], mix6(c, "#3a6aa8", 0.45));
+    p.poly([m, ...pts.slice(pts.indexOf(m) + 1)], mix5(c, "#3a6aa8", 0.45));
     p.line([m, pts[0]], "#ffffff");
   };
   berg2(
@@ -62899,7 +63230,7 @@ function chimneys(more, { up, down: down2 } = {}) {
           t.put(
             x + i,
             y + j,
-            j % 4 === 3 ? mix6(c, INK17, 0.3) : mod2(i + (j >> 2) * 3, 6) === 0 ? mix6(c, INK17, 0.18) : i < 0 ? mix6(c, "#ffe0c8", 0.14) : c
+            j % 4 === 3 ? mix5(c, INK17, 0.3) : mod2(i + (j >> 2) * 3, 6) === 0 ? mix5(c, INK17, 0.18) : i < 0 ? mix5(c, "#ffe0c8", 0.14) : c
           );
       }
     });
@@ -62944,9 +63275,9 @@ function backyard(more, { up, down: down2 } = {}) {
     const [w, y, c] = W16[mod2(k, 4)];
     p.part((t) => {
       t.rect(x, y, w, B2 - y, c);
-      for (let j = y + 3; j < B2; j += 4) for (let i = j % 8 / 2; i < w - 4; i += 9) t.rect(x + i, j, 4, 1, mix6(c, INK17, 0.18));
-      t.rect(x - 1, y - 2, w + 2, 3, mix6(c, "#c0c8ff", 0.3));
-      t.rect(x + 6, y - 9, 5, 8, mix6(c, "#804848", 0.4));
+      for (let j = y + 3; j < B2; j += 4) for (let i = j % 8 / 2; i < w - 4; i += 9) t.rect(x + i, j, 4, 1, mix5(c, INK17, 0.18));
+      t.rect(x - 1, y - 2, w + 2, 3, mix5(c, "#c0c8ff", 0.3));
+      t.rect(x + 6, y - 9, 5, 8, mix5(c, "#804848", 0.4));
     });
     for (let j = y + 6; j < 84; j += 14)
       for (let i = x + 5; i < x + w - 7; i += 11) {
@@ -62956,7 +63287,7 @@ function backyard(more, { up, down: down2 } = {}) {
         p.rect(i + 3, j, 1, 8, INK17);
         p.rect(i, j + 3, 6, 1, INK17);
         if (on2) p.rect(i, j, 6, 1, "#fff4c8");
-        p.rect(i - 2, j + 9, 10, 1, mix6(c, "#c0c8ff", 0.4));
+        p.rect(i - 2, j + 9, 10, 1, mix5(c, "#c0c8ff", 0.4));
       }
     x += w;
   }
@@ -62969,7 +63300,7 @@ function backyard(more, { up, down: down2 } = {}) {
       [34, "#e8e4f0", 5, 6]
     ]) {
       p.rect(q + d, 70 - (Math.abs(d) > 30 ? 1 : 0), w, h, c);
-      p.rect(q + d + w - 2, 70, 2, h - 1, mix6(c, INK17, 0.3));
+      p.rect(q + d + w - 2, 70, 2, h - 1, mix5(c, INK17, 0.3));
     }
   });
   land2(p, 92, 3, 2, 40, "#22304c", "#486080");
@@ -62985,20 +63316,20 @@ function minarets(more, { up, down: down2 } = {}) {
     for (let j = -r2 * 1.5; j <= r2 * 0.7; j++) {
       const w = j < -r2 * 0.6 ? r2 * 0.72 * ((j + r2 * 1.5) / (r2 * 0.9)) ** 1.6 : r2 * Math.sqrt(Math.max(0, 1 - (j / (r2 * 1.1)) ** 2));
       for (let i = -w; i <= w; i++)
-        t.put(x + i, y + j, i < -w * 0.35 ? mix6(c, "#ffffff", 0.35) : i > w * 0.45 ? mix6(c, INK17, 0.35) : c);
+        t.put(x + i, y + j, i < -w * 0.35 ? mix5(c, "#ffffff", 0.35) : i > w * 0.45 ? mix5(c, INK17, 0.35) : c);
     }
     t.rect(x, y - r2 * 1.5 - 4, 1, 5, "#ffd870");
   };
   const town = (y, c, lit3, seed2, gap, hi, dome2) => each(gap, (x, k) => {
     const h = 6 + hash(k * 3 + seed2) * hi, w = gap + 1;
-    if (hash(k * 5 + seed2) > 0.45) p.part((t) => onion(t, x + w / 2, y - h, w * 0.36, dome2), mix6(c, INK17, 0.5));
+    if (hash(k * 5 + seed2) > 0.45) p.part((t) => onion(t, x + w / 2, y - h, w * 0.36, dome2), mix5(c, INK17, 0.5));
     p.rect(x, y - h, w, B2, c);
-    p.rect(x, y - h, w, 1, mix6(c, "#ffd0c0", 0.3));
+    p.rect(x, y - h, w, 1, mix5(c, "#ffd0c0", 0.3));
     for (let j = 4; j < h + 4; j += 6)
       for (let i = 3; i < w - 3; i += 5)
         if (hash(k * 11 + i + j) > 0.5) {
           p.rect(x + i, y - h + j, 2, 3, lit3);
-          p.put(x + i, y - h + j, mix6(lit3, c, 0.5));
+          p.put(x + i, y - h + j, mix5(lit3, c, 0.5));
         }
   });
   town(80, "#5a3c80", "#f0a878", 3, 16, 14, "#8a5a9c");
@@ -63073,7 +63404,7 @@ function piste(more, { up, down: down2 } = {}) {
   ]) {
     p.rect(x, y - 15, 1, 16, c);
     p.rect(x + 1, y - 15, 6, 5, c);
-    p.rect(x + 1, y - 15, 6, 1, mix6(c, "#ffffff", 0.4));
+    p.rect(x + 1, y - 15, 6, 1, mix5(c, "#ffffff", 0.4));
   }
   return p;
 }
@@ -63090,7 +63421,7 @@ function halls(more, { up, down: down2 } = {}) {
   }
   const pillar = (x, w, a2, b, c, d) => {
     for (let y = T; y < 95; y++) {
-      const g = y > 70 ? mix6(b, "#e86030", (y - 70) / 60) : b, flare = y > 84 ? (y - 84) * 0.5 : y < 30 ? Math.min(7, (30 - y) * 0.4) : 0;
+      const g = y > 70 ? mix5(b, "#e86030", (y - 70) / 60) : b, flare = y > 84 ? (y - 84) * 0.5 : y < 30 ? Math.min(7, (30 - y) * 0.4) : 0;
       for (let i = -w - flare; i <= w + flare; i++)
         p.put(x + i, y, i < -w * 0.7 - flare * 0.8 ? a2 : i > w * 0.6 ? d : mod2(Math.round(i), 4) === 0 ? c : g);
     }
@@ -63284,7 +63615,7 @@ function lists(more, { up, down: down2 } = {}) {
           t.put(
             x + i,
             y - 26 + j,
-            mod2(Math.floor(i / w * 3 + 20.5), 2) ? i > w * 0.4 ? mix6(a2, INK17, 0.25) : a2 : i > w * 0.4 ? mix6(b, INK17, 0.2) : b
+            mod2(Math.floor(i / w * 3 + 20.5), 2) ? i > w * 0.4 ? mix5(a2, INK17, 0.25) : a2 : i > w * 0.4 ? mix5(b, INK17, 0.2) : b
           );
       }
       t.rect(x - 13, y - 15, 27, 2, "#ffd050");
@@ -63314,9 +63645,9 @@ function north(more, { up, down: down2, on: on2 = 1 } = {}) {
     for (let x = L2; x < R5; x++) {
       const u = (x - 97) / z + 200 + rough(y, 3, 20) * 3, v = Math.log(y - 52) * 9, a2 = Math.floor(u / 11 + Math.floor(v / 3.4) * 0.37), b = Math.floor(v / 3.4), k = Math.floor(hash(a2 * 3 + b * 11) * 6), edge4 = mod2(u + b * 0.37 * 11, 11) < 0.7 || mod2(v, 3.4) < 0.35;
       let c = edge4 ? "#3f7440" : C3[k];
-      if (!edge4 && k > 1 && k !== 3 && mod2(Math.floor(x + y * 1.5), 4) === 0) c = mix6(c, "#5a4020", 0.16);
+      if (!edge4 && k > 1 && k !== 3 && mod2(Math.floor(x + y * 1.5), 4) === 0) c = mix5(c, "#5a4020", 0.16);
       if (k === 3 && hash(x * 3 + y * 7) > 0.6) c = "#3c7440";
-      p.put(x, y + q, y < 60 ? mix6(c, "#b8d0dc", 0.5) : c);
+      p.put(x, y + q, y < 60 ? mix5(c, "#b8d0dc", 0.5) : c);
     }
   }
   for (let y = 58; y < B2; y++) {
@@ -63488,8 +63819,8 @@ function oldtown(more, { up, down: down2 } = {}) {
     p.part((t) => {
       t.rect(x, y, w, B2 - y, c);
       if (k % 2) for (let j = 0; j < 12; j++) t.rect(x + 10 - ((j >> 2) * 3.4 + 2), y - 12 + j, (j >> 2) * 6.8 + 4, 1, c);
-      else for (let j = 0; j < 12; j++) t.rect(x + 9 - j * 0.86, y - 12 + j, 2 + j * 1.72, 1, j % 3 === 2 ? mix6(r2, INK17, 0.3) : r2);
-      t.rect(x + w - 2, y, 2, B2 - y, mix6(c, INK17, 0.3));
+      else for (let j = 0; j < 12; j++) t.rect(x + 9 - j * 0.86, y - 12 + j, 2 + j * 1.72, 1, j % 3 === 2 ? mix5(r2, INK17, 0.3) : r2);
+      t.rect(x + w - 2, y, 2, B2 - y, mix5(c, INK17, 0.3));
     });
     if (k % 2) p.rect(x + 9, y - 5, 2, 4, "#ffd880");
     for (let j = y + 4; j < 88; j += 9)
@@ -63555,7 +63886,7 @@ function starry(more, { up, down: down2, on: on2 = 1 } = {}) {
         p.put(
           x,
           j,
-          j === y ? "#5c94c0" : mod2(j + Math.round(rough(x, k + 3, 12) * 5), 4) === 0 ? mix6(hills2[k], "#7cb0d8", 0.35) : hills2[k]
+          j === y ? "#5c94c0" : mod2(j + Math.round(rough(x, k + 3, 12) * 5), 4) === 0 ? mix5(hills2[k], "#7cb0d8", 0.35) : hills2[k]
         );
     }
   each(9, (x, k) => {
@@ -63770,7 +64101,7 @@ function canyon(more, { up, down: down2 } = {}) {
     43
   );
   const butte = (x, y, w, base, c) => {
-    const bands = [c, mix6(c, "#5a2430", 0.22), mix6(c, "#ffe0b0", 0.22), mix6(c, "#5a2430", 0.1)];
+    const bands = [c, mix5(c, "#5a2430", 0.22), mix5(c, "#ffe0b0", 0.22), mix5(c, "#5a2430", 0.1)];
     for (let j = y; j < base; j++) {
       const v = (j - y) / (base - y), half2 = w * (v < 0.55 ? 1 : 1 + (v - 0.55) * 1.7) + rough(j, x, 5) * 2 - 1;
       for (let i = -half2; i <= half2; i++) {
@@ -63778,7 +64109,7 @@ function canyon(more, { up, down: down2 } = {}) {
         p.put(
           x + i,
           j,
-          j === y ? mix6(c, "#fff0d0", 0.5) : crack ? mix6(k, "#5a2430", 0.4) : i > half2 * 0.35 ? mix6(k, "#5a2450", 0.34) : i < -half2 * 0.7 ? mix6(k, "#ffe8c0", 0.25) : k
+          j === y ? mix5(c, "#fff0d0", 0.5) : crack ? mix5(k, "#5a2430", 0.4) : i > half2 * 0.35 ? mix5(k, "#5a2450", 0.34) : i < -half2 * 0.7 ? mix5(k, "#ffe8c0", 0.25) : k
         );
       }
     }
@@ -63839,7 +64170,7 @@ function volcano(more, { up, down: down2 } = {}) {
         p.put(
           m + i,
           y,
-          i < -h * 0.72 + rough(y, m, 7) * 6 ? mix6(c, "#ff9a60", 0.3) : hash(i * 1.7 + (y >> 1) * 5) > 0.86 ? d : i > h * 0.3 ? d : c
+          i < -h * 0.72 + rough(y, m, 7) * 6 ? mix5(c, "#ff9a60", 0.3) : hash(i * 1.7 + (y >> 1) * 5) > 0.86 ? d : i > h * 0.3 ? d : c
         );
     }
   };
@@ -64169,7 +64500,7 @@ function crossing(more, { up, down: down2 } = {}) {
     cl2,
     47
   );
-  each2(9, (x, k) => crown3(p, x, FAR7 - 5 - hash(k + 2) * 3, 8, mix6("#5a9a78", "#b8dce4", 0.35), k, 0.8));
+  each2(9, (x, k) => crown3(p, x, FAR7 - 5 - hash(k + 2) * 3, 8, mix5("#5a9a78", "#b8dce4", 0.35), k, 0.8));
   for (let y = FAR7; y < B2; y++) {
     const d = y - FAR7, road = 3 + d * 2.35, kerb = road + 1 + d * 0.12, walk = kerb + 2 + d * 0.95;
     for (let x = L2; x < R5; x++) {
@@ -64395,7 +64726,7 @@ function western(more, { up, down: down2, flip } = {}) {
   disc(p, 124, 34, 8.5, "#fffcf0");
   high(p, ["#fff4dc", "#ffe6bc", "#f8c890", "#e8a870"]);
   const mesa2 = (x, y, w, base, c) => {
-    const [a2, b, d] = [mix6(c, "#7a2c3a", 0.32), c, mix6(c, "#ffe6b8", 0.34)];
+    const [a2, b, d] = [mix5(c, "#7a2c3a", 0.32), c, mix5(c, "#ffe6b8", 0.34)];
     for (let j = y; j < base; j++) {
       const v = (j - y) / (base - y), half2 = w * (v < 0.5 ? 1 : 1 + (v - 0.5) * 1.5) + rough(j, x, 5) * 2 - 1;
       for (let i = -half2; i <= half2; i++) {
@@ -64403,7 +64734,7 @@ function western(more, { up, down: down2, flip } = {}) {
         p.put(
           x + i,
           j,
-          j === y ? d : crack ? mix6(b, a2, 0.7) : i > half2 * 0.3 ? a2 : i < -half2 * 0.65 ? mix6(b, d, 0.6) : band2 ? mix6(b, a2, 0.25) : b
+          j === y ? d : crack ? mix5(b, a2, 0.7) : i > half2 * 0.3 ? a2 : i < -half2 * 0.65 ? mix5(b, d, 0.6) : band2 ? mix5(b, a2, 0.25) : b
         );
       }
     }
@@ -64427,13 +64758,13 @@ function western(more, { up, down: down2, flip } = {}) {
     const [a2, b, d, e2] = tones(c), long2 = name ? [...name].reduce((n, k) => n + LETTERS[k][0].length + 1, -1) : 0;
     p.part((t) => {
       t.rect(x, y, w, base - y, b);
-      for (let j = y + 3; j < base; j += 3) t.rect(x, j, w, 1, mix6(a2, b, 0.4));
+      for (let j = y + 3; j < base; j += 3) t.rect(x, j, w, 1, mix5(a2, b, 0.4));
       t.rect(x, y, 2, base - y, d);
       t.rect(x + w - 2, y, 2, base - y, a2);
       t.rect(x - 1, y, w + 2, 2, trim3);
-      t.rect(x - 1, y, w + 2, 1, mix6(trim3, WHITE2, 0.4));
+      t.rect(x - 1, y, w + 2, 1, mix5(trim3, WHITE2, 0.4));
       t.rect(x + (w >> 1) - 6, y - 3, 13, 3, trim3);
-      t.rect(x + (w >> 1) - 6, y - 3, 13, 1, mix6(trim3, WHITE2, 0.4));
+      t.rect(x + (w >> 1) - 6, y - 3, 13, 1, mix5(trim3, WHITE2, 0.4));
     });
     if (name) {
       const s = x + (w - long2 >> 1);
@@ -64452,7 +64783,7 @@ function western(more, { up, down: down2, flip } = {}) {
     }
     p.part((t) => {
       for (let j = 0; j < 3; j++)
-        t.rect(x - 2 - (j >> 1), m + j, w + 4 + (j >> 1) * 2, 1, j ? mix6(trim3, INK17, j * 0.14) : mix6(trim3, WHITE2, 0.3));
+        t.rect(x - 2 - (j >> 1), m + j, w + 4 + (j >> 1) * 2, 1, j ? mix5(trim3, INK17, j * 0.14) : mix5(trim3, WHITE2, 0.3));
     });
     for (const i of [-1, w - 1]) p.rect(x + i, m + 4, 2, base - m - 3, a2);
     p.rect(x - 2, base, w + 4, 1, a2);
@@ -64873,7 +65204,7 @@ var HOME = { PIXEL_MASCOTS };
     }
   };
   const hex5 = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
-  const mix8 = (a2, b, t) => {
+  const mix7 = (a2, b, t) => {
     t = Math.max(0, Math.min(1, t));
     if (!t) return a2;
     const p = hex5(a2), q = hex5(b);
@@ -65305,8 +65636,8 @@ var HOME = { PIXEL_MASCOTS };
       });
       part7(d, (t) => {
         ell(t, x, y, 5, 5, "#6b6675");
-        ell(t, x, y, 3.4, 3.4, mix8("#7d7888", "#ffd97a", on2));
-        ell(t, x - 0.5, y - 0.5, 1.8, 1.8, mix8("#9a94a5", "#fffbe6", on2));
+        ell(t, x, y, 3.4, 3.4, mix7("#7d7888", "#ffd97a", on2));
+        ell(t, x - 0.5, y - 0.5, 1.8, 1.8, mix7("#9a94a5", "#fffbe6", on2));
       });
     },
     flowers(d, q) {
@@ -65368,7 +65699,7 @@ var HOME = { PIXEL_MASCOTS };
     put4(d, m - 1, n - 1, "#dff6ff");
   };
   NEW_HATS.pumpkin = (d, q, Q, P2) => {
-    const C3 = ["#9c4312", "#d46a1a", "#f08c2c", "#ffbb66"], on2 = Math.max(0, Math.min(1, P2.glow)), lit4 = mix8("#3a1a0c", "#ffd45e", on2), shell3 = Q([[10, 25], [8, 17], [12, 9], [19, 5], [33, 5], [40, 9], [44, 17], [42, 25], [36, 27], [16, 27]], [0, 0, 0.1, 0.2, 0.2, 0.1, 0, 0, 0, 0]);
+    const C3 = ["#9c4312", "#d46a1a", "#f08c2c", "#ffbb66"], on2 = Math.max(0, Math.min(1, P2.glow)), lit4 = mix7("#3a1a0c", "#ffd45e", on2), shell3 = Q([[10, 25], [8, 17], [12, 9], [19, 5], [33, 5], [40, 9], [44, 17], [42, 25], [36, 27], [16, 27]], [0, 0, 0.1, 0.2, 0.2, 0.1, 0, 0, 0, 0]);
     part7(d, (t) => {
       poly2(t, Q([[24, 6], [24, 1], [28, -2], [31, -1], [28, 2], [29, 6]], [0.2, 0.5, 1, 1, 0.5, 0.2]), "#5d8a3a");
       line5(t, Q([[25, 5], [25, 1], [28, -1]], [0.2, 0.5, 1]), "#9cc466");
@@ -65717,7 +66048,7 @@ var HOME = { PIXEL_MASCOTS };
     rect(d, 37, 27 + T2, 4, 4, R6[1]);
   }
   function sunk(d, g, R6) {
-    const k = g.k, y = Math.round(g.top) + 4, h = 11, w = lerp3(14, 11, k), m = (i) => mix8(R6[i], i > 1 ? L22 : L1, 0.95 * g.soft(0));
+    const k = g.k, y = Math.round(g.top) + 4, h = 11, w = lerp3(14, 11, k), m = (i) => mix7(R6[i], i > 1 ? L22 : L1, 0.95 * g.soft(0));
     part7(d, (t) => {
       for (let j = 0; j <= h; j++) {
         const n = w * Math.sqrt(Math.max(0, 1 - (j / (h + 0.6)) ** 2.4));
@@ -65871,8 +66202,8 @@ var HOME = { PIXEL_MASCOTS };
       part7(d, (t) => {
         ell(t, x, y, 3.4, 3.4, GOLD9[1]);
         line5(t, [[x - 2, y - 2], [x, y - 3]], GOLD9[3]);
-        ell(t, x, y, 1.8, 1.8, mix8("#5b5560", "#5fd0c0", on2));
-        put4(t, x - 1, y - 1, mix8("#7d7888", "#dffcf5", on2));
+        ell(t, x, y, 1.8, 1.8, mix7("#5b5560", "#5fd0c0", on2));
+        put4(t, x - 1, y - 1, mix7("#7d7888", "#dffcf5", on2));
       });
     }
   };
@@ -66089,8 +66420,8 @@ var HOME = { PIXEL_MASCOTS };
     }
     ox = OX + Math.round(P2.dx);
     oy = OY + Math.round(P2.dy);
-    const skin = SKIN4[o.full], tone2 = (i) => mix8(mix8(mix8(skin ? skin[0][i] : ROCK3[i], HOT3[i], P2.heat), "#6a6a70", P2.cold * 0.5), CLAY2[i], P2.clay), R6 = [0, 1, 2, 3, 4].map(tone2);
-    const cool = mix8(COLD3, CLAY2[1], P2.clay), lava = skin ? skin[1] : P2.glow <= 0 ? cool : P2.glow < 1 ? mix8(cool, L1, P2.glow) : mix8(L1, L22, P2.glow - 1), core = skin ? R6[4] : P2.glow < 1 ? mix8(cool, L22, P2.glow) : mix8(L22, WHITE4, P2.glow - 1);
+    const skin = SKIN4[o.full], tone2 = (i) => mix7(mix7(mix7(skin ? skin[0][i] : ROCK3[i], HOT3[i], P2.heat), "#6a6a70", P2.cold * 0.5), CLAY2[i], P2.clay), R6 = [0, 1, 2, 3, 4].map(tone2);
+    const cool = mix7(COLD3, CLAY2[1], P2.clay), lava = skin ? skin[1] : P2.glow <= 0 ? cool : P2.glow < 1 ? mix7(cool, L1, P2.glow) : mix7(L1, L22, P2.glow - 1), core = skin ? R6[4] : P2.glow < 1 ? mix7(cool, L22, P2.glow) : mix7(L22, WHITE4, P2.glow - 1);
     const r2 = Math.round, by = r2(P2.by), br = r2(P2.br), tx = r2(P2.tx), T2 = by + br;
     const crack = (...ls) => {
       for (const l of ls) line5(d, l, lava);
@@ -66113,7 +66444,7 @@ var HOME = { PIXEL_MASCOTS };
         });
         return;
       }
-      const look4 = STAFF[P2.staff] || STAFF.plain, g = look4.gem.map((c) => P2.gem < 1 ? look4.solid ? c : mix8("#5b5560", c, P2.gem) : mix8(c, WHITE4, (P2.gem - 1) * 0.7)), down2 = P2.s0y > P2.s1y ? -1 : 1;
+      const look4 = STAFF[P2.staff] || STAFF.plain, g = look4.gem.map((c) => P2.gem < 1 ? look4.solid ? c : mix7("#5b5560", c, P2.gem) : mix7(c, WHITE4, (P2.gem - 1) * 0.7)), down2 = P2.s0y > P2.s1y ? -1 : 1;
       const pl = (t) => (u, v, c) => {
         if (flat3) put4(t, r2(P2.s0x) - side2 * v, r2(P2.s0y) + u, c);
         else put4(t, r2(P2.s0x) + u, r2(P2.s0y) + down2 * v, c);
@@ -66268,7 +66599,7 @@ var HOME = { PIXEL_MASCOTS };
     const holding2 = () => {
       if (o.hold === 2) return;
       if (o.hold) {
-        const slip = o.melt ? ease5(ramp3(o.melt, 0, 0.5)) : 0, u = lerp3(P2.s0x, P2.s1x, P2.grip + (0.93 - P2.grip) * slip) + 1, v = lerp3(P2.s0y, P2.s1y, P2.grip + (0.93 - P2.grip) * slip);
+        const slip2 = o.melt ? ease5(ramp3(o.melt, 0, 0.5)) : 0, u = lerp3(P2.s0x, P2.s1x, P2.grip + (0.93 - P2.grip) * slip2) + 1, v = lerp3(P2.s0y, P2.s1y, P2.grip + (0.93 - P2.grip) * slip2);
         arm(...o.melt ? sag(P2, o.f || 0).at(13, 34) : [13, 34 + by], u, v, R6[4]);
         line5(d, [[r2(u) - 1, r2(v)], [r2(u) + 1, r2(v)]], R6[0]);
       } else arm(13, 33 + by, P2.bx, P2.bz, R6[4]);
@@ -66391,7 +66722,7 @@ var HOME = { PIXEL_MASCOTS };
           const v = Math.round(q([10 + 4 * Math.floor((x - 10) / 4) + 2, y])[1]), u = Math.round(q([x, y])[0]);
           rect(t, u, v + (h > 2 ? x % 2 : 0), 2, h - (h > 2 ? x % 2 : 0), c);
         }
-        for (let y = 0; y < H16; y++) for (let x = 0; x < W16; x++) if (t[y * W16 + x] && x - ox - P2.hx > 34 + (y - oy - hatY) * 0.12) t[y * W16 + x] = mix8(t[y * W16 + x], "#0b2a30", 0.32);
+        for (let y = 0; y < H16; y++) for (let x = 0; x < W16; x++) if (t[y * W16 + x] && x - ox - P2.hx > 34 + (y - oy - hatY) * 0.12) t[y * W16 + x] = mix7(t[y * W16 + x], "#0b2a30", 0.32);
       }, dome3);
       part7(d, (t) => {
         poly2(t, Q([[9, 20], [26, 19], [44, 20], [44, 26], [26, 25], [9, 26]]), WOOL2[2]);
@@ -66418,7 +66749,7 @@ var HOME = { PIXEL_MASCOTS };
         line5(t, Q([[15, 18], [18, 12], [23, 6], [28, 4]], [0, 0, 0.1, 0.3]), HAT_[3]);
         poly2(t, Q([[13, 18], [39, 18], [40, 21], [12, 21]]), cold ? "#234a6b" : BAND_);
       }, cone);
-      const base = cold ? "#234a6b" : BAND2, lit4 = hat_ === "grey" ? HAT_[1] : cold ? ICE2[2] : RUNE, rune = P2.glow < 1 ? mix8(base, lit4, Math.max(0.25, P2.glow)) : mix8(lit4, "#fff0c0", P2.glow - 1);
+      const base = cold ? "#234a6b" : BAND2, lit4 = hat_ === "grey" ? HAT_[1] : cold ? ICE2[2] : RUNE, rune = P2.glow < 1 ? mix7(base, lit4, Math.max(0.25, P2.glow)) : mix7(lit4, "#fff0c0", P2.glow - 1);
       if (!TRIMS[hat_]?.plain) for (const [x, n] of [[16, 0], [20, 1], [24, 0], [28, 1], [32, 0]]) {
         const [u, v] = q([x + 0.5, 19.5]).map((z) => Math.round(z - 0.5));
         put4(d, u, v + n, rune);
@@ -66497,7 +66828,7 @@ var HOME = { PIXEL_MASCOTS };
         if (full3 === "beach") d[i] = q < 3 * s ? "#ffffff" : ["#f0505e", "#ffffff", "#3f9be0", "#ffd34d", "#ffffff", "#46b874"][k];
         else {
           const u = x * Math.cos(a2) + y * Math.sin(a2) + 60, v = y * Math.cos(a2) - x * Math.sin(a2) + 60, h = hash3(Math.floor(u / 4) * 7.3 + Math.floor(v / 4) * 3.1);
-          d[i] = u % 4 < 1 || v % 4 < 1 ? "#7480a6" : h > 0.8 ? "#ffffff" : h > 0.5 ? mix8(c, TILE[Math.floor(h * 40) & 3], 0.7) : c;
+          d[i] = u % 4 < 1 || v % 4 < 1 ? "#7480a6" : h > 0.8 ? "#ffffff" : h > 0.5 ? mix7(c, TILE[Math.floor(h * 40) & 3], 0.7) : c;
         }
       }
     } else for (const b of [0.5, 2.4, 4.1]) {
@@ -66541,7 +66872,7 @@ var HOME = { PIXEL_MASCOTS };
         const v = (y - top2) / (foot - top2), [l, r2] = side2(Math.max(0, Math.min(1, v))), m = soft6(Math.max(0, v)), n = r2 - l;
         for (let x = Math.round(l); x <= Math.round(r2); x++) {
           const u = (x - l) / n;
-          put4(t, x, y, mix8(u < 0.16 + 0.1 * m ? R6[3] : u > 0.84 - 0.06 * m || v > 0.92 ? R6[1] : R6[2], v < 0.5 && u > 0.2 && u < 0.75 ? L22 : L1, m * 0.95));
+          put4(t, x, y, mix7(u < 0.16 + 0.1 * m ? R6[3] : u > 0.84 - 0.06 * m || v > 0.92 ? R6[1] : R6[2], v < 0.5 && u > 0.2 && u < 0.75 ? L22 : L1, m * 0.95));
         }
       }
     });
@@ -66707,7 +67038,7 @@ var HOME = { PIXEL_MASCOTS };
       if (c && v - oy <= lip) d[v * W16 + u] = c;
     }
   };
-  const tome = (d, x, y, o, turn4 = 0) => {
+  const tome2 = (d, x, y, o, turn4 = 0) => {
     const w = 10, h = 10, s = Math.round(x) - 5 + Math.round(5 * o), INKED = "#b39a80";
     y = Math.round(y);
     const leaf3 = (u2, v, n, b, body2, edge4) => {
@@ -66745,7 +67076,7 @@ var HOME = { PIXEL_MASCOTS };
       put4(d, x - 1, y - 3, INK28);
     },
     // the one from `fishing`
-    book: (d, x, y) => tome(d, x, y, 0),
+    book: (d, x, y) => tome2(d, x, y, 0),
     glass: (d, x, y) => part7(d, (t) => {
       line5(t, [[x, y - 4], [x, y]], WOOD5[1]);
       line5(t, [[x + 1, y - 4], [x + 1, y]], WOOD5[1]);
@@ -66775,7 +67106,7 @@ var HOME = { PIXEL_MASCOTS };
     },
     marsh: (d, x, y, f = 0, brown = 0) => part7(d, (t) => {
       line5(t, [[x, y - 5], [x, y]], WOOD5[2]);
-      rect(t, x - 1, y - 10, 4, 5, mix8("#fff6ea", "#a8642c", brown));
+      rect(t, x - 1, y - 10, 4, 5, mix7("#fff6ea", "#a8642c", brown));
       put4(t, x - 1, y - 10, WHITE4);
     }),
     stick: (d, x, y) => part7(d, (t) => line5(t, [[x, y - 9], [x, y]], WOOD5[2])),
@@ -67155,7 +67486,7 @@ var HOME = { PIXEL_MASCOTS };
       put4(d, Math.round(x) - 1, Math.round(y) - 1, WHITE4);
     }
   } });
-  add("read", "Using tools", "Looks it up", { item: "book", at: [26, 47], pose: (f) => ({ hold: 0, bx: 15, bz: 41, ax: 38, ay: 41, ly: 1, lx: f % 24 < 12 ? -1 : 1, mouth: "flat", eye: f > 38 && f < 41 ? "shut" : "open", ...staff(-3, 0) }), fx: (d, f, P2) => tome(d, 26, 47, open3(P2), open3(P2) > 0.97 ? ramp3(f, 14, 23) % 1 : 0) });
+  add("read", "Using tools", "Looks it up", { item: "book", at: [26, 47], pose: (f) => ({ hold: 0, bx: 15, bz: 41, ax: 38, ay: 41, ly: 1, lx: f % 24 < 12 ? -1 : 1, mouth: "flat", eye: f > 38 && f < 41 ? "shut" : "open", ...staff(-3, 0) }), fx: (d, f, P2) => tome2(d, 26, 47, open3(P2), open3(P2) > 0.97 ? ramp3(f, 14, 23) % 1 : 0) });
   add("search", "Using tools", "Has a closer look", { item: "glass", at: [47, 40], pose: (f) => ({ tx: 3 * wave2(f), lx: 1.6 * wave2(f), ax: 41 + 8 * (wave2(f) + 1) / 2, ay: 36, mouth: "flat", tilt: wave2(f), eye: "open", by: 1 }), fx: (d, f, P2) => {
     const x = P2.ax, y = P2.ay;
     ITEMS.glass(d, x, y + 1);
@@ -67475,7 +67806,7 @@ var HOME = { PIXEL_MASCOTS };
     if (f < 88) {
       part7(d, (t) => line5(t, [[x, y], [x + lerp3(8, -1, up), y - lerp3(5, 5, up)]], WOOD5[2]));
       const u = x + lerp3(8, -2, up), v = y - 8;
-      if (f < 78) part7(d, (t) => rect(t, u, v, f > 72 ? 2 : 4, 4, mix8("#fff6ea", "#a8642c", b * 0.8)));
+      if (f < 78) part7(d, (t) => rect(t, u, v, f > 72 ? 2 : 4, 4, mix7("#fff6ea", "#a8642c", b * 0.8)));
     }
   } });
   const CAMPS = [[8, 1], [22.4, 0.4], [24.5, 0.4], [26.6, 0.4], [28.6, 0.4], [30.7, 0.4], [37.6, 0.7], [47.2, 1], [61.6, 1]], camped = (f) => {
@@ -67500,8 +67831,8 @@ var HOME = { PIXEL_MASCOTS };
     const w = layer();
     part7(w, (t) => line5(t, [[x, y], [x + u, y + v]], WOOD5[2]));
     if (n) part7(w, (t) => {
-      rect(t, x + u - 1, y + v - 2, n, 4, mix8("#fff6ea", "#b8763a", b2 * 0.8));
-      rect(t, x + u - 1, y + v - 2, n, 1, mix8("#ffffff", "#d69a5a", b2 * 0.8));
+      rect(t, x + u - 1, y + v - 2, n, 4, mix7("#fff6ea", "#b8763a", b2 * 0.8));
+      rect(t, x + u - 1, y + v - 2, n, 1, mix7("#ffffff", "#d69a5a", b2 * 0.8));
     });
     const top2 = (Math.round(y + v - 4 + (1 - out2) * 14) + OY) * W16;
     for (let i = 0; i < w.length; i++) if (w[i] && (out2 >= 1 || i > top2)) d[i] = w[i];
@@ -67515,8 +67846,8 @@ var HOME = { PIXEL_MASCOTS };
     const w = layer();
     part7(w, (t) => line5(t, [[x, y], [x + u, y + v]], WOOD5[2]));
     if (f < 78) part7(w, (t) => {
-      rect(t, x + u - 1, y + v - 2, 4, 4, mix8("#fff6ea", "#b8763a", b * 0.8));
-      rect(t, x + u - 1, y + v - 2, 4, 1, mix8("#ffffff", "#d69a5a", b * 0.8));
+      rect(t, x + u - 1, y + v - 2, 4, 4, mix7("#fff6ea", "#b8763a", b * 0.8));
+      rect(t, x + u - 1, y + v - 2, 4, 1, mix7("#ffffff", "#d69a5a", b * 0.8));
     });
     const top2 = (Math.round(y + v - 4 + (1 - out2) * 14) + OY) * W16;
     for (let i = 0; i < w.length; i++) if (w[i] && (out2 >= 1 || i > top2)) d[i] = w[i];
@@ -67679,7 +68010,7 @@ var HOME = { PIXEL_MASCOTS };
     }
   };
   const coal = (d, x, y, hot2 = 0) => {
-    const c = (a2, b) => mix8(a2, b, hot2);
+    const c = (a2, b) => mix7(a2, b, hot2);
     part7(d, (t) => {
       poly2(t, [[x - 3, y - 7], [x + 1, y - 8], [x + 5, y - 5], [x + 4, y], [x - 4, y], [x - 5, y - 4]], c("#34323f", "#c23a10"));
       poly2(t, [[x - 3, y - 7], [x + 1, y - 8], [x, y - 4], [x - 4, y - 3]], c("#5d5a6e", "#ff6b1c"));
@@ -68002,7 +68333,7 @@ var HOME = { PIXEL_MASCOTS };
       }
       ground2(d, (g) => part7(g, (t) => {
         rect(t, x - 5, y - 6, 11, 6, c);
-        rect(t, x - 5, y - 6, 11, 1, mix8(c, WHITE4, 0.5));
+        rect(t, x - 5, y - 6, 11, 1, mix7(c, WHITE4, 0.5));
         for (const j of [-3, 0, 3]) rect(t, x + j, y - 3, 2, 1, INK28);
       }));
     });
@@ -68107,7 +68438,7 @@ var HOME = { PIXEL_MASCOTS };
       };
       const a2 = at4(i), b = at4(i + 1), c = C3[(i + (f < 62 ? 60 - n : 0)) % 5];
       part7(d, (t) => {
-        for (const [u, v] of [[0, 0], [1, 0], [0, 1], [1, 1], [2, 1]]) line5(t, [[a2[0] + u, a2[1] + v], [b[0] + u, b[1] + v]], v ? mix8(c, INK28, 0.18) : c);
+        for (const [u, v] of [[0, 0], [1, 0], [0, 1], [1, 1], [2, 1]]) line5(t, [[a2[0] + u, a2[1] + v], [b[0] + u, b[1] + v]], v ? mix7(c, INK28, 0.18) : c);
       });
     }
   } });
@@ -68163,7 +68494,7 @@ var HOME = { PIXEL_MASCOTS };
       for (let y = 0; y < H16; y++) for (let x = 0; x < W16; x++) {
         const u = x - by, i = y * W16 + x;
         if (u < 0 || u >= W16 || t[i] || !d[y * W16 + u] || y > FLOOR5 + OY || (d[y * W16 + u] === INK28 ? n > 2 && (x + y) % 2 : (x + y) % 2 || x % n)) continue;
-        t[i] = d[y * W16 + u] === INK28 ? c : mix8(c, INK28, 0.45);
+        t[i] = d[y * W16 + u] === INK28 ? c : mix7(c, INK28, 0.45);
       }
       return t;
     };
@@ -68368,20 +68699,20 @@ var HOME = { PIXEL_MASCOTS };
     const k = bump2(f, 4, 16, 66, 76), o = f > 64 && f < 92;
     return { ...staff(-3 * k, 0, -9 * k), tx: -3 * k, tilt: -1.2 * k, tipx: 2 * k, lx: -1.6, eye: o ? "wide" : f % 40 > 35 ? "shut" : "open", mouth: o ? "o" : k > 0.5 ? "smile" : "flat", br: o ? -1 : 0, gem: 1 + 0.9 * k + 0.2 * k * wave2(f, 6), glow: 1 + 0.5 * k, ax: 43, ay: 39 - 4 * (o ? 1 : 0) };
   } });
-  const HOLE2 = 52, SLIP2 = 78;
+  const HOLE2 = 52, SLIP3 = 78;
   add("pass", EGG, "You shall not pass", {
     once: 1,
     len: 122,
     pose: (f) => {
       const up = bump2(f, 34, 42, 47, 50), hit = f > 48 && f < 74, hops = [[17, 22, 1], [22, 27, 1], [88, 94, -1], [94, 100, -1]], dx = -hops.reduce((n, [a2, b, k]) => n + 7 * k * ease5(ramp3(f, a2, b)), 0);
-      return flips(f, 9, 110, { ...worn4(f, 9, 110, { hat: "grey" }), ...worn4(f, 11, 108, { beard: Math.min(ramp3(f, 10, 16), 1 - ramp3(f, 103, 108)) }), ...staff(-3 * up, -9 * up), dx: Math.round(dx), ax: lerp3(43, 47, up), ay: lerp3(39, 23, up), dy: -2 * up - 3 * hops.reduce((n, [a2, b]) => n + arc2(ramp3(f, a2, b)), 0), br: hit && f < 53 ? 3 : 0, lx: f > 14 && f < 90 ? 1.5 : 0, ly: f > 62 && f < 90 ? 0.8 : 0, eye: f > 16 && f < 30 ? "wide" : f > 30 && f < 64 ? "cross" : f > SLIP2 && f < 90 ? "half" : f > 110 ? "happy" : "open", mouth: f > 34 && f < 56 ? "yawn" : f > 110 ? "grin" : "flat", gem: up > 0.2 || hit ? 2 : 1, glow: hit ? 1.8 : 1 });
+      return flips(f, 9, 110, { ...worn4(f, 9, 110, { hat: "grey" }), ...worn4(f, 11, 108, { beard: Math.min(ramp3(f, 10, 16), 1 - ramp3(f, 103, 108)) }), ...staff(-3 * up, -9 * up), dx: Math.round(dx), ax: lerp3(43, 47, up), ay: lerp3(39, 23, up), dy: -2 * up - 3 * hops.reduce((n, [a2, b]) => n + arc2(ramp3(f, a2, b)), 0), br: hit && f < 53 ? 3 : 0, lx: f > 14 && f < 90 ? 1.5 : 0, ly: f > 62 && f < 90 ? 0.8 : 0, eye: f > 16 && f < 30 ? "wide" : f > 30 && f < 64 ? "cross" : f > SLIP3 && f < 90 ? "half" : f > 110 ? "happy" : "open", mouth: f > 34 && f < 56 ? "yawn" : f > 110 ? "grin" : "flat", gem: up > 0.2 || hit ? 2 : 1, glow: hit ? 1.8 : 1 });
     },
     bg: (d, f) => {
       if (f < 16 || f > 90) return;
-      const sag2 = 14 * ease5(ramp3(f, 57, 63)) - 2 * arc2(ramp3(f, 63, 68)), slip = Math.max(0, f - SLIP2), y = 48 + 44 * (1 - snap2(ramp3(f, 16, 30))) + sag2 + slip * slip * 0.5;
+      const sag2 = 14 * ease5(ramp3(f, 57, 63)) - 2 * arc2(ramp3(f, 63, 68)), slip2 = Math.max(0, f - SLIP3), y = 48 + 44 * (1 - snap2(ramp3(f, 16, 30))) + sag2 + slip2 * slip2 * 0.5;
       ground2(d, (t) => {
         beast(t, f, HOLE2 + (f > 51 && f < 58 ? f % 2 : 0), y, f > 56 ? "sorry" : f > 24 ? "roar" : "mad");
-        if (f > 59 && slip < 8) for (const k of [-1, 1]) grip(t, HOLE2 + k * 17, 46 + Math.max(0, slip - (k > 0 ? 0 : 2)) ** 2 * 0.5, 2 * arc2(ramp3(f, k > 0 ? 70 : 72, k > 0 ? 74 : 76)));
+        if (f > 59 && slip2 < 8) for (const k of [-1, 1]) grip(t, HOLE2 + k * 17, 46 + Math.max(0, slip2 - (k > 0 ? 0 : 2)) ** 2 * 0.5, 2 * arc2(ramp3(f, k > 0 ? 70 : 72, k > 0 ? 74 : 76)));
       });
     },
     fx: (d, f, P2, o) => {
@@ -68416,7 +68747,7 @@ var HOME = { PIXEL_MASCOTS };
           if (v < 47) rect(d, HOLE2 + u * (1 + t * 0.4), v, 2 + i % 2, 2, i % 3 ? "#6b6675" : "#8a8494");
         }
       }
-      embers2(d, f, HOLE2, 46, 7, 26, 9, 24, SLIP2 + 4, SLIP2 + 10);
+      embers2(d, f, HOLE2, 46, 7, 26, 9, 24, SLIP3 + 4, SLIP3 + 10);
     }
   });
   const glove = (d, x, y) => part7(d, (t) => {
@@ -68866,7 +69197,7 @@ var HOME = { PIXEL_MASCOTS };
         }
         if (u > 0.4 || c.length > 7) continue;
         const p = Math.round(x + u * 34 + hash3(i + 3) * 6), q = Math.round(y - u * 26 - hash3(i + 9) * 6);
-        if (p < W16 && q >= 0 && hash3(i + 5) > u) t[q * W16 + p] = mix8(c, "#8d7b72", u * 2);
+        if (p < W16 && q >= 0 && hash3(i + 5) > u) t[q * W16 + p] = mix7(c, "#8d7b72", u * 2);
       }
       return t;
     }
@@ -68996,7 +69327,7 @@ var HOME = { PIXEL_MASCOTS };
     }
   } });
   const plates = (d, P2) => {
-    const T2 = Math.round(P2.by + P2.br), g = Math.round(P2.by), c = mix8(ROCK3[1], CLAY2[0], P2.clay);
+    const T2 = Math.round(P2.by + P2.br), g = Math.round(P2.by), c = mix7(ROCK3[1], CLAY2[0], P2.clay);
     for (const l of [[[14, 31], [19, 27], [24, 24]], [[28, 24], [31, 27], [38, 27]], [[12, 36], [16, 40], [22, 41]], [[22, 41], [27, 39], [33, 42]], [[37, 33], [36, 38], [33, 42]]]) line5(d, l.map(([x, y]) => [x + P2.dx, y + P2.dy + (y < 33 ? T2 : g)]), c);
   };
   const trunks = (d, P2) => {
@@ -69007,7 +69338,7 @@ var HOME = { PIXEL_MASCOTS };
     }
   };
   const fist = (d, x, y, P2) => part7(d, (t) => {
-    const c = (i) => mix8(ROCK3[i], CLAY2[i], P2.clay);
+    const c = (i) => mix7(ROCK3[i], CLAY2[i], P2.clay);
     rect(t, x - 4, y - 3, 9, 7, c(2));
     rect(t, x - 3, y - 4, 7, 9, c(2));
     rect(t, x - 3, y - 4, 6, 1, c(4));
@@ -69148,12 +69479,12 @@ var HOME = { PIXEL_MASCOTS };
     for (let i = 1; i <= n; i++) line5(d, [at4(i - 1), at4(i)], "#2c7040");
     for (let i = 2; i <= n; i += 3) {
       const [x, y] = at4(i), c = [CANDY, L22, "#6cc4ec", "#5fd07a", "#c39bff"][(i / 3 | 0) % 5], lit4 = f > 43 && ((i / 3 | 0) + (f >> 2)) % 3;
-      rect(d, x, y + 1, 2, 3, lit4 ? c : mix8(c, INK28, 0.55));
+      rect(d, x, y + 1, 2, 3, lit4 ? c : mix7(c, INK28, 0.55));
       if (lit4) {
         put4(d, x, y + 1, WHITE4);
         if ((i / 3 | 0) % 2) {
-          put4(d, x - 2, y + 2, mix8(c, INK28, 0.3));
-          put4(d, x + 3, y + 2, mix8(c, INK28, 0.3));
+          put4(d, x - 2, y + 2, mix7(c, INK28, 0.3));
+          put4(d, x + 3, y + 2, mix7(c, INK28, 0.3));
         }
       }
     }
@@ -69587,8 +69918,8 @@ var HOME = { PIXEL_MASCOTS };
     rect(d, x - 7, y - 1, 15, 1, "#45414f");
     RUNES.forEach((r2, i) => {
       const k = lit4(i), u = x - 6 + i % 3 * 5, v = y - 11 + (i > 2 ? 5 : 0);
-      if (k > 0.3) rect(d, u - 1, v - 1, 5, 5, mix8("#5d596b", "#c2521f", k * 0.7));
-      art2(d, u, v, r2, { "#": mix8("#2c2933", "#ffd27a", k) });
+      if (k > 0.3) rect(d, u - 1, v - 1, 5, 5, mix7("#5d596b", "#c2521f", k * 0.7));
+      art2(d, u, v, r2, { "#": mix7("#2c2933", "#ffd27a", k) });
     });
   };
   ITEMS.tablet = (d, x, y) => tablet(d, x, y, void 0, 0);
@@ -69805,7 +70136,7 @@ var HOME = { PIXEL_MASCOTS };
     if (it && (!it.under || o.outfit === "hood" && it.k > 0.42)) thing();
     if (phase === "loop" && a2.fx && !tuck) props((l) => a2.fx(l, g, P2, o, f));
     if (a2.fist && !it?.under) {
-      const c = ROCK3.map((c2, i) => mix8(mix8(c2, HOT3[i], P2.heat), CLAY2[i], P2.clay));
+      const c = ROCK3.map((c2, i) => mix7(mix7(c2, HOT3[i], P2.heat), CLAY2[i], P2.clay));
       knuckles(d, P2.ax, P2.ay, c, c[0]);
     }
     const all2 = phase === "loop" && a2.post ? a2.post(d, g, P2) : d, e2 = P2.sunk > 0.4 ? peeping(all2, P2) : all2;
@@ -70124,11 +70455,11 @@ var HOME = { PIXEL_MASCOTS };
   };
   const LAVAS = Object.fromEntries(Object.entries(LAVA).map(([k, deg2]) => [k, new Map(GLOW2.map((c) => [c, turned4(c, deg2)]))]));
   const glowing = (P2, deg2, to) => {
-    const cool = mix8(COLD3, CLAY2[1], P2.clay), t = (c) => turned4(c, deg2), put5 = (a2, b) => {
+    const cool = mix7(COLD3, CLAY2[1], P2.clay), t = (c) => turned4(c, deg2), put5 = (a2, b) => {
       if (a2 !== b && !to.has(a2)) to.set(a2, b);
     };
-    if (P2.glow > 0.05) for (const [a2, b] of [[L1, L22], [L22, WHITE4]]) P2.glow < 1 ? put5(mix8(cool, a2, P2.glow), mix8(cool, t(a2), P2.glow)) : put5(mix8(a2, b, P2.glow - 1), t(mix8(a2, b, P2.glow - 1)));
-    if (P2.gem > 0.05) for (const a2 of GEM) P2.gem < 1 ? put5(mix8("#5b5560", a2, P2.gem), mix8("#5b5560", t(a2), P2.gem)) : put5(mix8(a2, WHITE4, (P2.gem - 1) * 0.7), t(mix8(a2, WHITE4, (P2.gem - 1) * 0.7)));
+    if (P2.glow > 0.05) for (const [a2, b] of [[L1, L22], [L22, WHITE4]]) P2.glow < 1 ? put5(mix7(cool, a2, P2.glow), mix7(cool, t(a2), P2.glow)) : put5(mix7(a2, b, P2.glow - 1), t(mix7(a2, b, P2.glow - 1)));
+    if (P2.gem > 0.05) for (const a2 of GEM) P2.gem < 1 ? put5(mix7("#5b5560", a2, P2.gem), mix7("#5b5560", t(a2), P2.gem)) : put5(mix7(a2, WHITE4, (P2.gem - 1) * 0.7), t(mix7(a2, WHITE4, (P2.gem - 1) * 0.7)));
     return to;
   };
   const worn_ = (P2) => [P2.hat, P2.rod, P2.moai, P2.beard].join();
@@ -70882,7 +71213,7 @@ var HOME = { PIXEL_MASCOTS };
       const c = h.length === 4 ? "#" + h[1] + h[1] + h[2] + h[2] + h[3] + h[3] : h;
       return [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
     };
-    const mix8 = (a2, b, t) => {
+    const mix7 = (a2, b, t) => {
       const p = hex5(a2), q = hex5(b);
       return "#" + p.map((v, i) => Math.round(v + (q[i] - v) * t).toString(16).padStart(2, "0")).join("");
     };
@@ -70903,8 +71234,8 @@ var HOME = { PIXEL_MASCOTS };
       if (o.shade !== false) for (let y = 0; y < H16; y++) for (let x = 0; x < W16; x++) {
         const c = get2(s, x, y);
         if (!c) continue;
-        if (!get2(s, x, y + 1) || !get2(s, x, y + 2) && !(o.thin && o.thin[y * W16 + x]) || !get2(s, x + 1, y) && !(o.thin && o.thin[y * W16 + x])) out2[y * W16 + x] = mix8(c, "#2a1f66", 0.3);
-        else if (!get2(s, x, y - 1) || !get2(s, x - 1, y - 1)) out2[y * W16 + x] = mix8(c, "#ffffff", 0.42);
+        if (!get2(s, x, y + 1) || !get2(s, x, y + 2) && !(o.thin && o.thin[y * W16 + x]) || !get2(s, x + 1, y) && !(o.thin && o.thin[y * W16 + x])) out2[y * W16 + x] = mix7(c, "#2a1f66", 0.3);
+        else if (!get2(s, x, y - 1) || !get2(s, x - 1, y - 1)) out2[y * W16 + x] = mix7(c, "#ffffff", 0.42);
       }
       if (o.ink !== false) {
         for (let y = 0; y < H16; y++) for (let x = 0; x < W16; x++)
@@ -70928,7 +71259,7 @@ var HOME = { PIXEL_MASCOTS };
           put4(a, cx - 2 + Math.round(lx), cy, "#fff");
           for (let j = -5; j < 4; j++) for (let i = -5; i <= 5; i++) {
             const m = -1.9 - i * 0.55;
-            if (get2(e, cx + i, cy + j) && j < m) put4(a, cx + i, cy + j, j > m - 1.1 ? INK28 : mix8(col, "#2a1f66", 0.12));
+            if (get2(e, cx + i, cy + j) && j < m) put4(a, cx + i, cy + j, j > m - 1.1 ? INK28 : mix7(col, "#2a1f66", 0.12));
           }
         } else if (mode === "mask" || mode === "maskR") {
           for (let j = -5; j <= 5; j++) for (let i = -5; i <= 5; i++) if (Math.hypot(i, j) <= r + 0.3) put4(a, cx + i, cy + j, Math.hypot(i + 0.5, j + 0.4) > r - 1.3 || j < -1 - (mode === "maskR" ? -i : i) * 0.5 ? INK28 : "#ffffff");
@@ -70971,7 +71302,7 @@ var HOME = { PIXEL_MASCOTS };
       rect(l, x, y, 5, 7, back7 ? c : CREAM3);
       stamp2(d, l, { shade: false });
       if (back7) {
-        rect(d, x + 1, y + 1, 3, 5, mix8(c, "#ffffff", 0.35));
+        rect(d, x + 1, y + 1, 3, 5, mix7(c, "#ffffff", 0.35));
         put4(d, x + 2, y + 3, c);
       } else {
         put4(d, x + 2, y + 2, c);
@@ -71038,7 +71369,7 @@ var HOME = { PIXEL_MASCOTS };
       l = layer();
       for (let n = 0; n < 6; n++) {
         rect(l, X4 + n * 4, 40, 3, 4, hit && n === on2 ? "#ffffff" : KINDS10[n % 5]);
-        rect(l, X4 + n * 4, 40, 3, 1, mix8(KINDS10[n % 5], "#ffffff", 0.6));
+        rect(l, X4 + n * 4, 40, 3, 1, mix7(KINDS10[n % 5], "#ffffff", 0.6));
         rect(l, X4 + n * 4 + 3, 40, n < 5 ? 1 : 0, 4, "#1d1638");
       }
       stamp2(d, l, { shade: false });
@@ -71076,7 +71407,7 @@ var HOME = { PIXEL_MASCOTS };
       AT9 = { k, x: Math.round(x), y: Math.round(y), tail: tail2 };
     };
     const bare4 = () => !SUIT || SUIT.bare;
-    const tinge = (c, k) => k >= 1 ? c : (x, y) => mix8(SKIN4(x, y), c(x, y), Math.max(0, k));
+    const tinge = (c, k) => k >= 1 ? c : (x, y) => mix7(SKIN4(x, y), c(x, y), Math.max(0, k));
     const block = (d, x, y, w, h, c) => {
       const l = layer();
       rect(l, Math.round(x), Math.round(y), w, h, c);
@@ -71151,7 +71482,7 @@ var HOME = { PIXEL_MASCOTS };
     };
     function eye(a2, cx2, cy2, mode, lx2, ly, col2, r2 = 4.3) {
       const e2 = layer();
-      ell(e2, cx2, cy2, r2, r2, mode === "shut" || mode === "sleep" || mode === "happy" ? mix8(col2, "#ffffff", 0.12) : PAPER5);
+      ell(e2, cx2, cy2, r2, r2, mode === "shut" || mode === "sleep" || mode === "happy" ? mix7(col2, "#ffffff", 0.12) : PAPER5);
       stamp2(a2, e2);
       cx2 = Math.round(cx2);
       cy2 = Math.round(cy2);
@@ -71160,14 +71491,14 @@ var HOME = { PIXEL_MASCOTS };
         rect(a2, x, y, 3, 3, INK28);
         put4(a2, x, y, "#fff");
         if (mode === "half") {
-          for (let j = -4; j < 0; j++) for (let i = -4; i <= 4; i++) if (get2(e2, cx2 + i, cy2 + j)) put4(a2, cx2 + i, cy2 + j, mix8(col2, "#2a1f66", j === -1 ? 0.5 : 0.1));
+          for (let j = -4; j < 0; j++) for (let i = -4; i <= 4; i++) if (get2(e2, cx2 + i, cy2 + j)) put4(a2, cx2 + i, cy2 + j, mix7(col2, "#2a1f66", j === -1 ? 0.5 : 0.1));
         }
       } else if (mode === "angry") {
         rect(a2, cx2 - 2 + Math.round(lx2), cy2, 3, 3, INK28);
         put4(a2, cx2 - 2 + Math.round(lx2), cy2, "#fff");
         for (let j = -5; j < 4; j++) for (let i = -5; i <= 5; i++) {
           const m = -1.9 - i * 0.55;
-          if (get2(e2, cx2 + i, cy2 + j) && j < m) put4(a2, cx2 + i, cy2 + j, j > m - 1.1 ? INK28 : mix8(col2, "#2a1f66", 0.12));
+          if (get2(e2, cx2 + i, cy2 + j) && j < m) put4(a2, cx2 + i, cy2 + j, j > m - 1.1 ? INK28 : mix7(col2, "#2a1f66", 0.12));
         }
       } else if (mode === "mask" || mode === "maskR") {
         for (let j = -5; j <= 5; j++) for (let i = -5; i <= 5; i++) if (Math.hypot(i, j) <= r2 + 0.3) put4(a2, cx2 + i, cy2 + j, Math.hypot(i + 0.5, j + 0.4) > r2 - 1.3 || j < -1 - (mode === "maskR" ? -i : i) * 0.5 ? INK28 : "#ffffff");
@@ -71230,13 +71561,13 @@ var HOME = { PIXEL_MASCOTS };
         if (len > 6.5 && n < 6) {
           len = 0;
           const c = kind2(n), on2 = (n + Math.floor(f / 8)) % 3 !== 0;
-          flat3(a2, Math.round(ox - 0.5), Math.round(oy - 0.5), 2, 2, on2 ? mix8(c, "#ffffff", 0.15) : mix8(c, "#1d1638", 0.5));
+          flat3(a2, Math.round(ox - 0.5), Math.round(oy - 0.5), 2, 2, on2 ? mix7(c, "#ffffff", 0.15) : mix7(c, "#1d1638", 0.5));
           if (on2) put4(a2, Math.round(ox - 0.5), Math.round(oy - 0.5), "#fff");
           n++;
         }
       }
     }
-    const armS = (P2, sh = SHORT3, ox = 0, oy = 0) => {
+    const armS = (P2, sh = SHORT4, ox = 0, oy = 0) => {
       const l = layer(), [x, y] = P2.paw.map(Math.round), sy = 38 + sh, b = x < 24 ? Math.max(0, Math.min(1, (39 - y) / 4)) : 0, m = [(31 + x + 2) / 2, (sy + y + 1) / 2], e2 = [m[0] + (Math.min(24, x + 9) - m[0]) * b, m[1] + (42 - m[1]) * b];
       line5(l, 31 + ox, sy + oy, Math.round(e2[0]) + ox, Math.round(e2[1]) + oy, 1, 3);
       line5(l, Math.round(e2[0]) + ox, Math.round(e2[1]) + oy, x + 1 + ox, y + 1 + oy, 1, 3);
@@ -71247,23 +71578,23 @@ var HOME = { PIXEL_MASCOTS };
       l.forEach((v, i) => {
         if (v) {
           const c = fill4(i % W16, Math.floor(i / W16));
-          l[i] = v === 1 ? mix8(c, "#2a1f66", 0.2) : SUIT?.paw?.() || c;
+          l[i] = v === 1 ? mix7(c, "#2a1f66", 0.2) : SUIT?.paw?.() || c;
         }
       });
       return l;
     };
-    const SHORT3 = 3;
+    const SHORT4 = 3;
     function side2(a2, P2, f, o) {
       const fill4 = P2.fill || SKIN4, paint2 = (l, m = 0) => {
         l.forEach((v, i) => {
           if (v === 1) {
             const c = fill4(i % W16, Math.floor(i / W16));
-            l[i] = m ? mix8(c, "#2a1f66", m) : c;
+            l[i] = m ? mix7(c, "#2a1f66", m) : c;
           }
         });
         return l;
       };
-      const br = P2.br || 0, hx = 26 + (P2.hx || 0), low2 = P2.low || 0, sh = Math.max(0, SHORT3 - low2 * 0.6), hy = 28 + sh + (P2.hy || 0) + br, bob3 = P2.bob || 0, fat = P2.fat || 0, dn = low2 + bob3 + sh;
+      const br = P2.br || 0, hx = 26 + (P2.hx || 0), low2 = P2.low || 0, sh = Math.max(0, SHORT4 - low2 * 0.6), hy = 28 + sh + (P2.hy || 0) + br, bob3 = P2.bob || 0, fat = P2.fat || 0, dn = low2 + bob3 + sh;
       const leg = (x, i, far3) => {
         part7("leg", x, sh);
         const l = layer();
@@ -71307,10 +71638,10 @@ var HOME = { PIXEL_MASCOTS };
       stamp2(a2, paint2(b), { thin: tl });
       SUIT?.over?.(a2, 0, dn, pts, false, f);
       if (o.lights) lights2(a2, pts, f);
-      for (const [x, y] of [[38, 31], [42, 31], [45, 35], [39, 35]]) if (!SUIT?.smooth) rect(a2, x, y + dn, 2, 2, mix8(fill4(x, y), "#2a1f66", 0.26));
+      for (const [x, y] of [[38, 31], [42, 31], [45, 35], [39, 35]]) if (!SUIT?.smooth) rect(a2, x, y + dn, 2, 2, mix7(fill4(x, y), "#2a1f66", 0.26));
       if (bare4()) for (let x = 32; x < 44; x++) {
-        put4(a2, x, 39 + dn, mix8(fill4(x, 39), "#fff3c4", 0.85));
-        if (x > 32 && x < 43) put4(a2, x, 40 + dn, mix8(fill4(x, 40), "#fff3c4", 0.85));
+        put4(a2, x, 39 + dn, mix7(fill4(x, 39), "#fff3c4", 0.85));
+        if (x > 32 && x < 43) put4(a2, x, 40 + dn, mix7(fill4(x, 40), "#fff3c4", 0.85));
       }
       leg(30, 0, false);
       leg(41, 1, false);
@@ -71422,7 +71753,7 @@ var HOME = { PIXEL_MASCOTS };
         SUIT?.over?.(a2, 0, 0, null, "belly");
         const y = layer();
         if (bare4()) {
-          ell(y, 32, 42.5, 4.4, 4.2, mix8(fill4(32, 43), "#fff3c4", 0.75));
+          ell(y, 32, 42.5, 4.4, 4.2, mix7(fill4(32, 43), "#fff3c4", 0.75));
           stamp2(a2, y, { ink: false, shade: false });
         }
         part7("leg");
@@ -71451,14 +71782,14 @@ var HOME = { PIXEL_MASCOTS };
       ell(h, hx, hy, gap + 2, 7.4, 1);
       stamp2(a2, paint2(h));
       SUIT?.face?.(a2, h, hx, hy - 2, gap + 6);
-      if (crest) line5(a2, hx, hy - 11, hx, hy - 7, mix8(fill4(hx, hy - 9), "#ffffff", 0.4));
+      if (crest) line5(a2, hx, hy - 11, hx, hy - 7, mix7(fill4(hx, hy - 9), "#ffffff", 0.4));
       for (const s of [-1, 1]) {
         const e2 = look4(P2.eyes ? P2.eyes[(s + 1) / 2] : P2.eye);
         eye(a2, hx + s * gap, hy - 3, e2 === "mask" && s > 0 ? "maskR" : e2, P2.l2 && s > 0 ? P2.l2[0] : P2.lx, P2.l2 && s > 0 ? P2.l2[1] : P2.ly, SUIT?.skin ? GREEN2 : fill4(hx + s * 9, hy - 3), 4.4);
       }
       if (!SUIT?.mask) {
-        put4(a2, hx - 2, hy, mix8(fill4(hx, hy), INK28, 0.5));
-        put4(a2, hx + 2, hy, mix8(fill4(hx, hy), INK28, 0.5));
+        put4(a2, hx - 2, hy, mix7(fill4(hx, hy), INK28, 0.5));
+        put4(a2, hx + 2, hy, mix7(fill4(hx, hy), INK28, 0.5));
       }
       if (hushed(P2.mouth)) ;
       else if (P2.mouth === "smile" || P2.mouth === "grin") rect(a2, hx - 2, hy + 4, 5, 1, INK28);
@@ -72283,14 +72614,14 @@ var HOME = { PIXEL_MASCOTS };
         return { front: true, armL: r2, armR: r2, hy: up ? 1 : 0, eye: up ? "half" : "open", lx: f < 24 ? -1 : 1, ly: up ? 0.7 : 0, mouth: up ? "sad" : "flat", fill: () => GREY };
       } },
       // asleep
-      "sleep-flat": { group: "sleep", name: "Flat out", pose: (f) => ({ low: 5, hy: 9, eye: "sleep", mouth: "dot", br: wave2(f) > 0 ? 1 : 0, bob: wave2(f) > 0 ? 1 : 0, fill: () => mix8(GREEN2, "#8d93a8", 0.5) }), prop: (d, f, P2) => {
+      "sleep-flat": { group: "sleep", name: "Flat out", pose: (f) => ({ low: 5, hy: 9, eye: "sleep", mouth: "dot", br: wave2(f) > 0 ? 1 : 0, bob: wave2(f) > 0 ? 1 : 0, fill: () => mix7(GREEN2, "#8d93a8", 0.5) }), prop: (d, f, P2) => {
         zzz(d, f, 44, 14);
         const r2 = Math.round(1.6 + 1.4 * wave2(f)), x = P2.head[0] - 11 - r2, y = P2.head[1] + 3, l = layer();
         circ(l, x, y, r2, 1);
         for (let j = -5; j < 6; j++) for (let i = -5; i < 6; i++) if (get2(l, x + i, y + j) && !(get2(l, x + i - 1, y + j) && get2(l, x + i + 1, y + j) && get2(l, x + i, y + j - 1) && get2(l, x + i, y + j + 1))) put4(d, x + i, y + j, "#9fdcf0");
         if (r2 > 1) put4(d, x - 1, y - 1, "#e6f8ff");
       } },
-      "sleep-cap": { group: "sleep", name: "Nightcap", stash: 1, live: 1, pose: (f) => ({ low: 5, hy: 9, eye: "sleep", cap: true, mouth: f % 48 < 24 ? "dot" : "open", br: wave2(f) > 0 ? 1 : 0, fill: () => mix8(GREEN2, "#8d93a8", 0.5) }), prop: (d, f) => zzz(d, f, 12, 22) },
+      "sleep-cap": { group: "sleep", name: "Nightcap", stash: 1, live: 1, pose: (f) => ({ low: 5, hy: 9, eye: "sleep", cap: true, mouth: f % 48 < 24 ? "dot" : "open", br: wave2(f) > 0 ? 1 : 0, fill: () => mix7(GREEN2, "#8d93a8", 0.5) }), prop: (d, f) => zzz(d, f, 12, 22) },
       // waking up
       "wake-jump": { group: "wake", name: "Jumps up", once: 1, pose: (f) => f < 12 ? { eye: "wide", mouth: "open", dy: -9 * arc2((f + 1) / 13), uncurl: 0.8 } : f < 24 ? { dx: f % 4 < 2 ? 1 : -1, eye: "shut" } : { lx: f < 36 ? 1 : -1 }, prop: (d, f) => {
         bang(d, 12, 8, pop(f + 1, 0, 18));
@@ -72378,7 +72709,7 @@ var HOME = { PIXEL_MASCOTS };
           heart(d, 2 + i * 7, 45 - i - k / 2.4, k, 31 - k);
         }
       } },
-      "hang-sleep": { group: "roof", name: "Sleeps like a bat", pose: (f) => ({ air: true, hang: true, eye: "sleep", mouth: "dot", br: wave2(f) > 0 ? 1 : 0, fill: () => mix8(GREEN2, "#8d93a8", 0.5) }), prop: (d, f) => zzz(d, f, 5, 30) },
+      "hang-sleep": { group: "roof", name: "Sleeps like a bat", pose: (f) => ({ air: true, hang: true, eye: "sleep", mouth: "dot", br: wave2(f) > 0 ? 1 : 0, fill: () => mix7(GREEN2, "#8d93a8", 0.5) }), prop: (d, f) => zzz(d, f, 5, 30) },
       ball: { group: "roof", name: "Curls up and drops", pose: (f) => ({ air: true, ball: Math.floor(f / 2) }) },
       float: { group: "move", name: "Floats up on a balloon", pose: (f) => ({ air: true, paddle: f % 24 < 12, eye: "wide", lx: 0, ly: 1.2, uncurl: 0.3, hy: -1 }), prop: (d, f, P2) => {
         const x = 40 + Math.round(wave2(f)), l = layer();
@@ -72451,7 +72782,7 @@ var HOME = { PIXEL_MASCOTS };
       } },
       "fish-huff": { scene: pond3, group: "extra", name: "Nothing bites, he is furious", about: "It takes far too long", once: 1, stash: "held", pose: (f) => {
         const m = f > 11;
-        return { lx: -0.6, ly: m ? 0 : 1, paw: m && f < 40 ? [18, 38 + (f % 4 < 2 ? -3 : 0)] : [19, 39], eye: m ? "angry" : "half", mouth: m ? "grit" : "flat", tap: m ? f % 6 < 3 ? 3 : 0 : f % 8 < 4 ? 2 : 0, dx: m && f < 40 && f % 4 < 2 ? 1 : 0, fat: m && f < 40 ? 1 : 0, uncurl: m ? 0.3 + 0.3 * wave2(f, 6) : 0, blush: false, fill: (x, y) => mix8(GREEN2, "#ff4a3d", Math.min(1, Math.max(0, (f * 2.4 - (47 - y)) / 14))) };
+        return { lx: -0.6, ly: m ? 0 : 1, paw: m && f < 40 ? [18, 38 + (f % 4 < 2 ? -3 : 0)] : [19, 39], eye: m ? "angry" : "half", mouth: m ? "grit" : "flat", tap: m ? f % 6 < 3 ? 3 : 0 : f % 8 < 4 ? 2 : 0, dx: m && f < 40 && f % 4 < 2 ? 1 : 0, fat: m && f < 40 ? 1 : 0, uncurl: m ? 0.3 + 0.3 * wave2(f, 6) : 0, blush: false, fill: (x, y) => mix7(GREEN2, "#ff4a3d", Math.min(1, Math.max(0, (f * 2.4 - (47 - y)) / 14))) };
       }, prop: (d, f, P2) => {
         const m = f > 11 && f < 40 && f % 4 < 2 ? -3 : 0, l = layer();
         line5(l, 21, 40 + m, 6, 22 + m, "#c98a3a", 1);
@@ -72479,7 +72810,7 @@ var HOME = { PIXEL_MASCOTS };
           rect(d, x - 7 + Math.cos(a2) * q, y + Math.sin(a2) * q, 2, 2, "#ff8fc4");
         }
       } },
-      chilli: { group: "extra", name: "Eats a chilli", about: "You give him the chilli he found", once: 1, pose: (f) => ({ lx: -1.2, eye: f < 10 ? "open" : "wide", mouth: f < 8 ? "dot" : "open", dx: f > 9 && f < 18 && f % 4 < 2 ? 1 : 0, fill: (x, y) => y > 48 - (f - 4) * 3 ? mix8("#f0503c", GREEN2, ramp3(f, 40, 47)) : GREEN2 }), after: (d, f, P2) => {
+      chilli: { group: "extra", name: "Eats a chilli", about: "You give him the chilli he found", once: 1, pose: (f) => ({ lx: -1.2, eye: f < 10 ? "open" : "wide", mouth: f < 8 ? "dot" : "open", dx: f > 9 && f < 18 && f % 4 < 2 ? 1 : 0, fill: (x, y) => y > 48 - (f - 4) * 3 ? mix7("#f0503c", GREEN2, ramp3(f, 40, 47)) : GREEN2 }), after: (d, f, P2) => {
         if (f > 17 && f < 42) for (let i = 0; i < 22; i++) {
           const p = (f * 1.7 + i * 5) % 22 / 22 * Math.max(0, pop(f, 17, 43, 4)), x = P2.head[0] - 9 - p * 17, y = P2.head[1] + 4 + (hash3(i, 3) - 0.5) * 9 * p;
           rect(d, x, y, p < 0.6 ? 2 : 1, p < 0.6 ? 2 : 1, p < 0.25 ? "#fff3a0" : p < 0.55 ? GOLD9 : p < 0.8 ? "#ff8a3c" : "#e8374a");
@@ -72536,7 +72867,7 @@ var HOME = { PIXEL_MASCOTS };
         const a2 = Math.floor(f / 2) % 4, s = [[0, -2], [2, 0], [0, 2], [-2, 0]][a2];
         rect(d, Math.round(x + s[0]) - 1, Math.round(y + s[1]) - 1, 2, 2, "#fff");
       } },
-      grow: { group: "care", name: "Grows a little", once: 1, about: "Scale him up while he glows", pose: (f) => ({ eye: f < 10 ? "wide" : f < 32 ? "shut" : "happy", mouth: f < 10 ? "open" : f < 32 ? "flat" : "smile", dx: f > 5 && f < 26 && f % 4 < 2 ? 1 : 0, fat: f > 14 && f < 32 ? f % 6 < 3 ? 2 : 0 : 0, hy: f > 31 && f < 38 ? -2 : 0, dy: f > 31 && f < 42 ? -4 * arc2((f - 31) / 11) : 0, fill: () => mix8(GREEN2, "#ffffff", f > 5 && f < 34 ? 0.25 + 0.55 * Math.abs(wave2(f, 4)) * ramp3(f, 5, 12) * (1 - ramp3(f, 30, 34)) : 0) }), after: (d, f) => {
+      grow: { group: "care", name: "Grows a little", once: 1, about: "Scale him up while he glows", pose: (f) => ({ eye: f < 10 ? "wide" : f < 32 ? "shut" : "happy", mouth: f < 10 ? "open" : f < 32 ? "flat" : "smile", dx: f > 5 && f < 26 && f % 4 < 2 ? 1 : 0, fat: f > 14 && f < 32 ? f % 6 < 3 ? 2 : 0 : 0, hy: f > 31 && f < 38 ? -2 : 0, dy: f > 31 && f < 42 ? -4 * arc2((f - 31) / 11) : 0, fill: () => mix7(GREEN2, "#ffffff", f > 5 && f < 34 ? 0.25 + 0.55 * Math.abs(wave2(f, 4)) * ramp3(f, 5, 12) * (1 - ramp3(f, 30, 34)) : 0) }), after: (d, f) => {
         if (f > 28) for (let i = 0; i < 8; i++) {
           const k = (f - 28) / 18, a2 = TAU5 * i / 8;
           if (k < 0.9) star(d, 34 + Math.cos(a2) * (14 + 18 * k), 32 + Math.sin(a2) * (8 + 14 * k), k < 0.5 ? 1 : 0, i % 2 ? GOLD9 : "#fff");
@@ -72606,7 +72937,7 @@ var HOME = { PIXEL_MASCOTS };
         for (const [i, j] of q) rect(d, Math.round(x - 3) + i, Math.round(y) + j, 2, 2, n === 3 ? VIO : INK28);
       } },
       hold: { group: "part", name: "Holds something", stash: 1, pose: () => ({ lx: -1, ly: 0.4, paw: [10, 36] }), prop: (d, f, P2, o) => o.bites ? food(d, 12, 36, o.item, o.bites, f) : ITEMS[o.item || "gift"](d, 12, 36, f) },
-      fright: { group: "part", once: 1, name: "Gets a fright", pose: (f) => f < 14 ? { eye: "wide", mouth: "open", dy: -11 * arc2(f / 14), uncurl: 0.9, paddle: true, fill: () => mix8(GREEN2, "#ffffff", 0.45) } : f < 34 ? { eye: "wide", mouth: "open", dx: f % 4 < 2 ? 1 : -1, uncurl: 0.5, lx: -1, fill: () => mix8(GREEN2, "#ffffff", 0.45 * (1 - ramp3(f, 18, 34))) } : { eye: "half", mouth: "flat", lx: -1 }, prop: (d, f) => {
+      fright: { group: "part", once: 1, name: "Gets a fright", pose: (f) => f < 14 ? { eye: "wide", mouth: "open", dy: -11 * arc2(f / 14), uncurl: 0.9, paddle: true, fill: () => mix7(GREEN2, "#ffffff", 0.45) } : f < 34 ? { eye: "wide", mouth: "open", dx: f % 4 < 2 ? 1 : -1, uncurl: 0.5, lx: -1, fill: () => mix7(GREEN2, "#ffffff", 0.45 * (1 - ramp3(f, 18, 34))) } : { eye: "half", mouth: "flat", lx: -1 }, prop: (d, f) => {
         if (f < 22) mark3(d, 12, 8, "!");
       } },
       "hat-on": { group: "part", name: "Puts the Santa hat on", stash: 1, pose: () => ({ xmas: true }) },
@@ -72717,7 +73048,7 @@ var HOME = { PIXEL_MASCOTS };
       stamp2(a2, l);
       for (let i = 0; i <= 60; i++) {
         const g = i / 60 * TAU5 * 1.35 + r2 * Math.PI / 2, q = 7.4 - i / 60 * 5.6;
-        put4(a2, cx2 + Math.cos(g) * q, cy2 + Math.sin(g) * q, mix8(fill4(cx2, cy2), "#2a1f66", 0.5));
+        put4(a2, cx2 + Math.cos(g) * q, cy2 + Math.sin(g) * q, mix7(fill4(cx2, cy2), "#2a1f66", 0.5));
       }
     }
     function curlUp(a2, k, turn4, fill4, way = 1) {
@@ -73083,7 +73414,7 @@ var HOME = { PIXEL_MASCOTS };
         x = Math.round(x);
         y = Math.round(y);
         const c = PETALS[(n + from3) % 5];
-        for (const [i, j] of [[0, -1], [-1, 0], [1, 0], [0, 1], [-1, -1], [1, 1], [1, -1], [-1, 1]]) put4(l, x + i, y + j, i && j ? mix8(c, "#7a4a8c", 0.18) : c);
+        for (const [i, j] of [[0, -1], [-1, 0], [1, 0], [0, 1], [-1, -1], [1, 1], [1, -1], [-1, 1]]) put4(l, x + i, y + j, i && j ? mix7(c, "#7a4a8c", 0.18) : c);
         put4(l, x, y, c === "#ffd84d" ? "#c9722a" : "#ffc94d");
       });
       stamp2(a2, l, { shade: false });
@@ -73115,7 +73446,7 @@ var HOME = { PIXEL_MASCOTS };
       at5.forEach(([x, y], n) => {
         x = Math.round(x);
         y = Math.min(Math.round(y), FLOOR5 - 4);
-        const l = layer(), c = PETALS[(n + from3) % 5], m = mix8(c, "#7a4a8c", 0.28);
+        const l = layer(), c = PETALS[(n + from3) % 5], m = mix7(c, "#7a4a8c", 0.28);
         for (const [i, j] of [[0, -2], [-2, 0], [2, 0], [0, 2]]) {
           put4(l, x + i, y + j, c);
           put4(l, x + i / 2, y + j / 2, c);
@@ -73150,14 +73481,14 @@ var HOME = { PIXEL_MASCOTS };
       line5(r2, x + b[0], y + b[1], x + b[2], y + b[3], "#fff6e0", 3);
       stamp2(a2, r2, { thin: r2 });
     }
-    function points(a2, list6) {
-      list6.forEach(([x0, y0, x1, y1], i) => {
+    function points(a2, list7) {
+      list7.forEach(([x0, y0, x1, y1], i) => {
         y1 = Math.min(y1, FLOOR5 - 3);
         const l = layer(), n = Math.hypot(x1 - x0, y1 - y0) || 1, u = -(y1 - y0) / n * 4, v = (x1 - x0) / n * 4;
         poly2(l, [[x0 + u, y0 + v], [x0 - u, y0 - v], [x1, y1]], FOOL[i % 2 ? 0 : 2]);
         stamp2(a2, l);
       });
-      for (const [, , x, y] of list6) rect(a2, Math.round(x), Math.min(Math.round(y), FLOOR5 - 3), 1, 1, "#fff3a8");
+      for (const [, , x, y] of list7) rect(a2, Math.round(x), Math.min(Math.round(y), FLOOR5 - 3), 1, 1, "#fff3a8");
     }
     function rocket(a2, x, y, f) {
       x = Math.round(x);
@@ -73214,7 +73545,7 @@ var HOME = { PIXEL_MASCOTS };
       stamp2(a2, l, { thin: l });
       two5.forEach(([x, y, s], m) => [[2, -5], [6, -9], [3, -11]].forEach(([i, j], n) => {
         const on2 = (Math.floor(f / 8) + n + m) % 3, c = ["#ff5a5a", "#ffd84d", "#5ac8ff"][(n + m) % 3];
-        rect(a2, Math.round(x + s * i), Math.round(y + j), 2, 2, on2 ? c : mix8(c, "#3a2f5c", 0.5));
+        rect(a2, Math.round(x + s * i), Math.round(y + j), 2, 2, on2 ? c : mix7(c, "#3a2f5c", 0.5));
       }));
     }
     const RIM3 = { shades: "#ff7a59", stars: "#ffc94d", hearts: "#ff4f86" };
@@ -73237,7 +73568,7 @@ var HOME = { PIXEL_MASCOTS };
           const l = layer();
           for (let j = -5; j <= 5; j++) for (let i = -6; i <= 6; i++) if (Math.abs(i) + Math.max(0, j) <= 7 && j < 5 && j > -5) {
             if (j === -4 || Math.abs(i) === 6 || Math.abs(i) + Math.max(0, j) === 7 || j === 4) put4(l, x + i, y + j, "#ff7a59");
-            else put4(a2, x + i, y + j, mix8(get2(a2, x + i, y + j) || INK28, "#2b1f5c", 0.68));
+            else put4(a2, x + i, y + j, mix7(get2(a2, x + i, y + j) || INK28, "#2b1f5c", 0.68));
           }
           stamp2(a2, l, { shade: false, ink: false });
           line5(a2, x - 3, y, x - 1, y - 2, "#b9b2e6");
@@ -73345,7 +73676,7 @@ var HOME = { PIXEL_MASCOTS };
         over: (a2, x, y, pts, front5) => {
           if (front5 === "belly") {
             const l = layer();
-            for (let j = 36; j < 48; j++) for (let i = 30 - (j > 42 ? 1 : 0); i <= 34 + (j > 42 ? 1 : 0); i++) if (get2(a2, i, j)) put4(a2, i, j, i === 30 - (j > 42 ? 1 : 0) || i === 34 + (j > 42 ? 1 : 0) ? "#148aa6" : mix8(GREEN2, "#fff3c4", 0.75));
+            for (let j = 36; j < 48; j++) for (let i = 30 - (j > 42 ? 1 : 0); i <= 34 + (j > 42 ? 1 : 0); i++) if (get2(a2, i, j)) put4(a2, i, j, i === 30 - (j > 42 ? 1 : 0) || i === 34 + (j > 42 ? 1 : 0) ? "#148aa6" : mix7(GREEN2, "#fff3c4", 0.75));
           }
         }
       },
@@ -73358,7 +73689,7 @@ var HOME = { PIXEL_MASCOTS };
           for (const [i, j, c] of SKY[q.k === "head" ? "head" : q.k === "belly" || q.k === "sleeve" ? "belly" : q.tail && x > 48 ? "tail" : "body"]) {
             const u = Math.round(x - i), w = Math.round(v - j), n = Math.max(Math.abs(u), Math.abs(w));
             if (!n) return "#ffffff";
-            if (n === 1 && (!u || !w)) return mix8(c, "#ffffff", 0.5);
+            if (n === 1 && (!u || !w)) return mix7(c, "#ffffff", 0.5);
             if (n < 4 && (!u || !w) && n > 1 || n === 2 && Math.abs(u) === Math.abs(w)) return c;
           }
           return "#3a3a86";
@@ -73546,7 +73877,7 @@ var HOME = { PIXEL_MASCOTS };
     const ribboned = (a2, l, [x0, y0, x1, y1], c, x, y) => {
       for (let i = 0; i < W16; i++) {
         const m = Math.round(y + partway(y0, y1, (i - x - x0) / (x1 - x0)));
-        for (let j = 0; j < 3; j++) if (get2(l, i, m - 1 - j)) put4(a2, i, m - 1 - j, i > x + x1 - 3 ? mix8(c, "#2a1f66", 0.3) : j > 1 ? mix8(c, "#ffffff", 0.3) : c);
+        for (let j = 0; j < 3; j++) if (get2(l, i, m - 1 - j)) put4(a2, i, m - 1 - j, i > x + x1 - 3 ? mix7(c, "#2a1f66", 0.3) : j > 1 ? mix7(c, "#ffffff", 0.3) : c);
       }
     };
     function brimmed(a2, x, y, top2, b, c, band3) {
@@ -73596,7 +73927,7 @@ var HOME = { PIXEL_MASCOTS };
     const DITHER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5], CLOSED = /* @__PURE__ */ new Set(["shut", "sleep", "happy", "cross"]);
     function blend(q, p, k, up) {
       const e2 = k * k * (3 - 2 * k), was = q.fill, will = p.fill || SKIN4, hang2 = !!(p.hang || up), out2 = { ...p };
-      const fill4 = (x, y) => mix8(was(x, y), will(x, y), e2), tuck = { lx: 0, ly: 0, eye: "shut", mouth: "dot", low: 5, hy: 8, uncurl: 0 };
+      const fill4 = (x, y) => mix7(was(x, y), will(x, y), e2), tuck = { lx: 0, ly: 0, eye: "shut", mouth: "dot", low: 5, hy: 8, uncurl: 0 };
       const rolled = (n) => ({ ...tuck, ball: n, hang: p.hang, air: true, dy: p.dy, fill: fill4 });
       const turned4 = !!q.hang !== hang2 || !!q.onBack !== !!p.onBack, off2 = q.hang && !hang2 ? -20 : !q.hang && hang2 && !up ? 20 : 0;
       if (turned4 && !up && !p.turn) {
@@ -73749,7 +74080,7 @@ var HOME = { PIXEL_MASCOTS };
         GREEN2 = c;
         const n = q.fill(x, y);
         GREEN2 = his;
-        return n === c || c === his ? n : mix8(c, n, 0.65);
+        return n === c || c === his ? n : mix7(c, n, 0.65);
       } } : q;
       P2 = through(P2);
       if (P2.ball === void 0 && !P2.fade) {
@@ -73763,7 +74094,7 @@ var HOME = { PIXEL_MASCOTS };
           P2.paw = [0, 1].map((j) => all2.reduce((n, q) => n + q[j], 0) / all2.length);
         }
         const m = near7.filter((q) => q.fill).length + (P2.fill ? 1 : 0), one4 = P2.fill || near7.find((q) => q.fill)?.fill;
-        if (m && m <= near7.length) P2.fill = (x, y) => mix8(SKIN4(x, y), one4(x, y), m / (near7.length + 1));
+        if (m && m <= near7.length) P2.fill = (x, y) => mix7(SKIN4(x, y), one4(x, y), m / (near7.length + 1));
       }
       if (P2.ball === void 0 && !a2.stash) for (const s of [1, -1]) for (let n = 1; n < 4 && !P2.roll; n++) {
         const g = a2.once ? f + s * n : (f + s * n + N5) % N5, q = g >= 0 && g < N5 && a2.pose(g);
@@ -74103,7 +74434,7 @@ var HOME = { PIXEL_MASCOTS };
       });
       part7("arm");
       if (P2.paw && !P2.front && !P2.turn && !P2.hang && P2.ball === void 0 && !P2.fade && (parts4.length || a2.stash)) {
-        const l = armS(P2, Math.max(0, SHORT3 - (P2.low || 0) * 0.6), Math.round(P2.dx || 0), Math.round(P2.dy || 0)), q = layer();
+        const l = armS(P2, Math.max(0, SHORT4 - (P2.low || 0) * 0.6), Math.round(P2.dx || 0), Math.round(P2.dy || 0)), q = layer();
         paintArm(l, hue);
         stamp2(q, l);
         q.forEach((c, i) => {
@@ -74235,7 +74566,7 @@ var HOME = { PIXEL_MASCOTS };
       } },
       "fish-robbed": { scene: pond3, group: "part", name: "Somebody took his fish", once: 1, stash: "held", pose: (f) => {
         const m = f > 20;
-        return { lx: f < 12 ? -1.2 : -0.6, ly: f < 12 ? -0.6 : 0, arm: m ? void 0 : 1, paw: m ? [19, f < 42 ? 37 + (f % 6 < 3 ? -3 : 0) : 37] : void 0, dx: f < 5 ? f % 2 ? 1 : -1 : m && f < 40 && f % 4 < 2 ? 1 : 0, eye: f < 12 ? "wide" : f < 16 ? "shut" : m ? "angry" : "wide", mouth: f < 12 ? "dot" : m ? "grit" : "open", tap: m && f < 42 ? f % 6 < 3 ? 3 : 0 : 0, blush: false, uncurl: m ? 0.3 + 0.2 * wave2(f, 6) : 0, fill: (x, y) => mix8(GREEN2, "#ff4a3d", 0.85 * Math.min(1, Math.max(0, ((f - 16) * 2.4 - (47 - y)) / 14))) };
+        return { lx: f < 12 ? -1.2 : -0.6, ly: f < 12 ? -0.6 : 0, arm: m ? void 0 : 1, paw: m ? [19, f < 42 ? 37 + (f % 6 < 3 ? -3 : 0) : 37] : void 0, dx: f < 5 ? f % 2 ? 1 : -1 : m && f < 40 && f % 4 < 2 ? 1 : 0, eye: f < 12 ? "wide" : f < 16 ? "shut" : m ? "angry" : "wide", mouth: f < 12 ? "dot" : m ? "grit" : "open", tap: m && f < 42 ? f % 6 < 3 ? 3 : 0 : 0, blush: false, uncurl: m ? 0.3 + 0.2 * wave2(f, 6) : 0, fill: (x, y) => mix7(GREEN2, "#ff4a3d", 0.85 * Math.min(1, Math.max(0, ((f - 16) * 2.4 - (47 - y)) / 14))) };
       }, prop: (d, f) => {
         const m = f > 20 && f < 42 && f % 6 < 3 ? 3 : 0;
         ROD(d, 1, m);
@@ -74273,7 +74604,7 @@ var HOME = { PIXEL_MASCOTS };
       } },
       landing: { group: "part", name: "Lands", once: 1, pose: (f) => {
         const flat4 = f < 3 ? 0.85 : 0.85 * (1 - ease5(ramp3(f, 3, 8))), t = ease5(ramp3(f, 5, 12)), k = 1 - ease5(ramp3(f, 16, 24)), sh = f > 24 && f < 34;
-        return { press: flat4, dy: f > 6 && f < 12 ? -Math.round(3 * arc2((f - 6) / 6)) : 0, tailTo: k > 0.02 ? [61, Math.round(12 + 32 * t * t), k, "rope"] : void 0, hx: sh ? f % 4 < 2 ? 1 : -1 : 0, eye: f < 6 ? "shut" : sh ? "shut" : f < 24 ? "wide" : "open", mouth: f > 5 && f < 22 ? "flat" : "smile", lx: f < 14 ? -1 : f < 24 ? 1.5 : -1, ly: f > 14 && f < 24 ? 0.8 : 0, fill: f < 26 ? (x, y) => mix8(SKIN4(x, y), "#8f8bb8", Math.min(0.85, Math.max(0, (y - 20 - 34 * ramp3(f, 8, 26)) / 14))) : void 0 };
+        return { press: flat4, dy: f > 6 && f < 12 ? -Math.round(3 * arc2((f - 6) / 6)) : 0, tailTo: k > 0.02 ? [61, Math.round(12 + 32 * t * t), k, "rope"] : void 0, hx: sh ? f % 4 < 2 ? 1 : -1 : 0, eye: f < 6 ? "shut" : sh ? "shut" : f < 24 ? "wide" : "open", mouth: f > 5 && f < 22 ? "flat" : "smile", lx: f < 14 ? -1 : f < 24 ? 1.5 : -1, ly: f > 14 && f < 24 ? 0.8 : 0, fill: f < 26 ? (x, y) => mix7(SKIN4(x, y), "#8f8bb8", Math.min(0.85, Math.max(0, (y - 20 - 34 * ramp3(f, 8, 26)) / 14))) : void 0 };
       }, after: (d, f) => {
         if (f < 8) for (const s of [-1, 1]) for (let i = 0; i < 2; i++) rect(d, 34 + s * (15 + f * 1.3 + i * 3), 46 - i * (f / 4), 2, 2, "#8f8bb8");
         const k = f - 12;
@@ -74295,7 +74626,7 @@ var HOME = { PIXEL_MASCOTS };
       const v = Math.sin(x * 0.7 + Math.sin(y * 0.5 + f * 0.4)) + (y - 34) / 9 + 0.5 * Math.sin(y * 0.6 + f * 0.6);
       return FIRE3[v < -0.7 ? 0 : v < 0.6 ? 1 : 2];
     };
-    const fadeTo = (a2, b, k) => k <= 0 ? a2 : k >= 1 ? b : (x, y) => mix8(a2(x, y), b(x, y), k);
+    const fadeTo = (a2, b, k) => k <= 0 ? a2 : k >= 1 ? b : (x, y) => mix7(a2(x, y), b(x, y), k);
     const solid = (c) => () => c, DOTS3 = (x, y) => (x + 2 * (Math.floor(y / 4) % 2)) % 4 < 2 && y % 4 < 2 ? "#ffffff" : "#f472b6";
     const PLAID = (x, y) => x % 6 < 2 && y % 6 < 2 ? "#ffd166" : x % 6 < 2 || y % 6 < 2 ? "#22d3ee" : "#8b5cf6";
     let SEEN3 = {};
@@ -74345,7 +74676,7 @@ var HOME = { PIXEL_MASCOTS };
       stamp2(d, l, { shade: false });
       GEMS2.forEach((c, i) => {
         const [u, v] = i < 4 ? [x - 3 + i * 2, y - 2] : i < 5 ? [x, y + 1] : [x + 3, y + 1];
-        put4(d, u, v, glow && (f + i * 2) % 12 < 6 ? mix8(c, "#ffffff", 0.6) : c);
+        put4(d, u, v, glow && (f + i * 2) % 12 < 6 ? mix7(c, "#ffffff", 0.6) : c);
       });
     };
     const SNAP2 = {
@@ -74479,7 +74810,7 @@ var HOME = { PIXEL_MASCOTS };
             const [x, y] = tip3(19 * on2), l = layer();
             line5(l, m[0], m[1], x, y, "#ff6b9d", 3);
             l.forEach((c, i) => {
-              if (c) d[i] = f % 4 < 2 ? c : mix8(c, "#ffffff", 0.15);
+              if (c) d[i] = f % 4 < 2 ? c : mix7(c, "#ffffff", 0.15);
             });
             line5(d, m[0], m[1], x, y, "#fff0f6");
           }
@@ -74516,7 +74847,7 @@ var HOME = { PIXEL_MASCOTS };
           }
           if (f > 30 && f < 50) for (let i = 0; i < 12; i++) {
             const q = f - 30 - i;
-            if (q > 0 && q < 12) put4(d, 26 + i * 3 + q * 1.4, 40 - i * 7 % 16 - q * 0.8, i % 2 ? mix8(GREEN2, "#8f8bb8", 0.5) : "#8f8bb8");
+            if (q > 0 && q < 12) put4(d, 26 + i * 3 + q * 1.4, 40 - i * 7 % 16 - q * 0.8, i % 2 ? mix7(GREEN2, "#8f8bb8", 0.5) : "#8f8bb8");
           }
         }
       }
@@ -74850,7 +75181,7 @@ var HOME = { PIXEL_MASCOTS };
         if (!o.plain) for (let y = 0; y < 4; y++) put4(d, 34, y, "#f3f6ff");
       } },
       "egg-spin": { group: "part", name: "Spider roll", pose: (f) => ({ air: true, ball: Math.floor(f / 1.5), fill: WEB }) },
-      "hang-shiver": { group: "roof", name: "Clings on, terrified", pose: (f) => ({ air: true, hang: true, dx: f % 4 < 2 ? 1 : 0, eye: "wide", lx: -1, ly: -0.6, mouth: "open", fill: () => mix8(GREEN2, "#ffffff", 0.45) }), prop: (d, f, P2) => sweat(d, f, P2.head[0] - 13, P2.head[1] - 8) },
+      "hang-shiver": { group: "roof", name: "Clings on, terrified", pose: (f) => ({ air: true, hang: true, dx: f % 4 < 2 ? 1 : 0, eye: "wide", lx: -1, ly: -0.6, mouth: "open", fill: () => mix7(GREEN2, "#ffffff", 0.45) }), prop: (d, f, P2) => sweat(d, f, P2.head[0] - 13, P2.head[1] - 8) },
       "egg-run": { group: "part", name: "Runs for his life", pose: (f) => ({ walk: f * 1.5, bob: f % 4 < 2 ? 0 : 1, eye: "wide", mouth: "open", lx: 1, hx: -1, uncurl: 0.6 }) },
       "egg-worry": { group: "part", name: "Worried", pose: (f) => ({ eye: "wide", mouth: "flat", lx: -1, dx: f % 6 < 3 ? 1 : 0, curl: 0.5, hy: 1 }) },
       "egg-hit": { group: "part", once: 1, name: "Hit by a snowball", pose: (f) => ({ eye: f < 6 ? "shut" : "open", mouth: f < 6 ? "open" : "flat", hx: f < 3 ? 2 : 0, dx: f < 3 ? 1 : 0, fill: (x, y) => y < 24 + 4 * Math.sin(x) + 4 ? "#f3f6ff" : GREEN2 }) },
@@ -74964,7 +75295,7 @@ var HOME = { PIXEL_MASCOTS };
       } },
       "egg-firefly": { group: "egg", once: 1, name: "Eats a firefly", about: "It was not a fly", pose: (f) => ({ lx: f < 14 ? -1.4 : f < 20 ? -0.4 : f < 40 ? 0.2 * (f % 4 - 2) : 0, ly: f < 10 ? -0.6 : f < 20 ? 0 : 1, eye: f < 14 ? "open" : f < 19 ? "happy" : f < 40 ? "wide" : "half", mouth: f > 5 && f < 13 ? "open" : f > 26 && f < 30 ? "open" : f > 18 && f < 40 ? "dot" : "flat", bob: f === 27 || f === 28 ? -1 : 0, fill: (x, y) => {
         const on2 = f < 14 || f > 44 ? 0 : (0.45 + 0.55 * Math.abs(wave2(f, 3))) * Math.min(1, (45 - f) / 4), k = Math.max(0, 1 - Math.hypot(x - 37, y - 38) / 19) * on2;
-        return mix8(GREEN2, "#fff27a", Math.round(k * 6) / 6);
+        return mix7(GREEN2, "#fff27a", Math.round(k * 6) / 6);
       } }), prop: (d, f, P2) => {
         const m = [P2.head[0] - 7, P2.head[1] + 4], p = (n) => {
           const t = Math.min(n, 9) / 9;
@@ -75027,7 +75358,7 @@ var HOME = { PIXEL_MASCOTS };
       "egg-magic": { group: "egg", stash: 1, name: "Out of the hat", about: "He does not know how either", pose: (f) => ({ lx: -1, ly: f < 24 ? 0.6 : 1, hx: 3, eye: f > 38 ? "happy" : "open", paw: WAND(f), mouth: "flat" }), parts: [HATBOX, WANDP] },
       "egg-hat": { group: "egg", stash: 1, name: "That was not a rabbit", about: "Something else lives in the hat", pose: (f) => {
         const s = f >= 20 && f < 44, k = ease5(ramp3(f, 19, 22)) * (1 - ease5(ramp3(f, 41, 47)));
-        return { lx: -1, ly: f < 20 ? 0.6 : -0.4, hx: 3, dx: Math.round(3 * k) + (s && f > 27 && f < 38 && f % 4 < 2 ? 1 : 0), dy: -Math.round(9 * arc2(ramp3(f, 19, 27))), eye: s ? "wide" : "open", mouth: s ? "open" : "flat", uncurl: 0.3 * k, blush: false, paw: f < 20 ? WAND(f) : [16, 26], fill: () => mix8(GREEN2, "#ffffff", 0.5 * k) };
+        return { lx: -1, ly: f < 20 ? 0.6 : -0.4, hx: 3, dx: Math.round(3 * k) + (s && f > 27 && f < 38 && f % 4 < 2 ? 1 : 0), dy: -Math.round(9 * arc2(ramp3(f, 19, 27))), eye: s ? "wide" : "open", mouth: s ? "open" : "flat", uncurl: 0.3 * k, blush: false, paw: f < 20 ? WAND(f) : [16, 26], fill: () => mix7(GREEN2, "#ffffff", 0.5 * k) };
       }, parts: [(d, f, P2, o) => {
         const k = f < 19 ? 0 : (f < 23 ? 1.12 * ease5(ramp3(f, 19, 22)) : 1 + 0.1 * Math.cos((f - 23) * 1.3) * (1 - ramp3(f, 23, 32))) * (1 - ease5(ramp3(f, 41, 46))), sh = f > 10 && f < 20 ? f % 4 < 2 ? 1 : -1 : 0;
         if (k > 0.02) {
@@ -75092,7 +75423,7 @@ var HOME = { PIXEL_MASCOTS };
         flat3(d, 31, 25, 5, 3, GOLD9);
         put4(d, 36, 26, "#fff3cf");
       } },
-      "egg-freeze": { group: "part", name: "Does not move", pose: (f) => ({ eye: "wide", mouth: "flat", lx: f % 48 < 24 ? 1 : -1, ly: -1, dy: f % 12 < 2 ? -2 : 0, hy: 1, uncurl: 0.4, blush: false, fill: () => mix8(GREEN2, "#ffffff", 0.3) }), prop: (d, f, P2) => sweat(d, f, P2.head[0] - 13, P2.head[1] - 9) },
+      "egg-freeze": { group: "part", name: "Does not move", pose: (f) => ({ eye: "wide", mouth: "flat", lx: f % 48 < 24 ? 1 : -1, ly: -1, dy: f % 12 < 2 ? -2 : 0, hy: 1, uncurl: 0.4, blush: false, fill: () => mix7(GREEN2, "#ffffff", 0.3) }), prop: (d, f, P2) => sweat(d, f, P2.head[0] - 13, P2.head[1] - 9) },
       "egg-pipe": { group: "part", raw: 1, name: "A pipe", pose: () => ({ air: true }), prop: (d) => {
         const l = layer();
         rect(l, 22, 14, 25, 38, "#3fbf4a");
@@ -75133,7 +75464,7 @@ var HOME = { PIXEL_MASCOTS };
         ell(d, 33, 23, 3.4, 3.4, PAPER5);
         rect(d, 31, 22, 3, 3, INK28);
         put4(d, 31, 22, "#fff");
-        if (bare4()) for (const [x, y] of [[41, 27], [38, 34], [43, 33]]) rect(d, x, y, 2, 2, mix8(GREEN2, "#2a1f66", 0.26));
+        if (bare4()) for (const [x, y] of [[41, 27], [38, 34], [43, 33]]) rect(d, x, y, 2, 2, mix7(GREEN2, "#2a1f66", 0.26));
       } },
       "egg-spook": { group: "part", raw: 1, name: "Little chaser", pose: () => ({ air: true }), prop: (d, f, P2, o) => {
         const l = layer(), c = o.scared ? "#4a55e8" : o.tone || "#f472b6";
@@ -75313,7 +75644,7 @@ var HOME = { PIXEL_MASCOTS };
     }
   };
   const loopFor = (s, id4, n) => s.play(id4, { cycles: n });
-  const littles = (s, list6) => list6.map((o) => s.little(o));
+  const littles = (s, list7) => list7.map((o) => s.little(o));
   const SCENES5 = {
     /* swings in, lets go and lands like a hero */
     spider: (s) => away3(s, async (on2) => {
@@ -76879,7 +77210,7 @@ var HOME = { PIXEL_MASCOTS };
       const s = Math.floor(f / n) % 2 ? 1 : -1;
       return lerp4(-s, s, go(f % n, 0, w));
     };
-    const hex5 = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), mix8 = (a2, b, t) => {
+    const hex5 = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), mix7 = (a2, b, t) => {
       const p = hex5(a2), q = hex5(b);
       return "#" + p.map((v, i) => Math.round(lerp4(v, q[i], clamp4(t))).toString(16).padStart(2, "0")).join("");
     };
@@ -77612,7 +77943,7 @@ var HOME = { PIXEL_MASCOTS };
       party: [["..w..", "..p..", ".yyy.", "ppppp"], { w: WHITE4, p: "#5fb8e8", y: GOLD9[1] }]
     };
     const birdie = (to, x, y, ramp4, o = {}) => still3(() => inFrame(x, y, o.a || 0, 0, -4, () => {
-      const d = layer(), rim = mix8(ramp4[0], INK28, 0.4);
+      const d = layer(), rim = mix7(ramp4[0], INK28, 0.4);
       const s = (o.f ?? 1) < 0 ? -1 : 1, X4 = (i) => s > 0 ? i : 2 - i, p = (l) => l.map(([i, j]) => [X4(i), j]), w = clamp4(o.flap || 0, 0, 1.2), e2 = o.eye || "open", ex = s > 0 ? -3 : 3, b = clamp4(o.open || 0);
       const ghost = wears(o).includes("mummy"), horn = wears(o).includes("goldbow") && b < 0.3 && e2 !== "shut";
       if (ghost) ramp4 = SHEET2;
@@ -77626,7 +77957,7 @@ var HOME = { PIXEL_MASCOTS };
         const c = Math.cos(turn4), z = Math.sin(turn4), q = (u, v) => [x2 + u * c - v * z, y2 + u * z + v * c];
         blob(l, p([q(-1, -wide5 / 2), q(len * 0.55, -wide5 / 2 - 0.3), q(len, -0.4), q(len * 0.7, wide5 / 2), q(0, wide5 / 2)]));
       };
-      if (open3 && turn4 < -0.35) part7(d, (l) => wing2(l, 3, -7, 5, 2.4), [ramp4[0], mix8(ramp4[0], ramp4[1], 0.5)], { n: 1 });
+      if (open3 && turn4 < -0.35) part7(d, (l) => wing2(l, 3, -7, 5, 2.4), [ramp4[0], mix7(ramp4[0], ramp4[1], 0.5)], { n: 1 });
       if (ghost) part7(d, (l) => poly2(l, p([[-5, -7], [-3, -10], [0, -11], [3, -10], [6, -7], [8, -2], [9, 1], [6.6, -0.4], [4.6, 1], [2.4, -0.4], [0, 1], [-2, -0.4], [-4, 1], [-5, -2]])), ramp4, { n: 2 });
       else part7(d, (l) => blob(l, p([[-5, -7], [-1, -10], [3, -8], [7, -7], [9, -8], [8, -3], [3, 0], [-3, -1]])), ramp4, { n: 2 });
       if (b > 0.3) {
@@ -77659,7 +77990,7 @@ var HOME = { PIXEL_MASCOTS };
         line5(d, X4(-6), -8, X4(4), -8, INK28);
         rect(d, Math.min(X4(-5), X4(-1)), -8, 5, 3, INK28);
       }
-      part7(d, (l) => open3 ? wing2(l, 3.6, -4.8, 6.6, 3.6) : blob(l, p([[1, -6], [6, -5.6], [5, -2.4], [1, -2.6]])), [ramp4[0], mix8(ramp4[0], ramp4[1], 0.6)], { n: 1, ink: rim });
+      part7(d, (l) => open3 ? wing2(l, 3.6, -4.8, 6.6, 3.6) : blob(l, p([[1, -6], [6, -5.6], [5, -2.4], [1, -2.6]])), [ramp4[0], mix7(ramp4[0], ramp4[1], 0.6)], { n: 1, ink: rim });
       if (horn) {
         const long2 = (o.beat || 0) % 48 > 36 ? 8 : 3;
         line5(d, X4(-8), -5, X4(-10 - long2), -5, "#e85fa0");
@@ -77746,7 +78077,7 @@ var HOME = { PIXEL_MASCOTS };
               const [x, y, c] = [42.6, 37.6, "#dfeaff"];
               part7(d, (l) => {
                 for (let i = 0; i < 5; i++) ell(l, x + Math.cos(i * TAU5 / 5 - 1.57) * 2.2, y + Math.sin(i * TAU5 / 5 - 1.57) * 2.2, 1.5, 1.5);
-              }, [mix8(c, INK28, 0.2), c, mix8(c, WHITE4, 0.4)], { tidy: false });
+              }, [mix7(c, INK28, 0.2), c, mix7(c, WHITE4, 0.4)], { tidy: false });
               rect(d, x - 0.5, y - 0.5, 2, 2, "#ffc94d");
             }
           });
@@ -77781,7 +78112,7 @@ var HOME = { PIXEL_MASCOTS };
         });
         if (on2.includes("leaves")) inBody(P2, () => {
           const x = 30 + P2.hx * 0.3, y = Math.min(hang2(50), 47 + Math.max(0, P2.hy) * 0.5);
-          part7(d, (l) => ell(l, x, y + 1, 2.6, 3), WOOD5.map((c, i) => mix8(c, GOLD9[i], 0.5)), { tidy: false });
+          part7(d, (l) => ell(l, x, y + 1, 2.6, 3), WOOD5.map((c, i) => mix7(c, GOLD9[i], 0.5)), { tidy: false });
           part7(d, (l) => rect(l, x - 3, y - 3, 6, 2), WOOD5, { tidy: false });
         });
         if (on2.includes("goldbow")) inBody(P2, () => {
@@ -77891,13 +78222,13 @@ var HOME = { PIXEL_MASCOTS };
         else delete LENT[id4];
       },
       colour: (id4, c) => {
-        if (c) COLOURS7[id4] = [c, [mix8(c[0], INK28, 0.2), mix8(c[1], c[0], 0.55)], [mix8(c[0], INK28, 0.45), mix8(c[0], INK28, 0.25), c[0]], COLOURS7.brown[3]];
+        if (c) COLOURS7[id4] = [c, [mix7(c[0], INK28, 0.2), mix7(c[1], c[0], 0.55)], [mix7(c[0], INK28, 0.45), mix7(c[0], INK28, 0.25), c[0]], COLOURS7.brown[3]];
         else delete COLOURS7[id4];
       }
     };
     const cord2 = (d, [a2, b], q) => part7(d, (l) => {
       for (const m of [[37.6, 26 + q, 41, 29 + q], [41, 29 + q, 42.6, 34], [42.6, 34, 43.6, 41]]) line5(l, ...m, 1, 3);
-    }, [b, a2, mix8(a2, WHITE4, 0.4)], { n: 1 });
+    }, [b, a2, mix7(a2, WHITE4, 0.4)], { n: 1 });
     const hung = (d, x, y, p, flip2) => {
       const [u, v] = at4(x, y);
       still3(() => inked(d, Math.round(u) - (flip2 ? p.w - 1 - p.x : p.x), Math.round(v) - p.y, p.rows, p.pal, flip2));
@@ -78054,7 +78385,7 @@ var HOME = { PIXEL_MASCOTS };
       })
     };
     function head3(d, P2, o, [B3, N5, MZ], [F] = [B3]) {
-      const fc = P2.face, front4 = Math.abs(fc) < 0.45, s = fc < 0 ? -1 : 1, X4 = (x) => s > 0 ? x : (front4 ? 53 : 56) - x, b = clamp4(P2.open), e2 = P2.eye || "calm", DK = MZ[0], skin = mix8(F[0], F[1], 0.45), T2 = (l) => l.map(([x, y]) => [X4(x), y]), R6 = (x, y, w, h, c) => rect(d, s > 0 ? x : X4(x) - w + 1, y, w, h, c), ear = Math.round(P2.ear);
+      const fc = P2.face, front4 = Math.abs(fc) < 0.45, s = fc < 0 ? -1 : 1, X4 = (x) => s > 0 ? x : (front4 ? 53 : 56) - x, b = clamp4(P2.open), e2 = P2.eye || "calm", DK = MZ[0], skin = mix7(F[0], F[1], 0.45), T2 = (l) => l.map(([x, y]) => [X4(x), y]), R6 = (x, y, w, h, c) => rect(d, s > 0 ? x : X4(x) - w + 1, y, w, h, c), ear = Math.round(P2.ear);
       const lx2 = clamp4(Math.round(P2.lx), -1, 1) * s, ly = clamp4(Math.round(P2.ly), -1, 1), hat3 = P2.nohat ? null : HAT2[hatOf2(o)], iron = wears(o).includes("iron");
       if (front4) {
         const linen = B3 === LINEN[0];
@@ -78091,7 +78422,7 @@ var HOME = { PIXEL_MASCOTS };
         if (iron) visor(d, e2, b, P2);
         if (P2.shades) shades(d, P2.shades, 15, 38, 27);
       } else {
-        if (!wears(o).includes("frog") && !suitOf(o)?.hood) part7(d, (l) => ell(l, X4(25.5), 20.5 + (ear < 0 ? 1 : 0), 2.6, 3), B3 === LINEN[0] ? [F[0], mix8(F[0], F[1], 0.5)] : [N5[0], N5[1]]);
+        if (!wears(o).includes("frog") && !suitOf(o)?.hood) part7(d, (l) => ell(l, X4(25.5), 20.5 + (ear < 0 ? 1 : 0), 2.6, 3), B3 === LINEN[0] ? [F[0], mix7(F[0], F[1], 0.5)] : [N5[0], N5[1]]);
         o.far?.(d);
         if (b > 0.1) part7(d, (l) => blob(l, T2([[26, 38], [28, 42], [23, 44 + b * 2.4], [16, 43.6 + b * 4], [12.6, 42.6 + b * 4], [12, 40.4 + b * 4], [18, 39 + b * 2]])), B3, { n: 2 });
         const linen = B3 === LINEN[0], face12 = part7(d, (l) => blob(l, T2([[13, 26], [20, 22], [29, 20], [37, 23], [39.6, 31], [37.6, 40], [30, 44], [b > 0.1 ? 22 : 19, 44 - (b > 0.1 ? 3 : 0)], [11, 42 - (b > 0.1 ? 3 : 0)], [9, 34]])), B3, { n: 3 });
@@ -78444,7 +78775,7 @@ var HOME = { PIXEL_MASCOTS };
     const pipe = (d, P2, ramp4, i) => {
       const [x, y] = birdAt(P2, P2.o || {}), a2 = P2.ba * DEG, bx = Math.round(x - 9 * Math.cos(a2) - 1.6 * Math.sin(a2)), by = Math.round(y - 4 - 9 * Math.sin(a2) - 1.6 * Math.cos(a2));
       inked(d, bx - 14, by - 2, PIPE[0], PIPE[1]);
-      const [dark3, light4] = [ramp4[0], mix8(ramp4[0], ramp4[1], 0.6)], up = i > 1 ? 1 : 0;
+      const [dark3, light4] = [ramp4[0], mix7(ramp4[0], ramp4[1], 0.6)], up = i > 1 ? 1 : 0;
       for (const [u, v, w, h, c] of [[-3, 3, 9, 3, INK28], [-6, 1 - up, 4, 4 + up, INK28], [-2, 4, 8, 1, dark3], [-5, 2 - up, 2, 2 + up, light4]]) rect(d, bx + u, by + v, w, h, c);
     };
     add("trumpet", "With the others", "The bird plays along", { len: 128, keep: 1, pose: (f) => {
@@ -78663,7 +78994,7 @@ var HOME = { PIXEL_MASCOTS };
         const r2 = (u / w) ** 2 + (v / h) ** 2, i = (Math.round(y) + v + OY) * W16 + Math.round(x) + u + OX;
         if (r2 > 1 || (u / 8) ** 2 + ((v + 2) / 5) ** 2 < 1) continue;
         const a2 = k * (r2 > 0.7 ? 0.6 : 1);
-        if (d[i]) d[i] = d[i].length > 7 ? d[i] : mix8(d[i], FOG2, a2);
+        if (d[i]) d[i] = d[i].length > 7 ? d[i] : mix7(d[i], FOG2, a2);
         else d[i] = FOG2 + Math.round(a2 * 255).toString(16).padStart(2, "0");
       }
     };
@@ -81106,7 +81437,7 @@ var HOME = { PIXEL_MASCOTS };
   };
   const MISHAP = (s) => s.play("airlift");
   const own4 = PIXEL_MASCOTS.bruno, { kit: kit2, COLOURS: FURS, OX: LEFT5, OY: TOP8, FLOOR: GROUND2, FPS: RATE3, A: ANIM } = own4;
-  const { lerp: lerp3 } = kit2, SNOWY2 = ["winter", "santa"], LOOKS6 = own4.SLOTS;
+  const { lerp: lerp3 } = kit2, SNOWY2 = ["winter", "santa"], LOOKS7 = own4.SLOTS;
   const middle3 = (fn2) => {
     const l = kit2.layer();
     fn2(l);
@@ -81270,7 +81601,7 @@ var HOME = { PIXEL_MASCOTS };
     // while others are on stage: it would take more than that
     crowd: { ripple: "scared", boom: "scared", fine: "scared", duel: "scared", flood: "scared", wig: "laugh", cub: "laugh", space: "scared" },
     // how the others take his easter eggs
-    slots: LOOKS6,
+    slots: LOOKS7,
     dress: (outfit, colour4) => ({ outfit, colour: colour4 }),
     stages: { cub: { scene: "savanna", up: [0, 14], down: [128, 142], moves: [16, 48] }, bow: { scene: "sunsea", up: [2, 16], down: [112, 126] }, stop: { scene: "rainwood", up: [0, 14], down: [158, 174] }, sphinx: { scene: "dunes", up: [2, 18], down: [156, 172] }, wig: { scene: "boardwalk", up: [2, 16], down: [126, 142] }, duel: { scene: "canyon", up: [2, 16], down: [158, 174] }, balloons: { scene: "north", up: [2, 16], down: [158, 174], moves: [58, 90, 122, 148] } },
     // the scenes behind his easter eggs (player/staged.js)
@@ -81316,7 +81647,7 @@ var HOME = { PIXEL_MASCOTS };
       { id: "thrown", name: "Did not mind", how: "Throw him into a wall and into space", when: { secretsOf: ["wall", "space"] } },
       { id: "movies", name: "Star of the show", how: "See five of his famous scenes", when: { secretsOf: ["boom", "bow", "cub", "wig", "duel"] } },
       { id: "furs", name: "Every coat", how: "Try on all of his colours", when: { each: ["brown", "sand", "cocoa", "slate", "mint", "rose", "snow"].map((c) => "colour:" + c) } },
-      { id: "hats", name: "Hats for two", how: "Try on every hat", when: { each: LOOKS6.head.map((c) => "wear:" + c) } }
+      { id: "hats", name: "Hats for two", how: "Try on every hat", when: { each: LOOKS7.head.map((c) => "wear:" + c) } }
     ],
     post: ["No rush. But there is a parcel for you."],
     // beside a parcel nobody has opened yet (player/post.js)
@@ -81934,7 +82265,7 @@ var HOME = { PIXEL_MASCOTS };
       const s = Math.floor(f / n) % 2 ? 1 : -1;
       return lerp4(-s, s, go(f % n, 0, w));
     };
-    const hex5 = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), mix8 = (a2, b, t) => {
+    const hex5 = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), mix7 = (a2, b, t) => {
       const p = hex5(a2), q = hex5(b);
       return "#" + p.map((v, i) => Math.round(lerp4(v, q[i], clamp4(t))).toString(16).padStart(2, "0")).join("");
     };
@@ -82340,7 +82671,7 @@ var HOME = { PIXEL_MASCOTS };
       const [bx, by] = hips(P2, 28, 44.6);
       return [[bx, by], [21 + P2.hx * 0.4 + (bx - 28), 40 + P2.by * 0.8 + Math.max(0, P2.hy - 9) * 0.35], [28 + P2.hx * 0.8, 34 + P2.hy * 0.8], [24.5 + P2.hx, 28 + P2.hy]];
     };
-    const along5 = (p, t) => {
+    const along6 = (p, t) => {
       const v = 1 - t;
       return [0, 1].map((k) => v ** 3 * p[0][k] + 3 * v * v * t * p[1][k] + 3 * v * t * t * p[2][k] + t ** 3 * p[3][k]);
     };
@@ -82348,7 +82679,7 @@ var HOME = { PIXEL_MASCOTS };
     const throat2 = (P2, fn2) => {
       const k = P2.hx > -4 ? clamp4((P2.hy - 1) / 8) * clamp4((Math.abs(P2.rot) - 0.5) / 0.5) : 0;
       if (!k) return fn2(P2);
-      const Q = { ...P2, ...UPRIGHT }, [x, y] = along5(neck(Q), 0.4), [u, v] = along5(neck(P2), 0.4);
+      const Q = { ...P2, ...UPRIGHT }, [x, y] = along6(neck(Q), 0.4), [u, v] = along6(neck(P2), 0.4);
       inFrame(lerp4(u, 33 + P2.hx, k) - x, lerp4(v, 44.5, k) - y, -Math.PI / 2 * k, x, y, () => fn2(Q));
     };
     const hips = (P2, x, y) => {
@@ -82463,7 +82794,7 @@ var HOME = { PIXEL_MASCOTS };
         else delete LENT[id4];
       },
       colour: (id4, c, eye2) => {
-        if (c) COLOURS7[id4] = [c, [mix8(c[0], INK28, 0.12), mix8(c[1], c[0], 0.45), mix8(c[2], c[1], 0.5)], mix8(c[0], INK28, 0.35), COLOURS7.white[3], eye2];
+        if (c) COLOURS7[id4] = [c, [mix7(c[0], INK28, 0.12), mix7(c[1], c[0], 0.45), mix7(c[2], c[1], 0.5)], mix7(c[0], INK28, 0.35), COLOURS7.white[3], eye2];
         else delete COLOURS7[id4];
       }
     };
@@ -82621,7 +82952,7 @@ var HOME = { PIXEL_MASCOTS };
             }
           });
           for (const [i, t] of [0.3, 0.5, 0.7].entries()) {
-            const [x, y] = along5(neck(P2), t);
+            const [x, y] = along6(neck(P2), t);
             line5(d, x - 5, y + 1, x + 4, y - 1, GOLD9[1]);
             rect(d, x - 2 + i * 2, y + 2, 2, 2, on2(i + 1) ? WHITE4 : ["#5fb8e8", "#f0505e", "#ffd34d"][i]);
           }
@@ -82783,7 +83114,7 @@ var HOME = { PIXEL_MASCOTS };
         });
         const body2 = (fn2) => inFrame(0, P2.by, P2.lean * DEG, 39, 47, fn2), w = P2.wing, far3 = P2.far || w;
         if (far3 > 0.15 && suit?.wings) body2(() => suit.wings(d, far3, 38, 41));
-        else if (far3 > 0.15 && !on2.includes("bee")) body2(() => part7(d, (l) => blob(l, raised(far3, 40, 41.4, 0.84)), [WING[0], mix8(WING[0], WING[1], 0.55), WING[1]]));
+        else if (far3 > 0.15 && !on2.includes("bee")) body2(() => part7(d, (l) => blob(l, raised(far3, 40, 41.4, 0.84)), [WING[0], mix7(WING[0], WING[1], 0.55), WING[1]]));
         if (suit?.back) body2(() => suit.back(d, P2, o));
         suit?.behind?.(d, P2);
         o.behind?.(d);
@@ -82793,7 +83124,7 @@ var HOME = { PIXEL_MASCOTS };
         const shape2 = part7(d, (l) => {
           body2(() => blob(l, [[23, 42 + P2.sq], [30, 40.6 + P2.sq], [38, 38.4 + P2.sq], [46, 37.8 + P2.sq], [55 + (P2.tail ? -1 : 0), 34 + P2.tail], [54, 41.6], [48, 47.6], [38, 50], [28, 49.4], [22.6, 46]]));
           curve(l, neck(P2), 10, 6.6);
-          if (P2.gulp) ell(l, ...along5(neck(P2), P2.gulp), 6.4, 5.4);
+          if (P2.gulp) ell(l, ...along6(neck(P2), P2.gulp), 6.4, 5.4);
           ell(l, 24 + P2.hx, 27 + P2.hy, 4.7, 4.3);
           if (suit?.sheet) sheet7(l, P2, body2, low2);
         }, BODY4, { n: 2 });
@@ -82883,7 +83214,7 @@ var HOME = { PIXEL_MASCOTS };
           if (on2.includes("tie")) tie(d, P3, low2);
           if (on2.includes("bell")) bell(d, P3);
           if (on2.includes("bow")) {
-            const p = neck(P3), [x, y] = along5(p, 0.4), s = -clamp4(P3.face, -1, 1);
+            const p = neck(P3), [x, y] = along6(p, 0.4), s = -clamp4(P3.face, -1, 1);
             for (const k of [-1, 1]) part7(d, (l) => blob(l, [[x + s * 3, y], [x + s * 3 + k * 5.5, y - 3.4], [x + s * 3 + k * 6.4, y], [x + s * 3 + k * 5.5, y + 3.4]]), REDS2);
             part7(d, (l) => ell(l, x + s * 3, y, 1.8, 1.9), REDS2, { tidy: false });
           }
@@ -82892,7 +83223,7 @@ var HOME = { PIXEL_MASCOTS };
         o.wear?.(d);
         for (const k of on2) if (LENT[k]?.cord) slung(d, P2, low2, LENT[k]);
         else if (LENT[k]) throat2(P2, (P3) => {
-          const [x, y] = along5(neck(P3), 0.4);
+          const [x, y] = along6(neck(P3), 0.4);
           hung(d, x - 3 * clamp4(P3.face, -1, 1), y, LENT[k], P3.face < 0);
         });
         if (under4 && P2.hy > 4) {
@@ -82907,7 +83238,7 @@ var HOME = { PIXEL_MASCOTS };
     }
     const STRIPE = ["#1f3f7a", "#2f62b8", "#6fa0ea"];
     const tie = (d, P2, low2) => {
-      const [x, y] = along5(neck(P2), 0.38), g = -clamp4(P2.face, -1, 1), s = g < 0 ? -1 : 1, X4 = (u) => x + g * 3.4 + s * u, v = -P2.vx * s;
+      const [x, y] = along6(neck(P2), 0.38), g = -clamp4(P2.face, -1, 1), s = g < 0 ? -1 : 1, X4 = (u) => x + g * 3.4 + s * u, v = -P2.vx * s;
       part7(d, (l) => blob(l, [[X4(-1.4), y + 1], [X4(1.8), y + 1], [X4(4.4) + v, low2(y + 10)], [X4(1) + v * 1.4, low2(y + 14.4)], [X4(-3.4) + v, low2(y + 10)]]), STRIPE, { n: 1 });
       for (const [a2, b] of [[5, 0.5], [8.4, 0.8], [11.4, 1]]) {
         const w = Math.min(3, 1 + a2 * 0.24), q = low2(y + a2);
@@ -82916,11 +83247,11 @@ var HOME = { PIXEL_MASCOTS };
       part7(d, (l) => poly2(l, [[X4(-2.6), y - 2], [X4(2.8), y - 2], [X4(1.6), y + 2], [X4(-1.4), y + 2]]), STRIPE, { tidy: false });
     };
     const choker = (d, P2, tones3, up = 0.42) => {
-      const p = neck(P2), [x, y] = along5(p, up), [u, v] = along5(p, up - 0.12), a2 = Math.atan2(y - v, x - u) + Math.PI / 2, c = Math.cos(a2), z = Math.sin(a2), q = (i, j) => [x + i * c - j * z, y + i * z + j * c];
+      const p = neck(P2), [x, y] = along6(p, up), [u, v] = along6(p, up - 0.12), a2 = Math.atan2(y - v, x - u) + Math.PI / 2, c = Math.cos(a2), z = Math.sin(a2), q = (i, j) => [x + i * c - j * z, y + i * z + j * c];
       part7(d, (l) => blob(l, [q(-5.4, -2), q(0, -0.6), q(5.4, -2), q(5.8, 0.4), q(0, 2.6), q(-5.8, 0.4)]), tones3, { tidy: false });
     };
     const bell = (d, P2) => {
-      const [x, y] = along5(neck(P2), 0.42), g = -clamp4(P2.face, -1, 1), t = Math.min(P2.rot || P2.dy ? 99 : 52, y + 3);
+      const [x, y] = along6(neck(P2), 0.42), g = -clamp4(P2.face, -1, 1), t = Math.min(P2.rot || P2.dy ? 99 : 52, y + 3);
       choker(d, P2, REDS2);
       const X4 = Math.round(x + g * 3 - P2.vx * 0.5), T2 = Math.round(P2.rot || P2.dy ? t : Math.min(46, t));
       part7(d, (l) => ell(l, X4 + 0.5 - P2.vx * 0.5, T2 + 7.4, 1.5, 1.4), [GOLD9[0], "#a86a12", GOLD9[1]], { tidy: false });
@@ -82935,7 +83266,7 @@ var HOME = { PIXEL_MASCOTS };
       part7(d, (l) => blob(l, [[X4 - 2.4, Y3 - 4.4], [X4 + 3, Y3 - 4.4], [X4 + 3, Y3 + 1.9], [X4 - 5, Y3 + 1.9 + t], [X4 - 5, Y3 - 0.6 + t], [X4 - 2.4, Y3 - 1.4]]), RUBBER, { tidy: false });
     };
     const post2 = (d, P2, low2, star2) => {
-      const p = neck(P2), [ax, ay] = along5(p, 0.42), [hx, hy] = hips(P2, 32, 43.4), x = hx - P2.vx * 0.5 - 6 * clamp4(P2.hy / 9) * clamp4(-P2.face), y = Math.min(hy, low2(99) - 8), s = -clamp4(P2.face, -1, 1);
+      const p = neck(P2), [ax, ay] = along6(p, 0.42), [hx, hy] = hips(P2, 32, 43.4), x = hx - P2.vx * 0.5 - 6 * clamp4(P2.hy / 9) * clamp4(-P2.face), y = Math.min(hy, low2(99) - 8), s = -clamp4(P2.face, -1, 1);
       for (const k of [-4.6, 4.6]) line5(d, ax + k * 0.9, ay - (k > 0 ? 0 : -1), x + k, y, star2 ? POST.q : "#6b3f28", 1.6);
       if (star2) return satchel(d, x, y - 1, 12, 8);
       part7(d, (l) => poly2(l, [[x - 3.4, y - 4], [x + 3.6, y - 4], [x + 3.6, y + 2], [x - 3.4, y + 2]]), ["#cfd6ea", WHITE4, WHITE4], { tidy: false });
@@ -82948,11 +83279,11 @@ var HOME = { PIXEL_MASCOTS };
     };
     const slung = (d, P2, low2, q) => {
       const [hx, hy] = hips(P2, 25, 43), x = hx - P2.vx * 0.5 - (P2.by > 4 ? -8 : 3) * clamp4(P2.hy / 9) * clamp4(-P2.face), y = Math.min(hy, low2(99) - q.h), [a2, b] = q.cord.colours;
-      choker(d, P2, [b, a2, mix8(a2, WHITE4, 0.4)], 0.46);
+      choker(d, P2, [b, a2, mix7(a2, WHITE4, 0.4)], 0.46);
       hung(d, x, y, q, P2.face < 0);
     };
     const collar = (d, P2, front4) => {
-      const p = neck(P2), [x, y] = along5(p, 0.34), [u, v] = along5(p, 0.8), s = -clamp4(P2.face, -1, 1), k = s < 0 ? -1 : 1, X4 = (i) => x + i * k, Y3 = Math.min(v + 2, y - 5), c = (u - x) * 0.8, w = 9.6 + 2.4 * Math.abs(s);
+      const p = neck(P2), [x, y] = along6(p, 0.34), [u, v] = along6(p, 0.8), s = -clamp4(P2.face, -1, 1), k = s < 0 ? -1 : 1, X4 = (i) => x + i * k, Y3 = Math.min(v + 2, y - 5), c = (u - x) * 0.8, w = 9.6 + 2.4 * Math.abs(s);
       if (!front4) {
         part7(d, (l) => poly2(l, [[X4(7), y + 3], [X4(w) + c, Y3 - Math.abs(s)], [X4(4) + c, y - 5], [X4(-4) + c, y - 5], [X4(-10) + c, Y3 + Math.abs(s)], [X4(-7), y + 3]]), VAMP);
         poly2(d, [[X4(6), y + 2], [X4(w - 2) + c, Y3 + 2], [X4(4) + c, y - 3], [X4(-4) + c, y - 3], [X4(-8) + c, Y3 + 4], [X4(-6), y + 2]], REDS2[1]);
@@ -82977,13 +83308,13 @@ var HOME = { PIXEL_MASCOTS };
       }
     };
     const ruff = (d, P2) => {
-      const p = neck(P2), [x, y] = along5(p, 0.32), [u, v] = along5(p, 0.2), a2 = Math.atan2(y - v, x - u) + Math.PI / 2, c = Math.cos(a2), s = Math.sin(a2);
+      const p = neck(P2), [x, y] = along6(p, 0.32), [u, v] = along6(p, 0.2), a2 = Math.atan2(y - v, x - u) + Math.PI / 2, c = Math.cos(a2), s = Math.sin(a2);
       part7(d, (l) => {
         for (const i of [-5, -1.7, 1.7, 5]) ell(l, x + i * c, y + i * s + (Math.abs(i) < 3 ? 0.8 : 0), 2.7, 2.9);
       }, ["#e2c98c", "#fff3cf", "#ffffff"], { tidy: false });
     };
     function cape(d, P2, low2, clasp) {
-      const [nx, ny] = along5(neck(P2), 0.2);
+      const [nx, ny] = along6(neck(P2), 0.2);
       if (clasp) {
         part7(d, (l) => blob(l, [[nx - 5.6, ny - 3.4], [nx + 5, ny - 4.6], [nx + 7, ny - 1], [nx, ny + 0.6], [nx - 6.6, ny]]), NAVY, { n: 1 });
         const by = P2.rot || P2.dy ? ny + 6 : Math.min(ny + 6, 51.6);
@@ -82999,7 +83330,7 @@ var HOME = { PIXEL_MASCOTS };
       part7(d, (l) => blob(l, [[nx - 1, ny - 3], B3(36, 36 - 3 * w), B3(48, 34 - 4 * w + u), B3(56, 33 - 5 * w + u + t), B3(end + 1, 38 - 4 * w + u + t), B3(end + 2, 43 - 2 * w + u), B3(end - 3, 42 + u), B3(end - 5, 47 + u), B3(end - 10, 44 + u), B3(end - 14, 49 + u), B3(end - 19, 45), [nx + 6, ny + 3]]), NAVY, { n: 2 });
     }
     function scarf(d, P2, C3 = SCARF) {
-      const p = neck(P2), [x, y] = along5(p, 0.4), [u, v] = along5(p, 0.28), a2 = Math.atan2(y - v, x - u) + Math.PI / 2, c = Math.cos(a2), s = Math.sin(a2), q = (i, j) => [x + i * c - j * s, y + i * s + j * c], g = -clamp4(P2.face, -1, 1), k = g < 0 ? -1 : 1, w = -P2.vx * k;
+      const p = neck(P2), [x, y] = along6(p, 0.4), [u, v] = along6(p, 0.28), a2 = Math.atan2(y - v, x - u) + Math.PI / 2, c = Math.cos(a2), s = Math.sin(a2), q = (i, j) => [x + i * c - j * s, y + i * s + j * c], g = -clamp4(P2.face, -1, 1), k = g < 0 ? -1 : 1, w = -P2.vx * k;
       const low2 = (v2) => P2.rot || P2.dy ? v2 : Math.min(v2, 55), X4 = (i) => x + g * 3 + k * i;
       const end = (i, n, b) => {
         part7(d, (l) => poly2(l, [[X4(i - 1.8), y], [X4(i + 1.8), y], [X4(i + 2.6) + w * b, low2(y + n)], [X4(i - 2.4) + w * b, low2(y + n)]]), C3, { n: 1 });
@@ -83094,7 +83425,7 @@ var HOME = { PIXEL_MASCOTS };
           for (const k of side2 ? [21] : [20.6, 25.6]) {
             const [u, v] = at4(Z(k + 1), 25);
             still3(() => {
-              rect(d, Math.round(u) - 1, v, 3, e2 === "shut" || e2 === "happy" ? 1 : 2, e2 === "shut" ? mix8(NAVY[2], WHITE4, 0.3) : WHITE4);
+              rect(d, Math.round(u) - 1, v, 3, e2 === "shut" || e2 === "happy" ? 1 : 2, e2 === "shut" ? mix7(NAVY[2], WHITE4, 0.3) : WHITE4);
             });
           }
         }
@@ -83184,7 +83515,7 @@ var HOME = { PIXEL_MASCOTS };
         for (const [i, j] of [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]]) put4(d, x + i, y + j, C3);
       }
     }
-    let TURN2 = 1, GROWN = 1, AWAY = 0;
+    let TURN3 = 1, GROWN = 1, AWAY = 0;
     const CROUCH = 0.6, given2 = (o) => !!(o?.inHand || o?.lying);
     const pull = (a2, k, P2, m) => {
       const v = Math.min(ramp3(k, 0, 0.3), 1 - ramp3(k, 0.4, 0.66)), e2 = (p, q) => ease5(ramp3(v, p, q)), meal2 = a2.back === "gone" && a2.group === "Eating" && !given2(P2.o), low2 = meal2 ? lerp4(go(k, 0.66, 0.82), CROUCH, go(k, 0.88, 1)) : bump2(k, 0.66, 0.82, 0.88, 1), [tx, ty] = a2.at;
@@ -83198,11 +83529,11 @@ var HOME = { PIXEL_MASCOTS };
       P2.hy = lerp4(P2.hy, 15, low2);
       P2.ha = lerp4(P2.ha, -18, low2);
       P2.lean = lerp4(P2.lean, -10, low2);
-      TURN2 = k > 0.7 ? 1 : P2.face;
+      TURN3 = k > 0.7 ? 1 : P2.face;
       GROWN = go(k, 0.3, 0.5);
       AWAY = 1 - go(k, 0.8, 0.86);
       const [x, y] = tip3(P2), on2 = go(k, 0.78, 0.86);
-      return { x: lerp4(x, tx, on2), y: lerp4(y + 4, ty, on2), size: go(k, 0.3, 0.45), beak: k < 0.84, slid: [TURN2, GROWN, AWAY] };
+      return { x: lerp4(x, tx, on2), y: lerp4(y + 4, ty, on2), size: go(k, 0.3, 0.45), beak: k < 0.84, slid: [TURN3, GROWN, AWAY] };
     };
     const TWIG = ["#4d3022", "#80532f", "#a9764a", "#d0a064", "#efd096"];
     const both2 = (l, x, fn2) => {
@@ -83294,7 +83625,7 @@ var HOME = { PIXEL_MASCOTS };
     };
     const inBill = (d, P2, id4, k = 1, down2 = 4) => {
       const [x, y] = tip3(P2);
-      TURN2 = P2.face;
+      TURN3 = P2.face;
       GROWN = k;
       AWAY = 1;
       grow(d, k, x, y, (l) => ITEMS[id4](l, x, y + down2));
@@ -83594,7 +83925,7 @@ var HOME = { PIXEL_MASCOTS };
       }, GREY, { tidy: false });
       rect(d, x, y - 2, w, 1, "#3c3e4c");
     };
-    ITEMS.laptop = (d, x, y) => AWAY ? slid(d, x - (TURN2 > 0 ? 3 : -3) * AWAY * GROWN, 9, (l, u) => laptop(l, u - 8, y, 0, 0)) : laptop(d, x - 8, y, 0, 0);
+    ITEMS.laptop = (d, x, y) => AWAY ? slid(d, x - (TURN3 > 0 ? 3 : -3) * AWAY * GROWN, 9, (l, u) => laptop(l, u - 8, y, 0, 0)) : laptop(d, x - 8, y, 0, 0);
     const edge4 = (k) => {
       const a2 = 104 * k * DEG;
       return [-3 + 12 * Math.cos(a2), 53 - 12 * Math.sin(a2)];
@@ -83900,7 +84231,7 @@ var HOME = { PIXEL_MASCOTS };
       medal(d, x, y);
     };
     const hoop = (d, f, P2, front4) => {
-      const k = (f - 21) / 11, [nx, ny] = along5(neck(P2), 0.3), x = lerp4(17, nx, ease5(ramp3(k, 0, 0.7))), y = lerp4(16, ny, k) - 22 * arc2(k * 0.86), r2 = lerp4(3, 8, ramp3(k, 0.1, 0.6));
+      const k = (f - 21) / 11, [nx, ny] = along6(neck(P2), 0.3), x = lerp4(17, nx, ease5(ramp3(k, 0, 0.7))), y = lerp4(16, ny, k) - 22 * arc2(k * 0.86), r2 = lerp4(3, 8, ramp3(k, 0.1, 0.6));
       for (let i = 0; i <= 24; i++) {
         const a2 = Math.PI * i / 24;
         rect(d, x + Math.cos(a2) * r2, y + (front4 ? 1 : -1) * Math.sin(a2) * 2.6, 2, 2, front4 ? "#d62f3f" : "#a81b2c");
@@ -83908,7 +84239,7 @@ var HOME = { PIXEL_MASCOTS };
       if (front4) medal(d, x - r2 * 0.4, y + 5);
     };
     const worn4 = (d, f, P2) => {
-      const p = neck(P2), [ax, ay] = along5(p, 0.5), [bx, by] = along5(p, 0.16), s = P2.face < 0 ? -1 : 1, x = bx - 5 * s, y = by + 1;
+      const p = neck(P2), [ax, ay] = along6(p, 0.5), [bx, by] = along6(p, 0.16), s = P2.face < 0 ? -1 : 1, x = bx - 5 * s, y = by + 1;
       curve(d, [[ax + 4 * s, ay - 1], [ax + 2 * s, ay + 4], [bx - s, by + 1], [x, y]], 2, 2, "#d62f3f");
       medal(d, x, y + 3);
     };
@@ -83938,7 +84269,7 @@ var HOME = { PIXEL_MASCOTS };
       } },
       neck: worn4,
       fx: (d, f, P2) => {
-        const [x, y] = along5(neck(P2), 0.16);
+        const [x, y] = along6(neck(P2), 0.16);
         if (f % 24 < 8) star(d, x - 6, y + 3, f % 24 > 2 && f % 24 < 6 ? 2 : 1);
       }
     });
@@ -84198,7 +84529,7 @@ var HOME = { PIXEL_MASCOTS };
     };
     const HOOP = { up: 10, over: 24, on: 34 }, NIBBLES = [62, 78, 94], nibbled = (f) => f < NIBBLES[0] ? 0 : f < NIBBLES[1] ? 0.3 : f < NIBBLES[2] ? 0.6 : 1, REACH2 = { hx: 1, hy: 9, ha: -72, lean: 0 };
     const hoopAt = (f, P2) => {
-      const [x, y] = along5(neck(P2), 0.34), k = go(f, HOOP.over, HOOP.on);
+      const [x, y] = along6(neck(P2), 0.34), k = go(f, HOOP.over, HOOP.on);
       return [lerp4(17, x - 0.5, k), lerp4(8, y + 1, k * k)];
     };
     add("eat-donut", "Eating", "Wears his doughnut, then eats it", {
@@ -85015,7 +85346,7 @@ var HOME = { PIXEL_MASCOTS };
       part7(d, (l) => ell(l, rx, ry, 3, 9 * k), REDS2);
       if (k > 0.7) ell(d, rx - 0.4 * Math.sign(t), ry, 1.4, 6.4 * k, "#5a1826");
     };
-    ITEMS.horn = (d, x, y) => horn(d, x - 6 * TURN2 * GROWN * AWAY, y, TURN2, GROWN);
+    ITEMS.horn = (d, x, y) => horn(d, x - 6 * TURN3 * GROWN * AWAY, y, TURN3, GROWN);
     const blast = (d, x, y, f) => {
       for (let i = 0; i < 2; i++) {
         const r2 = 5 + (f + i * 5) % 10, a2 = 0.5;
@@ -85110,7 +85441,7 @@ var HOME = { PIXEL_MASCOTS };
       mid: (d, f, P2, o) => {
         const k = ramp3(f, 31, 48);
         if (k > 0 && k < 1) {
-          const [x, y] = along5(neck(P2), 1 - k);
+          const [x, y] = along6(neck(P2), 1 - k);
           part7(d, (l) => ell(l, x, y, 6.4, 4.4), coat2(o), { tidy: false });
         }
       },
@@ -85140,7 +85471,7 @@ var HOME = { PIXEL_MASCOTS };
       return d.map((c, i) => {
         if (!c || k <= 0 || c === INK28 || !his.includes(c) || eye2.has(i)) return c;
         const y = Math.floor(i / W16) - OY, t = clamp4((y - y0) / 5) * k;
-        return t > 0.1 ? mix8(c, "#ff4a1f", 0.62 * Math.round(t * 3) / 3) : c;
+        return t > 0.1 ? mix7(c, "#ff4a1f", 0.62 * Math.round(t * 3) / 3) : c;
       });
     };
     add("burn", "With the others", "That was a lava fish", {
@@ -86150,7 +86481,7 @@ var HOME = { PIXEL_MASCOTS };
       return l;
     };
     function render(P2, o = {}) {
-      [TURN2, GROWN, AWAY] = P2._.it?.slid || [1, 1, 0];
+      [TURN3, GROWN, AWAY] = P2._.it?.slid || [1, 1, 0];
       LOOK = o;
       upright(P2);
       const d = layer(), { g, phase, it, f } = P2._, a2 = A[P2._.id], q = P2._.part, now2 = phase === "loop", size3 = sizeOf4(a2, P2, o), props = (fn2) => {
@@ -86179,7 +86510,7 @@ var HOME = { PIXEL_MASCOTS };
     }
     const around3 = (P2, o) => {
       const { id: id4, g, phase, it, part: q } = P2._, a2 = A[id4], under4 = layer(), over9 = layer();
-      [TURN2, GROWN, AWAY] = it?.slid || [1, 1, 0];
+      [TURN3, GROWN, AWAY] = it?.slid || [1, 1, 0];
       if (phase === "loop") {
         q.bg?.(under4, g, P2, o);
         q.fx?.(over9, g, P2, o);
@@ -86363,10 +86694,10 @@ var HOME = { PIXEL_MASCOTS };
     }
     const HOLDS = { "cobble mug": [0.5, 0.35], radio: [0.6, 0.3], umbrella: [0.5, 1, -1], pinwheel: [0.5, 1, -1], marsh: [0.5, 1, -1], balloon: [0.5, 1], bottle: [1, 0.5], usb: [1, 0.5], plug: [1, 0.5], paperplane: [1, 0.5], leaf: [1, 0.5], lily: [1, 0.7], cactus: [1, 0.75], plant: [1, 0.75], weight: [0.5, 0.4], feather: [1, 0], camera: [0.7, 0], level: [0.7, 0] }, held2 = {};
     const holdOf = (id4) => held2[id4 + MIRROR + (id4 === "feather" ? coat2(LOOK) : "")] ??= (() => {
-      const was = [TURN2, GROWN, AWAY];
-      [TURN2, GROWN, AWAY] = [1, 1, 0];
+      const was = [TURN3, GROWN, AWAY];
+      [TURN3, GROWN, AWAY] = [1, 1, 0];
       const pic3 = crop((l) => ITEMS[id4](l, 30, 50)), own5 = ITEMS[id4].grip, [x, y, turn4 = 0] = HOLDS[id4] || HOLDS[id4.split(" ").pop()] || [0.5, 0];
-      [TURN2, GROWN, AWAY] = was;
+      [TURN3, GROWN, AWAY] = was;
       return own5 ? { ...pic3, turn: 0, x: 30 + OX + own5[0] - pic3.x0, y: 50 + OY + own5[1] - pic3.y0 } : { ...pic3, turn: turn4, x: Math.round(x * (pic3.w - 1)), y: Math.round(y * (pic3.h - 1)) };
     })();
     const hold2 = (d, id4, x, y, k = 1, fx2 = 0, fy = 55) => {
@@ -86406,7 +86737,7 @@ var HOME = { PIXEL_MASCOTS };
         still3(() => fn2(l));
         return l;
       };
-      [TURN2, GROWN, AWAY] = it?.slid || [1, 1, 0];
+      [TURN3, GROWN, AWAY] = it?.slid || [1, 1, 0];
       if (phase !== "loop") return it && it.size !== 0 ? [alone3((l) => ITEMS[phase === "out" && a2.back || a2.item](l, it.x, it.y))] : [];
       return ["bg", "mid", "held", "fx"].filter((k) => q[k]).map((k) => alone3((l) => q[k](l, g, P2, o)));
     };
@@ -86551,7 +86882,7 @@ var HOME = { PIXEL_MASCOTS };
     }
   };
   const { kit: kit2, COLOURS: FEATHERS, W: PIC_W, H: PIC_H, OX: LEFT5, OY: TOP8, FLOOR: GROUND2, FPS: RATE3, A: ANIM } = PIXEL_MASCOTS.gus, own4 = PIXEL_MASCOTS.gus;
-  const { lerp: lerp3 } = kit2, SNOWY2 = ["winter", "santa", "beanie"], LOOKS6 = own4.SLOTS;
+  const { lerp: lerp3 } = kit2, SNOWY2 = ["winter", "santa", "beanie"], LOOKS7 = own4.SLOTS;
   const SOLO = { feather: (f, o) => {
     const l = kit2.layer();
     kit2.feather(l, 36, 25, 0, o);
@@ -86750,7 +87081,7 @@ var HOME = { PIXEL_MASCOTS };
     // flying, he sometimes finds the side of the window (player/pet.js)
     shake: { after: ["tantrum"] },
     // held and shaken: what flies off, and what he thinks of it afterwards
-    slots: LOOKS6,
+    slots: LOOKS7,
     dress: (outfit, colour4) => ({ outfit, colour: colour4 }),
     secrets: [
       { id: "father", name: "Somebody's father", hint: "He breathes a bit heavily today" },
@@ -86792,7 +87123,7 @@ var HOME = { PIXEL_MASCOTS };
       { id: "thrown", name: "Not that kind of flying", how: "Throw him into a wall and into space", when: { secretsOf: ["wall", "space"] } },
       { id: "trouble", name: "A horrible day", how: "See him steal, sneak and wave a knife", when: { secretsOf: ["thief", "crate", "knife"] } },
       { id: "feathers", name: "Every feather", how: "Try on all of his colours", when: { each: ["white", "grey", "brown", "blossom", "lilac", "night", "gold"].map((c) => "colour:" + c) } },
-      { id: "hats", name: "Well dressed", how: "Try on every hat", when: { each: LOOKS6.head.map((c) => "wear:" + c) } }
+      { id: "hats", name: "Well dressed", how: "Try on every hat", when: { each: LOOKS7.head.map((c) => "wear:" + c) } }
     ],
     post: ["Honk. Your parcel. I only bit it once."],
     // beside a parcel nobody has opened yet (player/post.js)
@@ -87600,7 +87931,7 @@ var HOME = { PIXEL_MASCOTS };
       const s = Math.floor(f / n) % 2 ? 1 : -1;
       return lerp4(-s, s, go(f % n, 0, w));
     };
-    const hex5 = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), mix8 = (a2, b, t) => {
+    const hex5 = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), mix7 = (a2, b, t) => {
       const p = hex5(a2), q = hex5(b);
       return "#" + p.map((v, i) => Math.round(lerp4(v, q[i], clamp4(t))).toString(16).padStart(2, "0")).join("");
     };
@@ -87963,7 +88294,7 @@ var HOME = { PIXEL_MASCOTS };
         else delete LENT[id4];
       },
       colour: (id4, c, eye2) => {
-        if (c) COLOURS7[id4] = [c, [mix8(c[2], WHITE4, 0.55), "#ffffff"], [mix8(c[0], INK28, 0.15), mix8(c[1], c[0], 0.5)], c[2], eye2];
+        if (c) COLOURS7[id4] = [c, [mix7(c[2], WHITE4, 0.55), "#ffffff"], [mix7(c[0], INK28, 0.15), mix7(c[1], c[0], 0.5)], c[2], eye2];
         else delete COLOURS7[id4];
       }
     };
@@ -88454,9 +88785,9 @@ var HOME = { PIXEL_MASCOTS };
       const f = o.f || 0;
       const on2 = P2.big ? ["giant"] : wears(o), own5 = COLOURS7[o.colour] || COLOURS7.blue, [SKIN4, [BS, BB], FAR7, SPOT, EYE4 = INK28] = SUITS[on2.find((k) => SUITS[k])] || own5, sub = on2.includes("sub"), big = on2.includes("giant"), hat3 = P2.nohat || big ? null : hatOf2(o);
       o.behind?.(d);
-      const theirs = /* @__PURE__ */ new Set();
+      const theirs2 = /* @__PURE__ */ new Set();
       d.forEach((c, i) => {
-        if (c === INK28) theirs.add(i);
+        if (c === INK28) theirs2.add(i);
       });
       if (sub) inAll(P2, () => {
         const [x, y] = B3(P2, 31, 30);
@@ -88478,7 +88809,7 @@ var HOME = { PIXEL_MASCOTS };
       inAll(P2, () => {
         const e2 = P2.eye || "calm";
         if (on2.includes("cupid")) wing2(d, P2, f, 1);
-        const fins = flippers(P2), court2 = on2.includes("court"), DIM = [mix8(COAT[0], INK28, 0.3), COAT[0]];
+        const fins = flippers(P2), court2 = on2.includes("court"), DIM = [mix7(COAT[0], INK28, 0.3), COAT[0]];
         if (!fins.shown) {
           const far3 = fin(d, P2, ...fins.far, court2 ? DIM : FAR7, 5.6);
           if (court2) sleeve(d, P2, far3, fins.far, DIM, FAR7);
@@ -88653,7 +88984,7 @@ var HOME = { PIXEL_MASCOTS };
           for (let i = 0; i < t.length; i++) if (t[i] && (mouth2[i] || o.lip || lips(i, s[i]))) {
             d[i] = t[i];
             inMouth2.push(i, t[i]);
-            if (t[i] === INK28) theirs.add(i);
+            if (t[i] === INK28) theirs2.add(i);
           }
         }
         if (sub) {
@@ -88843,10 +89174,10 @@ var HOME = { PIXEL_MASCOTS };
         }
         o.over?.(d, P2);
       });
-      for (let i = 0; i < d.length; i++) if (d[i] === INK28 && !theirs.has(i)) d[i] = NAVY;
+      for (let i = 0; i < d.length; i++) if (d[i] === INK28 && !theirs2.has(i)) d[i] = NAVY;
     }
     const HEM = [[54, 12], [54, 36], [57.6, 39], [61, 42.6], [62.6, 46.4], [62.2, 50], [59.6, 53.6], [55.6, 57], [54, 62]];
-    const COLLAR = (a2) => 45.4 - 5.4 * clamp4((Math.abs(a2) - 34) / 50), OPEN3 = (y) => lerp4(30, 13, clamp4((y - 45) / 11)), SLEEVE = [COAT[1], COAT[2], mix8(COAT[2], WHITE4, 0.35)];
+    const COLLAR = (a2) => 45.4 - 5.4 * clamp4((Math.abs(a2) - 34) / 50), OPEN3 = (y) => lerp4(30, 13, clamp4((y - 45) / 11)), SLEEVE = [COAT[1], COAT[2], mix7(COAT[2], WHITE4, 0.35)];
     const admiral = (d, P2, s, only4, off2, SHADE8) => {
       const F = P2.face * 62, R6 = (a2, y) => turned4(P2, clamp4(a2, F - 88, F + 88), y, 19.4).slice(0, 2), away3 = 1 - clamp4((-P2.face - 0.4) / 0.3);
       const rim = (dy) => {
@@ -89185,7 +89516,7 @@ var HOME = { PIXEL_MASCOTS };
     };
     const breathe2 = (f) => ({ sq: wave2(f, 1) > 0.3 ? 0.036 : 0, tail: 5 * wave2(f, 1, 0.1) });
     const TALL3 = { sailor: 4, winter: 17, santa: 14, party: 9, pirate: 13, crown: 10, tophat: 8, octopus: 11, viking: 10, rocket: 20, firework: 20, tulip: 20, bunny: 15, sunhat: 8, umbrella: 18, witch: 12, egg: 9, island: 20, toadstool: 14, ginger: 4, postie: 1, court: 15 }, onHat = (o) => Math.max(0, ...[hatOf2(o), ...wears(o)].map((k) => TALL3[k] || 0));
-    const NEAR7 = { n1x: 2, n1y: -15 }, WIDEUP = { n1x: 2, n1y: -15, n2x: -7, n2y: -13 };
+    const NEAR8 = { n1x: 2, n1y: -15 }, WIDEUP = { n1x: 2, n1y: -15, n2x: -7, n2y: -13 };
     const crawl = (f, v, n, lift) => {
       const fn2 = (k) => {
         k = (k % n + n) % n;
@@ -91781,7 +92112,7 @@ var HOME = { PIXEL_MASCOTS };
     await s.play("refill");
   };
   const { kit: kit2, COLOURS: SKINS, W: PIC_W, H: PIC_H, OX: LEFT5, OY: TOP8, FLOOR: GROUND2, FPS: RATE3, A: ANIM } = PIXEL_MASCOTS.moby, own4 = PIXEL_MASCOTS.moby;
-  const { lerp: lerp3 } = kit2, SNOWY2 = ["winter", "santa", "scarf"], LOOKS6 = own4.SLOTS;
+  const { lerp: lerp3 } = kit2, SNOWY2 = ["winter", "santa", "scarf"], LOOKS7 = own4.SLOTS;
   const SOLO = Object.fromEntries([4, 5.4, 7].map((r2, i) => ["bubble" + i, () => {
     const l = kit2.layer();
     kit2.ell(l, 36.5, 20.5, r2 + 0.5, r2 + 0.5, "#3f7fe0");
@@ -91966,7 +92297,7 @@ var HOME = { PIXEL_MASCOTS };
     // how the others take his easter eggs
     shake: { from: "mouth", out: ["shell", "bottle", "boat", "duck", "starfish", "anchor"] },
     // held and shaken: what flies off, and what he thinks of it afterwards
-    slots: LOOKS6,
+    slots: LOOKS7,
     slotNames: { neck: "Face and tail" },
     dress: (outfit, colour4) => ({ outfit, colour: colour4 }),
     secrets: [
@@ -92010,7 +92341,7 @@ var HOME = { PIXEL_MASCOTS };
       { id: "krill-10", name: "Only 40 million to go", how: "Give him 10 bowls of krill", when: { count: "feed:krill", of: 10 } },
       { id: "bottles-5", name: "Pen pals", how: "Give him 5 bottles", when: { count: "item:bottle", of: 5 } },
       { id: "clams-5", name: "A whole pod", how: "Open 5 clams", when: { count: "item:clam", of: 5 } },
-      { id: "hats", name: "A hat for every wave", how: "Try on every hat", when: { each: LOOKS6.head.filter((c) => !["rocket", "tulip", "bunny", "sunhat", "umbrella", "witch"].includes(c)).map((c) => "wear:" + c) } },
+      { id: "hats", name: "A hat for every wave", how: "Try on every hat", when: { each: LOOKS7.head.filter((c) => !["rocket", "tulip", "bunny", "sunhat", "umbrella", "witch"].includes(c)).map((c) => "wear:" + c) } },
       { id: "bath", name: "Bath time", how: "Give him the duck, the boat and the ball", when: { each: ["item:duck", "item:boat", "item:ball"] } },
       { id: "thrown", name: "Not a flying fish", how: "Throw him into the glass and into space", when: { secretsOf: ["wall", "space"] } },
       { id: "inside", name: "What is in there?", how: "Find out what he has swallowed", when: { secretsOf: ["ship", "jonah"] } },
@@ -92924,7 +93255,7 @@ var HOME = { PIXEL_MASCOTS };
       const s = Math.floor(f / n) % 2 ? 1 : -1;
       return lerp4(-s, s, go(f % n, 0, w));
     };
-    const hex5 = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), mix8 = (a2, b, t) => {
+    const hex5 = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), mix7 = (a2, b, t) => {
       const p = hex5(a2), q = hex5(b);
       return "#" + p.map((v, i) => Math.round(lerp4(v, q[i], clamp4(t))).toString(16).padStart(2, "0")).join("");
     };
@@ -93337,7 +93668,7 @@ var HOME = { PIXEL_MASCOTS };
         if (u < 5) return a2 <= ROUND2 ? (x + 60) % 3 < 1 ? "e" : x > 11 ? "d" : "c" : 0;
         if (!oval(x, u, 0, 4, ROUND2 - 0.4, 11.4)) return 0;
         return u === 8 || u === 9 ? "1234"[(u - 8) * 2 + ((x + 60 + (u & 1) * 2) % 4 < 2 ? 0 : 1)] : x > 9 ? "q" : "p";
-      }), { w: WHITE4, v: "#c9cbe6", p: TWO[1], q: TWO[0], c: TWO[2], e: TWO[1], d: mix8(TWO[2], TWO[1], 0.4), 1: WHITE4, 2: TWO[1], 3: WHITE4, 4: TWO[1] }, ROUND2, DEEP7, 0, 1])
+      }), { w: WHITE4, v: "#c9cbe6", p: TWO[1], q: TWO[0], c: TWO[2], e: TWO[1], d: mix7(TWO[2], TWO[1], 0.4), 1: WHITE4, 2: TWO[1], 3: WHITE4, 4: TWO[1] }, ROUND2, DEEP7, 0, 1])
     };
     const WORN2 = {
       bowtie: { front: ({ d, on: on2, low: low2 }) => {
@@ -93346,7 +93677,7 @@ var HOME = { PIXEL_MASCOTS };
       } },
       /* a thick knitted one: it goes round him, a little wider than he is, with a knot at the side and a fringed end */
       scarf: { over: (X4) => {
-        const { d, P: P2, on: on2 } = X4, y0 = CLAY2 ? 39 : 38.6, tall = CLAY2 ? 6.6 : 7.4, C3 = SCARF, L8 = [mix8(C3[3], INK28, 0.25), C3[3], mix8(C3[3], WHITE4, 0.5)], w = CLAY2 ? 21 : 23.6, sag = (t) => 2.2 * arc2(t);
+        const { d, P: P2, on: on2 } = X4, y0 = CLAY2 ? 39 : 38.6, tall = CLAY2 ? 6.6 : 7.4, C3 = SCARF, L8 = [mix7(C3[3], INK28, 0.25), C3[3], mix7(C3[3], WHITE4, 0.5)], w = CLAY2 ? 21 : 23.6, sag = (t) => 2.2 * arc2(t);
         const s = part7(d, (l) => {
           const p = [];
           for (let i = 0; i <= 8; i++) p.push(on2(CX2 - w + w * i / 4, y0 + sag(i / 8) + (i % 8 ? 0 : 1)));
@@ -93451,7 +93782,7 @@ var HOME = { PIXEL_MASCOTS };
         else delete WORN2[id4];
       },
       colour: (id4, c, eye2) => {
-        if (c) COLOURS7[id4] = { skin: c, top: [mix8(c[1], c[2], 0.5), mix8(c[2], WHITE4, 0.35)], eye: eye2 };
+        if (c) COLOURS7[id4] = { skin: c, top: [mix7(c[1], c[2], 0.5), mix7(c[2], WHITE4, 0.35)], eye: eye2 };
         else delete COLOURS7[id4];
       }
     };
@@ -93574,7 +93905,7 @@ var HOME = { PIXEL_MASCOTS };
           }
           for (let i = 0; i < n; i++) {
             const [x, y] = p((i + 0.5) / n), u = Math.round(x), v = Math.round(y), c = L8[(i + o) % 5], lit3 = (i + Math.floor(f / 12)) % 2;
-            whole9(u, v, () => inked(d, u - 1, v + 1, ["ggg", "hcc", "ccc", "ccc", ".c."], { g: "#2f8a55", c: lit3 ? mix8(c, WHITE4, 0.3) : c, h: WHITE4 }));
+            whole9(u, v, () => inked(d, u - 1, v + 1, ["ggg", "hcc", "ccc", "ccc", ".c."], { g: "#2f8a55", c: lit3 ? mix7(c, WHITE4, 0.3) : c, h: WHITE4 }));
           }
         }
       } }
@@ -93637,7 +93968,7 @@ var HOME = { PIXEL_MASCOTS };
           }
           for (const [i, c] of ["#ff5d73", "#ffd23f", "#3fd67c"].entries()) {
             const [u2, v2] = X4.on(22 + i * 5, 44.4);
-            whole9(u2, v2, () => inked(d, Math.round(u2) - 1, Math.round(v2) - 1, ["hc", "cc"], { c, h: Math.floor(f / 12) % 3 === i ? WHITE4 : mix8(c, WHITE4, 0.35) }));
+            whole9(u2, v2, () => inked(d, Math.round(u2) - 1, Math.round(v2) - 1, ["hc", "cc"], { c, h: Math.floor(f / 12) % 3 === i ? WHITE4 : mix7(c, WHITE4, 0.35) }));
           }
           {
             const [u2, v2] = X4.on(46, 44.4), x2 = Math.round(u2), y2 = Math.round(v2), a2 = Math.round(2 * Math.sin(f * TAU5 / 48));
@@ -93803,7 +94134,7 @@ var HOME = { PIXEL_MASCOTS };
         part7(d, (l) => poly2(l, [[a2 + 1, b - 10], [a2 + 9, b - 7.6 + w], [a2 + 1, b - 5]]), REDS2, { tidy: false });
         for (const [x, y, c] of [[23, 44, "#ff9dbd"], [51, 45.4, WHITE4]]) {
           const [u, v] = on2(x, y);
-          part7(d, (l) => blob(l, [[u - 3, v], [u - 2, v - 2.6], [u + 2, v - 2.6], [u + 3, v], [u, v + 2.4]]), [mix8(c, INK28, 0.2), c, WHITE4], { tidy: false });
+          part7(d, (l) => blob(l, [[u - 3, v], [u - 2, v - 2.6], [u + 2, v - 2.6], [u + 3, v], [u, v + 2.4]]), [mix7(c, INK28, 0.2), c, WHITE4], { tidy: false });
         }
       } },
       /* a crate of apples */
@@ -93835,7 +94166,7 @@ var HOME = { PIXEL_MASCOTS };
         const { d, f, on: on2 } = X4;
         for (const [y, c] of [[29, "#ffd045"], [36, "#e8dcc0"]]) {
           const [a3, b2] = on2(51.2, y);
-          part7(d, (l) => ell(l, a3, b2, 2.2, 2.2), [mix8(c, INK28, 0.3), c, WHITE4], { tidy: false });
+          part7(d, (l) => ell(l, a3, b2, 2.2, 2.2), [mix7(c, INK28, 0.3), c, WHITE4], { tidy: false });
         }
         for (const y of [41, 43]) {
           const [a3, b2] = on2(49.6, y);
@@ -93953,7 +94284,7 @@ var HOME = { PIXEL_MASCOTS };
     const painted = (d, x, y, c, c2, i, r2 = 4.6) => {
       const s = part7(d, (l) => {
         ell(l, x, y, r2, r2 * 1.32);
-      }, [mix8(c, INK28, 0.22), c, mix8(c, WHITE4, 0.55)], { tidy: false }), u = Math.round(x), v = Math.round(y);
+      }, [mix7(c, INK28, 0.22), c, mix7(c, WHITE4, 0.55)], { tidy: false }), u = Math.round(x), v = Math.round(y);
       only3(d, s, (l) => {
         for (let q = -6; q < 7; q++) {
           if (i % 2) rect(l, u + q, v - 2 + Math.abs((q + 60) % 4 - 2), 1, 2, c2);
@@ -93971,7 +94302,7 @@ var HOME = { PIXEL_MASCOTS };
       return FLOOR5 + 0.6 - m;
     };
     const tone2 = (P2, i) => Array.isArray(P2.tint) ? P2.tint[i] : P2.tint || "#ffffff";
-    const mixAll = (r2, to, k) => k > 0.02 ? r2.map((c, i) => mix8(c, to[i], k)) : r2, GLOOM = ["#3b4157", "#5b637f", "#858fb0"];
+    const mixAll = (r2, to, k) => k > 0.02 ? r2.map((c, i) => mix7(c, to[i], k)) : r2, GLOOM = ["#3b4157", "#5b637f", "#858fb0"];
     const elbow = (P2, i) => {
       const s = joint(P2, i).slice(), h = hand0(P2, i), out2 = i ? 1 : -1, dx = h[0] - s[0], dy = h[1] - s[1], r2 = Math.hypot(dx, dy) || 1, a2 = [s[0] + dx * 0.15 + out2 * 5, s[1] + dy * 0.2 + lerp4(-1, 2, between5(-dy, -2, 6))], b = [h[0] - dx * 0.25 + out2 * Math.max(0, 4 - r2 * 0.1) * 0.4 * (1 - between5(Math.abs(dx), 5, 13)), h[1] - dy * 0.3];
       const up = between5(32 - h[1], 0, 12) * (1 - (P2.low || 0)), n = CLAY2 ? between5(comeIn(P2, i), -3, 7) * (1 - up) : 0, k = CLAY2 ? between5(-out2 * dx, 0, 10) : 0;
@@ -94052,15 +94383,15 @@ var HOME = { PIXEL_MASCOTS };
       const t = inside5 && layer();
       if (t) inside5(t);
       planted(SC, ...B3(P2, ...DRAWER), (x, y) => {
-        const k = clamp4(P2.drawer), o = drawerTop(P2), w = 24, top2 = y + o, seam = mix8(SKIN4[0], INK28, clamp4(0.25 + k * 2));
-        part7(d, (l) => rect(l, x - w / 2, y, w, o + 2), [mix8(SKIN4[0], INK28, 0.75), mix8(SKIN4[0], INK28, 0.62), mix8(SKIN4[0], INK28, 0.8)], { tidy: false, ink: seam });
+        const k = clamp4(P2.drawer), o = drawerTop(P2), w = 24, top2 = y + o, seam = mix7(SKIN4[0], INK28, clamp4(0.25 + k * 2));
+        part7(d, (l) => rect(l, x - w / 2, y, w, o + 2), [mix7(SKIN4[0], INK28, 0.75), mix7(SKIN4[0], INK28, 0.62), mix7(SKIN4[0], INK28, 0.8)], { tidy: false, ink: seam });
         if (t) {
           const v = Math.round(PY3(at4(x, top2)[1])) + OY;
           for (let i = 0; i < v * W16; i++) if (t[i]) d[i] = t[i];
         }
         part7(d, (l) => rect(l, x - w / 2, top2, w, 6.5), SKIN4, { tidy: false, ink: seam });
-        rect(d, x - 2, top2 + 2, 5, 1, mix8(SKIN4[1], "#c3c6d4", clamp4(k * 3)));
-        rect(d, x - 2, top2 + 3.3, 5, 1, mix8(SKIN4[1], INK28, 0.55 * clamp4(k * 3)));
+        rect(d, x - 2, top2 + 2, 5, 1, mix7(SKIN4[1], "#c3c6d4", clamp4(k * 3)));
+        rect(d, x - 2, top2 + 3.3, 5, 1, mix7(SKIN4[1], INK28, 0.55 * clamp4(k * 3)));
       });
     };
     const GROUND3 = OY + FLOOR5 + 1;
@@ -94091,7 +94422,7 @@ var HOME = { PIXEL_MASCOTS };
       P2.by = Math.round(P2.by * SIZE * 2) / 2 / SIZE;
       const f = o.f || 0;
       const on2 = P2.suit ? [P2.suit] : wears(o), suit = SUITS[on2[0]], own5 = COLOURS7[o.colour] || Object.values(COLOURS7)[0], hat3 = P2.nohat ? null : P2.suit ? suit?.hat : hatOf2(o);
-      const SK0 = suit?.skin || own5.skin, SKIN4 = CLAY2 ? P2.gloom > 0.02 ? SK0.map((c, i) => mix8(c, tone2(P2, i), P2.gloom)) : SK0 : mixAll(SK0, P2.tint || GLOOM, P2.gloom), LIMB = mixAll(suit?.limb && Array.isArray(P2.tint) ? suit.limb.map((c, i) => mix8(c, tone2(P2, i), P2.gloom || 0)) : suit?.limb || SKIN4, SLEEVE, suit?.sleeves || P2.jacket || 0), DARK5 = LIMB.map((c, i) => mix8(c, LIMB[0], i ? 0.45 : 0)).map((c, i) => i ? c : mix8(c, INK28, 0.22));
+      const SK0 = suit?.skin || own5.skin, SKIN4 = CLAY2 ? P2.gloom > 0.02 ? SK0.map((c, i) => mix7(c, tone2(P2, i), P2.gloom)) : SK0 : mixAll(SK0, P2.tint || GLOOM, P2.gloom), LIMB = mixAll(suit?.limb && Array.isArray(P2.tint) ? suit.limb.map((c, i) => mix7(c, tone2(P2, i), P2.gloom || 0)) : suit?.limb || SKIN4, SLEEVE, suit?.sleeves || P2.jacket || 0), DARK5 = LIMB.map((c, i) => mix7(c, LIMB[0], i ? 0.45 : 0)).map((c, i) => i ? c : mix7(c, INK28, 0.22));
       P2.eyesAt = suit?.eyes;
       P2.pupil = suit?.pupil;
       P2.hand = suit?.sleeves ? SKIN4 : 0;
@@ -94122,7 +94453,7 @@ var HOME = { PIXEL_MASCOTS };
           if (c && (i / W16 | 0) - OY >= fromTop) d[i] = from2[i];
         });
         if (CLAY2) {
-          const T2 = suit?.skin ? Array.isArray(P2.tint) ? suit.top?.map((c, i) => mix8(c, tone2(P2, i + 1), P2.gloom || 0)) : suit.top : P2.gloom > 0.02 ? own5.top.map((c, i) => mix8(c, tone2(P2, i + 1), P2.gloom)) : own5.top;
+          const T2 = suit?.skin ? Array.isArray(P2.tint) ? suit.top?.map((c, i) => mix7(c, tone2(P2, i + 1), P2.gloom || 0)) : suit.top : P2.gloom > 0.02 ? own5.top.map((c, i) => mix7(c, tone2(P2, i + 1), P2.gloom)) : own5.top;
           if (T2) repaint(d, s, P2, SKIN4, (x, y, n) => n && y < 21.9 ? T2[1] : n && y < 23.9 && x > 16.8 ? T2[0] : 0);
           if (own5.glaze && !suit) glaze2(X4, own5.glaze);
           else if (P2.join !== 0 && P2.dy > -40) [...HIPS.keys()].forEach((i) => {
@@ -94139,7 +94470,7 @@ var HOME = { PIXEL_MASCOTS };
           const plain5 = X4.repaint, to = P2.tint ? [0, 1, 2].map((i) => tone2(P2, i)) : GLOOM;
           if ((!CLAY2 || Array.isArray(P2.tint)) && P2.gloom > 0.02) X4.repaint = (fn2) => plain5((x, y, n) => {
             const r2 = fn2(x, y, n), c = Array.isArray(r2) ? r2[n] : r2;
-            return c ? mix8(c, to[n], P2.gloom) : 0;
+            return c ? mix7(c, to[n], P2.gloom) : 0;
           });
           suit?.paint?.(X4);
           X4.repaint = plain5;
@@ -94169,7 +94500,7 @@ var HOME = { PIXEL_MASCOTS };
           }
         } else {
           const face12 = (look4, on3) => {
-            const [RIM3, DK, SC2] = look4?.scr || own5.scr, [G1, G2, G3] = (look4?.glow || own5.glow).map((c) => mix8(DK, c, 0.25 + 0.75 * P2.scr)), [x, y] = SCR(P2), g = layer();
+            const [RIM3, DK, SC2] = look4?.scr || own5.scr, [G1, G2, G3] = (look4?.glow || own5.glow).map((c) => mix7(DK, c, 0.25 + 0.75 * P2.scr)), [x, y] = SCR(P2), g = layer();
             X4.G = [G1, G2, G3];
             X4.DK = DK;
             const p = PANE(x, y, 14.4, 8.8).map(([a2, b]) => B3(P2, a2, b)), pane2 = part7(g, (l) => poly2(l, p), [DK, SC2, SC2], { n: 1, ink: RIM3 });
@@ -94385,8 +94716,8 @@ var HOME = { PIXEL_MASCOTS };
       len: 256,
       about: "Quiet hours: he hangs on by his pincers",
       pose: (f) => {
-        const a2 = go(f, 10, 15) * (1 - go(f, 246, 252)), b = go(f, 22, 27) * (1 - go(f, 236, 242)), slip = f > 128 && f < 152 ? bump2(f, 129, 132, 144, 150) : 0, up = bump2(f, 32, 54, 206, 226), pull2 = f > 32 && f < 54, k = lerp4(30, 12, up) + 5 * slip + (pull2 ? 1.2 * wave2(f, 6) : 0);
-        return hangs(k, a2, b * (1 - slip), { lean: -7 * slip + (pull2 ? wave2(f, 6) : 0), lx: f > 62 && f < 124 ? flip(f, 30) : 0, eye: pull2 ? "mad" : slip > 0.2 ? "wide" : f > 150 && f < 160 ? "mad" : f % 70 < 3 || f > 212 ? "shut" : f > 170 ? "half" : "open" });
+        const a2 = go(f, 10, 15) * (1 - go(f, 246, 252)), b = go(f, 22, 27) * (1 - go(f, 236, 242)), slip2 = f > 128 && f < 152 ? bump2(f, 129, 132, 144, 150) : 0, up = bump2(f, 32, 54, 206, 226), pull2 = f > 32 && f < 54, k = lerp4(30, 12, up) + 5 * slip2 + (pull2 ? 1.2 * wave2(f, 6) : 0);
+        return hangs(k, a2, b * (1 - slip2), { lean: -7 * slip2 + (pull2 ? wave2(f, 6) : 0), lx: f > 62 && f < 124 ? flip(f, 30) : 0, eye: pull2 ? "mad" : slip2 > 0.2 ? "wide" : f > 150 && f < 160 ? "mad" : f % 70 < 3 || f > 212 ? "shut" : f > 170 ? "half" : "open" });
       },
       intro: { len: 30, pose: (f) => f < 12 ? { sunk: 0, ly: f > 4 ? 1 : 0, sq: 0.08 * bump2(f, 6, 10, 11, 12), eye: "open" } : hangs(lerp4(0, 30, go(f, 12, 26)), 1 - go(f, 25, 30), 1 - go(f, 22, 27), { eye: "shut" }) },
       outro: { len: 24, pose: (f) => f < 18 ? hangs(lerp4(30, 0, go(f, 6, 18)), go(f, 0, 4), go(f, 2, 6), { eye: "mad" }) : glide(f, [18, hangs(0, 1, 1)], [24, {}]) }
@@ -94843,7 +95174,7 @@ var HOME = { PIXEL_MASCOTS };
       const k = go(f, 15, 18) * (1 - go(f, 54, 57));
       if (k > 0.1) {
         const c = clayOf(o), [x, y] = B3(P2, 36, 26);
-        part7(l, (m) => ell(m, x, y, 3 * k + 0.4, 2.6 * k + 0.3), [c[0], mix8(c[0], INK28, 0.15), c[0]], { ink: null, tidy: false });
+        part7(l, (m) => ell(m, x, y, 3 * k + 0.4, 2.6 * k + 0.3), [c[0], mix7(c[0], INK28, 0.15), c[0]], { ink: null, tidy: false });
         rect(l, x - 1, y + 2.6 * k, 3, 1, c[2]);
       }
     }, fx: (d, f) => bang(d, f - 56, 36, 27, 6) });
@@ -95163,7 +95494,7 @@ var HOME = { PIXEL_MASCOTS };
       const n = clamp4((f - 6) / 8) * (f > 100 ? 1 - ramp3(f, 100, 110) : 1), c = clayOf(o), pts = [[36, 21], [34, 25], [38, 28], [35, 32], [39, 36], [37, 40]], g = ramp3(f, 46, 78), m = Math.round(n * 5);
       for (let i = 0; i < m; i++) {
         const a2 = B3(P2, ...pts[i]), b = B3(P2, ...pts[i + 1]), fixed = i < g * 5;
-        line5(l, ...a2, ...b, fixed ? "#ffd45e" : mix8(c[0], INK28, 0.5), fixed ? 2 : 1);
+        line5(l, ...a2, ...b, fixed ? "#ffd45e" : mix7(c[0], INK28, 0.5), fixed ? 2 : 1);
       }
     }, fx: (d, f) => {
       crumbs2(d, f - 7, 36, 24, clayOf(LOOK), 5, 8);
@@ -95216,8 +95547,8 @@ var HOME = { PIXEL_MASCOTS };
       const k = go(f, 1, 4) * (1 - go(f, 46, 50)), c = clayOf(o);
       if (k > 0.1) {
         const [x, y] = B3(P2, 36, 28);
-        part7(l, (m) => ell(m, x, y, 4.6 * k, 4.6 * k), [c[0], c[0], mix8(c[0], INK28, 0.2)], { ink: null, tidy: false });
-        if (k > 0.8) for (const r2 of [1.4, 3.2]) for (let i = 0; i < 12; i++) raw(l, x + P2.dx + Math.cos(i / 2) * r2, y + P2.dy + Math.sin(i / 2) * r2, mix8(c[0], INK28, 0.28));
+        part7(l, (m) => ell(m, x, y, 4.6 * k, 4.6 * k), [c[0], c[0], mix7(c[0], INK28, 0.2)], { ink: null, tidy: false });
+        if (k > 0.8) for (const r2 of [1.4, 3.2]) for (let i = 0; i < 12; i++) raw(l, x + P2.dx + Math.cos(i / 2) * r2, y + P2.dy + Math.sin(i / 2) * r2, mix7(c[0], INK28, 0.28));
       }
     } });
     add("roll", "Getting around", "Tumbles like a dice", { len: 64, speed: 2.1, pose: (f) => {
@@ -95232,7 +95563,7 @@ var HOME = { PIXEL_MASCOTS };
         grow(d, clamp4(k), u, v + 6, (l) => part7(l, (m) => {
           ell(m, u, v, 5.4, 6.4);
           rect(m, u - 1, v + 6, 2, 1);
-        }, [mix8(BALL3[i], INK28, 0.25), BALL3[i], mix8(BALL3[i], WHITE4, 0.6)]));
+        }, [mix7(BALL3[i], INK28, 0.25), BALL3[i], mix7(BALL3[i], WHITE4, 0.6)]));
       }
     };
     const AIR4 = (f) => ({ dy: -13 - Math.round(2 * wave2(f, 1)), lean: 3 * wave2(f, 1), ...Object.fromEntries(PHASE.map((p, i) => [`f${i + 1}y`, 1 + 1.4 * Math.sin(TAU5 * (f / 16 + p))])), a1y: -4 + 2 * wave2(f, 2), a2y: -4 - 2 * wave2(f, 2), a1x: -3, a2x: 3, noshadow: 1 });
@@ -95253,7 +95584,7 @@ var HOME = { PIXEL_MASCOTS };
         part7(d, (l) => {
           rect(l, u - 2, v - 1, 4, 3);
           rect(l, u + 1, v + 1, 2, 2);
-        }, [mix8(BALL3[i], INK28, 0.25), BALL3[i], mix8(BALL3[i], WHITE4, 0.6)], { tidy: false });
+        }, [mix7(BALL3[i], INK28, 0.25), BALL3[i], mix7(BALL3[i], WHITE4, 0.6)], { tidy: false });
       }
     };
     const three = (d, f, x, y, gone) => {
@@ -95267,7 +95598,7 @@ var HOME = { PIXEL_MASCOTS };
         part7(d, (m) => {
           ell(m, u, v, 5.4, 6.4);
           rect(m, u - 1, v + 6, 2, 1);
-        }, [mix8(BALL3[i], INK28, 0.25), BALL3[i], mix8(BALL3[i], WHITE4, 0.6)]);
+        }, [mix7(BALL3[i], INK28, 0.25), BALL3[i], mix7(BALL3[i], WHITE4, 0.6)]);
       }
     };
     const ORDER3 = [0, 2, 1], sinks = (f) => POPS.reduce((a2, p) => a2 + 2 * go(f, p, p + 6), 0);
@@ -95340,7 +95671,7 @@ var HOME = { PIXEL_MASCOTS };
       cheese: (X4, k) => X4.repaint((x, y, n) => {
         for (const [a2, b, r2] of HOLES2) {
           const q = Math.hypot(x - a2, y - b);
-          if (q < r2 * k) return y - b < -r2 * 0.2 ? mix8(X4.SKIN[0], INK28, 0.45) : mix8(X4.SKIN[0], INK28, 0.22);
+          if (q < r2 * k) return y - b < -r2 * 0.2 ? mix7(X4.SKIN[0], INK28, 0.45) : mix7(X4.SKIN[0], INK28, 0.22);
           if (q < r2 * k + 0.9 && y > b) return X4.SKIN[2];
         }
         return 0;
@@ -95355,7 +95686,7 @@ var HOME = { PIXEL_MASCOTS };
         return y < drip ? y > drip - 1.3 ? "#e8708f" : n === 2 && y < 22.4 ? "#ffd9e4" : "#ff9dbd" : k > 0.8 && y > 45.4 ? "#fff1f5" : 0;
       }),
       lump: (X4, k) => X4.repaint((x, y, n) => y > 49.6 - 30 * k + 1.8 * Math.sin(x * 0.5) ? ["#4a6f9c", "#7fa6d4", "#bcd7f2"][n] : 0),
-      water: (X4, k) => X4.repaint((x, y, n) => y < 21 + 30 * k + 1.4 * Math.sin(x * 0.7) ? [mix8(X4.SKIN[0], "#2a3f6d", 0.3), mix8(X4.SKIN[1], "#4a4a78", 0.3), "#e4f0fb"][(Math.round(x) * 5 + Math.round(y) * 3) % 97 < 1 ? 2 : n ? 1 : 0] : 0)
+      water: (X4, k) => X4.repaint((x, y, n) => y < 21 + 30 * k + 1.4 * Math.sin(x * 0.7) ? [mix7(X4.SKIN[0], "#2a3f6d", 0.3), mix7(X4.SKIN[1], "#4a4a78", 0.3), "#e4f0fb"][(Math.round(x) * 5 + Math.round(y) * 3) % 97 < 1 ? 2 : n ? 1 : 0] : 0)
     };
     const cherry = (d, P2, k, off2) => {
       if (k < 0.02) return;
@@ -95779,7 +96110,7 @@ var HOME = { PIXEL_MASCOTS };
       x = Math.round(x);
       y = Math.round(y);
       grow(d, k, x + w / 2, y + 9, (l) => {
-        part7(l, (m) => rect(m, x, y, w, 9), [mix8(c, INK28, 0.25), c, WHITE4], { tidy: false });
+        part7(l, (m) => rect(m, x, y, w, 9), [mix7(c, INK28, 0.25), c, WHITE4], { tidy: false });
         word5(l, x + 3, y + 2, t);
       });
     });
@@ -95791,8 +96122,8 @@ var HOME = { PIXEL_MASCOTS };
       for (let i = 0; i < n; i++) {
         const o = Math.round(sway2 * (i / n) ** 2), v = y - i * 5;
         if (i % 2) {
-          for (let j = 0; j < 3; j++) if (!(i === gap && j === 2)) slab(d, x + o + j * 6, v - 4, 6, 5, WOOD5.map((c) => mix8(c, "#ffe0a8", 0.45)));
-        } else slab(d, x + o, v - 4, 18, 5, WOOD5.map((c) => mix8(c, "#ffe0a8", 0.35)));
+          for (let j = 0; j < 3; j++) if (!(i === gap && j === 2)) slab(d, x + o + j * 6, v - 4, 6, 5, WOOD5.map((c) => mix7(c, "#ffe0a8", 0.45)));
+        } else slab(d, x + o, v - 4, 18, 5, WOOD5.map((c) => mix7(c, "#ffe0a8", 0.35)));
       }
     };
     add("jenga", EGG, "The steady hand", { len: 160, once: 1, keep: 1, pose: (f) => {
@@ -95808,19 +96139,19 @@ var HOME = { PIXEL_MASCOTS };
           for (let i = 0; i < 26; i++) {
             const t = ramp3(f, 88, 98 + i % 5), r2 = hash3(i), X4 = lerp4(-14 + i % 3 * 6, -18 + i * 11 % 34, t), Y3 = lerp4(55 - Math.floor(i / 3) * 5, 54 - i % 3 * 4 - (i % 7 === 0 ? 4 : 0), t * t);
             if (Y3 > 57) continue;
-            inFrame(X4, Y3, t * (r2 - 0.5) * 3, 0, 0, () => slab(d2, -4, -2, 9, 5, WOOD5.map((c) => mix8(c, "#ffe0a8", 0.4))));
+            inFrame(X4, Y3, t * (r2 - 0.5) * 3, 0, 0, () => slab(d2, -4, -2, 9, 5, WOOD5.map((c) => mix7(c, "#ffe0a8", 0.4))));
           }
         });
       }
     }, held: (d, f, P2) => {
       if (f > 34 && f < 104) {
         const [x, y] = palm2(P2, 0);
-        slab(d, x - 6, y - 2, 9, 5, WOOD5.map((c) => mix8(c, "#ffe0a8", 0.45)));
+        slab(d, x - 6, y - 2, 9, 5, WOOD5.map((c) => mix7(c, "#ffe0a8", 0.45)));
       }
     }, fx: (d, f) => {
       if (f > 103 && f < 158) {
         const t = ramp3(f, 104, 113), x = lerp4(4, -4, t);
-        rise2(d, 1 - go(f, 134, 156), 24, (d2) => inFrame(x, lerp4(33, 51, t * t) - 4 * arc2(t), 6.283 * t, 0, 0, () => slab(d2, -4, -2, 9, 5, WOOD5.map((c) => mix8(c, "#ffe0a8", 0.45)))));
+        rise2(d, 1 - go(f, 134, 156), 24, (d2) => inFrame(x, lerp4(33, 51, t * t) - 4 * arc2(t), 6.283 * t, 0, 0, () => slab(d2, -4, -2, 9, 5, WOOD5.map((c) => mix7(c, "#ffe0a8", 0.45)))));
       }
       bang(d, f - 90, -8, 44, 14);
       if (f > 90 && f < 100) for (const x of [-16, -2, 10]) ell(d, x, 54 - (f - 90), 5 - (f - 90) * 0.4, 4 - (f - 90) * 0.3, "#d8d3df");
@@ -95981,7 +96312,7 @@ var HOME = { PIXEL_MASCOTS };
     add("golem", EGG, "The word on his forehead", { len: 160, once: 1, keep: 1, pose: (f) => {
       const g = go(f, 34, 44) * (1 - go(f, 122, 130)), s = [58, 74, 90, 106].reduce((a2, t) => a2 + bump2(f, t, t + 2, t + 3, t + 8), 0), w = f > 48 && f < 116;
       return { face: 0, ly: f > 8 && f < 34 ? -1 : 0, fat: 0.1 * g, a1x: -4 * g, a2x: 4 * g, a1y: -13 * g, a2y: -13 * g, w1: lerp4(-2.9, -0.4, g), w2: lerp4(2.9, 0.4, g), lean: w ? 5 * Math.sin((f - 50) / 16 * Math.PI) * g : 0, sq: 0.07 * s, dy: w ? -3 * Math.abs(Math.sin((f - 50) / 16 * Math.PI)) * g : 0, eye: f > 130 && f < 146 ? "wide" : g > 0.5 ? "mad" : f > 8 ? "open" : "calm", noface: g > 0.3, mark: g > 0.02 || f > 24 && f < 124 ? (X4) => {
-        X4.repaint((x, y, n) => mix8(X4.SKIN[n], ["#6b5a3a", "#94805a", "#bfae84"][n], g));
+        X4.repaint((x, y, n) => mix7(X4.SKIN[n], ["#6b5a3a", "#94805a", "#bfae84"][n], g));
         X4.only((l) => {
           if (g > 0.3) for (const [x, y] of EYES2(X4.P)) {
             rect(l, x - 2, y - 3, 6, 5, "#ff7a2a");
@@ -96075,7 +96406,7 @@ var HOME = { PIXEL_MASCOTS };
         const row3 = clamp4(Math.floor((y - 21) / 9.4), 0, 2), turn4 = n < 8 && n % 3 === row3 ? (1 - t) * 40 * (n % 2 ? 1 : -1) : 0, u = ((x - 16 + turn4) % 40 + 40) % 40, col2 = Math.floor(u / 13.4), gx = u % 13.4, gy = (y - 21) % 9.4;
         if (gx < 1.2 || gx > 12.6 || gy < 1.1) return "#1c1a26";
         const c = n >= 8 ? row3 === 2 && col2 === 0 ? FACES[2] : FACES[1] : FACES[Math.floor(hash3(row3 * 7 + col2 * 3 + (n - (n % 3 < row3 ? 1 : 0)) * 5 + 2) * 6)];
-        return q === 0 ? mix8(c, INK28, 0.25) : c;
+        return q === 0 ? mix7(c, INK28, 0.25) : c;
       }) : void 0 };
     }, fx: (d, f) => {
       confetti(d, f, CX2, 8, 142);
@@ -96220,8 +96551,8 @@ var HOME = { PIXEL_MASCOTS };
       part7(t, (l) => {
         ell(l, 36.5, 34 + dy, 17, 15);
         rect(l, 20, 34 + dy, 34, 20);
-      }, ["#2a2c38", mix8("#4a4e60", "#ff7a2a", hot2 * 0.5), "#8a90a8"], { tidy: false });
-      rect(t, 23, 28 + dy, 27, 11, mix8("#1a1626", f % 6 < 3 ? "#ffb040" : "#ff9a3a", hot2 * 0.85));
+      }, ["#2a2c38", mix7("#4a4e60", "#ff7a2a", hot2 * 0.5), "#8a90a8"], { tidy: false });
+      rect(t, 23, 28 + dy, 27, 11, mix7("#1a1626", f % 6 < 3 ? "#ffb040" : "#ff9a3a", hot2 * 0.85));
       if (f > 28 && f < 92) for (const x of [27, 41]) {
         rect(t, x, 29 + dy, 5, f % 40 < 3 ? 2 : 8, f % 40 < 3 ? "#1a1626" : hot2 > 0.3 ? "#2a1016" : "#f4f1ff");
         if (f % 40 > 2) rect(t, x + 1 + (f % 48 < 24 ? 1 : 0), 31 + dy, 2, hot2 > 0.3 ? 2 : 4, hot2 > 0.3 ? WHITE4 : "#15151f");
@@ -96432,7 +96763,7 @@ var HOME = { PIXEL_MASCOTS };
         if (y > 57) continue;
         if (Math.abs(x + 3 - 36) < 4 + 56 * ramp3(f, 107, 114)) continue;
         const c = done2 && f % 4 < 2 ? WHITE4 : C3[Math.abs(Math.round(x / 14) + r2 * 2) % 5];
-        slab(d, x, y, 7, 7, [mix8(c, INK28, 0.3), c, mix8(c, WHITE4, 0.5)]);
+        slab(d, x, y, 7, 7, [mix7(c, INK28, 0.3), c, mix7(c, WHITE4, 0.5)]);
       }
     }, 57), fx: (d, f) => {
       if (f > 112 && f < 142) shout3(d, 22, -14, "+400", Math.min(ramp3(f, 112, 117), 1 - ramp3(f, 136, 142)), "#ffd84d");
@@ -96442,7 +96773,7 @@ var HOME = { PIXEL_MASCOTS };
     } });
     add("steal-slab", EGG, "A visitor from quite near", { len: 160, once: 1, keep: 1, pose: (f) => {
       const k = go(f, 14, 40) * (1 - go(f, 126, 146));
-      return { sq: -0.62 * k, fat: -0.12 * k, face: 0, a1x: 6 * k, a2x: -6 * k, z1: 0, z2: 0, a1y: -8 * k, a2y: -8 * k, eye: f > 96 && f < 124 ? "open" : k > 0.3 ? "shut" : "calm", lx: f > 96 && f < 124 ? flip(f, 8, 2) : 0, mark: (X4) => X4.repaint((x, y, n) => mix8(X4.SKIN[n], ["#0d0b14", "#1c1a26", "#3d3b4a"][n], k)) };
+      return { sq: -0.62 * k, fat: -0.12 * k, face: 0, a1x: 6 * k, a2x: -6 * k, z1: 0, z2: 0, a1y: -8 * k, a2y: -8 * k, eye: f > 96 && f < 124 ? "open" : k > 0.3 ? "shut" : "calm", lx: f > 96 && f < 124 ? flip(f, 8, 2) : 0, mark: (X4) => X4.repaint((x, y, n) => mix7(X4.SKIN[n], ["#0d0b14", "#1c1a26", "#3d3b4a"][n], k)) };
     }, bg: (d, f) => {
       const k = bump2(f, 8, 40, 122, 146);
       for (let i = 0; i < 9; i++) {
@@ -96544,7 +96875,7 @@ var HOME = { PIXEL_MASCOTS };
     } });
     add("bridge", EGG, "For one day he was a bridge", { len: 200, once: 1, keep: 1, pose: (f) => {
       const k = bump2(f, 20, 44, 168, 186);
-      return { face: 0, a1x: 5 * k, a2x: -5 * k, z1: 0, z2: 0, eye: f < 20 ? "calm" : f < 60 ? "open" : f < 100 ? "half" : f < 160 ? "happy" : "calm", mark: (X4) => X4.repaint((x, y, n) => mix8(X4.SKIN[n], ["#8f2f1c", "#c8452a", "#e8694a"][n], k)) };
+      return { face: 0, a1x: 5 * k, a2x: -5 * k, z1: 0, z2: 0, eye: f < 20 ? "calm" : f < 60 ? "open" : f < 100 ? "half" : f < 160 ? "happy" : "calm", mark: (X4) => X4.repaint((x, y, n) => mix7(X4.SKIN[n], ["#8f2f1c", "#c8452a", "#e8694a"][n], k)) };
     }, bg: (d, f) => {
       const t = go(f, 24, 52) * (1 - go(f, 164, 186)), R6 = ["#8f2f1c", "#c8452a", "#e8694a"], c = go(f, 56, 72) * (1 - go(f, 152, 162)), q = go(f, 48, 60) * (1 - go(f, 160, 168));
       for (const x of [-4, 75]) rise2(d, t, 76, (l) => {
@@ -97667,7 +97998,7 @@ var HOME = { PIXEL_MASCOTS };
     await s.play("thunk");
   };
   const own4 = PIXEL_MASCOTS.brick, { kit: kit2, COLOURS: SKINS, W: PIC_W, H: PIC_H, OX: LEFT5, OY: TOP8, FLOOR: GROUND2, FPS: RATE3, A: ANIM } = own4;
-  const { lerp: lerp3 } = kit2, SNOWY2 = ["beanie", "santa", "scarf"], LOOKS6 = own4.SLOTS;
+  const { lerp: lerp3 } = kit2, SNOWY2 = ["beanie", "santa", "scarf"], LOOKS7 = own4.SLOTS;
   const SOLO = Object.fromEntries([["#b4553a", "#d97757", "#f2a283"], ["#b98f55", "#e3bd80", "#f6dcaa"], ["#8a2f28", "#c4553f", "#e58a70"]].map((c, i) => ["slab" + i, () => {
     const l = kit2.layer(), u = PIC_W / 2 - LEFT5, v = PIC_H / 2 - TOP8;
     kit2.pixels(() => {
@@ -97723,7 +98054,7 @@ var HOME = { PIXEL_MASCOTS };
     clawopen: alone3((l, u, v) => claw(l, u, v, 1)),
     clawshut: alone3((l, u, v) => claw(l, u, v, 0))
   });
-  const hats2 = LOOKS6.head.filter((c) => !["rocket", "hearts", "nest", "chocbunny", "dropped", "squirrel", "candle"].includes(c));
+  const hats2 = LOOKS7.head.filter((c) => !["rocket", "hearts", "nest", "chocbunny", "dropped", "squirrel", "candle"].includes(c));
   Object.assign(own4, {
     wish: { scene: "tower", words: "wishTower", pic: "tower" },
     // what only he wishes for
@@ -97890,7 +98221,7 @@ var HOME = { PIXEL_MASCOTS };
     crowd: { claw: "scared", anvil: "scared", jenga: "laugh", shuffle: "dance", rave: "dance", golem: "scared", rubik: "laugh", dominos: "laugh", right: "laugh", tungsten: "scared", bridge: "laugh" },
     // how the others take his easter eggs
     shake: { bits: (o) => kit2.clayOf(o), after: "stare" },
-    slots: LOOKS6,
+    slots: LOOKS7,
     slotNames: { neck: "Face and front" },
     dress: (outfit, colour4) => ({ outfit, colour: colour4 }),
     secrets: [
@@ -98703,7 +99034,7 @@ var HOME = { PIXEL_MASCOTS };
       const s = Math.floor(f / n) % 2 ? 1 : -1;
       return lerp4(-s, s, go(f % n, 0, w));
     };
-    const hex5 = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), mix8 = (a2, b, t) => {
+    const hex5 = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), mix7 = (a2, b, t) => {
       const p = hex5(a2), q = hex5(b);
       return "#" + p.map((v, i) => Math.round(lerp4(v, q[i], clamp4(t))).toString(16).padStart(2, "0")).join("");
     };
@@ -99116,7 +99447,7 @@ var HOME = { PIXEL_MASCOTS };
         if (u < 5) return a2 <= ROUND2 ? (x + 60) % 3 < 1 ? "e" : x > 11 ? "d" : "c" : 0;
         if (!oval(x, u, 0, 4, ROUND2 - 0.4, 11.4)) return 0;
         return u === 8 || u === 9 ? "1234"[(u - 8) * 2 + ((x + 60 + (u & 1) * 2) % 4 < 2 ? 0 : 1)] : x > 9 ? "q" : "p";
-      }), { w: WHITE4, v: "#c9cbe6", p: TWO[1], q: TWO[0], c: TWO[2], e: TWO[1], d: mix8(TWO[2], TWO[1], 0.4), 1: WHITE4, 2: TWO[1], 3: WHITE4, 4: TWO[1] }, ROUND2, DEEP7, 0, 1])
+      }), { w: WHITE4, v: "#c9cbe6", p: TWO[1], q: TWO[0], c: TWO[2], e: TWO[1], d: mix7(TWO[2], TWO[1], 0.4), 1: WHITE4, 2: TWO[1], 3: WHITE4, 4: TWO[1] }, ROUND2, DEEP7, 0, 1])
     };
     const WORN2 = {
       bowtie: { over: ({ d, on: on2 }) => {
@@ -99125,7 +99456,7 @@ var HOME = { PIXEL_MASCOTS };
       } },
       /* a thick knitted one: it goes round him, a little wider than he is, with a knot at the side and a fringed end */
       scarf: { over: (X4) => {
-        const { d, P: P2, on: on2 } = X4, y0 = CLAY2 ? 39 : 38.6, tall = CLAY2 ? 6.6 : 7.4, C3 = SCARF, L8 = [mix8(C3[3], INK28, 0.25), C3[3], mix8(C3[3], WHITE4, 0.5)], w = CLAY2 ? 21 : 23.6, sag = (t) => 2.2 * arc2(t);
+        const { d, P: P2, on: on2 } = X4, y0 = CLAY2 ? 39 : 38.6, tall = CLAY2 ? 6.6 : 7.4, C3 = SCARF, L8 = [mix7(C3[3], INK28, 0.25), C3[3], mix7(C3[3], WHITE4, 0.5)], w = CLAY2 ? 21 : 23.6, sag = (t) => 2.2 * arc2(t);
         const s = part7(d, (l) => {
           const p = [];
           for (let i = 0; i <= 8; i++) p.push(on2(CX2 - w + w * i / 4, y0 + sag(i / 8) + (i % 8 ? 0 : 1)));
@@ -99221,7 +99552,7 @@ var HOME = { PIXEL_MASCOTS };
         else delete WORN2[id4];
       },
       colour: (id4, c, eye2) => {
-        if (c) COLOURS7[id4] = { skin: c, scr: [mix8(c[0], INK28, 0.4), "#141830", "#20274c"], glow: Object.values(COLOURS7)[0].glow };
+        if (c) COLOURS7[id4] = { skin: c, scr: [mix7(c[0], INK28, 0.4), "#141830", "#20274c"], glow: Object.values(COLOURS7)[0].glow };
         else delete COLOURS7[id4];
       }
     };
@@ -99340,7 +99671,7 @@ var HOME = { PIXEL_MASCOTS };
       } },
       /* a tick, a heart and something that won't wait, each with a corner that comes loose */
       notes: { over: (X4) => {
-        const N5 = (c, r2) => [r2.map((q) => q), { p: c, l: mix8(c, WHITE4, 0.5), s: mix8(c, INK28, 0.22), k: "#4a3f58", r: "#d62f3f" }];
+        const N5 = (c, r2) => [r2.map((q) => q), { p: c, l: mix7(c, WHITE4, 0.5), s: mix7(c, INK28, 0.22), k: "#4a3f58", r: "#d62f3f" }];
         for (const [x, y, c, r2] of [
           [15, 19.6, "#ffe168", ["lllllllll", "ppppppppp", "ppppppkpp", "pppppkkpp", "pkppkkppp", "pkkkkpppp", "ppkkppppl", "pppppppls", "ppppppls."]],
           [59, 25, "#ff9db5", ["lllllllll", "ppppppppp", "pprrprrpp", "prrrrrrrp", "prrrrrrrp", "pprrrrrpp", "ppprrrppl", "pppprppls", "ppppppls."]],
@@ -99524,7 +99855,7 @@ var HOME = { PIXEL_MASCOTS };
         return n && h > 0.82 ? "#6cc462" : n && h < 0.16 ? "#2f8840" : 0;
       }), over: (X4) => {
         [[19, 24, "#ff9db5", WHITE4], [37, 11.4, "#8fd6ff", "#ffd84d"], [55, 26, "#ffe168", "#ff6b8a"], [24, 44, "#c79bff", WHITE4], [50, 44.6, "#ff9a6b", "#fff0a8"]].forEach(([x, y, c, c2], i) => {
-          const [a2, b] = X4.on(x, y), t = layer(), s = part7(t, (l) => ell(l, a2, b, 3.6, 4.8), [mix8(c, INK28, 0.22), c, mix8(c, WHITE4, 0.5)]);
+          const [a2, b] = X4.on(x, y), t = layer(), s = part7(t, (l) => ell(l, a2, b, 3.6, 4.8), [mix7(c, INK28, 0.22), c, mix7(c, WHITE4, 0.5)]);
           only3(t, s, (l) => {
             for (let q = -4; q < 5; q++) rect(l, a2 + q, b - 1 + Math.round(a2 + q) % 2, 1, 2, c2);
           });
@@ -99638,7 +99969,7 @@ var HOME = { PIXEL_MASCOTS };
         const a2 = f / 48 * TAU5 + i * TAU5 / 9, z = Math.sin(a2);
         if (z > 0 !== !!front4) continue;
         const [x, y] = on2(37 + 27 * Math.cos(a2), (i % 2 ? 8 + i * 0.8 : 45 + i * 0.5) + 2.4 * z), c = ["#e8702a", "#ffb02e", "#c9402a"][i % 3];
-        inFrame(x, y, a2 * 2 + i, 0, 0, () => part7(d, (l) => blob(l, [[-3, 0], [0, -2], [3.4, 0], [0, 2]]), [mix8(c, INK28, 0.3), c, mix8(c, WHITE4, 0.4)], { tidy: false }));
+        inFrame(x, y, a2 * 2 + i, 0, 0, () => part7(d, (l) => blob(l, [[-3, 0], [0, -2], [3.4, 0], [0, 2]]), [mix7(c, INK28, 0.3), c, mix7(c, WHITE4, 0.4)], { tidy: false }));
       }
     };
     const OUTFITS = ["plain", ...SLOTS2.neck, ...SLOTS2.head, ...SLOTS2.full], wears = (o) => (o?.outfit || "plain").split("+");
@@ -99711,7 +100042,7 @@ var HOME = { PIXEL_MASCOTS };
       for (const [x, y] of CORNERS) m = Math.max(m, MID7[1] + (x - MID7[0]) * Math.sin(r2) + (y - MID7[1]) * Math.cos(r2));
       return FLOOR5 + 0.6 - m;
     };
-    const three = (c) => Array.isArray(c) ? c : [c, c, c], mixAll = (r2, to, k) => k > 0.02 ? r2.map((c, i) => mix8(c, to[i], k)) : r2, GLOOM = ["#3b4157", "#5b637f", "#858fb0"];
+    const three = (c) => Array.isArray(c) ? c : [c, c, c], mixAll = (r2, to, k) => k > 0.02 ? r2.map((c, i) => mix7(c, to[i], k)) : r2, GLOOM = ["#3b4157", "#5b637f", "#858fb0"];
     const elbow = (P2, i) => {
       const s = joint(P2, i).slice(), h = hand0(P2, i), out2 = i ? 1 : -1, dx = h[0] - s[0], dy = h[1] - s[1], r2 = Math.hypot(dx, dy) || 1, a2 = [s[0] + dx * 0.15 + out2 * 5, s[1] + dy * 0.2 + lerp4(-1, 2, between5(-dy, -2, 6))], b = [h[0] - dx * 0.25 + out2 * Math.max(0, 4 - r2 * 0.1) * 0.4 * (1 - between5(Math.abs(dx), 5, 13)), h[1] - dy * 0.3];
       const up = between5(32 - h[1], 0, 12) * (1 - (P2.low || 0)), n = CLAY2 ? between5(comeIn(P2, i), -3, 7) * (1 - up) : 0, k = CLAY2 ? between5(-out2 * dx, 0, 10) : 0;
@@ -99814,7 +100145,7 @@ var HOME = { PIXEL_MASCOTS };
       P2.by = Math.round(P2.by * SIZE * 2) / 2 / SIZE;
       const f = o.f || 0;
       const on2 = P2.suit ? [P2.suit] : wears(o), suit = SUITS[on2[0]], own5 = COLOURS7[o.colour] || Object.values(COLOURS7)[0], hat3 = P2.nohat ? null : P2.suit ? suit?.hat : hatOf2(o);
-      const SK0 = suit?.skin || own5.skin, SKIN4 = CLAY2 ? P2.gloom > 0.02 ? SK0.map((c) => mix8(c, P2.tint || "#ffffff", P2.gloom)) : SK0 : mixAll(SK0, three(P2.tint || GLOOM), P2.gloom), LIMB = mixAll(suit?.limb || SKIN4, SLEEVE, suit?.sleeves || P2.jacket || 0), DARK5 = LIMB.map((c, i) => mix8(c, LIMB[0], i ? 0.45 : 0)).map((c, i) => i ? c : mix8(c, INK28, 0.22));
+      const SK0 = suit?.skin || own5.skin, SKIN4 = CLAY2 ? P2.gloom > 0.02 ? SK0.map((c) => mix7(c, P2.tint || "#ffffff", P2.gloom)) : SK0 : mixAll(SK0, three(P2.tint || GLOOM), P2.gloom), LIMB = mixAll(suit?.limb || SKIN4, SLEEVE, suit?.sleeves || P2.jacket || 0), DARK5 = LIMB.map((c, i) => mix7(c, LIMB[0], i ? 0.45 : 0)).map((c, i) => i ? c : mix7(c, INK28, 0.22));
       P2.eyesAt = suit?.eyes;
       P2.pupil = suit?.pupil;
       P2.hand = suit?.sleeves ? SKIN4 : 0;
@@ -99846,7 +100177,7 @@ var HOME = { PIXEL_MASCOTS };
           if (c && (i / W16 | 0) - OY >= fromTop) d[i] = from2[i];
         });
         if (CLAY2) {
-          const T2 = suit?.skin ? suit.top : P2.gloom > 0.02 ? own5.top.map((c) => mix8(c, P2.tint || "#ffffff", P2.gloom)) : own5.top;
+          const T2 = suit?.skin ? suit.top : P2.gloom > 0.02 ? own5.top.map((c) => mix7(c, P2.tint || "#ffffff", P2.gloom)) : own5.top;
           if (T2) repaint(d, s, P2, SKIN4, (x, y, n) => n && y < 21.9 ? T2[1] : n && y < 23.9 && x > 16.8 ? T2[0] : 0);
           if (own5.glaze && !suit) glaze(X4, own5.glaze);
           else if (P2.join !== 0 && P2.dy > -40) [...HIPS.keys()].forEach((i) => {
@@ -99863,7 +100194,7 @@ var HOME = { PIXEL_MASCOTS };
           const plain5 = X4.repaint, to = three(P2.tint || GLOOM);
           if (!CLAY2 && P2.gloom > 0.02) X4.repaint = (fn2) => plain5((x, y, n) => {
             const r2 = fn2(x, y, n), c = Array.isArray(r2) ? r2[n] : r2;
-            return c ? mix8(c, to[n], P2.gloom) : 0;
+            return c ? mix7(c, to[n], P2.gloom) : 0;
           });
           suit?.paint?.(X4);
           X4.repaint = plain5;
@@ -99893,7 +100224,7 @@ var HOME = { PIXEL_MASCOTS };
           }
         } else {
           const face12 = (look4, on3) => {
-            const [RIM3, DK, SC2] = look4?.scr || own5.scr, [G1, G2, G3] = (look4?.glow || own5.glow).map((c) => mix8(DK, c, 0.25 + 0.75 * P2.scr)), [x, y] = SCR2(P2), g = layer();
+            const [RIM3, DK, SC2] = look4?.scr || own5.scr, [G1, G2, G3] = (look4?.glow || own5.glow).map((c) => mix7(DK, c, 0.25 + 0.75 * P2.scr)), [x, y] = SCR2(P2), g = layer();
             X4.G = [G1, G2, G3];
             X4.DK = DK;
             const p = PANE2(x, y, 14.4, 8.8).map(([a2, b]) => B3(P2, a2, b)), pane2 = part7(g, (l) => poly2(l, p), [DK, SC2, SC2], { n: 1, ink: RIM3 });
@@ -100461,7 +100792,7 @@ var HOME = { PIXEL_MASCOTS };
       },
       pinwheel: (d, x, y, a2 = 0) => {
         rect(d, x, y - 10, 2, 11, WOOD5[1]);
-        for (let i = 0; i < 4; i++) inFrame(x + 1, y - 12, a2 + i * Math.PI / 2, 0, 0, () => part7(d, (l) => poly2(l, [[0, 0], [0, -7], [5, -6]]), [mix8(["#ff5d73", "#ffd84d", "#5bb8ff", "#5de08a"][i], INK28, 0.2), ["#ff5d73", "#ffd84d", "#5bb8ff", "#5de08a"][i], WHITE4], { tidy: false }));
+        for (let i = 0; i < 4; i++) inFrame(x + 1, y - 12, a2 + i * Math.PI / 2, 0, 0, () => part7(d, (l) => poly2(l, [[0, 0], [0, -7], [5, -6]]), [mix7(["#ff5d73", "#ffd84d", "#5bb8ff", "#5de08a"][i], INK28, 0.2), ["#ff5d73", "#ffd84d", "#5bb8ff", "#5de08a"][i], WHITE4], { tidy: false }));
         rect(d, x, y - 13, 2, 2, WHITE4);
       },
       bloom: (d, x, y) => ITEMS.plant(d, x, y, 1),
@@ -101114,7 +101445,7 @@ var HOME = { PIXEL_MASCOTS };
         at: [2, 55],
         pose: (f) => {
           const g = go(f, 0, 7), w = had(f), z = after3 === "zap" && f > 72 && f < 86, on2 = after3 === "glow" && f > 56 ? w * (0.5 + 0.5 * wave2(f, 6)) : 0, u = up(f), dy = Math.round(-FLOAT * u), [x, y] = where(f), t = H1(x + lerp4(5, -5, go(f, 14, 26)), y - dy + lerp4(-h * 0.4, 2, go(f, 8, 20))), b = go(f, 45, 56), full4 = f > 46 && f < 100;
-          return { a1x: t.a1x * g * (1 - b), a1y: Math.min(9, t.a1y) * g * (1 - b), z1: 1, under: 1, dy, ...u > 0.1 ? feet(0, 1.2 * u + 0.6 * wave2(f, 2) * u) : {}, lean: 4 * g * (1 - go(f, 9, 20)), face: 0, sq: 0.05 * bump2(f, 42, 44, 46, 52) + 0.09 * bump2(f, 73, 76, 78, 85) + (z ? 0.06 * wave2(f, 12) : 0), fat: (after3 === "drop" ? 0.12 : after3 === "snow" ? 0.09 : 0.05) * bump2(f, 66, 74, 88, 102), gloom: after3 === "drop" ? 0.75 * w : after3 === "snow" ? 0.85 * w : after3 === "zap" ? z ? 0 : 0.7 * w : after3 === "glow" ? 0.92 * w : 0, tint: after3 === "snow" ? ["#b9c9ea", "#eef4ff", WHITE4] : after3 === "glow" ? ["#e0a62a", mix8("#ffd84d", "#fff3a6", on2), mix8("#ffefa0", WHITE4, on2)] : void 0, puffs: after3 === "zap" ? void 0 : cloud2(f * 6 / 7, { v: 1, wide: after3 === "drop" ? 0.08 * w : 0, droop: after3 === "drop" ? w : 0 }), dx: z ? wave2(f, 16) : after3 === "crumbs" ? 1.6 * Math.sin(f * 1.5) * bump2(f, 86, 89, 98, 103) : 0, mark: (X4) => {
+          return { a1x: t.a1x * g * (1 - b), a1y: Math.min(9, t.a1y) * g * (1 - b), z1: 1, under: 1, dy, ...u > 0.1 ? feet(0, 1.2 * u + 0.6 * wave2(f, 2) * u) : {}, lean: 4 * g * (1 - go(f, 9, 20)), face: 0, sq: 0.05 * bump2(f, 42, 44, 46, 52) + 0.09 * bump2(f, 73, 76, 78, 85) + (z ? 0.06 * wave2(f, 12) : 0), fat: (after3 === "drop" ? 0.12 : after3 === "snow" ? 0.09 : 0.05) * bump2(f, 66, 74, 88, 102), gloom: after3 === "drop" ? 0.75 * w : after3 === "snow" ? 0.85 * w : after3 === "zap" ? z ? 0 : 0.7 * w : after3 === "glow" ? 0.92 * w : 0, tint: after3 === "snow" ? ["#b9c9ea", "#eef4ff", WHITE4] : after3 === "glow" ? ["#e0a62a", mix7("#ffd84d", "#fff3a6", on2), mix7("#ffefa0", WHITE4, on2)] : void 0, puffs: after3 === "zap" ? void 0 : cloud2(f * 6 / 7, { v: 1, wide: after3 === "drop" ? 0.08 * w : 0, droop: after3 === "drop" ? w : 0 }), dx: z ? wave2(f, 16) : after3 === "crumbs" ? 1.6 * Math.sin(f * 1.5) * bump2(f, 86, 89, 98, 103) : 0, mark: (X4) => {
             slot(go(f, 12, 20) * (1 - go(f, 46, 54)))(X4);
             if (w > 0.02) HAD[after3]?.(X4, w);
           }, eye: z ? "x" : f > 70 ? "happy" : "open", ly: f < 40 ? 1 : 0, lx: f < 14 ? -1 : 0, show: full4 && !z ? gauge(ramp3(f, 50, 88), f, f > 88) : void 0 };
@@ -101529,7 +101860,7 @@ var HOME = { PIXEL_MASCOTS };
       x = Math.round(x);
       y = Math.round(y);
       grow(d, k, x + w / 2, y + 9, (l) => {
-        part7(l, (m) => rect(m, x, y, w, 9), [mix8(c, INK28, 0.25), c, WHITE4], { tidy: false });
+        part7(l, (m) => rect(m, x, y, w, 9), [mix7(c, INK28, 0.25), c, WHITE4], { tidy: false });
         word5(l, x + 3, y + 2, t);
       });
     });
@@ -102440,7 +102771,7 @@ var HOME = { PIXEL_MASCOTS };
         const v = Math.round(h * g(i)), u = -17 + i * 12;
         if (v) {
           rect(d, u, -13 - v, 10, v, c);
-          rect(d, u, -13 - v, 2, v, mix8(c, WHITE4, 0.5));
+          rect(d, u, -13 - v, 2, v, mix7(c, WHITE4, 0.5));
         }
         if (g(i) > 0.9) {
           const [p, q] = at4(u + 1, -11);
@@ -103346,7 +103677,7 @@ var HOME = { PIXEL_MASCOTS };
     },
     /* close them all before he runs out of patience */
     popups: async (s) => {
-      const p = s.pet, u = s.u, on2 = s.ground, n = 7, all2 = [], places3 = [3, 0, 5, 1, 6, 2, 4];
+      const p = s.pet, u = s.u, on2 = s.ground, n = 7, all2 = [], places4 = [3, 0, 5, 1, 6, 2, 4];
       let hits = 0;
       const S3 = s.screen;
       p.dir = -s.wall;
@@ -103354,7 +103685,7 @@ var HOME = { PIXEL_MASCOTS };
       s.say("I only clicked on one thing.", 3e3);
       s.set("scared");
       for (let i = 0; i < n; i++) {
-        const x = S3.x0 + 34 * u + (places3[i] + 0.3 + rnd14(0.4)) / n * Math.max(1, S3.x1 - S3.x0 - 68 * u), y = Math.max(S3.y0 + 24 * u, on2.y - (62 + i % 3 * 38 + rnd14(14)) * u);
+        const x = S3.x0 + 34 * u + (places4[i] + 0.3 + rnd14(0.4)) / n * Math.max(1, S3.x1 - S3.x0 - 68 * u), y = Math.max(S3.y0 + 24 * u, on2.y - (62 + i % 3 * 38 + rnd14(14)) * u);
         all2.push(s.actor("popup" + i % 4, 6500, (t) => ({ x, y, size: Math.min(1, 0.3 + t * 12), fade: Math.min(1, (1 - t) * 10) }), { near: 80, onclick: (at4) => {
           hits++;
           s.burst(at4.x, at4.y, ["#ffffff", "#5bb8ff", "#ffd84d"], 8, 34, 4);
@@ -103471,7 +103802,7 @@ var HOME = { PIXEL_MASCOTS };
     await s.beside("puddled", side2, hold2);
   };
   const own4 = PIXEL_MASCOTS.nimbo, { kit: kit2, COLOURS: SKINS, W: PIC_W, H: PIC_H, OX: LEFT5, OY: TOP8, FLOOR: GROUND2, FPS: RATE3, A: ANIM } = own4;
-  const { lerp: lerp3 } = kit2, SNOWY2 = ["beanie", "santa", "scarf"], LOOKS6 = own4.SLOTS;
+  const { lerp: lerp3 } = kit2, SNOWY2 = ["beanie", "santa", "scarf"], LOOKS7 = own4.SLOTS;
   const SOLO = Object.fromEntries([["#3f7fe0", "#ffd84d"], ["#d62f5f", "#5de08a"], ["#2ea06a", "#ff9dbd"], ["#8a5fc0", "#5bb8ff"]].map(([c, k], i) => ["popup" + i, () => {
     const l = kit2.layer(), x = PIC_W / 2 - LEFT5 - 23, y = PIC_H / 2 - TOP8 - 15;
     kit2.pixels(() => {
@@ -103502,7 +103833,7 @@ var HOME = { PIXEL_MASCOTS };
     });
     return l;
   };
-  const hats2 = LOOKS6.head.filter((c) => !["luckypig", "arrow", "frog", "chicks", "flamingo", "owl", "ghost", "antlers"].includes(c));
+  const hats2 = LOOKS7.head.filter((c) => !["luckypig", "arrow", "frog", "chicks", "flamingo", "owl", "ghost", "antlers"].includes(c));
   Object.assign(own4, {
     wish: { act: "rain", pic: "drizzle-25" },
     // what only he wishes for
@@ -103670,7 +104001,7 @@ var HOME = { PIXEL_MASCOTS };
     crowd: { twister: "scared", zeus: "scared", thumbs: "scared", bsod: "laugh", sheep: "laugh", clocktower: "scared", hamster: "laugh", strawberry: "laugh", goblins: "scared", chart: "laugh" },
     // how the others take his easter eggs
     shake: { bits: ["#8fd6ff", "#5b9bec", "#ffffff"], after: "drizzle" },
-    slots: LOOKS6,
+    slots: LOOKS7,
     slotNames: { neck: "Face and front" },
     dress: (outfit, colour4) => ({ outfit, colour: colour4 }),
     secrets: [
@@ -104474,7 +104805,7 @@ var HOME = { PIXEL_MASCOTS };
       const s = Math.floor(f / n) % 2 ? 1 : -1;
       return lerp4(-s, s, go(f % n, 0, w));
     };
-    const hex5 = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), mix8 = (a2, b, t) => {
+    const hex5 = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), mix7 = (a2, b, t) => {
       const p = hex5(a2), q = hex5(b);
       return "#" + p.map((v, i) => Math.round(lerp4(v, q[i], clamp4(t))).toString(16).padStart(2, "0")).join("");
     };
@@ -104814,7 +105145,7 @@ var HOME = { PIXEL_MASCOTS };
           if (j > 11) return a2 <= m - (j > 14 ? 3 : 0) ? (x + 60) % 3 < 1 ? "e" : x > m - 4 || j > 14 ? "d" : "c" : 0;
           if (j < 4 || !oval(x, j, 0, 12.4, m - 0.4, 8.6)) return 0;
           return j === 8 || j === 9 ? (x + 60 + (j & 1) * 2) % 4 < 2 ? "w" : "p" : x > m * 0.5 ? "q" : "p";
-        }), { w: WHITE4, v: "#c9cbe6", p: TWO[1], q: TWO[0], c: TWO[2], e: TWO[1], d: mix8(TWO[2], TWO[1], 0.4) }, m, 4];
+        }), { w: WHITE4, v: "#c9cbe6", p: TWO[1], q: TWO[0], c: TWO[2], e: TWO[1], d: mix7(TWO[2], TWO[1], 0.4) }, m, 4];
       })
     };
     const WORN2 = {}, SUITS = {};
@@ -104940,16 +105271,16 @@ var HOME = { PIXEL_MASCOTS };
       bowtie: { last: ({ d }) => inked(d, 28, 46, [".hr.........rr.", "hrrrr.....rrrrs", "hrrrrrkrkrrrrrs", "rrrssrkhkrssrrs", "rrrrrrkrkrrrrrs", "rrrrs.....rrrss", ".rs.........ss."], { r: REDS2[1], h: REDS2[2], s: REDS2[0], k: INK28 }) },
       /* round the house, over the threshold */
       scarf: { last: ({ d, P: P2 }) => {
-        const v = Math.round(clamp4(P2.vx || 0, -2, 2)), L8 = [mix8(TWO[2], TWO[0], 0.3), TWO[2], WHITE4], knit = (s2, dark3) => only3(d, s2, (l) => {
+        const v = Math.round(clamp4(P2.vx || 0, -2, 2)), L8 = [mix7(TWO[2], TWO[0], 0.3), TWO[2], WHITE4], knit = (s2, dark3) => only3(d, s2, (l) => {
           for (let y = 42; y < 60; y++) for (let x = 20; x < 60; x++) if ((x + (y & 1) * 2 + 60) % 4 === 0) rect(l, x, y, 1, 1, dark3);
         });
-        const side2 = part7(d, (l) => poly2(l, [[48, 46.4], [54.6, 43], [54.6, 48], [48, 52]]), [TWO[0], mix8(TWO[0], TWO[1], 0.4), TWO[1]], { tidy: false });
+        const side2 = part7(d, (l) => poly2(l, [[48, 46.4], [54.6, 43], [54.6, 48], [48, 52]]), [TWO[0], mix7(TWO[0], TWO[1], 0.4), TWO[1]], { tidy: false });
         only3(d, side2, (l) => poly2(l, [[50.4, 44], [52.6, 43], [52.6, 50], [50.4, 51]], L8[0]));
         const s = part7(d, (l) => {
           rect(l, 21, 47, 28, 5);
           rect(l, 22, 46, 26, 7);
         }, [TWO[0], TWO[1], "#ff9d7a"], { tidy: false });
-        knit(s, mix8(TWO[1], TWO[0], 0.5));
+        knit(s, mix7(TWO[1], TWO[0], 0.5));
         for (const x of [25, 33]) only3(d, s, (l) => rect(l, x, 46, 3, 7, L8[1]));
         const e2 = part7(d, (l) => poly2(l, [[40, 50], [46, 50], [47 - v, 58], [40 - v, 58]]), [TWO[0], TWO[1], "#ff9d7a"], { tidy: false });
         only3(d, e2, (l) => {
@@ -105369,7 +105700,7 @@ var HOME = { PIXEL_MASCOTS };
             }
           }, ["#ffffff", "#ffffff", "#ffffff"], { ink: null, tidy: false });
           [[36, 9, "#e0303e"], [31, 14, "#5de08a"], [41, 14, "#ffd84d"], [26, 19, "#ff9dbd"], [36, 19, "#5bb8ff"], [46, 19, "#e0303e"]].forEach(([x, y, c]) => {
-            ell(d, x, y, 1.9, 1.9, mix8(c, INK28, 0.25));
+            ell(d, x, y, 1.9, 1.9, mix7(c, INK28, 0.25));
             ell(d, x, y, 1.4, 1.4, c);
             put4(d, x - 1, y - 1, WHITE4);
           });
@@ -105551,8 +105882,8 @@ var HOME = { PIXEL_MASCOTS };
     const inside5 = (X4, c) => {
       const { d, P: P2, f } = X4, t = layer(), lit3 = P2.light;
       rect(d, OPX - 1, OPY - 1, OPW + 2, OPH + 2, INK28);
-      rect(t, OPX, OPY, OPW, OPH, lit3 > 0.02 ? mix8(c.dark, "#ffd45e", lit3) : c.dark);
-      rect(t, OPX + OPW - 2, OPY, 2, OPH, lit3 > 0.02 ? mix8(c.wall, "#c98a2c", lit3) : c.wall);
+      rect(t, OPX, OPY, OPW, OPH, lit3 > 0.02 ? mix7(c.dark, "#ffd45e", lit3) : c.dark);
+      rect(t, OPX + OPW - 2, OPY, 2, OPH, lit3 > 0.02 ? mix7(c.wall, "#c98a2c", lit3) : c.wall);
       P2.room?.(t, f, X4);
       const bare4 = t.slice(), him = layer();
       if (P2.show) P2.show(t, f, X4);
@@ -105576,7 +105907,7 @@ var HOME = { PIXEL_MASCOTS };
       }
     };
     const fellow = (t, X4, c) => {
-      const { P: P2 } = X4, [x, y] = FELLOW(P2), e2 = P2.eye || "calm", G2 = P2.tint ? c.g.map((q) => mix8(q, P2.tint, P2.gloom)) : c.g;
+      const { P: P2 } = X4, [x, y] = FELLOW(P2), e2 = P2.eye || "calm", G2 = P2.tint ? c.g.map((q) => mix7(q, P2.tint, P2.gloom)) : c.g;
       part7(t, (l) => {
         rect(l, x, y + 1, 11, 26);
         rect(l, x + 1, y, 9, 1);
@@ -107456,18 +107787,18 @@ var HOME = { PIXEL_MASCOTS };
     const flick = (f, a2) => 3 * bump2(f, a2 - 2, a2, a2 + 1, a2 + 4);
     add("torch", "Using tools", "Looks for it in the dark", { len: 96, pose: (f) => ({ noarms: 1, show: TORCH(f, 1) }) });
     again("torch", { intro: { len: 26, pose: (f) => f < 8 ? { a2y: flick(f, 7), lx: 1, eye: "open" } : { noarms: 1, show: TORCH(0, f > 19) } }, outro: { len: 24, pose: (f) => f < 9 ? { noarms: 1, show: TORCH(95, 0) } : { a2y: flick(f, 9), lx: f < 14 ? 1 : 0, eye: f < 12 ? "shut" : "happy" } } });
-    const TOME = ["#2c7a4b", "#46b06a", "#8fdc95"], tome = (d, x, y, u, f) => book2(d, x, y, u, TOME, (f % 48 - 11) / 11);
+    const TOME = ["#2c7a4b", "#46b06a", "#8fdc95"], tome2 = (d, x, y, u, f) => book2(d, x, y, u, TOME, (f % 48 - 11) / 11);
     const LAP = [MIDDLE3, UY(SILL2 + 6)], bookPose = (f) => {
       const g = f % 48;
       return { ...H1(...g < 6 ? [lerp4(26, 33, arc2(g / 6)), lerp4(51, 47, arc2(g / 6))] : g < 24 ? [lerp4(47, 25, go(g, 10, 22)) - (g < 10 ? 21 * (1 - go(g, 6, 10)) : 0), 50 - 3 * arc2(clamp4((g - 10) / 12))] : [26, 51]), ...H22(48, 51), z1: 1, eye: g < 6 ? "half" : g > 40 && f > 48 ? "happy" : "open", lx: g < 24 ? g < 11 ? 1 : -1 : g % 12 < 6 ? -1 : 1, ly: 1, mouth: g > 24 && g % 8 < 3 ? 0.3 : 0 };
     };
-    add("read", "Using tools", "Looks it up in a dusty old book", { len: 96, keep: 1, pose: bookPose, held: (d, f) => tome(d, ...LAP, 1, f) });
+    add("read", "Using tools", "Looks it up in a dusty old book", { len: 96, keep: 1, pose: bookPose, held: (d, f) => tome2(d, ...LAP, 1, f) });
     again("read", { intro: { len: 46, pose: (f) => {
       const down2 = go(f, 0, 5) * (1 - go(f, 11, 17)), k = go(f, 18, 24), q = bookPose(0), b = bump2(f, 25, 28, 32, 34);
       return { ...POSED(q, k), in: 18 * down2 + 1 * b, side: down2 > 0.9 ? 1.6 * Math.sin(f * 1.7) : 0, reach: f > 10 ? 1 : 0, mouth: b, eye: b > 0.3 ? "shut" : f > 33 ? "open" : "calm", ly: f > 17 ? 1 : 0 };
     }, held: (d, f, P2) => {
       if (f < 11) return;
-      const t = go(f, 18, 24), fn2 = (l) => tome(l, LAP[0], lerp4(SILLY - 1 + 14 * (1 - go(f, 11, 17)), LAP[1], t), ramp3(f, 36, 45), 0);
+      const t = go(f, 18, 24), fn2 = (l) => tome2(l, LAP[0], lerp4(SILLY - 1 + 14 * (1 - go(f, 11, 17)), LAP[1], t), ramp3(f, 36, 45), 0);
       f < 18 ? inOpening(d, P2, fn2) : fn2(d);
     }, fx: (d, f) => {
       if (f > 27 && f < 45) for (let i = 0; i < 9; i++) {
@@ -107480,7 +107811,7 @@ var HOME = { PIXEL_MASCOTS };
     }, held: (d, f, P2) => {
       const t = go(f, 10, 14), g = ramp3(f, 14, 20);
       if (g >= 1) return;
-      const fn2 = (l) => tome(l, LAP[0], lerp4(LAP[1], SILLY - 1, t) + 16 * g, 1 - ramp3(f, 3, 7), 0);
+      const fn2 = (l) => tome2(l, LAP[0], lerp4(LAP[1], SILLY - 1, t) + 16 * g, 1 - ramp3(f, 3, 7), 0);
       g > 0 ? inOpening(d, P2, fn2) : fn2(d);
     }, fx: (d, f) => {
       bang(d, f - 6, MIDDLE3, 48, 12);
@@ -107880,7 +108211,7 @@ var HOME = { PIXEL_MASCOTS };
       x = Math.round(x);
       y = Math.round(y);
       grow(d, k, x + w / 2, y + 9, (l) => {
-        part7(l, (m) => rect(m, x, y, w, 9), [mix8(c, INK28, 0.25), c, WHITE4], { tidy: false });
+        part7(l, (m) => rect(m, x, y, w, 9), [mix7(c, INK28, 0.25), c, WHITE4], { tidy: false });
         word5(l, x + 3, y + 2, t);
       });
     });
@@ -108116,7 +108447,7 @@ var HOME = { PIXEL_MASCOTS };
     } });
     const WOLF = (d, x, y, o = {}) => {
       if (o.flat) return inFrame(x, y, -Math.PI / 2, 0, 0, () => WOLF(d, 8, -4, { ...o, flat: 0, lies: 1 }));
-      const G2 = ["#3f435a", "#6d7490", "#a0a8c4"], p = o.puff || 0, H17 = G2, HOT3 = G2.map((c, i) => mix8(c, ["#8f2438", "#d9505e", "#ff9a92"][i], o.red || 0)), CREAM3 = ["#b3a893", "#e9e0cc", "#fffaf0"], hot2 = { tidy: false };
+      const G2 = ["#3f435a", "#6d7490", "#a0a8c4"], p = o.puff || 0, H17 = G2, HOT3 = G2.map((c, i) => mix7(c, ["#8f2438", "#d9505e", "#ff9a92"][i], o.red || 0)), CREAM3 = ["#b3a893", "#e9e0cc", "#fffaf0"], hot2 = { tidy: false };
       if (!o.lies) {
         part7(d, (l) => blob(l, [[x - 7, y - 3], [x - 14, y - 7], [x - 16, y - 17], [x - 13, y - 24], [x - 9, y - 17], [x - 5, y - 9]]), G2, hot2);
         part7(d, (l) => poly2(l, [[x - 16, y - 18], [x - 13, y - 25], [x - 10, y - 18], [x - 13, y - 20]]), CREAM3, hot2);
@@ -108124,7 +108455,7 @@ var HOME = { PIXEL_MASCOTS };
       part7(d, (l) => {
         rect(l, x + 1, y - 12, 5, 13);
         rect(l, x + 1, y - 2, 7, 3);
-      }, G2.map((c) => mix8(c, INK28, 0.25)), hot2);
+      }, G2.map((c) => mix7(c, INK28, 0.25)), hot2);
       part7(d, (l) => {
         blob(l, [[x - 9, y - 1], [x - 10 - p, y - 11], [x - 6 - 2 * p, y - 22], [x + 1, y - 28], [x + 7 + 2 * p, y - 23], [x + 8 + 4 * p, y - 14], [x + 4 + 2 * p, y - 6], [x, y - 1]]);
         rect(l, x - 8, y - 2, 9, 3);
@@ -108137,7 +108468,7 @@ var HOME = { PIXEL_MASCOTS };
       poly2(d, [[x + 1, y - 24], [x + 8 + 3 * p, y - 23], [x + 8 + 4 * p, y - 15], [x + 6 + 2 * p, y - 10], [x + 4 + p, y - 14], [x + 2, y - 10], [x + 1, y - 16], [x - 1, y - 18]], CREAM3[1]);
       part7(d, (l) => {
         poly2(l, [[x - 5, y - 34], [x - 7, y - 46], [x + 1, y - 38]]);
-      }, H17.map((c) => mix8(c, INK28, 0.2)), hot2);
+      }, H17.map((c) => mix7(c, INK28, 0.2)), hot2);
       part7(d, (l) => {
         blob(l, [[x - 7, y - 28], [x - 6, y - 36], [x + 1, y - 39], [x + 7, y - 36], [x + 10, y - 32], [x + 17, y - 30], [x + 17, y - 27], [x + 9, y - 25], [x + 2, y - 24]]);
         poly2(l, [[x + 1, y - 37], [x + 3, y - 47], [x + 8, y - 35]]);
@@ -108493,7 +108824,7 @@ var HOME = { PIXEL_MASCOTS };
         for (let y = Math.max(0, Math.round(18 - h)); y < 18; y++) for (let x = 0; x < 12; x++) {
           const i = (OPY + y + OY) * W16 + OPX + x + OX;
           if (y === Math.round(18 - h)) t[i] = "#dff5ff";
-          else t[i] = mix8(t[i] || "#17131f", "#5bb8ff", 0.5);
+          else t[i] = mix7(t[i] || "#17131f", "#5bb8ff", 0.5);
         }
         if (f > 66 && f < 128) {
           const x = 13 - (f - 66) * 0.45 % 20;
@@ -108552,7 +108883,7 @@ var HOME = { PIXEL_MASCOTS };
         note3(d, x + 6, y + 11, "A HOUSE", "#f4e6c0", k);
       }
     } });
-    const INTO = (t, z, first) => {
+    const INTO2 = (t, z, first) => {
       const at22 = (u, v, n) => {
         const x = (u - 6) * z + 12, y = (v - 9) * z + 15;
         const look22 = (x2, y2, n2) => {
@@ -108570,7 +108901,7 @@ var HOME = { PIXEL_MASCOTS };
     };
     add("droste", EGG, "All the way down", { len: 192, once: 1, keep: 1, pose: (f) => {
       const o = f > 26 && f < 150, g = (f - 26) / 24;
-      return { in: f < 26 ? 18 * go(f, 14, 24) : f > 150 ? 18 * (1 - go(f, 152, 162)) : 18, noarms: o, steady: 1, ...o ? { show: (t) => INTO(t, 2 ** (1 - g % 1), 1 + Math.floor(g)) } : {}, eye: f > 162 && f < 184 ? "x" : "open", lx: 0 };
+      return { in: f < 26 ? 18 * go(f, 14, 24) : f > 150 ? 18 * (1 - go(f, 152, 162)) : 18, noarms: o, steady: 1, ...o ? { show: (t) => INTO2(t, 2 ** (1 - g % 1), 1 + Math.floor(g)) } : {}, eye: f > 162 && f < 184 ? "x" : "open", lx: 0 };
     }, fx: (d, f, P2) => {
       if (f > 60 && f < 96) says8(d, 4, -6, "HELLO?", say2(f, 60, 96));
       if (f > 78 && f < 112) says8(d, -14, 12, "HELLO?", 0.7 * say2(f, 78, 112));
@@ -109064,7 +109395,7 @@ var HOME = { PIXEL_MASCOTS };
     };
     const lightsOn = (d, f, P2, k = 1, him = 1) => inOpening(d, P2, (t) => pixels4(() => inFrame(Math.round(P2.dx * SIZE), Math.round((P2.dy + dip(P2)) * SIZE), 0, 0, 0, () => {
       const [c, h] = DISCO[Math.floor(f / 8) % 4];
-      rect(t, OPX, OPY, OPW, OPH, k < 1 ? mix8("#17131f", c, k) : c);
+      rect(t, OPX, OPY, OPW, OPH, k < 1 ? mix7("#17131f", c, k) : c);
       if (k >= 1) for (const s of [-1, 1]) {
         const a2 = sway(f) * 0.5 + s * 0.35, x = OPX + OPW / 2;
         poly2(t, [[x - 0.5, OPY], [x + 1.5, OPY], [x + 1 + Math.tan(a2) * 18 + 2.4, OPY + 18], [x + Math.tan(a2) * 18 - 2.4, OPY + 18]], h);
@@ -109492,7 +109823,7 @@ var HOME = { PIXEL_MASCOTS };
       },
       // hangs below the sill
       colour: (id4, c) => {
-        if (c) COLOURS7[id4] = { ...COLOURS7.paper, f: c, s: c.map((x) => mix8(x, INK28, 0.4)), dark: mix8(c[0], INK28, 0.8), wall: mix8(c[0], INK28, 0.6) };
+        if (c) COLOURS7[id4] = { ...COLOURS7.paper, f: c, s: c.map((x) => mix7(x, INK28, 0.4)), dark: mix7(c[0], INK28, 0.8), wall: mix7(c[0], INK28, 0.6) };
         else delete COLOURS7[id4];
       }
     };
@@ -109607,8 +109938,8 @@ var HOME = { PIXEL_MASCOTS };
     await s.play("sheet-in");
   };
   const own4 = PIXEL_MASCOTS.nook, { kit: kit2, COLOURS: SKINS, W: PIC_W, H: PIC_H, OX: LEFT5, OY: TOP8, FLOOR: GROUND2, FPS: RATE3, A: ANIM } = own4;
-  const { lerp: lerp3 } = kit2, SNOWY2 = ["beanie", "santa", "scarf", "stuck"], LOOKS6 = own4.SLOTS;
-  const hats2 = LOOKS6.head.filter((c) => !["beanie", "santa", "stuck", "horseshoe", "lovebirds", "stork", "ears", "parasol", "swallows", "witch"].includes(c));
+  const { lerp: lerp3 } = kit2, SNOWY2 = ["beanie", "santa", "scarf", "stuck"], LOOKS7 = own4.SLOTS;
+  const hats2 = LOOKS7.head.filter((c) => !["beanie", "santa", "stuck", "horseshoe", "lovebirds", "stork", "ears", "parasol", "swallows", "witch"].includes(c));
   Object.assign(own4, {
     wish: { act: "invite", pic: "rings-25" },
     // what only he wishes for
@@ -109771,7 +110102,7 @@ var HOME = { PIXEL_MASCOTS };
       const c = SKINS[dress?.colour] || SKINS.paper;
       return [c.f[1], c.s[1], "#c98f56"];
     }, after: "hammer" },
-    slots: LOOKS6,
+    slots: LOOKS7,
     slotNames: { head: "On the roof", neck: "On the front" },
     dress: (outfit, colour4) => ({ outfit, colour: colour4 }),
     secrets: [
@@ -110376,7 +110707,7 @@ var HOME = { PIXEL_MASCOTS };
       const s = Math.floor(f / n) % 2 ? 1 : -1;
       return lerp3(-s, s, go(f % n, 0, w));
     };
-    const hex5 = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), mix8 = (a2, b, t) => {
+    const hex5 = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), mix7 = (a2, b, t) => {
       const p = hex5(a2), q = hex5(b);
       return "#" + p.map((v, i) => Math.round(lerp3(v, q[i], clamp4(t))).toString(16).padStart(2, "0")).join("");
     };
@@ -110786,7 +111117,7 @@ var HOME = { PIXEL_MASCOTS };
       const s = clamp4(P2.face, -1, 1), [bx, by] = hips(P2, 31.5, 43), a2 = P2.ha * DEG, [u, v] = turn22(s, 1, a2), [m, n] = turn22(s, 6.5, a2), h = [CX2 + P2.hx, CY + P2.hy], [p, q] = turn22(-0.6, -4, P2.lean * DEG);
       return [[bx, by], [bx + p + P2.hx * 0.12, by + q], [h[0] + m, h[1] + n], [h[0] + u, h[1] + v]];
     };
-    const along5 = (p, t) => {
+    const along6 = (p, t) => {
       const v = 1 - t;
       return [0, 1].map((k) => v ** 3 * p[0][k] + 3 * v * v * t * p[1][k] + 3 * v * t * t * p[2][k] + t ** 3 * p[3][k]);
     };
@@ -110890,7 +111221,7 @@ var HOME = { PIXEL_MASCOTS };
       headBlob(h, P2);
       trunk(n, P2);
       for (let i = 0; i <= 24; i++) {
-        const [x, y] = at4(...along5(p, i / 24));
+        const [x, y] = at4(...along6(p, i / 24));
         pts.push([x + OX, y + OY]);
       }
       for (let i = 0; i < s.length; i++) if (s[i]) {
@@ -110924,7 +111255,7 @@ var HOME = { PIXEL_MASCOTS };
     const trunk = (l, P2) => {
       const p = neck(P2), n = Math.hypot(p[3][0] - p[0][0], p[3][1] - p[0][1]), k = clamp4(Math.sqrt(12.5 / n), 0.8, 1);
       for (let i = 0; i <= 60; i++) {
-        const t = i / 60, w = lerp3(13, 7.6, Math.min(1, t * 2) ** 0.8) / 2 * k, [u, v] = at4(...along5(p, t));
+        const t = i / 60, w = lerp3(13, 7.6, Math.min(1, t * 2) ** 0.8) / 2 * k, [u, v] = at4(...along6(p, t));
         for (let y = Math.floor(v - w); y <= v + w; y++) for (let x = Math.floor(u - w); x <= u + w; x++) if ((x + 0.5 - u) ** 2 + (y + 0.5 - v) ** 2 <= w * w + 0.2) raw(l, x, y, 1);
       }
     };
@@ -110961,7 +111292,7 @@ var HOME = { PIXEL_MASCOTS };
         else delete LENT[id4];
       },
       colour: (id4, c, eye) => {
-        if (c) COLOURS7[id4] = [c, [mix8(c[0], WHITE4, 0.45), mix8(c[1], WHITE4, 0.6), mix8(c[2], WHITE4, 0.7)], [mix8(c[0], INK28, 0.15), mix8(c[1], c[0], 0.5), mix8(c[2], c[1], 0.5)], [mix8(c[0], WHITE4, 0.3), mix8(c[1], WHITE4, 0.35), mix8(c[2], WHITE4, 0.5)], YL, OR, FAR7, eye];
+        if (c) COLOURS7[id4] = [c, [mix7(c[0], WHITE4, 0.45), mix7(c[1], WHITE4, 0.6), mix7(c[2], WHITE4, 0.7)], [mix7(c[0], INK28, 0.15), mix7(c[1], c[0], 0.5), mix7(c[2], c[1], 0.5)], [mix7(c[0], WHITE4, 0.3), mix7(c[1], WHITE4, 0.35), mix7(c[2], WHITE4, 0.5)], YL, OR, FAR7, eye];
         else delete COLOURS7[id4];
       }
     };
@@ -110981,7 +111312,7 @@ var HOME = { PIXEL_MASCOTS };
         const body2 = (fn2) => inFrame(0, P2.by, P2.lean * DEG, 39, 47, fn2), w = P2.wing, far3 = P2.far || w, sits = P2.by > 5 && !P2.rot && P2.l1y > -2 && P2.l2y > -2, X4 = { P: P2, o, body: body2, suit, low: (v) => low2(P2, v) };
         suit?.back?.(d, P2, X4);
         for (const k of on2) NECKS2[k]?.back?.(d, P2, X4);
-        if (far3 > 0.12) body2(() => inFrame(4, -1.4, 0, 0, 0, () => part7(d, suit?.far || wingOf(far3, 0.9), [WG[0], mix8(WG[0], WG[1], 0.5), WG[1]])));
+        if (far3 > 0.12) body2(() => inFrame(4, -1.4, 0, 0, 0, () => part7(d, suit?.far || wingOf(far3, 0.9), [WG[0], mix7(WG[0], WG[1], 0.5), WG[1]])));
         o.behind?.(d);
         if (!sits) {
           leg(d, P2, 42, P2.l2x, P2.l2y, L22, boots);
@@ -111021,9 +111352,9 @@ var HOME = { PIXEL_MASCOTS };
         for (const k of on2) {
           NECKS2[k]?.draw?.(d, P2, X4);
           if (LENT[k]) {
-            const p = neck(P2), [x, y] = along5(p, 0.55), q = LENT[k];
+            const p = neck(P2), [x, y] = along6(p, 0.55), q = LENT[k];
             if (q.cord) {
-              const C3 = [q.cord.colours[1], q.cord.colours[0], mix8(q.cord.colours[0], WHITE4, 0.4)], f = clamp4(P2.face, -1, 1), r2 = ringAt(P2, 0.5).q, [x0, y0] = r2(-2.6 * f, 1.6), hx = Math.round(x0 - f), hy = Math.round(Math.min(y0 + 3, X4.low(99) - q.h + q.y - 1));
+              const C3 = [q.cord.colours[1], q.cord.colours[0], mix7(q.cord.colours[0], WHITE4, 0.4)], f = clamp4(P2.face, -1, 1), r2 = ringAt(P2, 0.5).q, [x0, y0] = r2(-2.6 * f, 1.6), hx = Math.round(x0 - f), hy = Math.round(Math.min(y0 + 3, X4.low(99) - q.h + q.y - 1));
               ribbon2(d, P2, C3, 1.2);
               part7(d, (l) => poly2(l, [r2(-3.4 - 0.8 * f, 0.4), r2(3.4 - 0.8 * f, 0.4), [hx + 1, hy], [hx - 1, hy]]), C3, { tidy: false });
               hung(d, hx, hy, q, P2.face < 0);
@@ -111047,7 +111378,7 @@ var HOME = { PIXEL_MASCOTS };
     };
     const ringAt = (P2, t = 0.58) => {
       const p = neck(P2), k = tucked(P2);
-      let [x, y] = along5(p, t), [u, v] = along5(p, t - 0.12), a2 = Math.atan2(y - v, x - u) + Math.PI / 2;
+      let [x, y] = along6(p, t), [u, v] = along6(p, t - 0.12), a2 = Math.atan2(y - v, x - u) + Math.PI / 2;
       if (k) {
         const [bx, by] = hips(P2, 33, 43), hx = CX2 + P2.hx, hy = CY + P2.hy, n = Math.hypot(bx - hx, by - hy) || 1, c = (bx - hx) / n, s = (by - hy) / n;
         x = lerp3(x, hx + c * 7.6, k);
@@ -111107,7 +111438,7 @@ var HOME = { PIXEL_MASCOTS };
       put4(d, x + 1, y + 1, INK28);
     });
     const sideBill = (d, s, open3, C3) => {
-      const o = Math.atan2(M2[1], M2[0]), t = o - Math.round(o / Math.PI * 2) * Math.PI / 2, over9 = Math.cos(o) < -0.7, n = Math.max(6, Math.round(9 * Math.cos(t))), dark3 = mix8(C3[0], INK28, 0.38);
+      const o = Math.atan2(M2[1], M2[0]), t = o - Math.round(o / Math.PI * 2) * Math.PI / 2, over9 = Math.cos(o) < -0.7, n = Math.max(6, Math.round(9 * Math.cos(t))), dark3 = mix7(C3[0], INK28, 0.38);
       if (Math.abs(o) > 0.5) {
         const X4 = (x) => s > 0 ? x : 58 - x, p = (q) => q.map(([x, y]) => [X4(x), y]);
         part7(d, (l) => poly2(l, p([[23, 28], [21.6, 28], [19.6, 29.2], [15.6, 29.2], [14.4, 30], ...open3 ? [[14.4, 31], [23, 31.6]] : [[14.4, 31.4], [16, 32.6], [23, 33]]])), [C3[1]], { tidy: false });
@@ -111200,7 +111531,7 @@ var HOME = { PIXEL_MASCOTS };
     };
     const DUNKED = { ...reach3(PUD + 1, 63, -68), lean: -30, tail: 0, eye: "shut" }, OVERIT = { ...reach3(PUD + 2, 47, -44), lean: -12, eye: "open" };
     const given2 = (o) => !!(o?.inHand || o?.lying);
-    let TURN2 = 1, GROWN = 1, AWAY = 0;
+    let TURN3 = 1, GROWN = 1, AWAY = 0;
     const GRIPS = { brush: [-7, 5], deed: [-11, 5], tagkey: [0, 11], tome: [-5, 3], letter: [-5, 7], stone: [-3, 3], boat: [-7, 2], shoe: [-1, 9], key: [0, 9], cup: [-4, 1], stove: [-2, 19], trunk: [-3, 16], pipe: [-3, 2], drawer: [-7, 6], sock: [0, 9], darning: [0, 9], sheet: [-11, 5], gift: [-2, 11], glove: [-3, 6], bread: [-3, 3], sandwich: [-7, 3], tart: [-5, 2], peas: [-6, 5], plate: [-7, 1], hat: [-6, 5], ball: [-3, 4], musicbox: [-5, 7], typer: [-8, 10] }, gripOf = (id4) => GRIPS[id4] || ((b) => b && !ITEMS[id4].pulls ? [Math.min(-1, (b[1] < 9 ? 1 : 3) - (b[0] >> 1)), Math.min(b[1] >> 1, 6)] : [-3, 3])(ITEMS[id4]?.box);
     const pull = (a2, k, P2, m) => {
       const [tx, ty] = a2.at, [gx, gy] = gripOf(a2.item), meal = a2.back === "gone" && !given2(P2.o), q = glide(k * 100, [0, {}], [14, OVERIT], [28, DUNKED], [46, DUNKED], [62, { hy: -2, hx: -1, ha: 14, lean: 4 }], [70, { hy: -1, ha: 6 }], [86, { ...reach3(clamp4(tx - gx, 6, 18), Math.min(ty - gy, 53), -26), lean: -9 }], [100, {}]);
@@ -111420,7 +111751,7 @@ var HOME = { PIXEL_MASCOTS };
     };
     const WET2 = ["#a9b6d6", "#dfe8f8", "#ffffff"], WET22 = ["#9aa8cb", "#c6d2ea", "#eef4ff"], COAL = ["#17142b", "#2b2747", "#4d4878"], TWEED = ["#6b4a33", "#9c7250", "#c79f78"], TWEED2 = ["#523626", "#7d583c", "#a98260"], CREAM3 = ["#d9c9a2", "#fbefd2", "#ffffff"], HIDE2 = ["#4d2c1c", "#7a4a2e", "#a8714a"], STEEL3 = ["#7d7f97", "#b9bccf", "#e6e8f2"];
     const bowAt = (d, P2, C3) => {
-      const p = neck(P2), [x, y] = along5(p, 0.56), s = -clamp4(P2.face, -1, 1) * 1.6 - 0.5;
+      const p = neck(P2), [x, y] = along6(p, 0.56), s = -clamp4(P2.face, -1, 1) * 1.6 - 0.5;
       for (const k of [-1, 1]) part7(d, (l) => poly2(l, [[x + s, y], [x + s + k * 4.4, y - 2.6], [x + s + k * 4.4, y + 3]]), C3, { tidy: false });
       part7(d, (l) => rect(l, x + s - 1, y - 1, 2, 3), C3, { tidy: false });
     };
@@ -111627,7 +111958,7 @@ var HOME = { PIXEL_MASCOTS };
         const s = Math.sin((X4.o.f || 0) * TAU5 / 48) * 1.6 + P2.tail + 7 * clamp4(P2.wing * 1.4);
         part7(d, (l) => curve(l, [[52, 42], [63, 42], [69, 36 + s * 0.4], [65, 29 + s]], 2.2, 1.6), SOOT);
         part7(d, (l) => poly2(l, [[65, 22 + s], [68, 27.4 + s], [65.4, 27 + s], [62.4, 28.4 + s]]), FLAMES, { tidy: false });
-        if (P2.wing > 0.12) inFrame(-5, -1, -8 * DEG, 39, 44, () => batWing(d, clamp4(P2.wing), BURNING.map((c) => c && mix8(c, INK28, 0.4)), COALS, 0.92));
+        if (P2.wing > 0.12) inFrame(-5, -1, -8 * DEG, 39, 44, () => batWing(d, clamp4(P2.wing), BURNING.map((c) => c && mix7(c, INK28, 0.4)), COALS, 0.92));
       }),
       far: () => {
       },
@@ -111648,7 +111979,7 @@ var HOME = { PIXEL_MASCOTS };
           return;
         }
         const far3 = layer();
-        g(far3, FLAMES.map((c) => mix8(c, INK28, 0.38)), 2.8, [27, 24], [25, 22.4], [23.8, 20.6], [24.6, 18.6]);
+        g(far3, FLAMES.map((c) => mix7(c, INK28, 0.38)), 2.8, [27, 24], [25, 22.4], [23.8, 20.6], [24.6, 18.6]);
         for (let i = 0; i < far3.length; i++) if (far3[i] && !d[i]) d[i] = far3[i];
         g(d, FLAMES, 3.6, [30.6, 25.4], [34.6, 24.6], [35.8, 20.4], [32.6, 17.2]);
       }
@@ -111791,7 +112122,7 @@ var HOME = { PIXEL_MASCOTS };
         part7(d, (l) => poly2(l, (side2 ? [[21, 32.4], [27.4, 32.4], [27, 37], [24.6, 39], [22, 37]] : [[25, 35], [33, 35], [31, 39.6], [27, 39.6]]).map(([x, y]) => [side2 ? X4(x) : x, y])), LINEN, { tidy: false });
       } },
       postie: { over: (d, P2, X4) => {
-        const p = neck(P2), [ax, ay] = along5(p, 0.42), [hx, hy] = hips(P2, 31, 43), x = hx - P2.vx * 0.5, y = Math.min(hy, X4.low(99) - 8);
+        const p = neck(P2), [ax, ay] = along6(p, 0.42), [hx, hy] = hips(P2, 31, 43), x = hx - P2.vx * 0.5, y = Math.min(hy, X4.low(99) - 8);
         for (const k of [-4.6, 4.6]) line5(d, ax + k * 0.9, ay - (k > 0 ? 0 : -1), x + k, y, POST.q, 1.6);
         satchel(d, x, y - 1, 12, 8);
       } }
@@ -111810,7 +112141,7 @@ var HOME = { PIXEL_MASCOTS };
       Object.assign(SUITS, {
         /* the herald, tabard and long trumpet */
         court: {
-          c: [null, LINEN, null, null, null, REDS2, REDS2.map((c) => mix8(c, INK28, 0.25))],
+          c: [null, LINEN, null, null, null, REDS2, REDS2.map((c) => mix7(c, INK28, 0.25))],
           down: null,
           back: (d, P2, X4) => {
             if (blows(P2, X4.o) || P2.nohat) return;
@@ -111991,7 +112322,7 @@ var HOME = { PIXEL_MASCOTS };
         blob(l, VANE);
         line5(l, 0, 0, -0.6, 2.6);
       }, C3, { tidy: false });
-      line5(d, 0.4, 0.6, 0.6, -7, mix8(C3[0], INK28, 0.3));
+      line5(d, 0.4, 0.6, 0.6, -7, mix7(C3[0], INK28, 0.3));
       line5(d, 0, 1, -0.6, 2.6, "#f3ead0");
     });
     const plume = (d, k, x, y, s = 1, o, air) => {
@@ -112027,7 +112358,7 @@ var HOME = { PIXEL_MASCOTS };
     };
     const inBill = (d, P2, id4, k = 1) => {
       const [x, y] = tip3(P2), [gx, gy] = gripOf(id4);
-      TURN2 = P2.face;
+      TURN3 = P2.face;
       GROWN = k;
       AWAY = 1;
       grow(d, k, x, y, (l) => ITEMS[id4](l, x + gx * P2.face, y + gy));
@@ -112476,7 +112807,7 @@ var HOME = { PIXEL_MASCOTS };
       return f < 72 ? { ...glide(u, [0, DOWN6(15, 50, -30)], [1, { hx: 1, hy: 0, ha: 10 }]), eye: u > 0.6 ? "half" : "calm", ly: 1 } : { ...glide(f, [72, DOWN6(15, 50, -30)], [80, { hy: 3, ha: -12 }], [90, { hy: 3, ha: -12 }], [96, DOWN6(15, 50, -30)]), eye: f > 78 && f < 92 ? "happy" : "calm" };
     }, fx: (d, f, P2) => {
       const n = Math.min(3, Math.floor((f + 12) / 24));
-      for (let i = 0; i < n; i++) line5(d, 11 + i, 48, 11 + i, 50, mix8(REDS2[1], BLUE4[1], ramp3(f, 84, 95)));
+      for (let i = 0; i < n; i++) line5(d, 11 + i, 48, 11 + i, 50, mix7(REDS2[1], BLUE4[1], ramp3(f, 84, 95)));
       if (f < 74) {
         const [x, y] = tip3(P2);
         line5(d, x, y, 13, 49, REDS2[2]);
@@ -112534,7 +112865,7 @@ var HOME = { PIXEL_MASCOTS };
     };
     add("scribe", "Writing the answer", "Signs it with his foot", { len: 96, item: "deed", at: [6, 55], bg: (d, f) => {
       page(d, 6, [1, 1]);
-      if (f > 46 && f < 95) art2(d, 6, 52, ["#.#.#", ".###.", "..#.."], { "#": mix8(f < 56 ? "#2f62b8" : "#5b55a0", PAPER5, ramp3(f, 82, 94)) });
+      if (f > 46 && f < 95) art2(d, 6, 52, ["#.#.#", ".###.", "..#.."], { "#": mix7(f < 56 ? "#2f62b8" : "#5b55a0", PAPER5, ramp3(f, 82, 94)) });
     }, pose: (f) => {
       const w = go(f, 8, 26) * (1 - go(f, 62, 80)), on2 = f > 7 && f < 27 || f > 61 && f < 81, s = on2 ? Math.sin((f - 7) * TAU5 / 10) : 0, b = bump2(f, 30, 37, 45, 54), press = f > 38 && f < 45 && f % 4 < 2 ? 1 : 0;
       return { dx: -9 * w, l1x: -9.5 * b, l1y: -2.4 * Math.max(0, s) - 3 * bump2(f, 30, 33, 35, 38) - 2 * bump2(f, 45, 48, 50, 54) - press, l2y: -2.4 * Math.max(0, -s), hx: 1 * b, lean: 7 * b, wing: 0.4 * b, hy: 2, ly: 1, ha: -8, eye: f > 58 && f < 84 ? "happy" : "calm", tail: f > 60 && f < 78 ? f % 4 < 2 ? 1 : -1 : 0 };
@@ -114104,7 +114435,7 @@ var HOME = { PIXEL_MASCOTS };
       return d.map((c) => {
         if (!c || c.length > 7) return c;
         const [r2, g, b] = hex5(c), v = Math.round(r2 * 0.3 + g * 0.59 + b * 0.11), t = "#" + [v * 1.02, v * 0.94, v * 0.8].map((q) => clamp4(Math.round(q), 0, 255).toString(16).padStart(2, "0")).join("");
-        return mix8(c, t, k);
+        return mix7(c, t, k);
       });
     } });
     const EGGED = (x, y) => {
@@ -114490,7 +114821,7 @@ var HOME = { PIXEL_MASCOTS };
       return l;
     };
     function render(P2, o = {}) {
-      [TURN2, GROWN, AWAY] = [1, 1, 0];
+      [TURN3, GROWN, AWAY] = [1, 1, 0];
       LOOK = o;
       upright(P2);
       const d = layer(), { g, phase, it, f } = P2._, a2 = A[P2._.id], q = P2._.part, now2 = phase === "loop", size3 = sizeOf4(a2, P2, o), props = (fn2) => {
@@ -114710,10 +115041,10 @@ var HOME = { PIXEL_MASCOTS };
     }
     const HOLDS = { "cobble mug": [0.5, 0.35], radio: [0.6, 0.3], umbrella: [0.5, 1, -1], pinwheel: [0.5, 1, -1], marsh: [0.5, 1, -1], balloon: [0.5, 1], bottle: [1, 0.5], usb: [1, 0.5], plug: [1, 0.5], paperplane: [1, 0.5], leaf: [1, 0.5], lily: [1, 0.7], cactus: [1, 0.75], plant: [1, 0.75], weight: [0.5, 0.4], feather: [1, 0], camera: [0.7, 0], level: [0.7, 0] }, held2 = {};
     const holdOf = (id4) => held2[id4 + MIRROR + (id4 === "feather" ? coat2(LOOK) : "")] ??= (() => {
-      const was = [TURN2, GROWN, AWAY];
-      [TURN2, GROWN, AWAY] = [1, 1, 0];
+      const was = [TURN3, GROWN, AWAY];
+      [TURN3, GROWN, AWAY] = [1, 1, 0];
       const pic3 = crop((l) => ITEMS[id4](l, 30, 50)), own5 = ITEMS[id4].grip, [x, y, turn4 = 0] = HOLDS[id4] || HOLDS[id4.split(" ").pop()] || [0.5, 0];
-      [TURN2, GROWN, AWAY] = was;
+      [TURN3, GROWN, AWAY] = was;
       return own5 ? { ...pic3, turn: 0, x: 30 + OX + own5[0] - pic3.x0, y: 50 + OY + own5[1] - pic3.y0 } : { ...pic3, turn: turn4, x: Math.round(x * (pic3.w - 1)), y: Math.round(y * (pic3.h - 1)) };
     })();
     const hold2 = (d, id4, x, y, k = 1, fx2 = 0, fy = 55) => {
@@ -114891,7 +115222,7 @@ var HOME = { PIXEL_MASCOTS };
     await s.play("drip");
   };
   const own4 = PIXEL_MASCOTS.dunk, { kit: kit2, COLOURS: DRAKES, FLOOR: GROUND2, OX: LEFT5, OY: TOP8, FPS: RATE3, A: ANIM } = own4;
-  const SNOWY2 = ["beanie", "scarf", "santa", "nutcracker"], LOOKS6 = own4.SLOTS, SOLO = { giant: GIANT }, KIDS = ["yellow", "brown", "gold", "grey", "pink"];
+  const SNOWY2 = ["beanie", "scarf", "santa", "nutcracker"], LOOKS7 = own4.SLOTS, SOLO = { giant: GIANT }, KIDS = ["yellow", "brown", "gold", "grey", "pink"];
   Object.assign(own4, {
     wish: { act: "tea", pic: "tea-10" },
     // what only he wishes for
@@ -115060,7 +115391,7 @@ var HOME = { PIXEL_MASCOTS };
       const c = DRAKES[dress?.colour] || DRAKES.mallard;
       return [c[0][1], c[2][1], c[1][1]];
     }, after: "ruffle" },
-    slots: LOOKS6,
+    slots: LOOKS7,
     dress: (outfit, colour4) => ({ outfit, colour: colour4 }),
     secrets: [
       { id: "rabbit", name: "Duck, or rabbit", hint: "An old picture has two answers" },
@@ -115104,7 +115435,7 @@ var HOME = { PIXEL_MASCOTS };
       { id: "tea-10", name: "Tea at four", how: "Have tea with him 10 times", when: { count: "anim:tea", of: 10 } },
       { id: "thrown", name: "I beg your pardon", how: "Throw him into the wall and into space", when: { secretsOf: ["wall", "space"] } },
       { id: "ships", name: "A life at sea", how: "See him with the band, on the door and among the lost ones", when: { secretsOf: ["band", "raft", "cargo"] } },
-      { id: "hats", name: "He takes it off to nobody", how: "Try on every hat", when: { each: LOOKS6.head.map((c) => "wear:" + c) } },
+      { id: "hats", name: "He takes it off to nobody", how: "Try on every hat", when: { each: LOOKS7.head.map((c) => "wear:" + c) } },
       { id: "feathers", name: "Every duck on the pond", how: "Try on all of his colours", when: { each: Object.keys(DRAKES).map((c) => "colour:" + c) } }
     ],
     post: ["This came for you. I have not opened it.", "I signed for it. I hope that was all right."],
@@ -115638,7 +115969,7 @@ var HOME = { PIXEL_MASCOTS };
       const s = Math.floor(f / n) % 2 ? 1 : -1;
       return lerp3(-s, s, go(f % n, 0, w));
     };
-    const hex5 = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), mix8 = (a2, b, t) => {
+    const hex5 = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), mix7 = (a2, b, t) => {
       const p = hex5(a2), q = hex5(b);
       return "#" + p.map((v, i) => Math.round(lerp3(v, q[i], clamp4(t))).toString(16).padStart(2, "0")).join("");
     };
@@ -116058,13 +116389,13 @@ var HOME = { PIXEL_MASCOTS };
       if (P2.bow > 0.5) return [[bx + 1, by + 1], [lerp3(bx, h[0], 0.3), by - 9], [h[0] + 6, h[1] - 14], [h[0] + 1.5, h[1] - 3]];
       return [[bx, by], [lerp3(cx2, bx - 4, low3), lerp3(cy2, by - 8, low3)], [h[0] + u * 1.4 + low3 * 6, h[1] + v + 3 - 8 * low3], [h[0] + u, h[1] + v]];
     };
-    const along5 = (p, t) => {
+    const along6 = (p, t) => {
       const v = 1 - t;
       return [0, 1].map((k) => v ** 3 * p[0][k] + 3 * v * v * t * p[1][k] + 3 * v * t * t * p[2][k] + t ** 3 * p[3][k]);
     };
-    const NEAR7 = [];
-    for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++) if ((x || y) && x * x + y * y <= 17) NEAR7.push([x, y, Math.hypot(x, y)]);
-    NEAR7.sort((a2, b) => a2[2] - b[2]);
+    const NEAR8 = [];
+    for (let y = -4; y <= 4; y++) for (let x = -4; x <= 4; x++) if ((x || y) && x * x + y * y <= 17) NEAR8.push([x, y, Math.hypot(x, y)]);
+    NEAR8.sort((a2, b) => a2[2] - b[2]);
     function form2(d, fn2, c, o = {}) {
       const s = layer();
       fn2(s);
@@ -116089,7 +116420,7 @@ var HOME = { PIXEL_MASCOTS };
           continue;
         }
         let u = 0, v = 0, q = 9;
-        for (const [i, j, r2] of NEAR7) if (!on2(x + i, y + j)) {
+        for (const [i, j, r2] of NEAR8) if (!on2(x + i, y + j)) {
           u += i;
           v += j;
           if (r2 < q) q = r2;
@@ -116420,7 +116751,7 @@ var HOME = { PIXEL_MASCOTS };
         M2 = o;
       }
     };
-    const LENT = {}, four = (c) => [mix8(c[0], INK28, 0.3), c[0], c[1], c[2]], tailor = {
+    const LENT = {}, four = (c) => [mix7(c[0], INK28, 0.3), c[0], c[1], c[2]], tailor = {
       bite: ["eat", "apple"],
       // what he plays with a snack from outside, and what is drawn in it that it stands in for
       head: (id4, p) => {
@@ -116489,9 +116820,9 @@ var HOME = { PIXEL_MASCOTS };
         for (const k of on2) {
           NECKS2[k]?.draw?.(d, P2, X4);
           if (LENT[k]) {
-            const [x, y] = along5(n, 0.6), q = LENT[k];
+            const [x, y] = along6(n, 0.6), q = LENT[k];
             if (q.cord) {
-              ribbon2(d, P2, [q.cord.colours[1], q.cord.colours[0], mix8(q.cord.colours[0], WHITE4, 0.4)]);
+              ribbon2(d, P2, [q.cord.colours[1], q.cord.colours[0], mix7(q.cord.colours[0], WHITE4, 0.4)]);
               hung(d, x - 3 * clamp4(P2.face, -1, 1), Math.min(y + 3, X4.low(99) - q.h), q, P2.face < 0);
             } else hung(d, x - 3 * clamp4(P2.face, -1, 1), y, q, P2.face < 0);
           }
@@ -116506,7 +116837,7 @@ var HOME = { PIXEL_MASCOTS };
         const x2 = 26.5 + P2.hx, y2 = 38 + P2.hy + P2.by;
         return { x: x2, y: y2, q: (i, j) => [x2 + i * 1.2, y2 + 1.4 * (1 - (i / 6) ** 2) + j], front: 1 };
       }
-      const p = neck(P2), [x, y] = along5(p, t), [u, v] = along5(p, t - 0.12), a2 = Math.atan2(y - v, x - u) + Math.PI / 2;
+      const p = neck(P2), [x, y] = along6(p, t), [u, v] = along6(p, t - 0.12), a2 = Math.atan2(y - v, x - u) + Math.PI / 2;
       return { x, y, q: (i, j) => {
         const [m, n] = turn22(i, j, a2);
         return [x + m, y + n];
@@ -117542,7 +117873,7 @@ var HOME = { PIXEL_MASCOTS };
     {
       const RED42 = ["#7d1120", "#a81b2c", "#d62f3f", "#f0616a"], BEAR2 = ["#0d0b12", "#1a1722", "#2e293c", "#5b5470"], PANT = ["#141828", "#222944", "#3a4674", "#5a68a0"], SHOE = ["#0d0b12", "#1f1b28", "#4b4658"];
       const AZ = ["#1c3a8c", "#2f5fc8", "#6f9af0"];
-      const pf = (d, C3, list6, k = 1.6) => form2(d, (l) => puffs2(l, list6), C3, { k });
+      const pf = (d, C3, list7, k = 1.6) => form2(d, (l) => puffs2(l, list7), C3, { k });
       Object.assign(SUITS, {
         /* the king's guard. The bearskin comes down to his nose, where the wool always was */
         court: {
@@ -120318,7 +120649,7 @@ var HOME = { PIXEL_MASCOTS };
     await s.play("ruffle");
   };
   const own4 = PIXEL_MASCOTS.mop, { kit: kit2, COLOURS: WOOLS, FLOOR: GROUND2, OX: LEFT5, OY: TOP8, FPS: RATE3, A: ANIM } = own4;
-  const WARM2 = ["beanie", "chullo", "scarf", "pompoms", "santa", "tree", "snowman"], LOOKS6 = own4.SLOTS, KIDS = ["rust", "cream", "grey", "choc", "pink"];
+  const WARM2 = ["beanie", "chullo", "scarf", "pompoms", "santa", "tree", "snowman"], LOOKS7 = own4.SLOTS, KIDS = ["rust", "cream", "grey", "choc", "pink"];
   Object.assign(own4, {
     about: "Our take on Llama and Ollama: a llama who sees nothing, and knows the way",
     basedOn: { what: "Llama and Ollama", owner: "Meta or Ollama" },
@@ -120488,7 +120819,7 @@ var HOME = { PIXEL_MASCOTS };
       const c = WOOLS[dress?.colour] || WOOLS.rust;
       return [c[0][2], c[0][3], "#fff2c4"];
     }, after: "shake" },
-    slots: LOOKS6,
+    slots: LOOKS7,
     dress: (outfit, colour4) => ({ outfit, colour: colour4 }),
     secrets: [
       { id: "cousin", name: "A relative of somebody", hint: "Some families have one like this, and nobody can follow a word" },
@@ -120530,7 +120861,7 @@ var HOME = { PIXEL_MASCOTS };
       { id: "pipes-10", name: "From the high mountains", how: "Have him play the pan pipes 10 times", when: { count: "anim:flute", of: 10 } },
       { id: "thrown", name: "What was that?", how: "Throw him into the wall and into space", when: { secretsOf: ["wall", "space"] } },
       { id: "blind", name: "With his eyes shut", how: "See him play chess, judge and swing a stick", when: { secretsOf: ["chess", "justice", "swing"] } },
-      { id: "hats", name: "He says they all look the same", how: "Try on every hat", when: { each: LOOKS6.head.map((c) => "wear:" + c) } },
+      { id: "hats", name: "He says they all look the same", how: "Try on every hat", when: { each: LOOKS7.head.map((c) => "wear:" + c) } },
       { id: "wools", name: "The whole herd", how: "Try on all of his colours", when: { each: Object.keys(WOOLS).map((c) => "colour:" + c) } }
     ],
     post: ["Here. I think it is a letter. Or a cat.", "This was in front of my nose. It is yours, probably."],
@@ -121023,7 +121354,7 @@ var HOME = { PIXEL_MASCOTS };
       const s = Math.floor(f / n) % 2 ? 1 : -1;
       return lerp4(-s, s, go(f % n, 0, w));
     };
-    const hex5 = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), mix8 = (a2, b, t) => {
+    const hex5 = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), mix7 = (a2, b, t) => {
       const p = hex5(a2), q = hex5(b);
       return "#" + p.map((v, i) => Math.round(lerp4(v, q[i], clamp4(t))).toString(16).padStart(2, "0")).join("");
     };
@@ -121438,7 +121769,7 @@ var HOME = { PIXEL_MASCOTS };
       }
       x = Math.round(x);
       y = Math.round(y);
-      const R6 = o.ramp || suitOf(look5)?.m || toneOf(look5)[3], [dk, md, hi] = R6, FD = mix8(dk, INK28, 0.25), q = Math.max(0, Math.round(o.sq || 0)), suit = suitOf(look5), hat3 = o.bare ? null : wears(look5).map((k) => MINI[k]).find(Boolean);
+      const R6 = o.ramp || suitOf(look5)?.m || toneOf(look5)[3], [dk, md, hi] = R6, FD = mix7(dk, INK28, 0.25), q = Math.max(0, Math.round(o.sq || 0)), suit = suitOf(look5), hat3 = o.bare ? null : wears(look5).map((k) => MINI[k]).find(Boolean);
       suit?.mouse?.(d, x, y, o, "back");
       if (o.side) {
         const flip2 = o.side < 0, X4 = (i, w = 1) => x + (flip2 ? 1 - i - w : i), px = (c, ...l) => l.forEach(([i, j, w = 1, h = 1]) => rect(d, X4(i, w), y + j, w, h, c)), t = Math.sin(o.tail || 0) > 0 ? 1 : 0;
@@ -121730,7 +122061,7 @@ var HOME = { PIXEL_MASCOTS };
       };
       const [px, py] = at4(x, y), dir = sleeve ? Math.atan2(A2[3][1] - A2[2][1], A2[3][0] - A2[2][0]) : Math.PI / 2;
       for (let b = 1; b < H16 - 1; b++) for (let a2 = 1; a2 < W16 - 1; a2++) if (white(a2, b)) l[b * W16 + a2] = l[(b + 1) * W16 + a2] === INK28 || l[b * W16 + a2 + 1] === INK28 ? paw[0] : paw[1];
-      const down2 = Math.abs(Math.sin(dir)) > 0.6 || !sleeve, dk = mix8(paw[0], INK28, 0.45);
+      const down2 = Math.abs(Math.sin(dir)) > 0.6 || !sleeve, dk = mix7(paw[0], INK28, 0.45);
       let r2 = down2 ? Math.sin(dir) : Math.cos(dir);
       r2 = !sleeve || r2 > 0 ? 1 : -1;
       for (const k of [-1, 1]) for (const e2 of [0, 1]) {
@@ -121816,7 +122147,7 @@ var HOME = { PIXEL_MASCOTS };
                 ell(m, x, y, 3.8, 2.2);
                 rect(m, x, y - 1, 5, 3);
               }, paw, { n: 1 });
-              row3(l, x, 44, mix8(paw[0], INK28, 0.45), [-2, 0, 1, 2], [0, 0, 1, 2]);
+              row3(l, x, 44, mix7(paw[0], INK28, 0.45), [-2, 0, 1, 2], [0, 0, 1, 2]);
               l.forEach((c, i) => {
                 if (c && (f[i] || c !== INK28 || i / W16 - OY < 44.5)) d[i] = c;
               });
@@ -121839,7 +122170,7 @@ var HOME = { PIXEL_MASCOTS };
             for (const k of on2) {
               NECKS2[k]?.draw?.(d2, S3);
               const q2 = LENT[k];
-              if (q2) band2(d2, S3, q2.cord ? [q2.cord.colours[1], q2.cord.colours[0], mix8(q2.cord.colours[0], WHITE4, 0.4)] : REDS2, -1, 2.1, 2);
+              if (q2) band2(d2, S3, q2.cord ? [q2.cord.colours[1], q2.cord.colours[0], mix7(q2.cord.colours[0], WHITE4, 0.4)] : REDS2, -1, 2.1, 2);
             }
             suit?.collar?.(d2, S3);
             S3.head = head3(d2, P2, o, C3);
@@ -121896,7 +122227,7 @@ var HOME = { PIXEL_MASCOTS };
         else delete LENT[id4];
       },
       colour: (id4, c, eye) => {
-        if (c) COLOURS7[id4] = [c, [mix8(c[0], INK28, 0.15), mix8(c[1], c[0], 0.6), mix8(c[2], c[1], 0.6)], COLOURS7.cream[2], COLOURS7.cream[3], eye || COLOURS7.cream[4]];
+        if (c) COLOURS7[id4] = [c, [mix7(c[0], INK28, 0.15), mix7(c[1], c[0], 0.6), mix7(c[2], c[1], 0.6)], COLOURS7.cream[2], COLOURS7.cream[3], eye || COLOURS7.cream[4]];
         else delete COLOURS7[id4];
       }
     };
@@ -122644,7 +122975,7 @@ var HOME = { PIXEL_MASCOTS };
         dyed(d, S3.body, S3.C[0], (l) => {
           if (S3.P.sit > 0.5) for (const x of [28, 38, 48]) curve(l, [[38 + (x - 38) * 0.3, 22], [x, 30], [x + (x - 38) * 0.3, 38], [x, 46]], 1.6, 1.6);
           else for (const x of [37, 44, 51]) curve(l, [[46, 22 + S3.P.nap * 5], [x + 2, 28], [x + 5, 36], [x + 1, 46]], 1.8, 1.8);
-        }, [mix8(ORANGE2[0], INK28, 0.25), ORANGE2[0], ORANGE2[1]]);
+        }, [mix7(ORANGE2[0], INK28, 0.25), ORANGE2[0], ORANGE2[1]]);
       }, hat: (t, x, y) => {
         const s = dome2(t, x, y, 8, ORANGE2, 11, 7);
         dyed(t, s, ORANGE2, (l) => {
@@ -122970,7 +123301,7 @@ var HOME = { PIXEL_MASCOTS };
             }, TEAL22[0]);
             inside5(d, s, (l) => {
               for (const [a2, b, c, e2] of [[44, 24, 42, 45], [50, 26, 51, 46]]) line5(l, a2, b + q + n, c, e2, 1);
-            }, mix8(TEAL22[1], TEAL22[2], 0.4));
+            }, mix7(TEAL22[1], TEAL22[2], 0.4));
             for (const [x, y] of [[46.4, 30], [53.6, 34], [46, 38], [54.6, 41]]) {
               const v = Math.round(y + q + n * 0.7);
               rect(d, x, v - 1, 1, 3, GOLD9[1]);
@@ -123219,26 +123550,26 @@ var HOME = { PIXEL_MASCOTS };
       const k = bump2(f, 10, 22, 66, 80), t = f > 24 && f < 64 ? Math.sin((f - 24) / 40 * TAU5 * 2) : 0;
       return { ...breathe2(f), lift: 1.7 * k, tail: 3 * t, hx: 1.6 * k, fx: 3 * k, lx: lerp4(-0.3, 0.6 + 0.4 * t, k), ly: 0, eye: f > 84 && f < 88 ? "shut" : f > 26 && f < 62 ? "slit" : "calm", m: all3((i) => ({ up: i === 2 && f > 26 && f < 66 })) };
     } });
-    const SMALL9 = "Small moments", TOYS = "Toys and hobbies";
-    add("yawn", SMALL9, "Yawns. It is catching", { len: 56, once: 1, pose: (f) => {
+    const SMALL10 = "Small moments", TOYS = "Toys and hobbies";
+    add("yawn", SMALL10, "Yawns. It is catching", { len: 56, once: 1, pose: (f) => {
       const y = 4 * bump2(f, 6, 14, 26, 32);
       return { mouth: y, hy: y > 2 ? -2 : 0, eye: y > 1 || f > 44 && f < 47 ? "shut" : "calm", back: 0.8 * y / 4, sq: y > 2 ? -1 : 0, m: all3((i) => {
         const g = f - 26 - i * 5;
         return { open: g > 0 && g < 9, shut: g > 0 && g < 9, up: f > 8 && g <= 0 };
       }) };
     } });
-    add("wash", SMALL9, "One lick. That will do", { len: 72, once: 1, pose: (f) => {
+    add("wash", SMALL10, "One lick. That will do", { len: 72, once: 1, pose: (f) => {
       const k = bump2(f, 4, 12, 48, 60), r2 = bump2(f, 28, 34, 40, 46), l = f > 14 && f < 28 && (f - 14) % 7 < 4, p = { tilt: -r2 };
       return { ...p, ...part22(seek(p, lerp4(27, 17, r2), lerp4(37, 20, r2) + (l ? -1 : 0)), k), tilt: Math.round(-1 * r2), eye: k > 0.6 && f < 46 ? "shut" : f > 60 && f < 66 ? "slit" : "calm", say: l ? "lick" : f > 58 ? "smug" : "", hy: l ? 1 : 0, ear: 0, m: all3(() => ({ up: f > 16 && f < 44 })) };
     } });
-    add("sneeze", SMALL9, "Sneezes, and somebody has to stand under it", { len: 56, once: 1, pose: (f) => {
+    add("sneeze", SMALL10, "Sneezes, and somebody has to stand under it", { len: 56, once: 1, pose: (f) => {
       const k = ramp3(f, 4, 18), b = f >= 20 && f < 26 ? 1 : 0, a2 = f >= 20 ? clamp4((36 - f) / 12) : 0;
       return { hy: f < 20 ? -2 * ease5(k) : b ? 4 : 0, hx: b ? -2 : 0, mouth: f > 6 && f < 20 ? 1.4 + (f % 4 < 2 ? 0.8 : 0) : 0, say: b ? "yell" : "", eye: f > 5 && f < 30 ? "shut" : f < 42 ? "open" : "calm", back: f < 20 ? k : a2, sq: b ? 3 : Math.round(2 * a2), cy: b ? 3 : Math.round(2 * a2), dent: b, lift: 0.8 * a2, ch: b ? 2 : 0, m0q: 4 * a2, m1q: 4 * a2, m2q: 4 * a2, m: all3(() => ({ up: f > 6 && f < 19, wide: f > 38 && f < 48 })) };
     }, fx: (d, f) => {
       const k = f - 20;
       if (k >= 0 && k < 9) for (const [a2, b, z] of [[-1, -0.2, 2.2], [-1.2, 0.3, 1.8], [-0.8, 0.7, 1.6], [-1.5, 0.05, 1.4]]) ell(d, 14 + a2 * k * 2.4, 36 + b * k * 2, Math.max(0.6, z - k * 0.2), Math.max(0.6, z - k * 0.2), "#cfe6f5");
     } });
-    add("knead", SMALL9, "Kneads the cushion, and whoever is under it", { len: 48, pose: (f) => {
+    add("knead", SMALL10, "Kneads the cushion, and whoever is under it", { len: 48, pose: (f) => {
       const a2 = Math.max(0, wave2(f, 2)), b = Math.max(0, -wave2(f, 2));
       return { hy: 1, eye: "happy", say: "smile", b1: -3 * a2, b2: -3 * b, a1: 0, a2: 0, tail: Math.round(2 * wave2(f, 1)), m0q: 3 * b, m1q: 3 * a2, sq: 0, m: [{ shut: b > 0.5 }, { shut: a2 > 0.5 }, { up: f % 48 > 20 && f % 48 < 32 }] };
     }, fx: (d, f) => purr(d, f, 6, 28) });
@@ -123249,13 +123580,13 @@ var HOME = { PIXEL_MASCOTS };
         for (let i = 0; i < 9; i++) raw(d, x + i - 4, y - k * 0.3 + Math.round(Math.sin(i * 1.3 + f * 0.5)), c);
       }
     };
-    add("scratch", SMALL9, "Has an ear scratched, by appointment", { len: 112, pose: (f) => {
+    add("scratch", SMALL10, "Has an ear scratched, by appointment", { len: 112, pose: (f) => {
       const { one: one3, ...p } = as0(upDown(f, 4, 26, 82, 104)), on2 = f >= 26 && f < 82, k = bump2(f, 0, 6, 104, 111);
       return { ...p, ...twoLeft(k), eye: on2 ? f < 34 ? "calm" : "happy" : "calm", say: on2 && f > 34 ? "smile" : "", tilt: on2 && f > 32 ? 1 : 0, hy: f >= 26 && f < 29 ? 1 : 0, ear: on2 && f % 6 < 3 ? -1.4 : 0, tail: on2 ? Math.round(2 * wave2(f, 2)) : 0, m: [{ ...one3, ...on2 && { side: 0, arms: "out", lean: f % 6 < 3 ? 1 : -1, z: 2 } }, {}, {}] };
     }, fx: (d, f) => {
       if (f > 36 && f < 80) purr(d, f, 6, 28);
     } });
-    add("sigh", SMALL9, "Sighs at the whole thing", { len: 60, once: 1, pose: (f) => {
+    add("sigh", SMALL10, "Sighs at the whole thing", { len: 60, once: 1, pose: (f) => {
       const i = bump2(f, 4, 16, 18, 22), o = bump2(f, 20, 25, 38, 46);
       return { puff: 2 * i, ch: 2.4 * i, sq: Math.round(2 * o), hy: Math.round(-1 * i), say: o > 0.4 ? "puh" : "", eye: i > 0.5 || o > 0.3 ? "shut" : "calm", cy: o > 0.8 ? 1 : 0, m0q: o, m1q: o, m2q: o, m: all3(() => ({ up: i > 0.3 })) };
     }, fx: (d, f) => {
@@ -123272,7 +123603,7 @@ var HOME = { PIXEL_MASCOTS };
         rect(q, STAND5 - 4, 54, 8, 2);
       }, WOOD5, { tidy: false });
     });
-    add("cup", SMALL9, "Pushes a glass off the table, to see if that still works", { len: 118, once: 1, pose: (f) => {
+    add("cup", SMALL10, "Pushes a glass off the table, to see if that still works", { len: 118, once: 1, pose: (f) => {
       const n = [30, 42, 54].reduce((s, t2) => s + go(f, t2, t2 + 5), 0), k = bump2(f, 18, 26, 62, 72), P2 = part22(seek({}, 9 - 3.4 * n + 1, 33), k), c = ramp3(f, 40, 56), h = f > 72 && f < 98, t = c < 1 ? 24 - 34 * c : f < 84 ? -10 : lerp4(-10, 24, ramp3(f, 86, 106));
       return { ...P2, lx: f > 36 && f < 42 || f > 48 && f < 54 ? 0.6 : -1, ly: f > 58 && f < 76 ? 1 : 0, fx: -1 * k, eye: f > 78 && f < 84 ? "shut" : "calm", say: f > 66 && f < 100 ? "smug" : "", ...twoLeft(bump2(f, 38, 46, 100, 110)), m0x: t - 24, m: [{ ...c > 0 && c < 1 ? { ...legs(f, 6, 2, 2), wide: 1 } : f > 86 && f < 106 ? { ...legs(f, 6, 2, 2), side: -1 } : h || f >= 56 && f < 86 ? { up: f < 70, arms: "up", happy: f > 74 } : {}, z: c > 0 && f < 106 ? 2 : 0 }, { up: f > 26 && f < 60 }, {}] };
     }, bg: (d, f) => stand4(d, bump2(f, 0, 14, 96, 112)), fx: (d, f) => {
@@ -123474,7 +123805,7 @@ var HOME = { PIXEL_MASCOTS };
       const [x, y] = hand(P2);
       part7(d, (l) => line5(l, x - 5, y - 4, x + 1, y + 1, 1, 1), [SILVER[2]], { tidy: false });
     };
-    add("triangle", SMALL9, "Plays the triangle. Four strokes, no encore", { len: 96, keep: 1, pose: (f) => {
+    add("triangle", SMALL10, "Plays the triangle. Four strokes, no encore", { len: 96, keep: 1, pose: (f) => {
       const { near: near6, t } = PLAY(f, STICKS);
       return { ...bandPose(f, near6), eye: near6 > 0.6 ? "calm" : f > 64 && f < 76 ? "shut" : "slit", lx: -1, say: t >= 0 ? "smug" : "", tilt: t >= 0 && t < 6 ? -1 : 0, tail: Math.round(2 * wave2(f, 2)) };
     }, held: (d, f, P2) => stick2(d, P2), fx: (d, f) => {
@@ -125860,7 +126191,7 @@ var HOME = { PIXEL_MASCOTS };
     await s.play("sigh");
   };
   const own4 = PIXEL_MASCOTS.lump, { kit: kit2, COLOURS: FURS, OX: LEFT5, OY: TOP8, FLOOR: GROUND2, FPS: RATE3, A: ANIM } = own4;
-  const { lerp: lerp3 } = kit2, SNOWY2 = ["winter", "scarf", "santa", "sleigh"], LOOKS6 = own4.SLOTS;
+  const { lerp: lerp3 } = kit2, SNOWY2 = ["winter", "scarf", "santa", "sleigh"], LOOKS7 = own4.SLOTS;
   const middle3 = (fn2) => {
     const l = kit2.layer();
     fn2(l);
@@ -126037,7 +126368,7 @@ var HOME = { PIXEL_MASCOTS };
     // how the others take the easter eggs
     shake: { out: ["yarn", "ball", "bell", "book", "box"], after: "puffed", bits: ({ colour: colour4 }) => FURS[colour4 || "cream"][0].slice(1) },
     // held and shaken: everything that ever got lost under that belly
-    slots: LOOKS6,
+    slots: LOOKS7,
     dress: (outfit, colour4) => ({ outfit, colour: colour4 }),
     copies: { "rollo:ufo": "steal-ufo", "brick:rave": "steal-rave", "bruno:mona": "steal-mona", "gus:kong": "steal-kong" },
     // whose easter egg Lump has a version of, after watching it
@@ -126083,7 +126414,7 @@ var HOME = { PIXEL_MASCOTS };
       { id: "thrown", name: "Did not have to walk", how: "Throw Lump into a wall and into space", when: { secretsOf: ["wall", "space"] } },
       { id: "internet", name: "Famous on the internet", how: "See five things cats are known for", when: { secretsOf: ["longcat", "loaf", "cucumber", "liquid", "keyspam"] } },
       { id: "coats", name: "Every coat", how: "Try on all of the colours", when: { each: ["cream", "ginger", "smoke", "night", "seal", "mint", "gold"].map((c) => "colour:" + c) } },
-      { id: "hats", name: "Hats for four", how: "Try on every hat", when: { each: LOOKS6.head.map((c) => "wear:" + c) } }
+      { id: "hats", name: "Hats for four", how: "Try on every hat", when: { each: LOOKS7.head.map((c) => "wear:" + c) } }
     ],
     post: ["There is a parcel. Somebody should get it."],
     // beside a parcel nobody has opened yet (player/post.js)
@@ -126736,7 +127067,7 @@ var HOME = { PIXEL_MASCOTS };
       const s = Math.floor(f / n) % 2 ? 1 : -1;
       return lerp3(-s, s, go(f % n, 0, w));
     };
-    const hex5 = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), mix8 = (a2, b, t) => {
+    const hex5 = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)), mix7 = (a2, b, t) => {
       const p = hex5(a2), q = hex5(b);
       return "#" + p.map((v, i) => Math.round(lerp3(v, q[i], clamp4(t))).toString(16).padStart(2, "0")).join("");
     };
@@ -127075,8 +127406,8 @@ var HOME = { PIXEL_MASCOTS };
     const SLOTS2 = { head: [], neck: [], full: [] };
     const wears = (o) => (o.outfit || "plain").split("+");
     const fox = (F, WH, PK, TIP, far3, back8) => {
-      const L8 = far3 || [mix8(F[0], INK28, 0.3), mix8(F[0], F[1], 0.18), mix8(F[0], F[1], 0.4)];
-      return { F, L: F, H: F, T: F, WH, PK, TIP, FL: L8, EB: back8 || L8, PW: [mix8(WH[0], INK28, 0.14), WH[0], WH[1]] };
+      const L8 = far3 || [mix7(F[0], INK28, 0.3), mix7(F[0], F[1], 0.18), mix7(F[0], F[1], 0.4)];
+      return { F, L: F, H: F, T: F, WH, PK, TIP, FL: L8, EB: back8 || L8, PW: [mix7(WH[0], INK28, 0.14), WH[0], WH[1]] };
     };
     const COLOURS7 = {
       sand: fox(["#c98548", "#f0bf7c", "#ffe2ae"], ["#e0cdb2", "#fff4e2", "#ffffff"], ["#d9786c", "#f2a493", "#f9bfae"], ["#3d2a2b", "#5c4040", "#7d5a55"], ["#8f5830", "#b97a41", "#c98548"]),
@@ -127314,7 +127645,7 @@ var HOME = { PIXEL_MASCOTS };
     };
     const elbow = (a2, b, r2, m) => [-1, 1].map((k) => joint(a2, b, r2, r2, k)).sort((p, q) => q[1] + q[0] * m * 0.9 - p[1] - p[0] * m * 0.9)[0];
     const foreleg = (d, s, C3, o, fn2, white, top2) => {
-      const was = d.slice(), L8 = o.ramp || C3.L, F = o.paw || C3.WH, edge4 = mix8(L8[0], INK28, 0.42), t = part7(d, fn2, L8), w = layer();
+      const was = d.slice(), L8 = o.ramp || C3.L, F = o.paw || C3.WH, edge4 = mix7(L8[0], INK28, 0.42), t = part7(d, fn2, L8), w = layer();
       white(w);
       for (let n = 0; n < t.length; n++) if (!t[n] && d[n] === INK28 && was[n] !== INK28 && s && s[n] && (t[n - 1] || t[n + 1] || t[n - W16] || t[n + W16])) d[n] = (n / W16 | 0) - OY < top2 ? was[n] : edge4;
       swap(d, t, w, L8, F);
@@ -127486,7 +127817,7 @@ var HOME = { PIXEL_MASCOTS };
       colour: (id4, c) => {
         if (c) {
           const q = COLOURS7.sand;
-          COLOURS7[id4] = fox(c, q.WH, q.PK, [mix8(c[0], INK28, 0.7), mix8(c[0], INK28, 0.5), mix8(c[0], INK28, 0.3)]);
+          COLOURS7[id4] = fox(c, q.WH, q.PK, [mix7(c[0], INK28, 0.7), mix7(c[0], INK28, 0.5), mix7(c[0], INK28, 0.3)]);
         } else delete COLOURS7[id4];
       }
     };
@@ -127521,7 +127852,7 @@ var HOME = { PIXEL_MASCOTS };
           const s = tailPart(d, tailPath(P2), ...tailWide(P2), C3);
           suit?.tail?.(d, s, P2, C3);
           if (P2.noise > 0.02) unfinished(d, s, P2.noise, P2.f);
-        }, boots = suit?.boots || on2.map((k) => HATS2[k]?.boots || NECKS2[k]?.boots).find(Boolean), lo = (far3) => ({ far: far3, ...suit?.sock && { sock: suit.sock }, ...boots && { paw: far3 ? boots.map((c) => mix8(c, INK28, 0.2)) : boots } });
+        }, boots = suit?.boots || on2.map((k) => HATS2[k]?.boots || NECKS2[k]?.boots).find(Boolean), lo = (far3) => ({ far: far3, ...suit?.sock && { sock: suit.sock }, ...boots && { paw: far3 ? boots.map((c) => mix7(c, INK28, 0.2)) : boots } });
         suit?.back?.(d, P2, X4);
         for (const k of on2) NECKS2[k]?.back?.(d, P2, X4);
         o.behind?.(d);
@@ -127590,7 +127921,7 @@ var HOME = { PIXEL_MASCOTS };
             NECKS2[k]?.draw?.(d, P2, X4);
             if (LENT[k]) {
               const q = LENT[k], [x, y] = neckAt(P2);
-              if (q.cord) band2(d, P2, [q.cord.colours[1], q.cord.colours[0], mix8(q.cord.colours[0], WHITE4, 0.4)], 2);
+              if (q.cord) band2(d, P2, [q.cord.colours[1], q.cord.colours[0], mix7(q.cord.colours[0], WHITE4, 0.4)], 2);
               hung(d, x - side2(P2) * 0.5, Math.min(y + (q.cord ? 2 : 1), hem(P2) - (q.h - 1 - q.y)), q, P2.face < 0);
             }
           }
@@ -128118,9 +128449,9 @@ var HOME = { PIXEL_MASCOTS };
       const l = P2.lie, y = P2.by + lerp3(P2.a, P2.b, u) * (1 - l);
       return [lerp3(28, 27, l) + 23 * u + P2.str * (u * 2 - 1), lerp3(39 + 8.6 * v, 42 + 12 * v, l) + y];
     };
-    const spots2 = (d, P2, s, list6, fn2) => {
+    const spots2 = (d, P2, s, list7, fn2) => {
       const l = layer();
-      for (const [u, v, ...r2] of list6) {
+      for (const [u, v, ...r2] of list7) {
         const [x, y] = onBody(P2, u, v);
         fn2(l, x, y, ...r2);
       }
@@ -128154,7 +128485,7 @@ var HOME = { PIXEL_MASCOTS };
       smooth: 1,
       barehands: 1,
       boots: SOCK2,
-      c: { F: DV, L: DV, FL: DV.map((c) => mix8(c, INK28, 0.2)), H: DV },
+      c: { F: DV, L: DV, FL: DV.map((c) => mix7(c, INK28, 0.2)), H: DV },
       back: (d, P2) => {
         SUITS.duvet.nolegs = !sat(P2);
         if (sat(P2)) return;
@@ -128162,7 +128493,7 @@ var HOME = { PIXEL_MASCOTS };
         for (const [x, v, far3] of P2.lie > 0.5 ? [[18, 54]] : [[35.6 + P2.l2x, 53.4 + P2.l2y, 1], [44.4 + P2.l4x, 53.4 + P2.l4y, 1], [30.4 + P2.l1x, 53.6 + P2.l1y], [50 + P2.l3x, 53.6 + P2.l3y]]) part7(d, (l) => {
           rect(l, x - 1.6, v - 6, 4, 6);
           paw(l, x, v);
-        }, far3 ? SOCK2.map((c) => mix8(c, INK28, 0.2)) : SOCK2);
+        }, far3 ? SOCK2.map((c) => mix7(c, INK28, 0.2)) : SOCK2);
       },
       shape: (l, P2) => {
         const y = P2.by, w = Math.round(Math.sin((P2.f || 0) / 5) * (P2.speed || P2.l1x ? 1 : 0));
@@ -128181,7 +128512,7 @@ var HOME = { PIXEL_MASCOTS };
       paint: hoodOn(DV, { rx: 11.6, ry: 8.4, y: 1.4, trim: ["#c9b4f5", "#e9def8", "#ffffff"] })
     };
     const PJ = ["#4a78b8", "#7fb2ee", "#b9dcff"];
-    SUITS.pyjamas = { nobib: 1, smooth: 1, c: { F: PJ, L: PJ, FL: PJ.map((c) => mix8(c, INK28, 0.2)) }, on: (d, P2, X4, s) => {
+    SUITS.pyjamas = { nobib: 1, smooth: 1, c: { F: PJ, L: PJ, FL: PJ.map((c) => mix7(c, INK28, 0.2)) }, on: (d, P2, X4, s) => {
       spots2(d, P2, s, [[0.1, 0.5], [0.36, 0.25], [0.62, 0.55], [0.88, 0.3], [0.3, 0.8], [0.85, 0.85]], (l, x, y) => {
         art2(l, x, y, [".hh", "hh.", "hhh"], { h: "#ffe9a0" });
       });
@@ -128223,7 +128554,7 @@ var HOME = { PIXEL_MASCOTS };
         if (c && c !== INK28 && X4.shape[n]) d[n] = y === 45 ? "#3d7a5c" : y === 50 || c === RICE[0] || !RICE.includes(c) ? "#1b3a2c" : "#28543f";
       }
     };
-    SUITS.sushi = { nobib: 1, smooth: 1, c: { F: RICE, L: RICE, FL: RICE.map((c) => mix8(c, INK28, 0.16)) }, on: (d, P2, X4, s) => spots2(d, P2, s, [[0.1, 0.7], [0.3, 0.85], [0.5, 0.7], [0.7, 0.85], [0.9, 0.7], [0.2, 0.5], [0.6, 0.55]], (l, x, y) => rect(l, x, y, 2, 1, RICE[0])), sleeve: (d, P2, X4, i) => {
+    SUITS.sushi = { nobib: 1, smooth: 1, c: { F: RICE, L: RICE, FL: RICE.map((c) => mix7(c, INK28, 0.16)) }, on: (d, P2, X4, s) => spots2(d, P2, s, [[0.1, 0.7], [0.3, 0.85], [0.5, 0.7], [0.7, 0.85], [0.9, 0.7], [0.2, 0.5], [0.6, 0.55]], (l, x, y) => rect(l, x, y, 2, 1, RICE[0])), sleeve: (d, P2, X4, i) => {
       if (hand(P2, i)[1] > 52.4) seaweed(d, P2, X4, i < 2 ? 27 : 34, i < 2 ? 34 : 41);
     }, over: (d, P2, X4) => {
       if (sat(P2)) {
@@ -128247,7 +128578,7 @@ var HOME = { PIXEL_MASCOTS };
     SUITS.bat = {
       nobib: 1,
       smooth: 1,
-      c: { F: NIGHT2, L: NIGHT2, H: NIGHT2, EB: NIGHT2, T: NIGHT2, FL: NIGHT2.map((c) => mix8(c, INK28, 0.3)), PK: ["#7a4fae", "#a678dc", "#c9a5f2"], TIP: WING },
+      c: { F: NIGHT2, L: NIGHT2, H: NIGHT2, EB: NIGHT2, T: NIGHT2, FL: NIGHT2.map((c) => mix7(c, INK28, 0.3)), PK: ["#7a4fae", "#a678dc", "#c9a5f2"], TIP: WING },
       paint: hoodOn(NIGHT2),
       face: (d, P2) => {
         const n = -side2(P2), y = CY + Math.round(P2.ny);
@@ -128267,7 +128598,7 @@ var HOME = { PIXEL_MASCOTS };
       }
     };
     const DEER = ["#6b4226", "#99623a", "#c08a5a"];
-    SUITS.reindeer = { smooth: 1, c: { F: DEER, L: DEER, H: DEER, EB: DEER, T: DEER, FL: DEER.map((c) => mix8(c, INK28, 0.25)), TIP: ["#d9cfae", "#fff8e6", WHITE4] }, paint: hoodOn(DEER), boots: ["#2a1d1a", "#4a3430", "#6b504a"], over: (d, P2) => {
+    SUITS.reindeer = { smooth: 1, c: { F: DEER, L: DEER, H: DEER, EB: DEER, T: DEER, FL: DEER.map((c) => mix7(c, INK28, 0.25)), TIP: ["#d9cfae", "#fff8e6", WHITE4] }, paint: hoodOn(DEER), boots: ["#2a1d1a", "#4a3430", "#6b504a"], over: (d, P2) => {
       const [X4, Y3] = band2(d, P2, REDS2, 3, 9);
       planted(X4, Math.min(Y3 + 6, hem(P2)), (x, y) => ITEMS.bell(d, x, y, 0));
     }, face: (d, P2) => {
@@ -128284,7 +128615,7 @@ var HOME = { PIXEL_MASCOTS };
     SUITS.rose = {
       nobib: 1,
       smooth: 1,
-      c: { F: LEAFY, L: LEAFY, FL: LEAFY.map((c) => mix8(c, INK28, 0.25)), T: LEAFY, TIP: REDS2 },
+      c: { F: LEAFY, L: LEAFY, FL: LEAFY.map((c) => mix7(c, INK28, 0.25)), T: LEAFY, TIP: REDS2 },
       over: (d, P2) => {
         for (const m of [-1, 1]) {
           const [x, y] = sat(P2) ? [34 + m * 9, 45 + P2.by] : [...onBody(P2, m > 0 ? 0.85 : 0.4, 0)];
@@ -128299,7 +128630,7 @@ var HOME = { PIXEL_MASCOTS };
         }
       }
     };
-    SUITS.sunflower = { nobib: 1, smooth: 1, c: { F: LEAFY, L: LEAFY, FL: LEAFY.map((c) => mix8(c, INK28, 0.25)), T: LEAFY, TIP: ["#5f3b20", "#8a5a34", "#b98154"] }, over: (d, P2) => SUITS.rose.over(d, P2), petals: (d, P2) => {
+    SUITS.sunflower = { nobib: 1, smooth: 1, c: { F: LEAFY, L: LEAFY, FL: LEAFY.map((c) => mix7(c, INK28, 0.25)), T: LEAFY, TIP: ["#5f3b20", "#8a5a34", "#b98154"] }, over: (d, P2) => SUITS.rose.over(d, P2), petals: (d, P2) => {
       for (let i = 0; i < 14; i++) {
         const a2 = i / 14 * TAU5 + 0.2, c = Math.cos(a2), s = Math.sin(a2), x = CX2 + c * 11, y = CY + 1 + s * 9;
         if (at4(x, y + s * 7)[1] > 55) continue;
@@ -128307,7 +128638,7 @@ var HOME = { PIXEL_MASCOTS };
       }
     } };
     const DOWNY = ["#d9a02c", "#ffd95a", "#fff2ad"];
-    SUITS.chick = { nobib: 1, smooth: 1, c: { F: DOWNY, L: ORANGE2, FL: ORANGE2.map((c) => mix8(c, INK28, 0.2)), H: DOWNY, EB: DOWNY, T: DOWNY, TIP: DOWNY }, paint: hoodOn(DOWNY, { trim: ORANGE2, y: 2.8 }), boots: ORANGE2, over: (d, P2) => {
+    SUITS.chick = { nobib: 1, smooth: 1, c: { F: DOWNY, L: ORANGE2, FL: ORANGE2.map((c) => mix7(c, INK28, 0.2)), H: DOWNY, EB: DOWNY, T: DOWNY, TIP: DOWNY }, paint: hoodOn(DOWNY, { trim: ORANGE2, y: 2.8 }), boots: ORANGE2, over: (d, P2) => {
       const u = Math.round(1.5 * Math.sin((P2.f || 0) / (P2.speed ? 2 : 6)));
       if (sat(P2)) return;
       const [x, y] = onBody(P2, 0.5, 0.35);
@@ -128320,7 +128651,7 @@ var HOME = { PIXEL_MASCOTS };
     const pricks = (d, P2, X4, s) => spots2(d, P2, s, [[0.06, 0.4], [0.22, 0.75], [0.36, 0.3], [0.5, 0.7], [0.66, 0.3], [0.8, 0.75], [0.94, 0.4]], (l, x, y) => {
       rect(l, x, y, 1, 2, "#e7ffe0");
     });
-    SUITS.cactus = { nobib: 1, smooth: 1, c: { F: CACT, L: CACT, H: CACT, EB: CACT, T: CACT, FL: CACT.map((c) => mix8(c, INK28, 0.25)), PK: ["#3d9656", "#63c27a", "#a5e6ac"], TIP: ROSE }, paint: hoodOn(CACT, { fn: (x, y) => Math.floor(x) % 4 === 0 && Math.floor(y) % 3 === 0 ? ["#e7ffe0", "#e7ffe0", "#e7ffe0"] : null }), on: pricks, hat: (d, P2, X4) => inked(d, X4 - 5, CY - 15, ["...mm.mm...", "..mCmmCmm..", ".mmCmhmCmc.", ".cmmhyhmmc.", "..cmmhmmc..", "...cc.cc..."], HP) };
+    SUITS.cactus = { nobib: 1, smooth: 1, c: { F: CACT, L: CACT, H: CACT, EB: CACT, T: CACT, FL: CACT.map((c) => mix7(c, INK28, 0.25)), PK: ["#3d9656", "#63c27a", "#a5e6ac"], TIP: ROSE }, paint: hoodOn(CACT, { fn: (x, y) => Math.floor(x) % 4 === 0 && Math.floor(y) % 3 === 0 ? ["#e7ffe0", "#e7ffe0", "#e7ffe0"] : null }), on: pricks, hat: (d, P2, X4) => inked(d, X4 - 5, CY - 15, ["...mm.mm...", "..mCmmCmm..", ".mmCmhmCmc.", ".cmmhyhmmc.", "..cmmhmmc..", "...cc.cc..."], HP) };
     const ICING = ["#c763a0", "#ff9fd0", "#ffd6ec"], SPONGE = ["#b5782f", "#e0ab5c", "#f7d28f"];
     const candles2 = (d, P2, x, y, n) => {
       for (let i = 0; i < n; i++) {
@@ -128375,7 +128706,7 @@ var HOME = { PIXEL_MASCOTS };
     SUITS.dino = {
       nobib: 1,
       smooth: 1,
-      c: { F: REX, L: REX, H: REX, EB: REX, T: REX, FL: REX.map((c) => mix8(c, INK28, 0.25)), PK: ["#c9601a", "#f58a35", "#ffb668"], TIP: REX },
+      c: { F: REX, L: REX, H: REX, EB: REX, T: REX, FL: REX.map((c) => mix7(c, INK28, 0.25)), PK: ["#c9601a", "#f58a35", "#ffb668"], TIP: REX },
       skull: (l, P2) => {
       },
       paint: hoodOn(REX, { trim: ["#fff4e2", WHITE4, WHITE4] }),
@@ -128401,7 +128732,7 @@ var HOME = { PIXEL_MASCOTS };
       }
     };
     const SHIRT = ["#a83a34", "#d85a4c", "#f58a78"];
-    SUITS.scarecrow = { nobib: 1, smooth: 1, c: { F: SHIRT, L: SHIRT, FL: SHIRT.map((c) => mix8(c, INK28, 0.25)) }, sock: [5, 2.6], on: (d, P2, X4, s) => {
+    SUITS.scarecrow = { nobib: 1, smooth: 1, c: { F: SHIRT, L: SHIRT, FL: SHIRT.map((c) => mix7(c, INK28, 0.25)) }, sock: [5, 2.6], on: (d, P2, X4, s) => {
       dye(d, s, SHIRT, (x, y) => Math.floor(x) % 5 === 0 || Math.floor(y - P2.by) % 5 === 0 ? ["#6d2430", "#8c2f3a", "#a8434a"] : null);
       spots2(d, P2, s, [[0.62, 0.55]], (l, x, y) => {
         rect(l, x - 3, y - 2, 6, 5, "#5b9bec");
@@ -128415,7 +128746,7 @@ var HOME = { PIXEL_MASCOTS };
     SUITS.hero = {
       nobib: 1,
       smooth: 1,
-      c: { F: DEVIL, L: DEVIL, H: DEVIL, EB: DEVIL, FL: DEVIL.map((c) => mix8(c, INK28, 0.3)) },
+      c: { F: DEVIL, L: DEVIL, H: DEVIL, EB: DEVIL, FL: DEVIL.map((c) => mix7(c, INK28, 0.3)) },
       boots: DARK5,
       sock: [5, 3.4],
       paint: (d, s, P2, C3, o) => {
@@ -128482,7 +128813,7 @@ var HOME = { PIXEL_MASCOTS };
       }
     };
     const COAT = ["#22306e", "#33479c", "#6b82d6"];
-    SUITS.postie = { nobib: 1, smooth: 1, sock: [5, 3], c: { F: COAT, L: COAT, FL: COAT.map((c) => mix8(c, INK28, 0.25)) }, on: (d, P2, X4, s) => {
+    SUITS.postie = { nobib: 1, smooth: 1, sock: [5, 3], c: { F: COAT, L: COAT, FL: COAT.map((c) => mix7(c, INK28, 0.25)) }, on: (d, P2, X4, s) => {
       band2(d, P2, REDS2, 2, 8);
       if (sat(P2)) for (const y of [46, 49]) rect(d, 34, y + P2.by, 1, 1, POST.y);
     }, over: (d, P2) => {
@@ -130265,9 +130596,9 @@ var HOME = { PIXEL_MASCOTS };
       const leg = ([i, q]) => {
         const a2 = 5 * Math.sin(t + q * TAU5), b = Math.max(0, 3 * Math.cos(t + q * TAU5));
         return [[x + i, y - 15], [x + i + a2 * 0.6 + (i < 0 ? -1 : 1), y - 8 - b * 0.4], [x + i + a2, y - b]];
-      }, hoof = ([, , [u, v]]) => rect(d, u - 1, v - 1, 4, 2, INK28), FAR7 = [[-10, 0.5], [13, 0.1]].map(leg), NEAR7 = [[-13, 0], [10, 0.6]].map(leg);
+      }, hoof = ([, , [u, v]]) => rect(d, u - 1, v - 1, 4, 2, INK28), FAR7 = [[-10, 0.5], [13, 0.1]].map(leg), NEAR8 = [[-13, 0], [10, 0.6]].map(leg);
       for (const p of FAR7) {
-        part7(d, (l) => tube2(l, p, 5, 3), C3.map((c) => mix8(c, INK28, 0.3)));
+        part7(d, (l) => tube2(l, p, 5, 3), C3.map((c) => mix7(c, INK28, 0.3)));
         hoof(p);
       }
       part7(d, (l) => {
@@ -130279,9 +130610,9 @@ var HOME = { PIXEL_MASCOTS };
         ell(l, x - 24, y - 29, 4.6, 4.2);
         ell(l, x - 30, y - 26.6, 4, 3.2);
         poly2(l, [[x - 23, y - 32], [x - 21, y - 37], [x - 19, y - 32]]);
-        for (const p of NEAR7) tube2(l, p, 6, 3.2);
+        for (const p of NEAR8) tube2(l, p, 6, 3.2);
       }, C3, { n: 2 });
-      NEAR7.forEach(hoof);
+      NEAR8.forEach(hoof);
       part7(d, (l) => {
         poly2(l, [[x - 21, y - 34], [x - 17, y - 34], [x - 8, y - 20], [x - 13, y - 21]]);
       }, M22, { tidy: false });
@@ -130506,7 +130837,7 @@ var HOME = { PIXEL_MASCOTS };
     } });
     const FACES = [["cow", "#f4f3fb", "#5b5478", "MOO"], ["cat", "#a3a5bd", "#6b6c86", "MEOW"], ["duck", "#ffd95a", "#f58a35", "QUACK"]];
     const animal = (l, x, y, i, open3) => {
-      const [k, c, c2] = FACES[i], C3 = [mix8(c, INK28, 0.25), c, mix8(c, WHITE4, 0.5)];
+      const [k, c, c2] = FACES[i], C3 = [mix7(c, INK28, 0.25), c, mix7(c, WHITE4, 0.5)];
       if (k === "cat") for (const m of [-1, 1]) part7(l, (n) => poly2(n, [[x + m * 1, y - 14], [x + m * 6, y - 14], [x + m * 5.4, y - 20]]), C3, { tidy: false });
       if (k === "cow") for (const m of [-1, 1]) {
         part7(l, (n) => ell(n, x + m * 7, y - 13, 2.6, 1.6), C3, { tidy: false });
@@ -131387,7 +131718,7 @@ var HOME = { PIXEL_MASCOTS };
     await s.play("gaveup");
   };
   const own4 = PIXEL_MASCOTS.noodle, { kit: kit2, COLOURS: FURS, FLOOR: GROUND2, OX: LEFT5, OY: TOP8, FPS: RATE3, A: ANIM } = own4;
-  const WARM2 = ["beanie", "scarf", "earmuffs", "santa", "duvet", "reindeer"], LOOKS6 = own4.SLOTS, KIDS = ["sand", "snow", "red", "ash", "coal"];
+  const WARM2 = ["beanie", "scarf", "earmuffs", "santa", "duvet", "reindeer"], LOOKS7 = own4.SLOTS, KIDS = ["sand", "snow", "red", "ash", "coal"];
   Object.assign(own4, {
     about: "Our take on ComfyUI: a fennec who is about to lie down",
     basedOn: { what: "ComfyUI, and on the fennec its users are fond of", owner: "Comfy Org" },
@@ -131563,7 +131894,7 @@ var HOME = { PIXEL_MASCOTS };
       const c = FURS[dress?.colour] || FURS.sand;
       return [c.F[1], c.F[2], "#ffe9b8"];
     }, after: "shake" },
-    slots: LOOKS6,
+    slots: LOOKS7,
     dress: (outfit, colour4) => ({ outfit, colour: colour4 }),
     secrets: [
       { id: "prince", name: "Tame me", hint: "A small prince met one like him, and was told a secret" },
@@ -131603,7 +131934,7 @@ var HOME = { PIXEL_MASCOTS };
       { id: "harp-10", name: "Forty-seven strings", how: "Have him play the harp 10 times", when: { count: "anim:harp", of: 10 } },
       { id: "thrown", name: "What a noise", how: "Throw him into the wall and into space", when: { secretsOf: ["wall", "space"] } },
       { id: "prompts", name: "Somebody typed it", how: "See the armchair, the astronaut and the wrong number of ears", when: { secretsOf: ["armchair", "horse", "count"] } },
-      { id: "hats", name: "It doesn't fit over the ears", how: "Try on every hat", when: { each: LOOKS6.head.map((c) => "wear:" + c) } },
+      { id: "hats", name: "It doesn't fit over the ears", how: "Try on every hat", when: { each: LOOKS7.head.map((c) => "wear:" + c) } },
       { id: "furs", name: "Another seed", how: "Try on all of his colours", when: { each: Object.keys(FURS).map((c) => "colour:" + c) } }
     ],
     post: ["Here. I kept it warm for you.", "It is under your pillow. It was under mine."],
@@ -131665,9 +131996,9 @@ var HOME = { PIXEL_MASCOTS };
   ];
   {
     const again = (l, what2) => Object.fromEntries(l.map((f) => [f, what2]));
-    const SMALL9 = [[820, 260, 1], [1900, 420, 0.4], [3300, 700, 0.14]];
+    const SMALL10 = [[820, 260, 1], [1900, 420, 0.4], [3300, 700, 0.14]];
     const WIDE9 = [[1150, 380, 1], [2300, 520, 0.6], [3900, 800, 0.2]];
-    const mew = (k, at4, d, lo, hi, end = lo, { mouth: mouth2 = SMALL9, g = 1, air = 0.05 } = {}) => [
+    const mew = (k, at4, d, lo, hi, end = lo, { mouth: mouth2 = SMALL10, g = 1, air = 0.05 } = {}) => [
       k.chip(at4, d, [[0, lo], [0.35, hi], [1, end]], { w: k.throat(hi, mouth2, 0.3), vib: d > 0.3 ? [6.5, 0.25] : [0, 0], env: [[0, 0.25], [0.18, 1], [0.7, 0.75], [1, 0]], g }),
       // prettier-ignore
       k.chip(at4, d, 4200, { w: "noise", env: k.FADE, g: air })
@@ -131690,7 +132021,7 @@ var HOME = { PIXEL_MASCOTS };
       },
       // prettier-ignore
       tone: 71,
-      sing: (k, n, d) => k.chip(0, d, [[0, k.note(n) * 0.96], [Math.min(0.4, 0.06 / d), k.note(n)], [1, k.note(n)]], { w: k.throat(k.note(n), SMALL9, 0.35), vib: [5.6, 0.25], env: k.sung(d) }),
+      sing: (k, n, d) => k.chip(0, d, [[0, k.note(n) * 0.96], [Math.min(0.4, 0.06 / d), k.note(n)], [1, k.note(n)]], { w: k.throat(k.note(n), SMALL10, 0.35), vib: [5.6, 0.25], env: k.sung(d) }),
       // prettier-ignore
       make: {
         /* "mrrp?", still half asleep */
@@ -131714,7 +132045,7 @@ var HOME = { PIXEL_MASCOTS };
         // prettier-ignore
         howl: (k) => k.mix(mew(k, 0, 0.9, 523, 880, 698, { mouth: WIDE9 }), { loud: 0.5, echo: [0.16, 0.3] }),
         // prettier-ignore
-        purr: (k) => k.mix(Array.from({ length: 13 }, (_, i) => k.chip(i * 0.062, 0.045, 210 + 26 * Math.sin(i / 2), { w: k.throat(220, SMALL9, 0.5), env: k.SWELL, g: 0.6 + 0.4 * Math.sin(i / 12 * Math.PI) })), { loud: 0.4 }),
+        purr: (k) => k.mix(Array.from({ length: 13 }, (_, i) => k.chip(i * 0.062, 0.045, 210 + 26 * Math.sin(i / 2), { w: k.throat(220, SMALL10, 0.5), env: k.SWELL, g: 0.6 + 0.4 * Math.sin(i / 12 * Math.PI) })), { loud: 0.4 }),
         // prettier-ignore
         sigh: (k) => k.mix([breath(k, 0, 0.4, 3200, 1100), k.chip(0.04, 0.3, [[0, 523], [1, 330]], { w: k.TRI, env: k.SWELL, g: 0.3 })], { loud: 0.35 }),
         // prettier-ignore
@@ -131746,7 +132077,7 @@ var HOME = { PIXEL_MASCOTS };
         // prettier-ignore
         ring: (k) => k.mix(Array.from({ length: 10 }, (_, i) => k.chip(i * 0.05, 0.06, i % 2 ? 1568 : 1976, { duty: 0.5, env: k.DOWN, g: 0.7 })), { loud: 0.4 }),
         // prettier-ignore
-        burp: (k) => k.mix([k.chip(0, 0.22, [[0, 220], [0.4, 294], [1, 165]], { w: k.throat(262, SMALL9, 0.5), vib: [13, 0.35], env: k.SWELL }), k.chip(0, 0.2, 1500, { w: "noise", env: k.SWELL, g: 0.15 })], { loud: 0.45 }),
+        burp: (k) => k.mix([k.chip(0, 0.22, [[0, 220], [0.4, 294], [1, 165]], { w: k.throat(262, SMALL10, 0.5), vib: [13, 0.35], env: k.SWELL }), k.chip(0, 0.2, 1500, { w: "noise", env: k.SWELL, g: 0.15 })], { loud: 0.45 }),
         // prettier-ignore
         /* a pin. You were told */
         pin: (k) => k.mix([[0, 3136], [0, 4699], [0.09, 3136], [0.15, 3136]].map(([t, f], i) => k.chip(t, i > 1 ? 0.12 : 0.5, f, { w: k.TRI, env: k.FADE, g: i > 1 ? 0.4 : 1 })), { loud: 0.4, echo: [0.11, 0.3] }),
@@ -131931,7 +132262,7 @@ var packs = ["cobble", "rollo", "bruno", "gus", "moby", "brick", "nimbo", "nook"
 });
 
 // plugin/src/style.css
-var style_default2 = "/* DSH's own colours, handed to the player and used by the panel */\n.pxm-layer,\n.pxm-ui {\n  --pxm-font: var(--dsw-alias-font-family, system-ui, sans-serif);\n  --pxm-bg: var(--dsw-alias-bg-layer-2, #fff);\n  --pxm-text: var(--dsw-alias-label-primary, #222);\n  --pxm-text-soft: var(--dsw-alias-label-secondary, #555);\n  --pxm-line: var(--dsw-alias-border-l2, #ddd);\n  --pxm-accent: var(--dsw-alias-state-business-primary, #4d6bfe);\n}\n.pxm-ui {\n  --pxm-pixel: 'Pixel Mascots', var(--pxm-font);\n  --pxm-dim: var(--dsw-alias-label-tertiary, #777);\n  --pxm-page: var(--dsw-alias-bg-layer-1, #fff);\n  --pxm-fill: color-mix(in srgb, var(--pxm-text) 5%, transparent);\n  --pxm-over: color-mix(in srgb, var(--pxm-text) 10%, transparent);\n  --pxm-tint: color-mix(in srgb, var(--pxm-accent) 15%, transparent);\n  --pxm-ink: #17132b;\n  --pxm-ground: 14px;\n  color: var(--pxm-text);\n  font: 13px/1.45 var(--pxm-font);\n}\n.pxm-ui *,\n.pxm-ui {\n  box-sizing: border-box;\n}\n.pxm-mark {\n  height: 0;\n  width: 100%;\n  flex: none;\n  align-self: flex-start;\n  margin-right: -100%;\n  pointer-events: none;\n}\n.pxm-mark.pxm-block {\n  margin: 0;\n}\n\n/* ---- where it is shown: a small window, a page of the sidebar, a card on the Plugins page ---- */\n.pxm-panel {\n  position: absolute;\n  right: 16px;\n  bottom: 16px;\n  width: 388px;\n  max-width: calc(100% - 32px);\n  height: min(660px, calc(100% - 32px));\n  display: flex;\n  flex-direction: column;\n  border-radius: 12px;\n  background: var(--pxm-page);\n  box-shadow:\n    0 0 0 1px var(--pxm-line),\n    0 16px 48px rgb(0 0 0 / 0.24);\n}\n.pxm-panel.pxm-first {\n  height: min(550px, calc(100% - 32px));\n}\n.pxm-panel.pxm-ask {\n  width: 340px;\n  height: auto;\n  gap: 8px;\n  padding: 16px;\n}\n.pxm-ask .pxm-row {\n  margin-top: 6px;\n  justify-content: flex-end;\n}\n.pxm-panel .pxm-scene {\n  border-radius: 12px 12px 0 0;\n}\n.pxm-dock {\n  height: 100%;\n  display: flex;\n  flex-direction: column;\n}\n.pxm-card {\n  container: pxm-card / inline-size;\n  display: flex;\n  flex-direction: column;\n  gap: 18px;\n  max-width: 1240px; /* as much as the page has, and no more than still reads well in two columns */\n}\n.pxm-inside {\n  container: pxm / size;\n  display: flex;\n  flex-direction: column;\n  min-height: 0;\n  flex: 1;\n}\n.pxm-body {\n  flex: 1;\n  min-height: 0;\n  overflow: auto;\n  scrollbar-width: thin;\n  padding: 14px;\n  display: flex;\n  flex-direction: column;\n  gap: 18px;\n}\n.pxm-body > * {\n  width: 100%;\n  max-width: 560px;\n  margin-inline: auto;\n  flex: none;\n}\n.pxm-ui section {\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n\n/* ---- text and buttons ---- */\n/* named three times to win over the font the Claude Style plugin gives every heading */\n.pxm-ui.pxm-ui.pxm-ui h3 {\n  margin: 0;\n  font: 21px/1 var(--pxm-pixel);\n  color: var(--pxm-text);\n}\n.pxm-ui p {\n  margin: 0;\n  color: var(--pxm-dim);\n}\n.pxm-ui small {\n  color: var(--pxm-dim);\n  font-size: 12px;\n  font-weight: 400;\n}\n.pxm-ui b {\n  font-weight: 600;\n}\n.pxm-ui a {\n  color: var(--pxm-accent);\n}\n.pxm-ui button {\n  /* a button centres what is in it: words, a coin and a number stand on one middle line in every browser */\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 7px;\n  font: inherit;\n  font-weight: 500;\n  line-height: 1.3;\n  color: inherit;\n  cursor: pointer;\n  border: 0;\n  background: var(--pxm-fill);\n  border-radius: 4px;\n  padding: 5px 12px;\n  min-height: 34px;\n}\n.pxm-ui button:hover:not(:disabled) {\n  background: var(--pxm-over);\n}\n/* pressed: it goes down a pixel, like a key. `transform`, because some of them are placed with `translate` */\n.pxm-ui button:active:not(:disabled) {\n  transform: translateY(1px);\n}\n.pxm-ui [role='tab']:active {\n  transform: none;\n}\n/* Words alone in a button stand in the middle by their capitals, not by the room the font keeps above and below them,\n   which is another one in every font. A browser that can't do that leaves them where they were */\n@supports (text-box: trim-both cap alphabetic) {\n  .pxm-ui button:not(:has(*)) {\n    display: inline-block;\n    text-box: trim-both cap alphabetic;\n  }\n}\n/* what is chosen stays in its colour while you point at it */\n.pxm-ui button[aria-pressed='true']:hover:not(:disabled):not(.pxm-key) {\n  background: color-mix(in srgb, var(--pxm-accent) 26%, transparent);\n}\n.pxm-ui a:hover {\n  text-decoration-thickness: 2px;\n}\n.pxm-ui input[type='range']:not(:disabled) {\n  cursor: pointer;\n}\n.pxm-ui button:disabled {\n  opacity: 0.45;\n  cursor: default;\n}\n.pxm-ui :is(button, input, summary, a):focus-visible {\n  outline: 2px solid var(--pxm-accent);\n  outline-offset: 1px;\n}\n.pxm-ui button.pxm-go {\n  background: var(--pxm-accent);\n  color: var(--pxm-page);\n  font-weight: 600;\n}\n.pxm-ui button.pxm-go:hover:not(:disabled) {\n  background: color-mix(in srgb, var(--pxm-accent) 86%, #000);\n}\n.pxm-ui button.pxm-risk {\n  color: var(--dsw-alias-state-error-primary, #d33);\n  box-shadow: inset 0 0 0 1px currentColor;\n}\n.pxm-ui button.pxm-link,\n.pxm-link {\n  min-height: 24px;\n  padding: 2px 4px;\n  background: none;\n  color: var(--pxm-accent);\n  font-weight: 500;\n}\n.pxm-ui button.pxm-link:hover:not(:disabled) {\n  background: var(--pxm-tint);\n}\n.pxm-own button[aria-pressed='true'] {\n  background: var(--pxm-tint);\n  box-shadow: inset 0 0 0 2px var(--pxm-accent);\n}\n.pxm-row {\n  display: flex;\n  gap: 6px;\n  flex-wrap: wrap;\n}\n/* a link at the end of a line stands under the edge of what is below it */\n.pxm-title > .pxm-link {\n  margin-right: -4px;\n}\n.pxm-title {\n  display: flex;\n  flex-wrap: wrap;\n  justify-content: space-between;\n  align-items: baseline;\n  gap: 2px 10px;\n}\n.pxm-pic {\n  image-rendering: pixelated;\n  display: block;\n  flex: none;\n}\n.pxm-price {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  font-weight: 600;\n  font-variant-numeric: tabular-nums;\n}\n.pxm-price img {\n  display: block;\n  flex: none;\n  image-rendering: pixelated;\n}\n.pxm-bar {\n  height: 6px;\n  border-radius: 1px;\n  overflow: hidden;\n  background: var(--pxm-over);\n}\n.pxm-bar i {\n  display: block;\n  height: 100%;\n  background: var(--pxm-accent);\n}\n\n/* ---- the stage ---- */\n.pxm-stage {\n  position: relative;\n  flex: none;\n  height: 166px;\n  z-index: 2;\n}\n.pxm-scene {\n  position: absolute;\n  inset: 0;\n  overflow: hidden;\n}\n.pxm-land {\n  position: absolute;\n  left: 50%;\n  bottom: 0;\n  image-rendering: pixelated;\n}\n.pxm-actor {\n  position: absolute;\n  left: 50%;\n  pointer-events: none;\n}\n.pxm-ui .pxm-poke {\n  position: absolute;\n  left: 50%;\n  bottom: calc(var(--pxm-ground) - 4px);\n  translate: -50% 0;\n  padding: 0;\n  background: none;\n}\n.pxm-ui .pxm-poke:hover:not(:disabled) {\n  background: none;\n}\n/* the button over the mascot can't be seen, so the mascot answers for it */\n.pxm-actor {\n  transition: translate 0.12s;\n}\n.pxm-scene:has(.pxm-poke:hover) .pxm-actor {\n  translate: 0 -3px;\n}\n.pxm-scene:has(.pxm-poke:active) .pxm-actor {\n  translate: 0;\n}\n.pxm-hud {\n  position: absolute;\n  z-index: 1; /* a church tower is no reason not to reach a button */\n  inset: 10px 10px auto 12px;\n  display: flex;\n  align-items: flex-start;\n  gap: 6px;\n  color: #fff;\n  pointer-events: none;\n}\n.pxm-hud > * {\n  pointer-events: auto;\n}\n.pxm-id {\n  flex: 1 1 0;\n  min-width: 0;\n  font: 19px/1 var(--pxm-pixel);\n  text-shadow:\n    2px 0 var(--pxm-ink),\n    -2px 0 var(--pxm-ink),\n    0 2px var(--pxm-ink),\n    0 -2px var(--pxm-ink),\n    2px 2px var(--pxm-ink);\n}\n.pxm-id > span {\n  display: inline-block;\n  margin: 5px 0 0 2px;\n  padding: 3px 6px 2px;\n  border-radius: 4px;\n  background: rgb(23 19 43 / 0.85); /* like the buttons beside it: backgrounds can be busy right here */\n  letter-spacing: 1px;\n  word-spacing: 2px;\n  text-shadow: none;\n}\n.pxm-ui .pxm-name {\n  display: block;\n  width: 100%;\n  max-width: 180px;\n  height: 32px;\n  margin: 0 0 0 -4px;\n  padding: 0 6px;\n  border: 0;\n  border-radius: 4px;\n  background: none;\n  color: #fff;\n  font: 28px/32px var(--pxm-pixel);\n  text-shadow: inherit;\n  text-overflow: ellipsis;\n  overflow: hidden;\n  white-space: nowrap;\n}\n.pxm-ui input.pxm-name::placeholder {\n  color: #fff;\n  opacity: 1;\n}\n.pxm-ui input.pxm-name:is(:hover, :focus) {\n  background: rgb(23 19 43 / 0.55);\n}\n.pxm-id .pxm-bar {\n  width: 96px;\n  height: 10px;\n  margin: 2px 0 0 2px;\n  border: 2px solid var(--pxm-ink);\n  background: var(--pxm-ink);\n}\n.pxm-id .pxm-bar i {\n  background: #ffc04d;\n}\n.pxm-purse,\n.pxm-ui button.pxm-key {\n  display: grid;\n  place-items: center;\n  flex: none;\n  height: 32px;\n  min-height: 32px;\n  min-width: 32px;\n  padding: 0;\n  border-radius: 4px;\n  background: rgb(23 19 43 / 0.85);\n  color: #fff;\n}\n.pxm-purse {\n  padding: 0 9px;\n  font: 20px/1 var(--pxm-pixel);\n}\n.pxm-purse .pxm-price {\n  font-weight: 400;\n}\n.pxm-ui button.pxm-key:hover:not(:disabled) {\n  background: #2f2858;\n}\n.pxm-ui button.pxm-key[aria-pressed='true'] {\n  color: #ffc04d;\n}\n.pxm-sound {\n  position: relative;\n  flex: none;\n}\n/* the level comes out under the button while you point at it */\n.pxm-level {\n  position: absolute;\n  top: 100%;\n  right: 0;\n  display: none;\n  padding-top: 6px;\n}\n.pxm-sound:hover .pxm-level,\n.pxm-sound:focus-within .pxm-level {\n  display: block;\n}\n.pxm-level > span {\n  display: block;\n  padding: 8px 12px;\n  border-radius: 4px;\n  background: var(--pxm-ink);\n}\n.pxm-level input {\n  accent-color: #ffc04d;\n}\n\n/* ---- who is here, and the tabs ---- */\n.pxm-news {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  flex: none;\n  padding: 7px 8px 7px 14px;\n  border-bottom: 1px solid var(--pxm-line);\n  background: color-mix(in srgb, var(--pxm-accent) 12%, transparent);\n  line-height: 1.35;\n}\n.pxm-news > span {\n  flex: 1 1 0;\n  min-width: 0;\n}\n.pxm-news b {\n  margin-right: 6px;\n}\n.pxm-notes {\n  color: var(--pxm-accent);\n  white-space: nowrap;\n}\n.pxm-ui button.pxm-x {\n  display: grid;\n  place-items: center;\n  width: 28px;\n  min-height: 28px;\n  padding: 0;\n  background: none;\n  color: var(--pxm-dim);\n}\n.pxm-ui button.pxm-x:hover {\n  background: var(--pxm-over);\n  color: inherit;\n}\n.pxm-crew {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 1px;\n  max-height: 172px;\n  padding: 6px 8px 0;\n  overflow: hidden auto;\n  flex: none;\n  scrollbar-width: thin;\n}\n.pxm-ui button.pxm-face {\n  flex: 0 0 auto;\n  display: grid;\n  place-items: end center;\n  justify-content: center;\n  min-width: 40px;\n  height: 54px;\n  padding: 0 1px 4px;\n  overflow: hidden;\n  background: none;\n}\n.pxm-ui button.pxm-face:hover {\n  background: var(--pxm-fill);\n}\n.pxm-ui button.pxm-face[aria-pressed='true'] {\n  background: var(--pxm-tint);\n  box-shadow: inset 0 -3px var(--pxm-accent);\n}\n/* up to eight share one row, each a pixel or two narrower */\n.pxm-crew:not(:has(:nth-child(9))) {\n  flex-wrap: nowrap;\n}\n.pxm-ui .pxm-crew:not(:has(:nth-child(9))) button.pxm-face {\n  flex-shrink: 1;\n  min-width: 34px;\n}\n.pxm-crew button:focus-visible {\n  outline-offset: -2px;\n}\n.pxm-ui button.pxm-new {\n  place-items: center;\n  padding: 0;\n  padding-left: 2px; /* the letter has its gap on the right */\n  font: 30px/1 var(--pxm-pixel);\n  color: var(--pxm-dim);\n}\n.pxm-ui button.pxm-new.pxm-room {\n  background: #ffc04d;\n  color: #2a1c04;\n}\n.pxm-tabs {\n  display: flex;\n  flex: none;\n  padding: 4px 12px 0;\n  border-bottom: 1px solid var(--pxm-line);\n}\n.pxm-ui .pxm-tabs button {\n  min-height: 40px;\n  padding: 5px 10px 2px 11px;\n  white-space: nowrap;\n  border-bottom: 4px solid transparent;\n  border-radius: 0;\n  background: none;\n  font: 23px/1 var(--pxm-pixel);\n  color: var(--pxm-text-soft);\n}\n/* five of them in languages with longer words */\n.pxm-ui .pxm-tabs:is(:lang(es), :lang(fr), :lang(pt)) button {\n  padding-inline: 5px;\n  font-size: 20px;\n}\n/* The pixel letters are Latin only, and small for their size: other scripts come in DSH's own letters, which are not */\n.pxm-ui.pxm-ui.pxm-ui.pxm-ui:is(:lang(ru), :lang(ja), :lang(zh)) :is(h3, .pxm-group summary b, .pxm-tabs button) {\n  font: 600 15px/1.2 var(--pxm-font);\n}\n.pxm-ui:is(:lang(ru), :lang(ja), :lang(zh)) .pxm-id > span {\n  font: 600 13px/19px var(--pxm-font);\n}\n.pxm-ui .pxm-tabs button:hover {\n  color: var(--pxm-text);\n}\n.pxm-ui .pxm-tabs button[aria-selected='true'] {\n  color: var(--pxm-text);\n  border-color: var(--pxm-accent);\n}\n.pxm-tabs button:focus-visible {\n  outline-offset: -3px;\n}\n/* Small tabs within a page. What does not fit goes into a second line */\n.pxm-kinds {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 0 12px;\n  border-bottom: 1px solid var(--pxm-line);\n}\n/* this keeps the six groups of the settings in one row, and in languages with longer words the others too */\n.pxm-kinds.pxm-top,\n.pxm-kinds:is(:lang(es), :lang(fr), :lang(pt), :lang(ru)) {\n  column-gap: 10px;\n}\n.pxm-ui .pxm-kinds button {\n  min-height: 32px;\n  margin-bottom: -1px;\n  padding: 3px 0 1px;\n  border-bottom: 2px solid transparent;\n  border-radius: 0;\n  background: none;\n  color: var(--pxm-text-soft);\n  white-space: nowrap;\n}\n.pxm-ui .pxm-kinds button:hover {\n  background: none;\n  color: var(--pxm-text);\n}\n.pxm-ui .pxm-kinds button[aria-selected='true'] {\n  border-color: var(--pxm-accent);\n  color: var(--pxm-text);\n}\n\n/* ---- things you can pick ---- */\n.pxm-grid {\n  display: grid;\n  grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));\n  gap: 8px;\n}\n.pxm-ui button.pxm-item {\n  position: relative;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 4px;\n  min-width: 0;\n  padding: 10px 3px 9px;\n  overflow: hidden;\n  font-size: 12px;\n  font-weight: 400;\n  line-height: 1.25;\n  text-align: center;\n  box-shadow: inset 0 -4px var(--rare, transparent);\n}\n.pxm-ui button.pxm-item[aria-pressed='true'] {\n  background: var(--pxm-tint);\n  box-shadow:\n    inset 0 0 0 2px var(--pxm-accent),\n    inset 0 -6px var(--rare, transparent);\n}\n.pxm-item > span:not(.pxm-price) {\n  max-width: 100%;\n  overflow-wrap: break-word;\n}\n.pxm-item em {\n  position: absolute;\n  top: 5px;\n  right: 7px;\n  font-style: normal;\n  font-weight: 600;\n  color: var(--pxm-text-soft);\n}\n.pxm-paint {\n  width: 34px;\n  height: 34px;\n  margin: 8px 0 4px;\n  border-radius: 4px;\n  box-shadow: inset 0 0 0 1px rgb(128 128 128 / 0.4);\n}\n/* backgrounds are wider than they are high, and shown as they are: never stretched */\n.pxm-views {\n  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));\n}\n.pxm-ui .pxm-views button.pxm-item,\n.pxm-ui .pxm-views:has(.pxm-price) button.pxm-item:not(:has(.pxm-price)) {\n  padding: 0 0 9px;\n}\n/* name and price in one line, so a card without a price has no gap where it would be */\n.pxm-views .pxm-item > .pxm-line {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: center;\n  gap: 2px 7px;\n  min-height: 20px;\n  padding: 0 4px;\n}\n.pxm-view {\n  align-self: center;\n  flex: none;\n  height: 76px;\n  margin-bottom: 3px;\n  image-rendering: pixelated;\n}\n.pxm-ui .pxm-views .pxm-item[aria-pressed='true'] .pxm-view {\n  clip-path: inset(2px 0 0);\n}\n/* which plugin it came with: a ribbon in the plugin's colour, folded round the edges of the card */\n.pxm-ui .pxm-from {\n  --shade: color-mix(in srgb, var(--ribbon) 62%, #000);\n  display: inline-flex;\n  gap: 4px;\n  align-items: center;\n  justify-content: center;\n  max-width: 100%;\n  height: 17px;\n  padding: 0 5px;\n  font: 400 16px/1 var(--pxm-pixel);\n  vertical-align: middle;\n  color: #fff;\n  background: var(--ribbon);\n  box-shadow:\n    inset 0 2px color-mix(in srgb, var(--ribbon) 72%, #fff),\n    inset 0 -2px var(--shade);\n}\n.pxm-ui .pxm-from .pxm-pic {\n  flex: none;\n}\n.pxm-ui .pxm-from span {\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.pxm-ui .pxm-item > .pxm-from {\n  position: absolute;\n  z-index: 1;\n  top: 5px;\n  left: -2px;\n  right: -2px;\n  max-width: none;\n  padding: 0 3px;\n}\n.pxm-ui .pxm-item > .pxm-from::before,\n.pxm-ui .pxm-item > .pxm-from::after {\n  content: '';\n  position: absolute;\n  top: 100%;\n  width: 2px;\n  height: 2px;\n  background: var(--shade);\n}\n.pxm-ui .pxm-item > .pxm-from::before {\n  left: 0;\n}\n.pxm-ui .pxm-item > .pxm-from::after {\n  right: 0;\n}\n/* room for it, and for the number under it */\n.pxm-ui button.pxm-item:has(> .pxm-from) {\n  padding-top: 27px;\n  overflow: visible;\n}\n.pxm-item:has(> .pxm-from) > em {\n  top: 25px;\n}\n.pxm-ui .pxm-from.pxm-small {\n  margin-left: 6px;\n}\n.pxm-ui .pxm-addons .pxm-from {\n  margin-left: 0;\n}\n.pxm-addons {\n  display: flex;\n  flex-direction: column;\n}\n/* those without a price keep its line free, so faces and names stand level with their neighbours */\n.pxm-ui .pxm-grid:has(.pxm-shop) .pxm-item:not(.pxm-shop) {\n  padding-bottom: 29px;\n}\n.pxm-item .pxm-price {\n  height: 16px;\n}\n/* the royal seal on what comes with a tip, as long as it isn't there */\n.pxm-ui .pxm-item > .pxm-seal {\n  position: absolute;\n  z-index: 1;\n  top: 4px;\n  right: 4px;\n  display: flex;\n}\n/* on a background it lies in the middle of the floor: the throne in the corner is as red as the seal */\n.pxm-ui .pxm-views .pxm-item > .pxm-seal {\n  top: 42px;\n  right: auto;\n  left: calc(50% - 15px);\n}\n.pxm-offer {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 8px;\n  padding: 10px 12px;\n  border-radius: 4px;\n  background: var(--pxm-tint);\n}\n.pxm-offer > span {\n  flex: 1 1 90px;\n  min-width: 0;\n  overflow-wrap: break-word;\n}\n.pxm-offer :is(b, small) {\n  display: block;\n}\n/* the buttons stay side by side, under the text when there is no room beside it */\n.pxm-do {\n  display: flex;\n  gap: 8px;\n  max-width: 100%;\n}\n.pxm-offer button {\n  font-weight: 600;\n}\n.pxm-offer.pxm-foot {\n  flex: none;\n  min-height: 58px;\n  padding: 12px 14px;\n  border-top: 1px solid var(--pxm-line);\n  border-radius: 0;\n  background: none;\n}\n.pxm-ui .pxm-note {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding: 10px 12px;\n  border-radius: 4px;\n  background: var(--pxm-tint);\n  text-align: left;\n  font-weight: 400;\n}\n.pxm-note > span:first-child {\n  flex: 1;\n}\n.pxm-note small {\n  display: block;\n}\n.pxm-arrivals {\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n}\n\n/* ---- finds ---- */\n.pxm-count {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n}\n.pxm-count .pxm-bar {\n  flex: 1;\n}\n.pxm-find {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  min-height: 60px;\n  padding: 7px 0;\n}\n.pxm-find + .pxm-find {\n  border-top: 1px solid var(--pxm-line);\n}\n.pxm-find > :first-child {\n  flex: none;\n  image-rendering: pixelated;\n}\n.pxm-find > canvas {\n  width: 48px !important;\n  height: 48px !important;\n  object-fit: contain;\n}\n.pxm-find > span:nth-child(2) {\n  flex: 1;\n  min-width: 0;\n}\n.pxm-find :is(b, span > small) {\n  display: block;\n}\n.pxm-find .pxm-bar {\n  height: 4px;\n  margin-top: 5px;\n}\n.pxm-later b {\n  color: var(--pxm-text-soft);\n}\n.pxm-q {\n  display: grid;\n  place-items: center;\n  width: 48px;\n  height: 44px;\n  padding-left: 1.5px;\n  border-radius: 4px;\n  background: var(--pxm-fill);\n  font: 26px/1 var(--pxm-pixel);\n  color: var(--pxm-dim);\n}\n.pxm-find-do {\n  flex: none;\n  display: flex;\n  flex-direction: column;\n  align-items: flex-end;\n  gap: 3px;\n}\n.pxm-find-do label {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  cursor: pointer;\n}\n\n/* ---- settings ---- */\n.pxm-sizes {\n  display: flex;\n  gap: 6px;\n}\n.pxm-ui .pxm-sizes button.pxm-item {\n  flex: 1 1 auto;\n  min-width: 0;\n  padding-inline: 4px;\n  height: 126px;\n}\n.pxm-map {\n  position: relative;\n  height: 214px;\n  border: 1px solid var(--pxm-line);\n  border-radius: 4px;\n  overflow: hidden;\n}\n.pxm-map-side {\n  position: absolute;\n  inset: 0 74% 24px 0;\n  background: var(--pxm-fill);\n}\n.pxm-ui .pxm-map button {\n  position: absolute;\n  display: grid;\n  place-items: center;\n  min-height: 0;\n  padding: 0 2px;\n  border-radius: 3px;\n  overflow: visible;\n  font-size: 11px;\n  line-height: 1.1;\n  color: var(--pxm-text-soft);\n  background: var(--pxm-fill);\n  box-shadow: inset 0 0 0 1px var(--pxm-line);\n}\n.pxm-ui .pxm-map button:hover:not(:disabled) {\n  background: var(--pxm-over);\n}\n.pxm-ui .pxm-map button[aria-pressed='true'] {\n  background: var(--pxm-tint);\n  color: var(--pxm-text);\n  font-weight: 600;\n  box-shadow: inset 0 0 0 2px var(--pxm-accent);\n}\n.pxm-map .pxm-pic {\n  position: absolute;\n  bottom: calc(100% - 2px);\n  left: 50%;\n  translate: -50% 0;\n  pointer-events: none;\n}\n.pxm-map .pxm-at-ceiling {\n  inset: 0 0 auto 28%;\n  height: 24px;\n}\n.pxm-map .pxm-at-ceiling .pxm-pic {\n  top: 100%;\n  bottom: auto;\n  left: 12%;\n}\n.pxm-map .pxm-at-chat {\n  left: 48%;\n  width: 28%;\n  top: 64px;\n  height: 24px;\n}\n.pxm-map .pxm-at-cards {\n  right: 0;\n  width: 19%;\n  top: 68px;\n  height: 26px;\n}\n.pxm-map .pxm-at-panel {\n  right: 0;\n  width: 19%;\n  top: 142px;\n  height: 44px;\n}\n.pxm-map .pxm-at-sidebar {\n  left: 0;\n  width: 26%;\n  top: 140px;\n  height: 46px;\n}\n.pxm-map .pxm-at-box {\n  left: 31%;\n  width: 47%;\n  top: 154px;\n  height: 32px;\n}\n.pxm-map .pxm-at-box .pxm-pic {\n  left: 22%;\n}\n.pxm-map .pxm-at-floor {\n  inset: auto 0 0;\n  height: 24px;\n}\n/* in the gap between the sidebar and the message box, where it covers no words */\n.pxm-map .pxm-at-floor .pxm-pic {\n  left: 28.5%;\n}\n.pxm-settings {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n}\n.pxm-arrivals > p {\n  margin-top: -8px;\n  font-size: 12px;\n}\n/* small tabs that begin a page are at the same height on all of them */\n.pxm-body > .pxm-kinds,\n.pxm-body .pxm-top {\n  margin-top: -8px;\n}\n/* the groups stay in reach while a long one scrolls under them */\n.pxm-body .pxm-top {\n  position: sticky;\n  top: -14px;\n  z-index: 3;\n  background: var(--pxm-page);\n}\n.pxm-set,\n.pxm-credits {\n  display: flex;\n  flex-direction: column;\n}\n.pxm-credits {\n  gap: 8px;\n}\n/* ---- about: paper, also where everything else is dark ---- */\n.pxm-about {\n  display: flex;\n  flex-direction: column;\n  gap: 16px;\n}\n.pxm-about > .pxm-field {\n  padding: 0;\n  min-height: 0;\n}\n.pxm-ui .pxm-letter {\n  --pxm-text: #33202c;\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  padding: 16px 16px 14px;\n  border-radius: 3px;\n  background: #fff6e2;\n  box-shadow: 0 3px 0 #d9c3a4;\n  color: #3a2b22;\n}\n.pxm-ui .pxm-letter p {\n  margin: 0;\n  color: inherit;\n  font-size: 14px;\n  line-height: 1.55;\n}\n.pxm-letter ul {\n  display: grid;\n  grid-template-columns: repeat(4, 1fr);\n  gap: 8px 4px;\n  margin: 2px 0 0;\n  padding: 0;\n  list-style: none;\n}\n.pxm-letter li {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 2px;\n}\n.pxm-letter b,\n.pxm-ui .pxm-stamps a {\n  font: 18px/1 var(--pxm-pixel);\n}\n.pxm-stamps {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  gap: 10px;\n  margin-top: 8px;\n}\n.pxm-ui .pxm-stamps a {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  gap: 6px;\n  padding: 11px 4px 8px;\n  border: 3px dashed #d9b98c;\n  background: #fff;\n  color: #33202c;\n  text-decoration: none;\n}\n.pxm-ui .pxm-stamps a:hover {\n  border-color: #b9772f;\n  background: #fffaf0;\n}\n.pxm-tipped {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px 12px;\n  margin-top: 6px;\n}\n.pxm-ui .pxm-tipped button {\n  flex: none;\n  padding: 7px 12px 6px;\n  border: 0;\n  border-radius: 3px;\n  background: #b3243c;\n  box-shadow: 0 3px 0 #7a1428;\n  color: #fff;\n  font: 18px/1 var(--pxm-pixel);\n  cursor: pointer;\n}\n.pxm-ui .pxm-tipped button:hover {\n  background: #c42f49;\n}\n.pxm-ui .pxm-tipped button:active {\n  transform: translateY(3px);\n  box-shadow: none;\n}\n.pxm-links {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px 16px;\n}\n.pxm-field {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 14px;\n  min-height: 46px;\n  padding: 7px 0;\n}\n.pxm-field + .pxm-field {\n  border-top: 1px solid color-mix(in srgb, var(--pxm-line) 60%, transparent);\n}\nlabel.pxm-field {\n  cursor: pointer;\n}\n.pxm-field > span:first-child {\n  flex: 1;\n  min-width: 0;\n}\n.pxm-field.pxm-tall {\n  flex-direction: column;\n  align-items: stretch;\n  gap: 8px;\n  padding: 10px 0;\n}\n.pxm-field small {\n  display: block;\n}\n.pxm-ui input[type='range'] {\n  width: 120px;\n  height: 24px;\n  margin: 0;\n  accent-color: var(--pxm-accent);\n  cursor: pointer;\n}\n.pxm-ui input[type='range']:hover:not(:disabled) {\n  filter: brightness(1.15);\n}\n.pxm-ui .pxm-level input[type='range'] {\n  display: block;\n  accent-color: #ffc04d;\n}\n.pxm-field output {\n  width: 18px;\n  text-align: right;\n  font-variant-numeric: tabular-nums;\n}\n.pxm-ui .pxm-switch {\n  appearance: none;\n  flex: none;\n  position: relative;\n  width: 38px;\n  height: 22px;\n  margin: 0;\n  border-radius: 4px;\n  background: color-mix(in srgb, var(--pxm-text) 38%, transparent);\n  cursor: pointer;\n  transition: background 0.15s;\n}\n.pxm-ui .pxm-switch::after {\n  content: '';\n  position: absolute;\n  inset: 3px auto 3px 3px;\n  width: 16px;\n  border-radius: 2px;\n  background: #fff;\n  transition: translate 0.15s;\n}\n.pxm-ui .pxm-switch:checked {\n  background: var(--pxm-accent);\n}\n.pxm-ui .pxm-switch:checked::after {\n  translate: 16px 0;\n}\n/* the whole row is the switch */\n.pxm-ui :is(label:hover .pxm-switch, .pxm-switch:hover):not(:disabled) {\n  background: color-mix(in srgb, var(--pxm-text) 54%, transparent);\n}\n.pxm-ui :is(label:hover .pxm-switch, .pxm-switch:hover):checked:not(:disabled) {\n  background: color-mix(in srgb, var(--pxm-accent) 82%, var(--pxm-text));\n}\n.pxm-ui .pxm-switch:disabled {\n  opacity: 0.45;\n  cursor: default;\n}\n.pxm-ui .pxm-switch.pxm-small {\n  width: 30px;\n  height: 18px;\n}\n.pxm-ui .pxm-switch.pxm-small::after {\n  width: 12px;\n}\n.pxm-ui .pxm-switch.pxm-small:checked::after {\n  translate: 12px 0;\n}\n.pxm-seg {\n  display: flex;\n  padding: 3px;\n  border-radius: 4px;\n  background: var(--pxm-fill);\n}\n.pxm-ui .pxm-seg button {\n  flex: 1 1 auto;\n  min-height: 28px;\n  padding: 2px 6px;\n  background: none;\n  font-weight: 400;\n}\n.pxm-ui .pxm-seg button:hover:not(:disabled) {\n  background: var(--pxm-fill);\n}\n.pxm-ui .pxm-seg button[aria-pressed='true'] {\n  background: var(--pxm-tint);\n  /* bold letters as a second coat: a real bold is wider, and the buttons beside it would shift */\n  -webkit-text-stroke: 0.4px currentColor;\n  box-shadow: inset 0 0 0 2px var(--pxm-accent);\n}\n.pxm-time {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  margin-right: 10px;\n}\n.pxm-ui input[type='time'] {\n  font: inherit;\n  color: inherit;\n  min-height: 32px;\n  padding: 3px 8px;\n  border: 1px solid var(--pxm-line);\n  border-radius: 4px;\n  background: var(--dsw-alias-bg-base, transparent);\n  cursor: pointer;\n}\n.pxm-ui input[type='time']:hover {\n  border-color: var(--pxm-accent);\n}\n.pxm-sure {\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n\n/* ---- your own mascots ---- */\n.pxm-own {\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n}\n.pxm-own small {\n  display: block;\n  color: var(--dsw-alias-label-tertiary, #888);\n}\n.pxm-mine {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 10px;\n}\n.pxm-mine > span {\n  flex: 1;\n  min-width: 90px;\n}\n.pxm-sure-row {\n  flex-basis: 100%;\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n.pxm-drop {\n  display: flex;\n  flex-direction: column;\n  align-items: flex-start;\n  gap: 6px;\n  padding: 12px;\n  border: 1px dashed var(--pxm-line, #8886);\n  border-radius: 4px;\n}\n.pxm-drop.pxm-over {\n  border-color: var(--pxm-accent);\n  background: color-mix(in srgb, var(--pxm-accent) 10%, transparent);\n}\n.pxm-found {\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n  width: 100%;\n}\n.pxm-meet {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 14px;\n  align-items: center;\n}\n.pxm-meet > div:last-child {\n  flex: 1;\n  min-width: 150px;\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n}\n.pxm-meet-pic {\n  width: 150px;\n  display: flex;\n  align-items: flex-end;\n  justify-content: center;\n  border-radius: 4px;\n  overflow: hidden;\n}\n.pxm-tried {\n  display: grid;\n  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));\n  gap: 10px 6px;\n}\n.pxm-tried > span {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 4px;\n}\n.pxm-problems {\n  margin: 0;\n  padding-left: 18px;\n  display: flex;\n  flex-direction: column;\n  gap: 5px;\n  line-height: 1.45;\n  overflow-wrap: anywhere;\n}\n.pxm-problems code {\n  font-family: ui-monospace, Consolas, monospace;\n  font-size: 0.92em;\n  color: var(--pxm-accent);\n}\n\n/* ---- when there is not much room ---- */\n@container pxm (height < 540px) {\n  .pxm-stage {\n    height: 128px;\n  }\n}\n@container pxm (height < 420px) {\n  .pxm-stage {\n    height: 60px;\n  }\n  .pxm-actor,\n  .pxm-poke,\n  .pxm-id .pxm-bar,\n  .pxm-id > span {\n    display: none;\n  }\n}\n@container pxm (width < 400px) {\n  .pxm-ui .pxm-tabs {\n    padding-inline: 4px;\n  }\n  .pxm-ui .pxm-tabs button {\n    padding-inline: 6px;\n    font-size: 20px;\n  }\n}\n@container pxm (width < 330px) {\n  .pxm-ui .pxm-tabs button {\n    padding-inline: 7px;\n    font-size: 20px;\n  }\n  .pxm-tabs {\n    padding-inline: 6px;\n  }\n  /* three and two, so the last one is not alone in a line of its own */\n  .pxm-sizes {\n    display: grid;\n    grid-template-columns: repeat(6, 1fr);\n  }\n  .pxm-sizes button.pxm-item {\n    grid-column: span 2;\n  }\n  .pxm-sizes button.pxm-item:nth-child(n + 4) {\n    grid-column: span 3;\n  }\n  /* a slider goes under its words, they had to share a line half as wide */\n  .pxm-field:has(input[type='range']) {\n    flex-wrap: wrap;\n    gap: 4px 14px;\n  }\n  .pxm-field:has(input[type='range']) > span:first-child {\n    flex-basis: 100%;\n  }\n  .pxm-field > input[type='range'] {\n    flex: 1;\n  }\n  .pxm-seg {\n    flex-wrap: wrap;\n  }\n  .pxm-id > span {\n    font-size: 17px;\n  }\n}\n/* A page of its own with room for it: the settings stand in two columns, so an answer stays near its words. Who is here goes\n   over both, and as many as fit stand in one row. */\n@container pxm-card (min-width: 780px) {\n  .pxm-set {\n    display: block;\n    columns: 2;\n    column-gap: 56px;\n    /* the line above the first of each column is the one of the tabs already */\n    clip-path: inset(1px -8px -8px);\n  }\n  .pxm-set > * {\n    break-inside: avoid;\n  }\n  .pxm-set > .pxm-field:first-child {\n    border-top: 1px solid transparent;\n  }\n  .pxm-set > :has(> .pxm-arrivals) {\n    column-span: all;\n  }\n  .pxm-kinds.pxm-top {\n    column-gap: 22px;\n  }\n}\n@container pxm-card (min-width: 560px) {\n  .pxm-arrivals .pxm-grid {\n    grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  .pxm-ui .pxm-switch,\n  .pxm-ui .pxm-switch::after {\n    transition: none;\n  }\n}\n\n/* the pinboard: one picture, and a button on each photo with the name under it */\n.pxm-board {\n  position: relative;\n  margin: 10px auto 0;\n  border-radius: 6px;\n  overflow: hidden;\n  box-shadow: 0 0 0 2px #7a5230;\n}\n.pxm-board > canvas {\n  display: block;\n}\n.pxm-board > button {\n  position: absolute;\n  display: flex;\n  align-items: flex-end;\n  justify-content: center;\n  min-height: 0;\n  padding: 0 4px 5px;\n  border: 0;\n  border-radius: 0;\n  background: none;\n  color: #241c30;\n  font: 17px/1 var(--pxm-pixel);\n  white-space: nowrap;\n  overflow: hidden;\n  cursor: pointer;\n}\n.pxm-ui .pxm-board > button[type]:hover:not(:disabled):not(.pxm-key) {\n  background: #ffd45e33;\n}\n.pxm-notes {\n  display: grid;\n  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));\n  gap: 10px;\n  margin-top: 12px;\n}\ndiv.pxm-notes > p {\n  grid-column: 1 / -1;\n  margin: 0;\n  white-space: normal;\n}\n.pxm-paper {\n  padding: 9px 12px 10px;\n  border-left: 5px solid #7fd46a;\n  background: #fff3c4;\n  color: #241c30;\n}\n.pxm-paper.pxm-best {\n  border-color: #ffc83d;\n}\n.pxm-paper.pxm-rivals {\n  border-color: #f0506a;\n}\n.pxm-paper > * {\n  display: block;\n}\n.pxm-paper > b {\n  font: 19px/1.1 var(--pxm-pixel);\n}\n.pxm-paper > em {\n  margin: 1px 0 5px;\n  font-style: normal;\n  font-weight: 600;\n}\n.pxm-paper > small {\n  color: #4b4258;\n  font-size: 12px;\n}\n.pxm-paper > small + small {\n  margin-top: 3px;\n}\n/* ---- the book of moments, see book.js: what asks, what looks out from behind the panel, and the book itself ---- */\n.pxm-over-page {\n  position: absolute;\n  inset: 0;\n  overflow: hidden;\n  pointer-events: none;\n}\n.pxm-over-book {\n  display: grid;\n  place-items: center;\n}\n.pxm-over-book > * {\n  pointer-events: auto;\n}\n/* over the edge of the panel, and never over its buttons */\n.pxm-over-peek .pxm-peek {\n  right: 56px;\n}\n.pxm-ui button.pxm-book-key {\n  position: relative;\n}\n.pxm-ui .pxm-book-key .pxm-fresh {\n  position: absolute;\n  top: -5px;\n  left: -5px;\n  margin: 0;\n}\n.pxm-ui .pxm-fresh {\n  margin-left: 8px;\n  padding: 1px 5px;\n  border-radius: 3px;\n  background: #e2574c;\n  color: #fff;\n  font: 700 12px/1.2 var(--pxm-font);\n}\n";
+var style_default2 = "/* DSH's own colours, handed to the player and used by the panel */\n.pxm-layer,\n.pxm-ui {\n  --pxm-font: var(--dsw-alias-font-family, system-ui, sans-serif);\n  --pxm-bg: var(--dsw-alias-bg-layer-2, #fff);\n  --pxm-text: var(--dsw-alias-label-primary, #222);\n  --pxm-text-soft: var(--dsw-alias-label-secondary, #555);\n  --pxm-line: var(--dsw-alias-border-l2, #ddd);\n  --pxm-accent: var(--dsw-alias-state-business-primary, #4d6bfe);\n}\n.pxm-ui {\n  --pxm-pixel: 'Pixel Mascots', var(--pxm-font);\n  --pxm-dim: var(--dsw-alias-label-tertiary, #777);\n  --pxm-page: var(--dsw-alias-bg-layer-1, #fff);\n  --pxm-fill: color-mix(in srgb, var(--pxm-text) 5%, transparent);\n  --pxm-over: color-mix(in srgb, var(--pxm-text) 10%, transparent);\n  --pxm-tint: color-mix(in srgb, var(--pxm-accent) 15%, transparent);\n  --pxm-ink: #17132b;\n  --pxm-ground: 14px;\n  color: var(--pxm-text);\n  font: 13px/1.45 var(--pxm-font);\n}\n.pxm-ui *,\n.pxm-ui {\n  box-sizing: border-box;\n}\n.pxm-mark {\n  height: 0;\n  width: 100%;\n  flex: none;\n  align-self: flex-start;\n  margin-right: -100%;\n  pointer-events: none;\n}\n.pxm-mark.pxm-block {\n  margin: 0;\n}\n\n/* ---- where it is shown: a small window, a page of the sidebar, a card on the Plugins page ---- */\n.pxm-panel {\n  position: absolute;\n  right: 16px;\n  bottom: 16px;\n  width: 388px;\n  max-width: calc(100% - 32px);\n  height: min(660px, calc(100% - 32px));\n  display: flex;\n  flex-direction: column;\n  border-radius: 12px;\n  background: var(--pxm-page);\n  box-shadow:\n    0 0 0 1px var(--pxm-line),\n    0 16px 48px rgb(0 0 0 / 0.24);\n}\n.pxm-panel.pxm-first {\n  height: min(550px, calc(100% - 32px));\n}\n.pxm-panel.pxm-ask {\n  width: 340px;\n  height: auto;\n  gap: 8px;\n  padding: 16px;\n}\n.pxm-ask .pxm-row {\n  margin-top: 6px;\n  justify-content: flex-end;\n}\n.pxm-panel .pxm-scene {\n  border-radius: 12px 12px 0 0;\n}\n.pxm-dock {\n  height: 100%;\n  display: flex;\n  flex-direction: column;\n}\n.pxm-card {\n  container: pxm-card / inline-size;\n  display: flex;\n  flex-direction: column;\n  gap: 18px;\n  max-width: 1240px; /* as much as the page has, and no more than still reads well in two columns */\n}\n.pxm-inside {\n  container: pxm / size;\n  display: flex;\n  flex-direction: column;\n  min-height: 0;\n  flex: 1;\n}\n.pxm-body {\n  flex: 1;\n  min-height: 0;\n  overflow: auto;\n  scrollbar-width: thin;\n  padding: 14px;\n  display: flex;\n  flex-direction: column;\n  gap: 18px;\n}\n.pxm-body > * {\n  width: 100%;\n  max-width: 560px;\n  margin-inline: auto;\n  flex: none;\n}\n.pxm-ui section {\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n\n/* ---- text and buttons ---- */\n/* named three times to win over the font the Claude Style plugin gives every heading */\n.pxm-ui.pxm-ui.pxm-ui h3 {\n  margin: 0;\n  font: 21px/1 var(--pxm-pixel);\n  color: var(--pxm-text);\n}\n.pxm-ui p {\n  margin: 0;\n  color: var(--pxm-dim);\n}\n.pxm-ui small {\n  color: var(--pxm-dim);\n  font-size: 12px;\n  font-weight: 400;\n}\n.pxm-ui b {\n  font-weight: 600;\n}\n.pxm-ui a {\n  color: var(--pxm-accent);\n}\n.pxm-ui button {\n  /* a button centres what is in it: words, a coin and a number stand on one middle line in every browser */\n  display: inline-flex;\n  align-items: center;\n  justify-content: center;\n  gap: 7px;\n  font: inherit;\n  font-weight: 500;\n  line-height: 1.3;\n  color: inherit;\n  cursor: pointer;\n  border: 0;\n  background: var(--pxm-fill);\n  border-radius: 4px;\n  padding: 5px 12px;\n  min-height: 34px;\n}\n.pxm-ui button:hover:not(:disabled) {\n  background: var(--pxm-over);\n}\n/* pressed: it goes down a pixel, like a key. `transform`, because some of them are placed with `translate` */\n.pxm-ui button:active:not(:disabled) {\n  transform: translateY(1px);\n}\n.pxm-ui [role='tab']:active {\n  transform: none;\n}\n/* Words alone in a button stand in the middle by their capitals, not by the room the font keeps above and below them,\n   which is another one in every font. A browser that can't do that leaves them where they were */\n@supports (text-box: trim-both cap alphabetic) {\n  .pxm-ui button:not(:has(*)) {\n    display: inline-block;\n    text-box: trim-both cap alphabetic;\n  }\n}\n/* what is chosen stays in its colour while you point at it */\n.pxm-ui button[aria-pressed='true']:hover:not(:disabled):not(.pxm-key) {\n  background: color-mix(in srgb, var(--pxm-accent) 26%, transparent);\n}\n.pxm-ui a:hover {\n  text-decoration-thickness: 2px;\n}\n.pxm-ui input[type='range']:not(:disabled) {\n  cursor: pointer;\n}\n.pxm-ui button:disabled {\n  opacity: 0.45;\n  cursor: default;\n}\n.pxm-ui :is(button, input, summary, a):focus-visible {\n  outline: 2px solid var(--pxm-accent);\n  outline-offset: 1px;\n}\n.pxm-ui button.pxm-go {\n  background: var(--pxm-accent);\n  color: var(--pxm-page);\n  font-weight: 600;\n}\n.pxm-ui button.pxm-go:hover:not(:disabled) {\n  background: color-mix(in srgb, var(--pxm-accent) 86%, #000);\n}\n.pxm-ui button.pxm-risk {\n  color: var(--dsw-alias-state-error-primary, #d33);\n  box-shadow: inset 0 0 0 1px currentColor;\n}\n.pxm-ui button.pxm-link,\n.pxm-link {\n  min-height: 24px;\n  padding: 2px 4px;\n  background: none;\n  color: var(--pxm-accent);\n  font-weight: 500;\n  white-space: nowrap;\n}\n.pxm-ui button.pxm-link:hover:not(:disabled) {\n  background: var(--pxm-tint);\n}\n.pxm-own button[aria-pressed='true'] {\n  background: var(--pxm-tint);\n  box-shadow: inset 0 0 0 2px var(--pxm-accent);\n}\n.pxm-row {\n  display: flex;\n  gap: 6px;\n  flex-wrap: wrap;\n}\n/* a link at the end of a line stands under the edge of what is below it */\n.pxm-title > .pxm-link {\n  margin-right: -4px;\n}\n.pxm-title {\n  display: flex;\n  flex-wrap: wrap;\n  justify-content: space-between;\n  align-items: baseline;\n  gap: 2px 10px;\n}\n.pxm-pic {\n  image-rendering: pixelated;\n  display: block;\n  flex: none;\n}\n.pxm-price {\n  display: inline-flex;\n  align-items: center;\n  gap: 4px;\n  font-weight: 600;\n  font-variant-numeric: tabular-nums;\n}\n.pxm-price img {\n  display: block;\n  flex: none;\n  image-rendering: pixelated;\n}\n.pxm-bar {\n  height: 6px;\n  border-radius: 1px;\n  overflow: hidden;\n  background: var(--pxm-over);\n}\n.pxm-bar i {\n  display: block;\n  height: 100%;\n  background: var(--pxm-accent);\n}\n\n/* ---- the stage ---- */\n.pxm-stage {\n  position: relative;\n  flex: none;\n  height: 166px;\n  z-index: 2;\n}\n.pxm-scene {\n  position: absolute;\n  inset: 0;\n  overflow: hidden;\n}\n.pxm-land {\n  position: absolute;\n  left: 50%;\n  bottom: 0;\n  image-rendering: pixelated;\n}\n.pxm-actor {\n  position: absolute;\n  left: 50%;\n  pointer-events: none;\n}\n.pxm-ui .pxm-poke {\n  position: absolute;\n  left: 50%;\n  bottom: calc(var(--pxm-ground) - 4px);\n  translate: -50% 0;\n  padding: 0;\n  background: none;\n}\n.pxm-ui .pxm-poke:hover:not(:disabled) {\n  background: none;\n}\n/* the button over the mascot can't be seen, so the mascot answers for it */\n.pxm-actor {\n  transition: translate 0.12s;\n}\n.pxm-scene:has(.pxm-poke:hover) .pxm-actor {\n  translate: 0 -3px;\n}\n.pxm-scene:has(.pxm-poke:active) .pxm-actor {\n  translate: 0;\n}\n.pxm-hud {\n  position: absolute;\n  z-index: 1; /* a church tower is no reason not to reach a button */\n  inset: 10px 10px auto 12px;\n  display: flex;\n  align-items: flex-start;\n  gap: 6px;\n  color: #fff;\n  pointer-events: none;\n}\n.pxm-hud > * {\n  pointer-events: auto;\n}\n.pxm-id {\n  flex: 1 1 0;\n  min-width: 0;\n  font: 19px/1 var(--pxm-pixel);\n  text-shadow:\n    2px 0 var(--pxm-ink),\n    -2px 0 var(--pxm-ink),\n    0 2px var(--pxm-ink),\n    0 -2px var(--pxm-ink),\n    2px 2px var(--pxm-ink);\n}\n.pxm-id > span {\n  display: inline-block;\n  margin: 5px 0 0 2px;\n  padding: 3px 6px 2px;\n  border-radius: 4px;\n  background: rgb(23 19 43 / 0.85); /* like the buttons beside it: backgrounds can be busy right here */\n  letter-spacing: 1px;\n  word-spacing: 2px;\n  text-shadow: none;\n}\n.pxm-ui .pxm-name {\n  display: block;\n  width: 100%;\n  max-width: 180px;\n  height: 32px;\n  margin: 0 0 0 -4px;\n  padding: 0 6px;\n  border: 0;\n  border-radius: 4px;\n  background: none;\n  color: #fff;\n  font: 28px/32px var(--pxm-pixel);\n  text-shadow: inherit;\n  text-overflow: ellipsis;\n  overflow: hidden;\n  white-space: nowrap;\n}\n.pxm-ui input.pxm-name::placeholder {\n  color: #fff;\n  opacity: 1;\n}\n.pxm-ui input.pxm-name:is(:hover, :focus) {\n  background: rgb(23 19 43 / 0.55);\n}\n.pxm-id .pxm-bar {\n  width: 96px;\n  height: 10px;\n  margin: 2px 0 0 2px;\n  border: 2px solid var(--pxm-ink);\n  background: var(--pxm-ink);\n}\n.pxm-id .pxm-bar i {\n  background: #ffc04d;\n}\n.pxm-purse,\n.pxm-ui button.pxm-key {\n  display: grid;\n  place-items: center;\n  flex: none;\n  height: 32px;\n  min-height: 32px;\n  min-width: 32px;\n  padding: 0;\n  border-radius: 4px;\n  background: rgb(23 19 43 / 0.85);\n  color: #fff;\n}\n.pxm-purse {\n  padding: 0 9px;\n  font: 20px/1 var(--pxm-pixel);\n}\n.pxm-purse .pxm-price {\n  font-weight: 400;\n}\n.pxm-ui button.pxm-key:hover:not(:disabled) {\n  background: #2f2858;\n}\n.pxm-ui button.pxm-key[aria-pressed='true'] {\n  color: #ffc04d;\n}\n.pxm-sound {\n  position: relative;\n  flex: none;\n}\n/* the level comes out under the button while you point at it */\n.pxm-level {\n  position: absolute;\n  top: 100%;\n  right: 0;\n  display: none;\n  padding-top: 6px;\n}\n.pxm-sound:hover .pxm-level,\n.pxm-sound:focus-within .pxm-level {\n  display: block;\n}\n.pxm-level > span {\n  display: block;\n  padding: 8px 12px;\n  border-radius: 4px;\n  background: var(--pxm-ink);\n}\n.pxm-level input {\n  accent-color: #ffc04d;\n}\n\n/* ---- who is here, and the tabs ---- */\n.pxm-news {\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  flex: none;\n  padding: 7px 8px 7px 14px;\n  border-bottom: 1px solid var(--pxm-line);\n  background: color-mix(in srgb, var(--pxm-accent) 12%, transparent);\n  line-height: 1.35;\n}\n.pxm-news > span {\n  flex: 1 1 0;\n  min-width: 0;\n}\n.pxm-news b {\n  margin-right: 6px;\n}\n.pxm-notes {\n  color: var(--pxm-accent);\n  white-space: nowrap;\n}\n.pxm-ui button.pxm-x {\n  display: grid;\n  place-items: center;\n  width: 28px;\n  min-height: 28px;\n  padding: 0;\n  background: none;\n  color: var(--pxm-dim);\n}\n.pxm-ui button.pxm-x:hover {\n  background: var(--pxm-over);\n  color: inherit;\n}\n.pxm-crew {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 1px;\n  max-height: 172px;\n  padding: 6px 8px 0;\n  overflow: hidden auto;\n  flex: none;\n  scrollbar-width: thin;\n}\n.pxm-ui button.pxm-face {\n  flex: 0 0 auto;\n  display: grid;\n  place-items: end center;\n  justify-content: center;\n  min-width: 40px;\n  height: 54px;\n  padding: 0 1px 4px;\n  overflow: hidden;\n  background: none;\n}\n.pxm-ui button.pxm-face:hover {\n  background: var(--pxm-fill);\n}\n.pxm-ui button.pxm-face[aria-pressed='true'] {\n  background: var(--pxm-tint);\n  box-shadow: inset 0 -3px var(--pxm-accent);\n}\n/* up to eight share one row, each a pixel or two narrower */\n.pxm-crew:not(:has(:nth-child(9))) {\n  flex-wrap: nowrap;\n}\n.pxm-ui .pxm-crew:not(:has(:nth-child(9))) button.pxm-face {\n  flex-shrink: 1;\n  min-width: 34px;\n}\n.pxm-crew button:focus-visible {\n  outline-offset: -2px;\n}\n.pxm-ui button.pxm-new {\n  place-items: center;\n  padding: 0;\n  padding-left: 2px; /* the letter has its gap on the right */\n  font: 30px/1 var(--pxm-pixel);\n  color: var(--pxm-dim);\n}\n.pxm-ui button.pxm-new.pxm-room {\n  background: #ffc04d;\n  color: #2a1c04;\n}\n.pxm-tabs {\n  display: flex;\n  flex: none;\n  padding: 4px 12px 0;\n  border-bottom: 1px solid var(--pxm-line);\n}\n.pxm-ui .pxm-tabs button {\n  flex: 1 1 auto;\n  min-height: 40px;\n  padding: 5px 10px 2px 11px;\n  white-space: nowrap;\n  border-bottom: 4px solid transparent;\n  border-radius: 0;\n  background: none;\n  font: 23px/1 var(--pxm-pixel);\n  color: var(--pxm-text-soft);\n}\n/* in languages with longer words */\n.pxm-ui .pxm-tabs:is(:lang(es), :lang(fr), :lang(pt)) button {\n  padding-inline: 5px;\n  font-size: 20px;\n}\n/* The pixel letters are Latin only, and small for their size: other scripts come in DSH's own letters, which are not */\n.pxm-ui.pxm-ui.pxm-ui.pxm-ui:is(:lang(ru), :lang(ja), :lang(zh)) :is(h3, .pxm-group summary b, .pxm-tabs button) {\n  font: 600 15px/1.2 var(--pxm-font);\n}\n.pxm-ui:is(:lang(ru), :lang(ja), :lang(zh)) .pxm-id > span {\n  font: 600 13px/19px var(--pxm-font);\n}\n.pxm-ui .pxm-tabs button:hover {\n  color: var(--pxm-text);\n}\n.pxm-ui .pxm-tabs button[aria-selected='true'] {\n  color: var(--pxm-text);\n  border-color: var(--pxm-accent);\n}\n.pxm-tabs button:focus-visible {\n  outline-offset: -3px;\n}\n/* Small tabs within a page. What does not fit goes into a second line */\n.pxm-kinds {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 0 10px;\n  border-bottom: 1px solid var(--pxm-line);\n}\n/* in languages with longer words they stand closer */\n.pxm-kinds:is(:lang(es), :lang(fr), :lang(pt), :lang(ru)) {\n  column-gap: 8px;\n}\n.pxm-ui .pxm-kinds button {\n  min-height: 32px;\n  margin-bottom: -1px;\n  padding: 3px 0 1px;\n  border-bottom: 2px solid transparent;\n  border-radius: 0;\n  background: none;\n  color: var(--pxm-text-soft);\n  white-space: nowrap;\n}\n.pxm-ui .pxm-kinds button:hover {\n  background: none;\n  color: var(--pxm-text);\n}\n.pxm-ui .pxm-kinds button[aria-selected='true'] {\n  border-color: var(--pxm-accent);\n  color: var(--pxm-text);\n}\n\n/* ---- things you can pick ---- */\n.pxm-grid {\n  display: grid;\n  grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));\n  gap: 8px;\n}\n.pxm-ui button.pxm-item {\n  position: relative;\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 4px;\n  min-width: 0;\n  padding: 10px 3px 9px;\n  overflow: hidden;\n  font-size: 12px;\n  font-weight: 400;\n  line-height: 1.25;\n  text-align: center;\n  box-shadow: inset 0 -4px var(--rare, transparent);\n}\n.pxm-ui button.pxm-item[aria-pressed='true'] {\n  background: var(--pxm-tint);\n  box-shadow:\n    inset 0 0 0 2px var(--pxm-accent),\n    inset 0 -6px var(--rare, transparent);\n}\n.pxm-item > span:not(.pxm-price) {\n  max-width: 100%;\n  overflow-wrap: break-word;\n}\n.pxm-item em {\n  position: absolute;\n  top: 5px;\n  right: 7px;\n  font-style: normal;\n  font-weight: 600;\n  color: var(--pxm-text-soft);\n}\n.pxm-paint {\n  width: 34px;\n  height: 34px;\n  margin: 8px 0 4px;\n  border-radius: 4px;\n  box-shadow: inset 0 0 0 1px rgb(128 128 128 / 0.4);\n}\n/* backgrounds are wider than they are high, and shown as they are: never stretched */\n.pxm-views {\n  grid-template-columns: repeat(auto-fill, minmax(136px, 1fr));\n}\n.pxm-ui .pxm-views button.pxm-item,\n.pxm-ui .pxm-views:has(.pxm-price) button.pxm-item:not(:has(.pxm-price)) {\n  padding: 0 0 9px;\n}\n/* name and price in one line, so a card without a price has no gap where it would be */\n.pxm-views .pxm-item > .pxm-line {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: center;\n  gap: 2px 7px;\n  min-height: 20px;\n  padding: 0 4px;\n}\n.pxm-view {\n  align-self: center;\n  flex: none;\n  height: 76px;\n  margin-bottom: 3px;\n  image-rendering: pixelated;\n}\n.pxm-ui .pxm-views .pxm-item[aria-pressed='true'] .pxm-view {\n  clip-path: inset(2px 0 0);\n}\n/* which plugin it came with: a ribbon in the plugin's colour, folded round the edges of the card */\n.pxm-ui .pxm-from {\n  --shade: color-mix(in srgb, var(--ribbon) 62%, #000);\n  display: inline-flex;\n  gap: 4px;\n  align-items: center;\n  justify-content: center;\n  max-width: 100%;\n  height: 17px;\n  padding: 0 5px;\n  font: 400 16px/1 var(--pxm-pixel);\n  vertical-align: middle;\n  color: #fff;\n  background: var(--ribbon);\n  box-shadow:\n    inset 0 2px color-mix(in srgb, var(--ribbon) 72%, #fff),\n    inset 0 -2px var(--shade);\n}\n.pxm-ui .pxm-from .pxm-pic {\n  flex: none;\n}\n.pxm-ui .pxm-from span {\n  min-width: 0;\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.pxm-ui .pxm-item > .pxm-from {\n  position: absolute;\n  z-index: 1;\n  top: 5px;\n  left: -2px;\n  right: -2px;\n  max-width: none;\n  padding: 0 3px;\n}\n.pxm-ui .pxm-item > .pxm-from::before,\n.pxm-ui .pxm-item > .pxm-from::after {\n  content: '';\n  position: absolute;\n  top: 100%;\n  width: 2px;\n  height: 2px;\n  background: var(--shade);\n}\n.pxm-ui .pxm-item > .pxm-from::before {\n  left: 0;\n}\n.pxm-ui .pxm-item > .pxm-from::after {\n  right: 0;\n}\n/* room for it, and for the number under it */\n.pxm-ui button.pxm-item:has(> .pxm-from) {\n  padding-top: 27px;\n  overflow: visible;\n}\n.pxm-item:has(> .pxm-from) > em {\n  top: 25px;\n}\n.pxm-ui .pxm-from.pxm-small {\n  margin-left: 6px;\n}\n.pxm-ui .pxm-addons .pxm-from {\n  margin-left: 0;\n}\n.pxm-addons {\n  display: flex;\n  flex-direction: column;\n}\n/* those without a price keep its line free, so faces and names stand level with their neighbours */\n.pxm-ui .pxm-grid:has(.pxm-shop) .pxm-item:not(.pxm-shop) {\n  padding-bottom: 29px;\n}\n.pxm-item .pxm-price {\n  height: 16px;\n}\n/* the royal seal on what comes with a tip, as long as it isn't there */\n.pxm-ui .pxm-item > .pxm-seal {\n  position: absolute;\n  z-index: 1;\n  top: 4px;\n  right: 4px;\n  display: flex;\n}\n/* on a background it lies in the middle of the floor: the throne in the corner is as red as the seal */\n.pxm-ui .pxm-views .pxm-item > .pxm-seal {\n  top: 42px;\n  right: auto;\n  left: calc(50% - 15px);\n}\n.pxm-offer {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 8px;\n  padding: 10px 12px;\n  border-radius: 4px;\n  background: var(--pxm-tint);\n}\n.pxm-offer > span {\n  flex: 1 1 90px;\n  min-width: 0;\n  overflow-wrap: break-word;\n}\n.pxm-offer :is(b, small) {\n  display: block;\n}\n/* the buttons stay side by side, under the text when there is no room beside it */\n.pxm-do {\n  display: flex;\n  gap: 8px;\n  max-width: 100%;\n}\n.pxm-offer button {\n  font-weight: 600;\n}\n.pxm-offer.pxm-foot {\n  flex: none;\n  min-height: 58px;\n  padding: 12px 14px;\n  border-top: 1px solid var(--pxm-line);\n  border-radius: 0;\n  background: none;\n}\n.pxm-ui .pxm-note {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  padding: 10px 12px;\n  border-radius: 4px;\n  background: var(--pxm-tint);\n  text-align: left;\n  font-weight: 400;\n}\n.pxm-note > span:first-child {\n  flex: 1;\n}\n.pxm-note small {\n  display: block;\n}\n.pxm-arrivals {\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n}\n\n/* ---- finds ---- */\n.pxm-count {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n}\n.pxm-count .pxm-bar {\n  flex: 1;\n}\n.pxm-find {\n  display: flex;\n  align-items: center;\n  gap: 12px;\n  min-height: 60px;\n  padding: 7px 0;\n}\n.pxm-find + .pxm-find {\n  border-top: 1px solid var(--pxm-line);\n}\n.pxm-find > :first-child {\n  flex: none;\n  image-rendering: pixelated;\n}\n.pxm-find > canvas {\n  width: 48px !important;\n  height: 48px !important;\n  object-fit: contain;\n}\n.pxm-find > span:nth-child(2) {\n  flex: 1;\n  min-width: 0;\n}\n.pxm-find :is(b, span > small) {\n  display: block;\n}\n.pxm-find .pxm-bar {\n  height: 4px;\n  margin-top: 5px;\n}\n.pxm-later b {\n  color: var(--pxm-text-soft);\n}\n.pxm-q {\n  display: grid;\n  place-items: center;\n  width: 48px;\n  height: 44px;\n  padding-left: 1.5px;\n  border-radius: 4px;\n  background: var(--pxm-fill);\n  font: 26px/1 var(--pxm-pixel);\n  color: var(--pxm-dim);\n}\n.pxm-find-do {\n  flex: none;\n  display: flex;\n  flex-direction: column;\n  align-items: flex-end;\n  gap: 3px;\n}\n.pxm-find-do label {\n  display: flex;\n  align-items: center;\n  gap: 6px;\n  cursor: pointer;\n}\n\n/* ---- settings ---- */\n.pxm-sizes {\n  display: flex;\n  gap: 6px;\n}\n.pxm-ui .pxm-sizes button.pxm-item {\n  flex: 1 1 auto;\n  min-width: 0;\n  padding-inline: 4px;\n  height: 126px;\n}\n.pxm-map {\n  position: relative;\n  height: 214px;\n  border: 1px solid var(--pxm-line);\n  border-radius: 4px;\n  overflow: hidden;\n}\n.pxm-map-side {\n  position: absolute;\n  inset: 0 74% 24px 0;\n  background: var(--pxm-fill);\n}\n.pxm-ui .pxm-map button {\n  position: absolute;\n  display: grid;\n  place-items: center;\n  min-height: 0;\n  padding: 0 2px;\n  border-radius: 3px;\n  overflow: visible;\n  font-size: 11px;\n  line-height: 1.1;\n  color: var(--pxm-text-soft);\n  background: var(--pxm-fill);\n  box-shadow: inset 0 0 0 1px var(--pxm-line);\n}\n.pxm-ui .pxm-map button:hover:not(:disabled) {\n  background: var(--pxm-over);\n}\n.pxm-ui .pxm-map button[aria-pressed='true'] {\n  background: var(--pxm-tint);\n  color: var(--pxm-text);\n  font-weight: 600;\n  box-shadow: inset 0 0 0 2px var(--pxm-accent);\n}\n.pxm-map .pxm-pic {\n  position: absolute;\n  bottom: calc(100% - 2px);\n  left: 50%;\n  translate: -50% 0;\n  pointer-events: none;\n}\n.pxm-map .pxm-at-ceiling {\n  inset: 0 0 auto 28%;\n  height: 24px;\n}\n.pxm-map .pxm-at-ceiling .pxm-pic {\n  top: 100%;\n  bottom: auto;\n  left: 12%;\n}\n.pxm-map .pxm-at-chat {\n  left: 48%;\n  width: 28%;\n  top: 64px;\n  height: 24px;\n}\n.pxm-map .pxm-at-cards {\n  right: 0;\n  width: 19%;\n  top: 68px;\n  height: 26px;\n}\n.pxm-map .pxm-at-panel {\n  right: 0;\n  width: 19%;\n  top: 142px;\n  height: 44px;\n}\n.pxm-map .pxm-at-sidebar {\n  left: 0;\n  width: 26%;\n  top: 140px;\n  height: 46px;\n}\n.pxm-map .pxm-at-box {\n  left: 31%;\n  width: 47%;\n  top: 154px;\n  height: 32px;\n}\n.pxm-map .pxm-at-box .pxm-pic {\n  left: 22%;\n}\n.pxm-map .pxm-at-floor {\n  inset: auto 0 0;\n  height: 24px;\n}\n/* in the gap between the sidebar and the message box, where it covers no words */\n.pxm-map .pxm-at-floor .pxm-pic {\n  left: 28.5%;\n}\n.pxm-settings {\n  display: flex;\n  flex-direction: column;\n  gap: 6px;\n}\n.pxm-arrivals > p {\n  margin-top: -8px;\n  font-size: 12px;\n}\n/* small tabs that begin a page are at the same height on all of them */\n.pxm-body > .pxm-kinds {\n  margin-top: -8px;\n}\n/* the page without the stage: where you are, and the way back */\n.pxm-head {\n  flex: none;\n  display: flex;\n  align-items: center;\n  gap: 8px;\n  min-height: 56px;\n  padding: 10px 12px;\n  border-bottom: 1px solid var(--pxm-line);\n}\n.pxm-head h3 {\n  flex: 1;\n  min-width: 0;\n}\n.pxm-head > h3:first-child {\n  padding-left: 4px;\n}\n.pxm-ui .pxm-head button.pxm-x {\n  width: 32px;\n  min-height: 32px;\n}\n.pxm-search {\n  display: flex;\n  align-items: center;\n  gap: 10px;\n  min-height: 38px;\n  padding: 0 11px;\n  border: 1px solid var(--pxm-line);\n  border-radius: 4px;\n  color: var(--pxm-dim);\n  cursor: text;\n}\n.pxm-search:hover,\n.pxm-search:focus-within {\n  border-color: var(--pxm-accent);\n}\n.pxm-ui .pxm-search input {\n  flex: 1;\n  min-width: 0;\n  height: 36px;\n  padding: 0;\n  border: 0;\n  outline: 0;\n  background: none;\n  color: var(--pxm-text);\n  font: inherit;\n}\n.pxm-glyph {\n  flex: none;\n  display: block;\n}\n/* rows that lead somewhere, or open what is under them */\n.pxm-ui button.pxm-way {\n  display: flex;\n  justify-content: flex-start;\n  gap: 14px;\n  width: 100%;\n  min-height: 48px;\n  padding: 6px 6px 6px 4px;\n  border-radius: 0;\n  background: none;\n  text-align: left;\n  color: var(--pxm-text-soft);\n}\n.pxm-way > i {\n  flex: none;\n  display: grid;\n  place-items: center;\n  width: 24px;\n}\n.pxm-way > span {\n  flex: 1;\n  min-width: 0;\n}\n.pxm-way :is(b, small) {\n  display: block;\n}\n.pxm-way b {\n  color: var(--pxm-text);\n  font-weight: 500;\n}\n.pxm-way small {\n  overflow: hidden;\n  text-overflow: ellipsis;\n  white-space: nowrap;\n}\n.pxm-ui button.pxm-way:hover:not(:disabled) {\n  background: var(--pxm-fill);\n}\n.pxm-ui button.pxm-way[aria-current] {\n  background: var(--pxm-tint);\n  box-shadow: inset 3px 0 var(--pxm-accent);\n}\n:is(.pxm-ways > * + *, .pxm-settings > .pxm-fold) {\n  border-top: 1px solid color-mix(in srgb, var(--pxm-line) 60%, transparent);\n}\n/* the last things on a page that has to fit */\n.pxm-body > .pxm-ways {\n  margin-top: -8px;\n}\n.pxm-grid + .pxm-title {\n  flex-wrap: nowrap;\n  margin-top: -4px;\n}\n.pxm-folded {\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n  padding: 2px 0 14px;\n}\n.pxm-settings .pxm-folded {\n  padding-block: 0;\n}\n.pxm-hits {\n  display: flex;\n  flex-direction: column;\n  gap: 18px;\n  padding-top: 8px;\n}\n.pxm-hits > section:not(:has(.pxm-field)),\n.pxm-hits:has(.pxm-field) > p {\n  display: none;\n}\n/* the button of an answer, and the list that comes out under it */\n.pxm-opens {\n  position: relative;\n  flex: none;\n}\n.pxm-ui button.pxm-pick {\n  min-height: 32px;\n  padding: 4px 10px 4px 12px;\n}\n.pxm-pick .pxm-glyph {\n  color: var(--pxm-dim);\n}\n.pxm-answers {\n  position: absolute;\n  z-index: 5;\n  top: calc(100% + 4px);\n  right: 0;\n  display: flex;\n  flex-direction: column;\n  min-width: 100%;\n  padding: 4px;\n  border-radius: 6px;\n  background: var(--pxm-bg);\n  box-shadow:\n    0 0 0 1px var(--pxm-line),\n    0 8px 24px rgb(0 0 0 / 0.24);\n  color: var(--pxm-text);\n}\n.pxm-answers.pxm-up {\n  top: auto;\n  bottom: calc(100% + 4px);\n}\n.pxm-ui .pxm-answers button {\n  justify-content: flex-start;\n  min-height: 32px;\n  background: none;\n  font-weight: 400;\n  text-align: left;\n  white-space: nowrap;\n}\n.pxm-ui .pxm-answers button:hover {\n  background: var(--pxm-fill);\n}\n.pxm-ui .pxm-answers button[aria-checked='true'] {\n  background: var(--pxm-tint);\n  font-weight: 600;\n}\n.pxm-ui button.pxm-help {\n  display: inline-grid;\n  place-items: center;\n  width: 18px;\n  min-height: 18px;\n  margin-left: 7px;\n  padding: 0;\n  border-radius: 50%;\n  background: none;\n  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pxm-text) 38%, transparent);\n  color: var(--pxm-dim);\n  font-size: 11px;\n  line-height: 1;\n}\n.pxm-ui button.pxm-help[aria-expanded='true'] {\n  background: var(--pxm-tint);\n  color: var(--pxm-text);\n}\n/* what just went, and the way back */\n.pxm-undo {\n  flex: none;\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 12px;\n  padding: 8px 10px 8px 14px;\n  border-top: 1px solid var(--pxm-line);\n  background: var(--pxm-tint);\n}\n.pxm-undo > span {\n  min-width: 0;\n  overflow-wrap: anywhere;\n}\n.pxm-groups {\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n.pxm-ui .pxm-groups button[aria-pressed='true'] {\n  background: var(--pxm-tint);\n  box-shadow: inset 0 0 0 2px var(--pxm-accent);\n}\n.pxm-ui input.pxm-text {\n  flex: 1;\n  min-width: 0;\n  min-height: 34px;\n  padding: 4px 10px;\n  border: 1px solid var(--pxm-line);\n  border-radius: 4px;\n  background: none;\n  color: inherit;\n  font: inherit;\n}\n/* a whole look: the mascot in front of its background, and a cross to take it out */\n.pxm-look {\n  position: relative;\n  display: flex;\n}\n.pxm-ui .pxm-look > button.pxm-item {\n  flex: 1;\n}\n.pxm-look .pxm-item > .pxm-pic {\n  position: absolute;\n  top: 74px;\n  translate: 0 -100%;\n}\n.pxm-look .pxm-item > span {\n  padding: 0 6px;\n}\n.pxm-ui .pxm-look > button.pxm-x {\n  position: absolute;\n  top: 4px;\n  right: 4px;\n  width: 24px;\n  min-height: 24px;\n  background: rgb(23 19 43 / 0.85);\n  color: #fff;\n}\n.pxm-set,\n.pxm-credits {\n  display: flex;\n  flex-direction: column;\n}\n.pxm-credits {\n  gap: 8px;\n}\n/* ---- about: paper, also where everything else is dark ---- */\n.pxm-about {\n  display: flex;\n  flex-direction: column;\n  gap: 16px;\n}\n.pxm-about > .pxm-field {\n  padding: 0;\n  min-height: 0;\n}\n.pxm-ui .pxm-letter {\n  --pxm-text: #33202c;\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n  padding: 16px 16px 14px;\n  border-radius: 3px;\n  background: #fff6e2;\n  box-shadow: 0 3px 0 #d9c3a4;\n  color: #3a2b22;\n}\n.pxm-ui .pxm-letter p {\n  margin: 0;\n  color: inherit;\n  font-size: 14px;\n  line-height: 1.55;\n}\n.pxm-letter ul {\n  display: grid;\n  grid-template-columns: repeat(4, 1fr);\n  gap: 8px 4px;\n  margin: 2px 0 0;\n  padding: 0;\n  list-style: none;\n}\n.pxm-letter li {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 2px;\n}\n.pxm-letter b,\n.pxm-ui .pxm-stamps a {\n  font: 18px/1 var(--pxm-pixel);\n}\n.pxm-stamps {\n  display: grid;\n  grid-template-columns: repeat(3, 1fr);\n  gap: 10px;\n  margin-top: 8px;\n}\n.pxm-ui .pxm-stamps a {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  gap: 6px;\n  padding: 11px 4px 8px;\n  border: 3px dashed #d9b98c;\n  background: #fff;\n  color: #33202c;\n  text-decoration: none;\n}\n.pxm-ui .pxm-stamps a:hover {\n  border-color: #b9772f;\n  background: #fffaf0;\n}\n.pxm-tipped {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 8px 12px;\n  margin-top: 6px;\n}\n.pxm-ui .pxm-tipped button {\n  flex: none;\n  padding: 7px 12px 6px;\n  border: 0;\n  border-radius: 3px;\n  background: #b3243c;\n  box-shadow: 0 3px 0 #7a1428;\n  color: #fff;\n  font: 18px/1 var(--pxm-pixel);\n  cursor: pointer;\n}\n.pxm-ui .pxm-tipped button:hover {\n  background: #c42f49;\n}\n.pxm-ui .pxm-tipped button:active {\n  transform: translateY(3px);\n  box-shadow: none;\n}\n.pxm-links {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 6px 16px;\n}\n.pxm-field {\n  display: flex;\n  align-items: center;\n  justify-content: space-between;\n  gap: 14px;\n  min-height: 46px;\n  padding: 7px 0;\n}\n.pxm-field + .pxm-field {\n  border-top: 1px solid color-mix(in srgb, var(--pxm-line) 60%, transparent);\n}\nlabel.pxm-field {\n  cursor: pointer;\n}\n.pxm-field > span:first-child {\n  flex: 1;\n  min-width: 0;\n}\n.pxm-field.pxm-tall {\n  flex-direction: column;\n  align-items: stretch;\n  gap: 8px;\n  padding: 10px 0;\n}\n.pxm-field small {\n  display: block;\n}\n.pxm-ui input[type='range'] {\n  width: 120px;\n  height: 24px;\n  margin: 0;\n  accent-color: var(--pxm-accent);\n  cursor: pointer;\n}\n.pxm-ui input[type='range']:hover:not(:disabled) {\n  filter: brightness(1.15);\n}\n.pxm-ui .pxm-level input[type='range'] {\n  display: block;\n  accent-color: #ffc04d;\n}\n.pxm-field output {\n  width: 18px;\n  text-align: right;\n  font-variant-numeric: tabular-nums;\n}\n.pxm-ui .pxm-switch {\n  appearance: none;\n  flex: none;\n  position: relative;\n  width: 38px;\n  height: 22px;\n  margin: 0;\n  border-radius: 4px;\n  background: color-mix(in srgb, var(--pxm-text) 38%, transparent);\n  cursor: pointer;\n  transition: background 0.15s;\n}\n.pxm-ui .pxm-switch::after {\n  content: '';\n  position: absolute;\n  inset: 3px auto 3px 3px;\n  width: 16px;\n  border-radius: 2px;\n  background: #fff;\n  transition: translate 0.15s;\n}\n.pxm-ui .pxm-switch:checked {\n  background: var(--pxm-accent);\n}\n.pxm-ui .pxm-switch:checked::after {\n  translate: 16px 0;\n}\n/* the whole row is the switch */\n.pxm-ui :is(label:hover .pxm-switch, .pxm-switch:hover):not(:disabled) {\n  background: color-mix(in srgb, var(--pxm-text) 54%, transparent);\n}\n.pxm-ui :is(label:hover .pxm-switch, .pxm-switch:hover):checked:not(:disabled) {\n  background: color-mix(in srgb, var(--pxm-accent) 82%, var(--pxm-text));\n}\n.pxm-ui .pxm-switch:disabled {\n  opacity: 0.45;\n  cursor: default;\n}\n.pxm-ui .pxm-switch.pxm-small {\n  width: 30px;\n  height: 18px;\n}\n.pxm-ui .pxm-switch.pxm-small::after {\n  width: 12px;\n}\n.pxm-ui .pxm-switch.pxm-small:checked::after {\n  translate: 12px 0;\n}\n.pxm-seg {\n  display: flex;\n  padding: 3px;\n  border-radius: 4px;\n  background: var(--pxm-fill);\n}\n.pxm-ui .pxm-seg button {\n  flex: 1 1 auto;\n  min-height: 28px;\n  padding: 2px 6px;\n  background: none;\n  font-weight: 400;\n}\n.pxm-ui .pxm-seg button:hover:not(:disabled) {\n  background: var(--pxm-fill);\n}\n.pxm-ui .pxm-seg button[aria-pressed='true'] {\n  background: var(--pxm-tint);\n  /* bold letters as a second coat: a real bold is wider, and the buttons beside it would shift */\n  -webkit-text-stroke: 0.4px currentColor;\n  box-shadow: inset 0 0 0 2px var(--pxm-accent);\n}\n.pxm-time {\n  display: flex;\n  align-items: center;\n  gap: 7px;\n  margin-right: 10px;\n}\n.pxm-ui input[type='time'] {\n  font: inherit;\n  color: inherit;\n  min-height: 32px;\n  padding: 3px 8px;\n  border: 1px solid var(--pxm-line);\n  border-radius: 4px;\n  background: var(--dsw-alias-bg-base, transparent);\n  cursor: pointer;\n}\n.pxm-ui input[type='time']:hover {\n  border-color: var(--pxm-accent);\n}\n.pxm-sure {\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n\n/* ---- your own mascots ---- */\n.pxm-own {\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n}\n.pxm-own small {\n  display: block;\n  color: var(--dsw-alias-label-tertiary, #888);\n}\n.pxm-mine {\n  display: flex;\n  flex-wrap: wrap;\n  align-items: center;\n  gap: 10px;\n}\n.pxm-mine > span {\n  flex: 1;\n  min-width: 90px;\n}\n.pxm-sure-row {\n  flex-basis: 100%;\n  display: flex;\n  flex-direction: column;\n  gap: 8px;\n}\n.pxm-drop {\n  display: flex;\n  flex-direction: column;\n  align-items: flex-start;\n  gap: 6px;\n  padding: 12px;\n  border: 1px dashed var(--pxm-line, #8886);\n  border-radius: 4px;\n}\n.pxm-drop.pxm-over {\n  border-color: var(--pxm-accent);\n  background: color-mix(in srgb, var(--pxm-accent) 10%, transparent);\n}\n.pxm-found {\n  display: flex;\n  flex-direction: column;\n  gap: 10px;\n  width: 100%;\n}\n.pxm-meet {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 14px;\n  align-items: center;\n}\n.pxm-meet > div:last-child {\n  flex: 1;\n  min-width: 150px;\n  display: flex;\n  flex-direction: column;\n  gap: 4px;\n}\n.pxm-meet-pic {\n  width: 150px;\n  display: flex;\n  align-items: flex-end;\n  justify-content: center;\n  border-radius: 4px;\n  overflow: hidden;\n}\n.pxm-tried {\n  display: grid;\n  grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));\n  gap: 10px 6px;\n}\n.pxm-tried > span {\n  display: flex;\n  flex-direction: column;\n  align-items: center;\n  justify-content: flex-end;\n  gap: 4px;\n}\n.pxm-problems {\n  margin: 0;\n  padding-left: 18px;\n  display: flex;\n  flex-direction: column;\n  gap: 5px;\n  line-height: 1.45;\n  overflow-wrap: anywhere;\n}\n.pxm-problems code {\n  font-family: ui-monospace, Consolas, monospace;\n  font-size: 0.92em;\n  color: var(--pxm-accent);\n}\n\n/* ---- when there is not much room ---- */\n@container pxm (height < 540px) {\n  .pxm-stage {\n    height: 128px;\n  }\n}\n@container pxm (height < 420px) {\n  .pxm-stage {\n    height: 60px;\n  }\n  .pxm-actor,\n  .pxm-poke,\n  .pxm-id .pxm-bar,\n  .pxm-id > span {\n    display: none;\n  }\n}\n@container pxm (width < 400px) {\n  /* the buttons leave no room for a name, so it goes under them */\n  .pxm-hud {\n    flex-wrap: wrap;\n    justify-content: flex-end;\n    left: 10px;\n  }\n  .pxm-purse {\n    margin-right: auto;\n  }\n  .pxm-id {\n    order: 1;\n    flex-basis: 100%;\n    pointer-events: none;\n  }\n  .pxm-id > * {\n    pointer-events: auto;\n  }\n  /* no wider than the name, or it would lie over the head of the mascot */\n  .pxm-ui .pxm-name {\n    field-sizing: content;\n    width: auto;\n  }\n  .pxm-ui .pxm-tabs {\n    padding-inline: 4px;\n  }\n  .pxm-ui .pxm-tabs button {\n    padding-inline: 6px;\n    font-size: 20px;\n  }\n}\n@container pxm (width < 330px) {\n  .pxm-ui .pxm-tabs button {\n    padding-inline: 7px;\n    font-size: 20px;\n  }\n  .pxm-tabs {\n    padding-inline: 6px;\n  }\n  /* three and two, so the last one is not alone in a line of its own */\n  .pxm-sizes {\n    display: grid;\n    grid-template-columns: repeat(6, 1fr);\n  }\n  .pxm-sizes button.pxm-item {\n    grid-column: span 2;\n  }\n  .pxm-sizes button.pxm-item:nth-child(n + 4) {\n    grid-column: span 3;\n  }\n  /* a slider goes under its words, they had to share a line half as wide */\n  .pxm-field:has(input[type='range']) {\n    flex-wrap: wrap;\n    gap: 4px 14px;\n  }\n  .pxm-field:has(input[type='range']) > span:first-child {\n    flex-basis: 100%;\n  }\n  .pxm-field > input[type='range'] {\n    flex: 1;\n  }\n  .pxm-seg {\n    flex-wrap: wrap;\n  }\n  .pxm-id > span {\n    font-size: 17px;\n  }\n}\n@container pxm (width < 400px) and (height < 420px) {\n  .pxm-id {\n    display: none;\n  }\n}\n/* A page of its own with room for it: the list stands beside what it leads to */\n.pxm-beside {\n  display: grid;\n  gap: 24px;\n}\n.pxm-beside > div {\n  display: flex;\n  flex-direction: column;\n  gap: 14px;\n  min-width: 0;\n}\n@container pxm-card (min-width: 780px) {\n  .pxm-beside {\n    grid-template-columns: 290px minmax(0, 640px);\n    gap: 48px;\n  }\n}\n@container pxm-card (min-width: 560px) {\n  .pxm-arrivals .pxm-grid {\n    grid-template-columns: repeat(auto-fit, minmax(72px, 1fr));\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  .pxm-ui .pxm-switch,\n  .pxm-ui .pxm-switch::after {\n    transition: none;\n  }\n}\n\n/* the pinboard: one picture, and a button on each photo with the name under it */\n.pxm-board {\n  position: relative;\n  margin: 10px auto 0;\n  border-radius: 6px;\n  overflow: hidden;\n  box-shadow: 0 0 0 2px #7a5230;\n}\n.pxm-board > canvas {\n  display: block;\n}\n.pxm-board > button {\n  position: absolute;\n  display: flex;\n  align-items: flex-end;\n  justify-content: center;\n  min-height: 0;\n  padding: 0 4px 5px;\n  border: 0;\n  border-radius: 0;\n  background: none;\n  color: #241c30;\n  font: 17px/1 var(--pxm-pixel);\n  white-space: nowrap;\n  overflow: hidden;\n  cursor: pointer;\n}\n.pxm-ui .pxm-board > button[type]:hover:not(:disabled):not(.pxm-key) {\n  background: #ffd45e33;\n}\n.pxm-notes {\n  display: grid;\n  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));\n  gap: 10px;\n  margin-top: 12px;\n}\ndiv.pxm-notes > p {\n  grid-column: 1 / -1;\n  margin: 0;\n  white-space: normal;\n}\n.pxm-paper {\n  padding: 9px 12px 10px;\n  border-left: 5px solid #7fd46a;\n  background: #fff3c4;\n  color: #241c30;\n}\n.pxm-paper.pxm-best {\n  border-color: #ffc83d;\n}\n.pxm-paper.pxm-rivals {\n  border-color: #f0506a;\n}\n.pxm-paper > * {\n  display: block;\n}\n.pxm-paper > b {\n  font: 19px/1.1 var(--pxm-pixel);\n}\n.pxm-paper > em {\n  margin: 1px 0 5px;\n  font-style: normal;\n  font-weight: 600;\n}\n.pxm-paper > small {\n  color: #4b4258;\n  font-size: 12px;\n}\n.pxm-paper > small + small {\n  margin-top: 3px;\n}\n/* ---- the book of moments, see book.js: what asks, what looks out from behind the panel, and the book itself ---- */\n.pxm-over-page {\n  position: absolute;\n  inset: 0;\n  overflow: hidden;\n  pointer-events: none;\n}\n.pxm-over-book {\n  display: grid;\n  place-items: center;\n}\n.pxm-over-book > * {\n  pointer-events: auto;\n}\n/* over the edge of the panel, and never over its buttons */\n.pxm-over-peek .pxm-peek {\n  right: 56px;\n}\n.pxm-ui button.pxm-book-key {\n  position: relative;\n}\n.pxm-ui .pxm-book-key .pxm-fresh {\n  position: absolute;\n  top: -5px;\n  left: -5px;\n  margin: 0;\n}\n.pxm-ui .pxm-fresh {\n  margin-left: 8px;\n  padding: 1px 5px;\n  border-radius: 3px;\n  background: #e2574c;\n  color: #fff;\n  font: 700 12px/1.2 var(--pxm-font);\n}\n";
 
 // plugin/src/jersey-10.woff2
 var jersey_10_default = "data:font/woff2;base64,d09GMgABAAAAADPcABEAAAAAsUQAADN4AAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGoEcG4ReHIUGBmAAhHIIPAmcDBEICoKbJIH+WguDSgABNgIkA4cQBCAFhDwHhiAMgScbCKAlbFwtDLqDH0mFj5BrZtRGbFKbzFTVY3JjDKxBrbsDsSCykEWOGoLQaORoQSaRhaqMa4IWPLAVpab4JR0+OIuW3qYmq6jYLE76MqF9YYh+8kfr+ckXN/KzNov/4KgDzS4UPLYgbvpo+UGChu72Gdg28ic5eW14HvC095O269RRmXwCOvJgo0TIWs7egzFA+ox75JJratHIClkjCbyo/asrL9RUCozeT2UKkUOyd/cQ9IPSUlFvUaurRr5jAlJX7vhs2RaYPqwwlMRFFdZMiqbI/6azvmy5UnsicOwQWyGm1REI0kjtQ5ktpb579nZh3u67z3EtrJXa4QWFDABqE+wFyNgd4JkAkSYERuoK8G74CfwaBelL6tArq8fXKlOVDCT7/wjOHmfP+pVqfb2XmSUUBNEcrtQT/rrq3GZ/D+OBK6tNHsJn1EmIoY1iCBBfO9GqfAFxZ+4qwb/3yi9HREREXRVPVIcOf/gI4KlgTdN39sBo8JbqJ0BS/2YedqW+uRzsXNr/v+nqS9+tEqCGb8RY+v+/uzNe3/iTex9EG2SboWf00Hsq1aoKCVAhGESbP9Cz3QjauDN69UqaoqTZwzT0tGG+79YY3+ssdI+jx8Iaa4LEmyDazayJjQ3CDTeLbBptnO+xprJOGgGLsbipkmN0vn7Scfl79z8BBR+g5XbqYyrSENIY0u12Cdu4cjmP+T+P0aotLiqdagR1UK8+F1PNUhGcdD4+d9u2hiepyS0AJK10LoKCic1/rqNRcEUwItjiguCGG4IHAQiBwgmRIglxShJKK00oqxqhpoaExhoTmkompMom5MoltNGW0F4XQjfdCD30JRzkIMJl7qAiCGBEQbjMdUAAGyFKUGqMt4/XTG2vf2yPCR2AYOFzTWBEKtbTCl8xGCkG7y7tQ9wrO6IkN89OJhoe3Eq0MpJyf5EexXuER85TsA94drDFnhEHXLClDxyv98QJn77XhQDpSqXpZvqafhDqlSeMlDOPpAfct55AoMuFG9zhSPskxOpNYry+lJlM7s2Zb+zYC4czEPWmr0R98F2Nnde+RQgAM9QvC9MrZO6RGOORw3SDKzGwL3fAhKnXC++N+uKPSgXVGKipFnt1NeTAJXD1ErlRLgMYZWpmeG+EDmaUGd9qEcKizcy6eCDnO3K/0mRWVa9GRL3BzyvXW2FwuLne4udDYr3dO3FH3eZ6x8MtwkHQ7VTRoW+9rmIIZyxSSX12Q9ZNu47UuL1t2ZZKO7PMqxR7vLXbV8R0lWGO0l6ZdqaNaQUGSw30rTVJ5ySmVCKikwjf2c1a5pOukVL8kVTwDNjgv7if4UzXY/n+3iOY+EgKvij4kchghV2nQzgjBmlGVhaa25fBtvM6ntzx+BBWrXF3DF5pfrAJQZiLok8IAWzXC9YXJ5Pjwejl0q3op1UEZw80dEifJrXWb6hnR6GpXiiUtx0p9wwIZmjqGXAkwbKLAHW2oryDWGYd+MacFe4RkXx8nRKciehBHa/WAQWvDyyvKZZ8m8sGQp5n14P/+e3vJjiIFnTocv5Hga4wPcAUAMVcvAc0FECBlnBFJVmvTkn9yVyBhg5f4pXV3xKWsYaNbGUne7CIIkXTvDiu3FbuqqLqVKPmqnlr/lrQzbBuOW1tYL8QtlgAjSLKsZBlrGA9W9nObg44djTrRVWvdNE8Nd/XLus0lHcH6YnyF6FFLIH47/Xf8F//78q/y/9OP5wM8LBP6pT6Ja8H8+/vQKgAzB4CT3kLvOczXwGko82nI9nJ94M9iZnsZAFHucQedrGSVcznJFNZyhQWMo3pnOcs55jNbgQbtthzwBU33PEQqo0HoBEoWLRYceIVUVQppZWR7m/IWhaxjous4B4V1FBTbXU10lgT3pxHkmQpUqXLVyhh0D7TtVm5ux56W81h1nCB/z/sLI5wnH3cZT99bOUAjznEXubyhL62MQcDCjqM6LHCmh0uOOKEMz544oU3JoKECxEqUpjTRCipmOJKKEcM7VRRUSXVVFZVdbU0VE99DbTWXAst1ZEmW4ZMubKcIUcXHXXSWU8FeomSZzNbWM9GNrGBzezpTJceUl5Lh+nIzC9Cea+YYSnc/xiSvgQKwrUfKbB1A/7zLcqXvzxrmVVRwxLp2lMw460KKixnMjV5S7gncOkHQMCDq4koSViyJIGKFfuoIsX8XIzGYNQxwhHwV8xClLtsPuAz+fEK9BpqPV2cE5+tBkEQeHDMLx7nNTMHfwyNHhMzQ9wQQZHw2YRw5hc6xJEwGsIzRIcx7kV/Ooqz3q+vIXPwwxmx9Wso3vPx0WxEeeItRVMPf9eRM83rHXi2/zrDlMPW+47WvSKriThnkbNWP2a4wrVCH3bBEul1viI9Ew6C6IX+bjRQY30zVTUrwaSXzwgXnjClroa93FBjrXptGm+CsDQ+wY0EC9V5VCJHFTzS70TGuTitKVGMQGzGOajwfU/FcFQNZ/JWiWY15UvdL5AzlZWFQw8+16w5dbxLpfQ/T1Cy7YNhjtR/g1fIya5kElsHPuyb+aF6UasgO/JEjqGEnca5aiqUGi8HEKYYqbtqhhMQ9CtFCosl0XKYin0raRRAD/Dz2Q2GBZwrZEH73dBnj6TTQfMDH7nCzhrkUWdR1uvhiZEjBE5sBoySETG/0A5kJmMniVmxizVM0USz/de34js2z40CAO0N8uOzebRznxfEyb63xrBaWFhvgGZBmPBd7GsGKdEMYIBvHp2apwynDLbgQgZjhUIugxfkUXGDYZmMyBAPSDNM/Q+RPGqYbh37jN/1+py+j2R1QJEtB37r6D5v8jczkhylGcL8ZCDsqonmjiHnequiYLoceIDgakRxAxTNfZ8vXTWx6dIrGXMiaFvJSe+zxoSE1ECqXZUBPmGQpgI+ExVk+s6bASJGT8QJgwEh9PgdFqNr70GYHHuGDYcR/YajzyCaOYTrZBJBCCIwcg49ij5tonmOqg7/cUxBa8ZphphTMzEZCCUNAaUMEaUNjDKGhLKGjHKGgtYMFa0b2phTCfWrUp5tHXtBQ/ScKMfXpD1d8dh3r73dZcW+/1wj1doq4GDcQjS/vMdKwQZ5IFAAAgYQ2AACJhCwgMAmECgCgS0gYAOZLFVoZyvaqQpMztCNL7vprKAZS3z9NeNS7pTcKWqWKTBBJCsSP8q3enCjMMhRhd5Vsl+esO1sq7KdJRSb+JeK0KpemsDmyRrFO9DlOl1TTSbhPCIHhla3JsT/AwCA8Tf5mGsohvNzpUHRYgJ9mMBlP/5l1KTNrVezNWyCiM9i923TLEDcRNOUCEaifGgjve5JPxXhp0Zw9zXc0EIoFrX5zE5FiK8SXR6bdzLk0bMXRvTwcpFKArSpRV5PdxCNr22UDWdZAmdysiY78OeYPCLmX2w9St87kZ3WOZJhfYYyDpT5tSqC0NEFaQXMw1wo8ThvB/CYMZsIIudrPxIFiatZMo4fjUGdjxcrV+cBFg24yYqcDsgdnoi7lsxIyWOJ2DoBw8yIjoloTZgB7XI9GjIIFCRLDUvbOu/qu9RNA2OKR8QRzA305EwoyQcTrnyDVuxSyw4IQLJwb142vXkb6xY6gVqms0gJY77n3jwT4lklwv9ufM83Pb3DrJIUTGD/8OgJ7vfNhXq02mQXRR3kdYfve2jOmo/cAlvfY16xU46267hit0xEYX4tMbWGzaDMG7rJcnK+Aq8IKOnDkd48et54du4uaNHIR9/Vu1XWsemGN3o+/5uYMBjjwRJ2x1Y+mjxXClYhor0x6JSEZPa9flWwcsuQ8POHg2zsmncGSO6BSCjesN+Yw/2nVQYUjaya28RRxfaIjq+D+ER4AuOUJso5qWZznsfrjNNqYDPUaqCJIahptwDNDEHNe6E2tDAEtewWoJUhM1uX50B1ALMpKKFHgERTUNIFIJBsCkrpESDVFJEWDmoa6ThDGd0CZBqCsnqhDmQbgnK6Bcg1ROZBghpGPslRQY8AhaagNheAQFtTULseAdqbsrNDmakwebJjK88qT7FOUFV0vuAkg2pbu5RZzKhrh5jdOgR1H6KiR+gRqwg9YxVFL0WfoDd7Qn06BPXtENRviEpP0D9WCQbEKsHAWCUYxBQa3CFoSIegoUNUVjAsVhmGxyrDiFhlGMkUGtUhaHSHTI6J2Wy7qv2a0+CzWaeoNS+kZwIv1ZUvxpwXNWS7+qE+W00QiwUH+P0ekSQnQVa/lEsq3NYjbaLZM+nSm2pZCSKpy8or/3vOfLbVLnc2lDdAbW3TmjmoYZiWWqnq5kjQsBb6WkGmAgEG6B4HIIiKClyrbC4UWEwU3KqvKMINs1AD6N6Zxw95C+R+R4kafxgIuAzhyqxcOWfNPTM9O8UKkXESJ7GvGJTX2Ar3pgDfpqAfShNqf4cFSV7Fent3Q0fPfuOzIkQjQLGLI6QVHlJjBYOUonFg795FBcQjk3JV3MOHu1SpE12S9yozKTkuX4T3v2auiuryV4+a/U4cOLegrY69a3WjEtSFeDJ8UxI2EjK6IWaqrvS3G9AOd8PsUpS8uKxCPKM/vEbwy1QavoLQ1O87X/bkIW209XmWcTHc8J0b3T2rGYOrTMKx9i1uTB28IKCLX7+0/wIw/mZ2zEHk2wzebWoeSdF6bZcQejTsZjqudd+JDM8UWDSCMMec9UIUMKezCB5UISvJjVI+Do3dfNmHXL8yWwaorVMbSNg11wScsUQJXQZgELw7rqsk1FsmN0hmZsebLCXJvFx1mONKiZv9P9fQHxr0nG67zxV6FQ9VXYTQWv6uBU3G+NTMwthsz5YFJHO9jcdxcK/KClBYk/FgmXPjaezooLocjVrLO/9jI6YLZWTAsrjK+yImqcYwgYSt5m16ArU5eRDd2zC0LDyJCEXN4bXybvIlvzVvQyPR6pxTigIFMb4KkMdomo0NxA6XWAE0iAMGRX/ljl0ebgvxFeYoDMp9+ZProBG19xUP4XP6KA3Mzc0w/9QuA0dxGcMsqlLHTRPbsWwsSE211EeddP6s9zdRqiNtzin2reUXCyQaINbBwAa2TVf81TLxoCBUtnIbS0sqAKmJ1jWpHMQ0xDTXlg9RaexXVW+zci1koPYUvuXeqFK2nPF2XDiCmOyPwiBBuBijSW+O/vgZMNBd/pBfeuK0eZQ6WwGt6YvIcy7S3GU+XhLafpJc+DwaGVD5UARjd5Zb8lkT8UpjwHcFwPwuApHeoCFfb+ZCodHXkt7svc65sETOtxvY53LLtuHDknJHtKTbcgbXI+pW7GBPUKzrltWnicVXTgXXauUdhA0UFofG4PmA1fImyuOxLSsfc1EkfKby7E+DPhaqkxIHRVcTg6gbb/KaSxKGWLVIg2mhZb3GM5ZiHle0Y/Z/7PNE+M1k2Ldzsjj/+Fv+wlIHZnIkuqQpNKqSTlTKJhjzxZ94TDOCcQpoldKYmUxhe/Sg47T6G9JV2GoUbs8/1U1VIIkiBS5qtZJla5TmLjEzq3nmw9lguRWvAVu7K52Atxjx9uWssiaRX/uEhVsWCiCCytKQcBSFgQmhnJiJnvnKCQPICjhdDfLQZyi3LXW2Q9LTcryJ/dtDXkSzdrVZ7jkGrPdFJM1ftJZcszbrNR8+x5LWqhlFjpebINhytd9aHNOMyHeZrAFnSW03GkszWC23UvImKLtN71DLiMXzcg9YCOm9Zarw5C9TMQjWtRKUldkUVKrU9GCeaPOCTbA7su5+O8D0VeahfbtTPrQ52DaVhr51n9ucnQvimpvi52TA82Z8iH6UYl8d1VkDp4/pqEwhfQe9mPg0WlRQhbvUhuzChbIzA/WFNtrEEpYgtLroQ9t3CTLNY5wan40hcKhW1cXa4JNXKr9w3CIjbpmmHiyWsTUAXNEdaxlzaJyIDVIiteXF+xsUTYvEc5QGy52zVLRmrp6agSm3LevDHiasW2KXNMIkHP9ijRV/a7/f58pkuiyvbUd9b52WA3V54SwuhiQ5fWxmO7pXJExFCigJBzAeczMTJUIj888QUJ+hJBrqmBNNJE3c/ecG/4kST5Sm0nFiZ9xEhZAfG8lsjNSUZipNAENU+7cPnwUR1Kd5uyJCql0aEeL2JbujNbh57eDmoGv01gOiVLNapM5kmdWth7bd79C273yA/zbY8gOVGqDjYBUl+yuRCy07nR84FAZD65czuKVq0VRddpPddLOKAwxQb2i9sqwZcfdoiMiSfXvQ5E2NrVNI2y05+IEfcxvvrOshvlvnwejLz/wRNpEUrXuruRce/ek6EXgsaFezmLK9/GTYcpKCfvfG1aPNzB2bvcXqRBGccB0g5t17UTcjgjLm5juLkVtDcZZJ+42bZyGRmKOIyfEhASKVSJn3AYI4yTLHGw6MCwBs2PBGOen3ok+G3SJui0LdSZLAJd3svk2VEDO00KxYH9+4at3BZmunK9w1hfdGZ57moeWTgf29dmdko9bOIbTvfkqqqcI6DGxPwYUL2uUnZTE25PChEPPqfWfej3v2X575UPKHDzkZ0wt2WdhYsiKTuHeJ6pRZvVHGZo+d+oUnHj5k3eFJSV7GJ9QOmmwytKyyTdVQZYzyHOqLyOBZyjPjiit8EkiFbBCFbZAtOzDiLk4txoXdwht7xFS8CmVkF344PVsKA5q9HbuWdOC8T6+1YBbznonqkrx/HP3Ah36ak8yqwvN9seYvWYL8dqUFhFD5pq02Sais9GA46TD3eftyfH6mZAiFmc2p22ICAjJAXPaxtsinwUOsVxeUONLiWXdJ0U7pEYTgqo8xiIF0dLYqrXOfqwUQgRJjfOKQqE7tDk5EylhFdQ432RqhI6XCHH5uYqJK/by7piMqP57hLu8l4rtexGPKGa4JlyNTNTZAIilZaFXuU+W9llKZqEACqqOy77qicOIHGWC97o0aIsrWjP3TmcViQfDWcTgizrrNTtE+0NsELix6PmKF907b9LrBA5+zzk5rajF+nu8/LC31Q3qNq9b9hFTEtLB6Q11xydf4z/WA4/bd1a0Rb6comMiHfuikOT1VI9OJuKgMYeGC0hlT6EmWGz75LCSll0KRJtxHta/J6KQA2LaCpRf7PDfVMFzvbnMVtAdUb2LLo9VPtcYmr0dKbxN+J0rNfR7mCC3ufZhRJ2D1KgAqVDJnUPWJ0pPrDZo226DtQxWHaN/wpdkZR5QcJiRMcUguHgyAwxWdhegChevq4E9iUoHtiuMUHg6Cj6xwH5jJ5EosY9agt4XjeJ5b3QPWXUsSVBcDAJP7fiIxYIGGgGbq+BLzkeB2C9P5N18HLDzXsSYfggjPiWM+JdofqO1vYW8MVefIF+OnGsLHx+7IHHxPBi/AidVwVUzekQwJbptf3CVNKZ91sZtKjzh4/TPRDRD4REYrCERcRvTi58nrsLyKDIUfAyc4ar0WQGa/OPMgiRKimnuxqgfwScFKkz1owiaxAqEE4jCSZeECGpUTRKYTan735ej1ExCR3gzvPprfezW8tO8jOjkWVW14h7CT6btYJT7udxCNiutfcb3VwsaN/8zS0x3EimaZ6evzX+tiMJXi3+t4RqderzAeIS5MOCCwRPePo4nehP7sct9Qlpc/dd9GxJxsGaWMcl/UlNKp5KW5+2dLB3LK38M6TNcicZaEA+yECJXCHvNFZOU942O8660OPn6gjxT53GcrNMwSEGLFE3mbU2AVpVX78XT4McCWihg1H8ESvcmKdlaAKJq6DXESHZp4XXLiJ02mJ/Qt3s03L7neiztWC5Ibe8O/m0RN6kU2tbmLEJVY65dDIT3vmlhRz9AQmZM/vfSnCMCEmyGuX5TXUIZcGLUY40UJUcLiT+BR/xJd94rE+91P+iNz+40JkydjsHqkM7ORKi0I18jgiHRh6JZ5dZDBFHGfR3PkVn0sXsg1YWLsenwg8AO6LJ2Y6srowXUxIoqEg6tk5JEuamh6aUNrbpfb5IuXnB0qvbOISfl6mVXML5BG5qmzHx2L3jo8ecDpvqvpsZ06PnYZ95eShspN6ap0GRfK+FW8ypGCvCCplPdjp9MPNjjetCcthzc+KlXQdK0/VuGST2OYeXaGIaUXMeI2MyQSHF0xPofhA+YqY1WQGHjJ/xGvckG1wVnLxVXe3tBtoS9ZQlfEslQQmeGDWaXkJRXxIF333HrQu7MqEUXmOcrXcKo3v3D+6zWSHUwmDxm/7US0O5ZaWlEH2NMihbar9rkQykp0xpx1GJIYdpE5EPZhFfPSppOYnOlRFFTfIZxUktKAnL8y+CtVz60t63gIJv8FkIuNl0RyIGZR7Iw0wwilDFjUqfSpeNWC8aWcxE2OkrpX3tXa/QwklZVXXjaRy8hQnIyyqQkkj0zbKfYWpy1NksJbcbItuy4sctqjzO2LPMgsicazxbhYlosgnyIu5v1++FvRsmAay5TwxSKZ36vVfqHHpeW6CtXEKFqOi7pZ5rFzG1fHq2Lma5oVWgI/Hjfy8CHlv7aG8iYqS6/s9SHwsKrZxWenupEtu+8Mkuho/sH6B/pP6yIghJ2oYifQAwr0Y7/XxfwPvrKJIY0lS+kGYsixD5DXd6sm+xrp5T0AhIcmhC3c6/f3v/e/etlyzWUKP/3KPn1QgIpeHoQfkQm/cp783B2oZap95tz13bWEA2q4vEdm5eFTylbu5JeFwP8DwPLPLf8SaAIBQa+xhe9/ZV8WaIRjNV+/N7okrkdx47rEtbswtWXqiRAg8VxSvKcVM963R4DWtkZO6beWeXc1iYLSrp+s1/DDr9P/79/9daBQPHhSeIjvPQh0Be4zk6/cLnnrHizzZelFStd3r2/lgFku7wsxzo8Q87zN95qHxdy+Qj/gc6OxHHur2BI+OsaXL7+3HVAyYFKCFgoX2juH7DIV2Pnj86+3dAJW8LMokd4V3znWxa19IecuUUONr7riSkrLI8yybAsRe7ncnmoy4LY3pEeMzftcVsGr9wOiObYesGEx7dVzmnIfUUUu7u7nzYRIenhIaUsau1/wzqBQiW7r+EkGemMfXTSKIDHl6xdIzae+UG+8vtVr94rL+nbpK6WQxPuXFt/t1+9Gzusjwrpu6/1FaZtOuvG9DXxhyMo5ytw1pCmmLcjVatBDhuGM8cVreVImGP/PB+9GLocmOKxbvMEkoEJ9CIPz5jqBZv1UqfgDwm/+ntHMiYDNCrDQo66ClLU47D9TZpEHqGxyr9auWpg8gI0Z7ZznNM3PHgl00TwkFRKRhx9YpuWfwlu3lI7juA7Y0A4mS52fB7QX8/SC29Zkh8dem5hsg3vzbp0Wgj0BUUoXHgcILjp9Ln1A0U3vNali3gacurfwgrHGU9bFMfwkua5GxLDecKX4c4ZM5+E6hZroACP2QGSHmG12r9nM4mBAO5wvA5ZrwuPjMAsLBhJFZZOKK0g7uvGulPDhR7fYjc4EeYJcw9wasJMqcs1QcXebuxNXAYV2vIWm7Yb8lVposbZulmw2jey26DDyW6J2y1I3Mt1tauKOMlu3w+ADt0hlBteZZjUrC6FaR3YpT0SaY89xN16zblMbluXEJlh3o2whAFIWzLBP+UjeHnfhh3ibM2op+STzATtBzajmFQ9nK0bqUs1GljbWXAacvIn2tdESa4IqgfYBhDo9qoqeySB7GP6+iEvC974yGrBnWN4MZ0irRRiErxIrAqa03gFH9dA+kkQwKUwcZGsjj0zJjzeEDVuzwgSDoy1m09llBExQbvSKEyH8uLRpAE7YB7iXJqyS6Ij7iXyfUeQsuH32wvEBLW5R761B5can19RPNUWKraLOr8pQaKWvZskhIWJHJ/nQjQUxPpeZWtBUVhs0YkCglR23N50PZ9HxqwwjZtnBDgw08a3PdmZnAHco8igb9SYQqVduciRxqYMaP6jat3CI62h48lAz+zu9lj8RBtVObHXebMyMdoRoDRIjT+4xuesvm/oIU+tW71LAfjMgj1vShOhjOCNfin9iFiyIC7BcZccPOJ3oywv0fc8q/uW98Sk113Iu5HnOz03LwFEPAOKYVVlePGc9K9ccZnbygLbWPL/g3jQbIKGGvSI3tz93/ErszMu0zOfBtG3Tcz6AVIpis3aLpbuWuGOWl60+YHLGa06dCSvGmQa0d5m2F3xkmsJ4R7V6nJqgo3UY6NffqT8l7eNW0o3qWqyJnfvlLNRWWj1XyrKUp0EDjx3u4YzJxW4344MHJPdw07l9U8hyccqANrayvKAR4i350hJK/cGLzTl/Ahfw0gk2j62fu8VhubrlcxZmtim0rmg8oMXLezIREQzoeu636/SAY9qme83rAh0OuN037wY0Kkik3fo1dXjGelku63mO5XpdnpYJSimTjyEXnkuEqrbHOsrJWQa087JcX3CTdWL9zURy3qUzEwMQT4EQfej6AJwVOWeHG15QuIRyzXYm1w9oQ4gYEFj2hWyv/XCoee3cee8a92u5/tlIVzMguGZzOuEYuhKpr9kRHfOCIM9gpS/4GB7CMTU3dSomZLIHwD3aEqu2w3a7tXvNbspbGQOWb5JjIeZ2Gy2IDzuLcBZdVwPMKmqHTOcHFjuwgn2ZGdFPfo+cq8nCHjBoNu2GlLzrECTppLFUFEm4FdbD2gaZhHhSLRiNy+JS3LpY+IEEfyetB8EQcPaI8JAgIzJJjp4KEQboo7CfQTcyV4qd2Vk5E6Na0IS0KFC8zc3y6e1wVgZg47UUgUPrap3tL8FCTPMcT+tTlck5HQgU0emoEAKAThFqw0jDtqQ4D6jfIuS2ZMTtTEDVdNl1nRjcJ7EaLuiLmXC+Vnc6DOr1ujp49qp4e5i2OqRVG7yrA4LFK+zxX1FBi4meMeFpYL0i7CFZlIgFOe+0itqAIBWJj1etOaoP9L2cmKQSVnlvPdG+9EafWS8ST5UzwRl8CsxQzmxZg9p3ed9IB9FzM0B7hKhYr+agacULB7TPc37Bh9+sYZRTWxo6o3hwwDJRDAriYXrCXWGzW9rnnZYjBgSeUdhzclxCeSI3cnzNKE60OVrPeB8OGZPtS3k+gCaW3YbtTc4GNCq4hVF1pjpzsVmvqfse7SqaZECySn4BuVSepNSKkyHTcldQoKWjBdbFDdDxpI8evujzk1nUAe3LLAMG86rDo7UBp19QB7TabDZiuxdwp+BJhiMBN6Ar6oax5SqEI0ESbCLs2IMoBoX0W6RdLM7vKpY5LN3Z6OrsOjOrWGgxkMNk89Z6+IkhxH4vt6dQBzTC0408RM82bqZcdgsp1tS1C/Macx8xGYLas9s8lNc1W1gP2lqJf27anhohBtmFU4Cyp+p82IUfZ7OJvpnvelrK2KhclXM7AvVZqYg9kibYGLzzUNm63JTd1Cem2QOBfRhVVQ19KlENBSlCL6qxCmmNRQqwrmqX2nYHSp7WUNIb65Zr4pzX+L0S7mbiiLHZz757kD+rk4fERCudxdXcHmAj/3C+/RRbxPYRIB2eZNpeCyLLwTnlug1vXQyon2c6/w4A4bcegfPiPhlqwitNCvwDqfNBCafrAQMPEqkW1zFBQoSeIB7pmbq6nHat7SBRl7VUX7sw1Qld4zV06tlB03wb0E60+oLgW4AnH4AHcXsUjcIoPXVxsD803l/fT+hdijnA+5xlRkNrLQpWKz66k77mpK0VJfjdxDSX6dMgIVAmi8MRASqp4qrfLtigJQau2vxPf2QCrRBRXxPI3M/Om0UeawjEOBxnxmBppR/JjHzVRkwt4g4PUpmLy0bZPaZ+yJDWeB/hoX5vfPvgY0BvMZqb9KoLpS6FdMIxOIqqBnbvNfoj6ixOx+Y+YqzNG99FveHbArYX2q9pIcQaPgNWmLLplVxbGEwnHsWWw9UIpre1qj0aOD6KuW58++DrpGjjaaewZUUoNLHl90CVEpRzwiMEf7JM23UlJbEbWUIsFevcQmKItnAx4LThwwD92+xNTGHfAiuySg7oAPQhEQ+r2EY4qxTsU6sbcJqQeWse7OkiN1YVn/8q22WbKyfwOSo3EiiF866F4+26o8jSHJnuwdhT+M69xaHwn19HB0XCghJ3qkqY3OLruXEyyhWI13uLpNJmBJgqTUI9ittG2N6Wet3njjfet65kt5miZ6N0RCMtVKHA/Nii1+pehoJYGtRSH8Xp2cGNb6t4B/8tRsjre68CuIc2ApolETOWHlgOLZ+TojdytDx92wjEOh51eHphO0nTE544atcOoTMfUa3BLs2CGUNB8y/htGpMod0e+Ea2q4cGiey6KJ4U8bEqzzmmoXMm/4ay55oa3LQeomox1k2DKLoyMUskItiGMKJlAhR1HRVUNTML+nYNr6rYPVvYH/TngQrMp0yF2hPdODrYHiCjgYAkQ1XwcHAgv9dv/aR/z7Wga/FeQ4O6PmC4ZnTYdagl/cxTzG0iwzfLJj3VlAPn7MANjvjl+txR5QA9O2V+cZqbujx+vpFeX52kYG6mNlU95mlcOp6ZXmDXR64K5FUynkpwwz0voM51nlpJIuQ5rBiwmAsxewTQQ7pP+p/PVRxuQspv2DlKSZ+6IKG2iTGZTBSCXJVMDK0GPHgYcIjiIv4EwHkjhrlFn5Ex3dJD4evb7yiJIBKTs4HgGQwxcWHmQ7ltojOvKKTuvww5MCLX9wFgwx90BUVWbNQdmvdxP8iEkYGGU/iMMo2omqq6WwQn+prVKRKUFA0zeyGlfHgzFwsFfhzdME71NwruOVrVHCNKdyDnRL6CVCMsOQ+QxkoxNfoZIybeBcjMkKZF46tVt1RgiTgHNLxHKsc5YMrjzP510z7vtAxpQPDLZVxVItR3ngXwUMyy7ywvKX2D19jW/PByVVk+vS0UDAhIMTIUIwiOPj3iFqbgauhwfxT99ffqaNr4f9Y7RBdKOpHBJ0eprnQ9msq2CZEvo8LLffKdoGgB3UZr8vZ5Dmi3ML+gnnAh96ANHvEIPkynmJ1/rvEzGFjWvFCjXjq82M62IoQvo2Yh07GGQmvpXm/0pf2sNUjPeT/g9g9+fkFjBiF5anvn21afzOVzQDyPjnlJc1dDPDy2GicI2BdeOIS2A8yWB1zLDQHLHveUdwNuP++mF9SLKsP4HusTpuZPJZiGF1Sx8KQR8tRokS8A4HN7hY3WViA/Fj3LJtJ1kJcXnKZJfAF+o62PRgecghEviG4bYfJ88HmeOjdzz1kAwn/aYBDfdMJaQN6NjEMFGR/adMBzjP+7VcL/17rK8vmmU/SEN40HBwtqA0SaL2NXCHs0MB7so0ZeGzm8MRdaVscmuiroKFefmypaGBpUoZZqm9JJvW2aKmHBe0IeskYKT4JKq11Bg7buv5Lw3J0fyS3OL+k6vd0q24Cl5mWHbW+YBtycFkec75wn7/YJj6Q+5ZigjAcYCs9xSJiFd7UGKnec+XuFQAxfLVJPkSnmpQMpMhHRRUHEkg5IlDanCeUAWi2bEoT/RhkYt0k+eA0jLnFKQNCbkHwsAC+nKYOF1LpoWg7VbsgLKUDBoCfeUZzl7yIkZYK5+7gDXxMDTwYxvMDh4fwgbMIXdJ4U4V+GmLCOU/V0zDr3esSRWdgN1JZrDyBeBBRnaVzcTWhHlIfhfabOkgaUWR+OSCSimwWKKrLTVI1c1lvXhMQet54AjivF3jDQYUUo2Z2jgkpK7NFwcp3SIDwB+yCK2qTO5QW75Yw1m3bU7oI6IGCI/I/sJfcKDoWP6qFBTO6ZUpIsqKE1wxj+/lc3nvCJTrzTE6XIRhTsXS9KKzw/HGedfE0EJrBOC1OW1MG6WDTO0HwExLT7siJAwmIlsXVCVClu2dfZ3O8W1wHF9q/CWkwdrkFIZ2T1ihN+WppbsDc6WdxUnt08aelugL+8ZZIKvQseUpGXeuoj/DuzoctFouTOk7vQAP7UGxJiGlCa7lzpHkgZ6ZPqJoXyNXiZ6LVstzIMCB45brir55JTGZBoRU4DJebSEZPiDolSH65mds/rtWxXFBsQiLJGsa0k9tM98GOyBfyVpNZpWina18v24MM/hqoJWU4Y8UZBXK+cA1DFczHRbZV50fkzssClHLIwSp4uUT/n261WIwcD2kDoCxqS71FpcnmU0gBRla7XAjN9gQLH5bilq+6jzjvZzvXReSY5GBwLRbXbnIkQ8EDndiOYMQuRZn4A2f7d/tUDvo9/fpP5tSMALtl/ijSFFvEfO3EuM0LtMk/RuzMA0TPuyCO8iNg23cXwYAl7mwwZbtSO5OKA5Rs/Rz7d4DHtgFwVVDs1UCOBGVIZI+S0qSP7vJybzBzcqBJdGtAOGAfgZfIyAmzYutfy5FyoqJeBQDBglNixxJHiGje3mB7o5vc8uCDrMnNGtzt88AjDRXmd5S/zNCC9M1KEgG7am7lRSgCC/5BqrYa88bpRISr/0AQC7XsDwr8nF75vT2hPw3kMgHdOgCMB1oTnsalhFY4v7gfoZ0G665dWMDpnIGy/vM/ocOEFOX5KNDcgWFVY8zvnWm3FEwAPDHlB95x11x/V/8ck/F5URRemXayr6KVSd0wncqnhulOBqY3tWM30f5rfKK7/b1P8+P4a1d+YnE/9wFZqMe1nuIVSnfQr1B/OTYnKfpkyEQX/uETO4YgRwjXfXzbqtWql7L5ibvxoA3/HXrzahRpM+0Xi9/gK+B9PLxC+z4yQ+wp+MP2oWakofYM//qFU1n/siLgjinNXuV/9BX70x732OH6I985V/KSWh9674VzD43och0mr8aNk4iDUEupAQZ48ja6MWNWRJWVfFxVUkqlEI/bUiU3aPxIfiave9bdmzOHodA2zwIHPCR/x++l+Y2Kdp9MdcFlPC7cv9da9+/BlN3MU34rvdmJYW/j04O3y9k/n7NjofgR5fd2VZ9R5NR/7rXCqA/6DhBUDPmKN/ckEv0u/DCxQYdoJ3hLeelyRjaVK6frKuaU5G/FcB7VOjyDTtEV3bhCo71LGVWx4AIbDnIopZnveX/FdfxL8JueEacaAo9HZKEyVcUqxO4AwoW+ElZ7Bd8CE1g/kyu1Ntm634J/4Z+gNM42NKGMkFpyO/oavBrRF07MDpRKnE9Zm2y9uZlL6Rrao60UufaddWNlqx/bGfWO6GZgceAuz+PZdzZsuJ5vGAbd7QR3QmD1ZxAOpecLqqhZyiP+hZKdMkb0TWS3v9AT+7lzZDrBsHzVrLW61POC6JvpY93pZluxmOuqBn65KRRf9/2ATs8gJoq9uS9oTYaLNwT5+ba+clzh3PS0HXGn5IOiRJ/6YGOeeg3wDAhLIIuyZglT2AY1EUnwnSsS9fEkfaWl2hzwLpeu2zuOAIGQJ3SgkMvtCMk8obV+JMSl8H5i1AzKav7PPjJTy055j2zMR4RJD90Av+87sCZvR2UYV014yIT2v+MiBcYMo2py3q4z+T7Jcr/eapxgp/19vDZpsDrsPvMB/qyckkRD2CCtLQ+n2wmluUxdeTsVVd1DUz8Gcr2EQzBhAKXjiIyD0WigrtMiCWV4EDjcbtYEoL6iL9fqG9ia8M+dtFGoQ0zMjjYTwcwETGGF7ZLY7yqlBpTQqi+g3bVNQGVB3Dmd47X9vct0FtuFrOVqA6Ab5Q9k8PairtMrf0IaNcesrfLssipXoC/LlKqus/ygORR0s7SvMlM5V3OrcVs4e/2yTG8w52xmf48193GNo/bytqrJ79icR/aAqKiMljcDZaaY8BVz0zqvooAkcohTrJ8WIrglBY6yuGHcwkVQGtD1JfkF9vPOOkcpYctcvXuHJ4MTcCwEkYgotS7vczlpS/cz89kFXXmWsMjLEtjPi1UXAu6TmdLViB8xhP0HEHzHXfUbD8XAfG3k/WyOdMhsXLI013FqKAAm9B95h73vofmiT39XcPnNSGAacKrwboNkcEHP9k+f/t01CymF/vK7u+6zqamdoYq3fsYJOs+y3lR9zok79kdmd4LzfJR1/FyZcK5d+nZTiESVDVqkfkrM/4o8UcOy88imlfDP3KsB6bL4U87TftT++f+9zX2evOXqrJaeo97H/fDnol3/z+lV4n/uqdEjHSfrqLBKL4FT3U3PkegYJX9DGY/t3NUmxSJDf12xpfPv1zfTxxEwgu9BgjJ0P8nttVVQpTTsDgeT3AjXhrTPymgGmDYNhMjcDCvs7p6gvjJkUlL1/ZVDIHSFRUYLGP22Qp/xHztyg/TYzPknKdmbAUsyGvVHMFfQUv93hfBrZ6+nMA1DlDhpHm1bl7/ZsVeV4mdBM0m4OGbI+M304pgIfPRWKDfBNkf0wAgDxl18tvB6BP9/auajoewIe1s3+BniyzNywBPwfpduoywEGFAAE/tmgzB8EXSUOyuZePVXMuF9MvaBDSxZX7BU3D/JIdUuMY9m2V2w2yWHrvZ9WloSNDV1ULWuiSqtT7SOX+A8epv7tInIYo4pTbdPcVey7wXBw1cJ7KJw2w1wfZn08qI4qrU/+yvP6FMd2BB5th5Qle27H6RCHsdFXhkM+2kbYw19ceijqI3RYFXlEK1YafY86lEFguViSFByShtddSxQq/HhE/UyApXDo2GYW8u5zgMKmWXrP8aDpPwwI8JQW9AAotDKLccBdkx0AYCSXiuiswVYJUlcLzuJ4tYJJlKtVSjl7tY4gq6/W00Krqw1olMqYmushX9f+hTvqohzxmQ7s/Dnay9VBe121VSCrk+ni9o/TQWd56lGz8yv3UlQRsZqN5OmWekOGzlqZZIGHjIZn4mSmyOSVRwuWyU3JdGPTHeQrCDKtEaG7VaaM/uWXEKe0WCVlKylTZDipla9HUwN82TXSWCM1lYeptnSZqE5Hik13ViCPqmmNYor8q04jGi0OkJNpzlAuUV4vHcuRJjqzTOEms7SyKlqZT5/sUvkS7+UpMK7UTaY4WTpoF5juIktuaC9HdpuGuThW1+NjFUIuR1JY+EnnUsy8/c5/CoQ4JQonyLSOLOuZSKgw2cK9IkKOk5zmDJGiRIupumrv81wgNmpdVV/9XMVc5BJ5rjCJDWykuHeUULLiqpWvco181ymrHOWbkTdUNLKAZwql187CqtIO7qC219TR8duXO6lb6dRT36Cr7npERzcNoxdDpVYze2qmlz78R6O3RfSziebe00JLrYyiNbP+BjKIASRIlCTZW3aTYh7zcakXi9Zh9b8RH3zxGBiZmFlY2Thx5gLlihUz4/DDnzXoWEKQxRxhBPYMOFM5zuKCI5vZQjW22JEqXSVVHOUYW9nGdnawitXs5wB6bASzNpLhjGE0YxlCmqFYiSvDmI6JD3xkJxqBAshQlVHcxF08xFO8xFt8xFf8xJ/xVDeOm9zjFre5b3jtcD0/+vkjT7evP3Pd2tCtumXtKdWrVrm6mCqB0Uq1iZgNofxG36ofl3KHrz8ana6/eFKtey8lhXIdPjK5n/2MXdDls1/Jtf+wIjX8YYWrKsScvG+/yMar47OWlyIkH38KfHiVOcN/io/Av+KClH7RVbelXd/Pf/7of/LZoc2XP/24PP/Hz758xxIKNW8i4bY/nu5pCacsk1HWmbXHgfo0/HCy2UUWGZ/wIle/WeVxE1bV3nyEqHnHu8kmNtDjadjfWO1PPYhgK5F1jDV/UaHGa0hGNr1glSezj7KNiNEbI1BFjUuzKVzucmcciOhSilnHU2wf7dzZIKaoH7EM26gbt0npqt/12XVqDAEAAA==";
@@ -131940,7 +132271,7 @@ var jersey_10_default = "data:font/woff2;base64,d09GMgABAAAAADPcABEAAAAAsUQAADN4
 var nunito_bold_default = "data:font/woff2;base64,d09GMgABAAAAAD68ABAAAAAAl+wAAD5YAAEAAAAAAAAAAAAAAAAAAAAAAAAAAAAAGoE6G8cgHIo6BmA/U1RBVEQAhSIRCAqBwEyBlhALhFoAATYCJAOJMAQgBYN6ByAMBxs8fwXcGHrYOABAuCyKkYhg44A9Yy42EiFsHCCPZ9uz/88HcowRI4+hZvUfZARZ2Zaea9K6y1juHd3ufdyLs7SYAbiPPMj7DXPOgJ33fj7r0laufznj5k38lIF/4dWqzZj61EKAHooUkuayCSMoQNQRGvskySWC7J6vembevk/pBMR3mRiC4cVikECxHcP78/y2+nPveyDgAxEeIQLvAYqFUZixjoORg6MTZiyDU/33O5XthBOdbpS62y5DNGfNFQmpQchmN7uRjRlRgcSBBAmBUkSLVrAa5Qo1+fZKnSqlJl8T2j8qBvWvOXfeu6N1zuD5j3vWufcF2iQeQRRY4a98hRZowRZ8QRb5DdWmzYTqTDgl7MK2jgVqIiME6volJ8vzljvfwAqRuyAW16rR9PE/eEx/2dvv0YIyjgIKLKADTnIhHxA2xTVNL/D//wDNTR63QDWoVLywM7SB4T5F7SagJF4514C4CekLAPxPf67z0o1xYzcdxYZFRFP5VSBI0NZDkH8Xwr0L95p/IT8B0IAKVooL4B+rNcNyvBEVFUrPfGv9ftPXDQ2FkAjFPJHINEK6q0A8lRH7O19X9FxmZ0vkypaZTmtuXruC/9taE+ge78z3LjvWPnJoc/ahcRYEo72VuP739vFkED4AnmQgjhD3Hk+PJ5no9CaAiCAiTALnkVMMwsxBaJ6nv29cp93eRE0AHq/UfdREP1uBskAKN0s8I+7/pqV0Rjq59HVHrbEAeGfTVJQQEq79f3ZG0uysrlTpyl6rbuvSdyTviySv3/M57VJqRa2jdBZC8gJIIAoKNIIhOITHZEzjwrLb8S36QiFAym7YfzU6vD/39lMe3UGkGySEIMEVESeIdM/jGtP+xwu+YvJK+z/pNpoURRYEW/ROElgAMA64Bw+mJIZg402AkFCKz5dbCEwEiYbEiIHF+goywCBIiUZIszGQccZBxpsI6+eAGoQwEOEgERARh0ZEEQYRv/hBEAysA8bAOPo5AF0UAgeL3KUQFNHqwKhba0Uc+bEUAv0YY2sC+ii3twCNBPQO9avbMDf8sbWAx/fMAFC/GpcA0ABTSUbJDvlqDrqe2ebhTxQuMUQAQc4JgWSjUFifXFWCQL3syZdn/JR+/bIT+EgoSEMzd5wZatBdfbTy82e2oqllAghqapCrTfeDvv19YfB03YHzwAUPGmyGggdqNASLMQGmxoWrb/UgJoCKCUi+twvc0i8Ric8v8HMWKeQsvq1vmHYbSvtp8c29jmNuU2/8jby2a7iqTRx61u3KP8ulv3eJF93CWkDzbvqmbvIm3oYUkCTxX3/ytrWnH/rc2573ED1xDd3uatrVf75O+peoo+1vZ5tb2/IWNrtvmtzY7LW4quuqqKzicssstZ7i1U4TWUOqqRora6oq3S4RETwCQyH+19/Pyn6Bqr/zo6+B8pH3gfK+l1XzzpknPayr2ut2N7rapc73vjOxHdOd6GiaxwNzs9lkjcMdbCG8d9lmmGxsMZeg4ls8inZburJICoW5GNDf69tP697m9n4v9xgQfw+Fvxd84vIxN7xLICuBoELNkQCJXXbh4ze6svc5AoN8mvgMytqOSx+U/nw0uf3hEH8AK+DHz3PPwmrBYmO8xAiO57ioc2VSu9rUzrTnvLHCNntgHbaAvX6uqAl0NtgQdYYaoG59WQG10KwD66KgkkYBiYZE8Up4LU94SB5scmFU/GuRVp0qiI3a2ABYXRIBIqRIM0SZMcbITnYGxYrTIaojI8FIIx1yiLlanstL1S95FJo5U+5HYEU1LVOd5RYwCUxGNhkyjDPO/9MBSpTo1p12tvZW+y3GhUSBlpt8oqQpTO08+307DXDHMfvIeOCmPQKVKsA3yHem3xVx+avRMB4863wQwNM2AAlmfMnHQ4wg+1gzBXoOidxDuHs6L6FW8KuwzeanKfAHIbiCauKPq8wnrKV1F0bByK8nFg6oLAlZTu7/iwAEr+03oqh33IjtDuFLunKnxa4db9KmehXhAkBsgSiaQFk3xDoYZK0z6o35AiCPEdGGUVLUnoqlqFosTHRGDnVTa4JE46Roku2TVLg7HnAygp/vGKk47jJRoEf+Gl+WfN/idpN1D+6SnN5tortBXtdu6n8Z8WVfoWrXHD+C2V+tqmGAm+A4UAdP2WjJOwIdJrRKyFHOznCcaWjbSeva+bBuHpPmEIbqeIXUipB6X1OUv4HvyxIl/RZuKBbz28jdB4ijIbn9asXebfIc/E9vAlUyxNuDAVgjvPb1ey5XsHm62m3rofCD+yxBS0aPy6B1IsswbUzyXHBFYEncjaeZl0weaWhnkmo8lyCIUvStUcEggY9s7AU2YtnNzmJPlpU0L6n3QJCdonhVGQ8H8ROzcKJbz/fEgoyUIr0lU79ijO0+lEccvJy9C+BqGqe6aM9W8LZGe5Oqem7EuSnjyrh2qai0Vw8OFTliPcdOfbDRKnm2/VDADEu9F2MfmXIs04d55+r85WhjPXpqIZ2TZkqaKG2k1p2w3cpenVUNzgcvtmatLyr8/J2JoYmeBzqwZ807Af7JjrkTZjCPaEeRAttbn4jWVdg6qRvuwtKNmww0IO+lGnUiHFdGLmjLBgMmjoqypL/0sngbtDRMtcg+Fk0g//ouEws7qRxPnoaCNdADN5/B3bo7jiWdC7PahyGfBuW9Tk1ZTTgSUE02Wr85BMzqpFaksgNCX9raOJW1Ztjv1FFg7lHAJKidKdNWsr0N5tlC5Ahjn5B7eAmHDKwpVIva7Kw/TaG1YZ2CpaYpWUcFh4kgLU0Tp2TV9w9wCra1UzjPvJobvOmiN8OxJkmVquhw7f2z7uhzKcstsQVZnytDUKCgncb8BBrbc3GkhfePy5l1mio0ReYZCzIwVcLWqTH3HgpSq1xvU3k97zi6h5wy34mBUIvOg2b7TJZ0S61XDStxpX1FLNKxnfWYFZZWurD81qrmFtTXT/DKMOm8uq5XH9RW6vqpKvP8cBTuRbg2iKHMSAjjOZl/hHxoaqSJln5IMmkGqYF1L3yKq0laLeimvpzCV9qh3nq2yA+hk2rqJpYL/XqUe/q1btbz1uiEsa6L72m78sZbyQqU87FUFcwDL1hN3lY61rsp6mIYUVdahBzUVFt9duID/FXS4Wke9ZRJ+rAOZn5Xh7j/+csV/bZk3aSuOfDBXxe5fjAdAJW0e1ktMjVp3Xp7fDVAdmbqKF6T0ZwStEV0Rbst4GVd7Yra3tBwzzRguG5Qm0K55yp7BTCmq7Ex9jMonWjF61leqL06GiJPHkcNC7aGog2vk0PX2x6hFu7z9MjlxxsLODNavoI8TUeuxciUT6ObG13bLT/lL+U9vGvtQRzcGdCZZsCDJTtI+eB96YUbJCtVVKfogmzW6Le59J5JKLeDTD1pcVypSVJmfZHMY+Fqs1FFVdV44ij68VibGLOHQ5Ol4DdbtoZ6QNGk+erfjvbm0nB97x3RHG9r7ftUslcuyQyrlW+XnntFeDm2Fjpcn7UT/dAHte7FfW05vFwBWo4ls7V0o8GNoeWcZG7H9I6PPwqmRAb5FctQzHwcSnihXxT3iAdrjnJe9tXqAIKY3xdDV3oJiJ9nHN28S9hh4/eK6+7HMWLyxxOsziZibYMY5ZLkjzHNNmW2S4kIm1ELmf83a3uT6Tu1jTXpnpXI1tJxRW2Q+lmFkHjiK8SOZAS8uis/Byew99Jj2M5BmSBRDfup55jibkFfXdlQFHwtRkHw2rk0WL20d/yvdlGznOgAdCWvRtzdXVrn/B1jSQUFiQUOGyvWBJPZrbPdaHvsM9VRXf7ngosWuOyGRW65Y4V73ljtnW67/OMfhyDIvzhKXnMYcQAcdUm7oboTxEMCLnhAXXM6zlKazKJvlw9OQm67DEJu4iKpFq8IB0BIeoEL4aL6izgB8MVAfE8xDEwVSMzv6k0HrcAmAdyvuYSRF19+hIQMwFoewNitWEJFGbBSYRgKZ6lpDiaHN0HPhwlhBfC8MoyWBVeHhbru5uTi0JMDiuVs05cCUa5i4BoqIlgehx8TRIKiJNjAXfAnFNRUXfKAq4O5NSFhXDMMSICs2KCBlhRPinWuX5AZTSScDABvtBjN2SXmCVyTkbxbFzRn5LTwIADeXPCorkaIUBEiuXARCOwUBLQGxRo6sIGLxjBYZxl5OcbAGwlAALF8BF+1VoRKRwLz0rMfqOmts9CjMz+sy1H72dG0dKfNVkKD+Vb6RoH7C9Hy85U8BQoVKTaIVYlSI9iNNMpoE0y01Q5HHXPSGdfdMJm533MfZpWrxMAvUIWrgB5aAlmxd29hx74KzVzYpfPPuVAqcCpwGnAGcCZwFnA2F4OA84ELgGuBG4FbgGlS8eTiycNTgKcQTxGeYjyD8AzGU4qnDk8Tnol4TuON0LV43d629+3Tdfn68/XUtX1PJzrZ6Ug0Fi9UuBvd6adGaFd7PXs7ez/7VMrlc5kq3+5xwkmnERTDhYTdcMdPRsjN9+/9f7+Kd03hjAzo3Ih/bQ6+5H6TnyFAiMPfhSwk3yypLJju+QNZkIPeYQQQGIHkhIePNJ+LOX4SoG0Yqo/3U3DFb5Mdxj8qm9vA9mxpbYam/zLmYqDiqK8th7KjtbIJip84d6zMd3uzDVI/djyIB0IKmMJOmIf5QA9fibgQx1jYAFTcIWWUs7jUZXU/etKbRL9s6xpWVpQ6c/Q0kOduwvOMpRKFGCiDUlVDJKFYjGeGeGbxApjA5DxgA5GPCKZbIIOmiDRpFCP6o95UGU3eUAkvjsI1AVZqPCyPEpyt4/CzCSIzflEK4G0kQEAkVgBw+qRcpUusBTioiQRPFNbZDgneIWhx+89r8gtHoNHJPFquMMXMNEytQ2qVtANEfZGzH0VEgzUwGpfi0v6jkLzxzUgmekq2QBqnW7/EToRo7B4b45dTmNTUOgUOFJwnfPetxTWbjVU6EwkCTYQXDRxp1HDE0cKhUVCJ7lFiN7VNeZF8rOhKA2cnQoLV9YfKwh54Ih9xsZMqwHP4+fCfU9Xq/b9ijbr+irgXUYwjAlHe1zWSX8f2TpVxiyruUUcTbZj+3PhHGUJkAD3VY9UBCIBGXXE/B2SW9erhIKGOC2V0KijCpKm4zBmJ5StRUoxx5C0COFdH0rhgju6k9ZI3TfL5EnUuLisj0cklWfmEYcLgTEA9tlgw+YBfEBGq60F7aDVO+9WBqtzVy2NFFvfSCQeUB7QCTjjPOhejjt6+2dvANcDxlP8R202Gc2DRmej9vw60rTEtAPQYQL6zC7CgCK1+FpjyREvGu/lvnR0B+IPCM1DKopGkwTg6UC7vDwMyxJ0AClCBKR89IP/By1zAPiySFhgrUJSJHEiVAju97HNfhgiS4BOGBXx2NDuFVbFaVs8a2VA2mk1ld+v0eole5vBgLFaQaOsTnHxPcXcDUQnezsmsklXfNoSN+jO/YBNwGqDXAfx/yVhm4CAA/vv12sIewFc/1V2bXn2b+Kar0WxUEghgF3C21yBPbjUA5NEtD86D/rLs/we86JQXzvvev1576YabuvzimMuOuuC4E37X5zenvYLwCVBEpGgycu7UNLQYOj78mPgLEChMOLMIUe646K6/XY9BrFRpvjJAthy58lgNVqrMEMPUqtegUbMWI9i1G2mMW7647U+HdPrWj77zk25vo/fOJE/85Yr38fbRH/baFw//eONsfOwx2VO77LTbGRwYwQmJi8eZhAsxVyoKSm6EWJ70DLx46GEUKkiwEJF8NUkUJ16yBElSpMuSaSCLQUveP2qGoSoNV65ahV5VbFq1+doodUbzVhO/+IaD+NAfITzy2D0PPHQfgnpvPCBrAOVcIGvAnH+w6BegfQDUGQCUHqAgYAKySphR6bF4iebyO2c8mQvOFwaNQsw0QvDQpePzrlK1ZKx2jdUlVJHnPkJcs/s9uigNGDMbqxRqtapGFhClHQ2Yr3jMr+p9NF8SoKH8xxYw0gvUC2WEGh4xxf/u0OwuqFOM5PtMdNbNDmVFiiVSH1Yi0o+WjlSMdJGM8xwZOZ1x8/FWayNKGJHPSg1vHmdaaRJ5jKNEsjGyxaooD6K+kIoex7yG02xO9vdw8/NWaxICqOAJ1/eHYlfHM5zw5WIlSwm9JkjErG8sG9M5tNY7kuGELKIUsyhKL02Xf0BOfW+fMV6+WLwtlxQl8uzuNtNsVirlkUmlLpaPyHEu7kfLadpA0zq+93RxPV0Iu7gd4szi6HgRO04rRxSV0SOgnyT3+ypI5S8mzBn1yRbSvdmeC/ZsdqwoYwyiIVeoF6SWagj0CUKWGhm1N+61ZrfbqcIapNumh2OO46ZeySGFOdnRyuNEI7eDfqsvtFdhUT0kxtYYBQEInqpyec226zHKU7a1cjvFD3Nal4SwEsLp0QjjWPwZVN4D/2tGLD18D6M7hOBOEqI3X1T0lJPMedEpG9PVZK7bUyhNKKoM6s93lDdnH/LMAle/4gZIlvm0J58Y8GIuSSY410dLUxpfezBdtAYBda9fAaNtDEY5bqFA3u/qVpwqYgFghefBk31UmoWVQKmKJYFYmyKt8Hr7+tByesFkVSYMNuPrCXwGTfquLL6ar5q/7L+GKn5LYiaiFZS5XDjlqEFh89wCjvKlSQsOaoDK9hCuyFgtQ97xKrJEW53XqrQ2M2M6zCFi7e6wKmV1fd2hPfewRea9T9O0Z05ACCiFrSu0pLSqahH37pr7r9zrZIaLeGy5lKkU3YxtWwT8g6ROS9yu1lnDAlpn+zO1xmLWPRDnLFztY86WqytqxiAZ7hvZS8V5FwWwXufaD6FpsmA1NAUtUV9pAwNH1QNQTLvOW0bdMuvOovNT9eINzc59wDlDIn4evhLPaBbpDuEg0Bf7wiDEYD1FfMQXhDUDU/pxQLV2C80aOYeJQV4hn7qKhsbAbVApu2vlxpO+GxA8oLuzN1+PQYrKaQTH5l2B0TA+Z0MKGVHTO9Tx3eRS/u4xIMTJznOSYCXq+s/7QHpqClVCqy16+7I9vCgDpjrVm4V5XXP1qzzQDJurTy+ShCCoZx0w1Gx5QA1rY2F3Rtltc8qTMcPJ8POMGyxiY7IiTnGh41OH6XIPHE0cUebfNhd90cfcJGUajV5elTE9GWYW3T3xRg/PPtiQCCNSYdrQ1bid6d1RDh30LcC3ZIko7paBHr4+y56fs9kevwfs2NW8irhUuSlTMovZKuAGEDd1GXwzPgULRQg8g6ZD+qSoIZNdfdkcQpAeqAPVoSUqo5FdpufY92s0nJ1LU8wwi0JfBHOTpmrrxpZqwgPMi9A8RvYRSPODNPAz1DjVrBxcaSgvJIrRtV0FB8APAechsbAFZNgy4tqjE8W3OS7q6WarqWqKaCBjjIcL07qIx52+Bsvj6cFW4XZ+GKm5ysLxAe9NL8JAfzhVMyPOFaGEXNRcpoD4VJBhJ+iUkExQADXfbbPdoROXC8e0Ab0p7ohOdB9iHvb0pA1EMprxQXl3EE1frE+8VnefApP1tkBRRmCL4mzZaolmZOLc9i05ooEGDmqEJzH+FqBe4h8YgiSGDNHIPdRkzhSSJ/yFuxbze9ken2mIT54sIcFMmhtdaSAX7xChdwQ4YAUTmpi7dgVyMkzUSG5ynRGEe4Lt0rhwHaAIPaEnbVdgDTJysej3+rb0cL5ENMNhD6LTaChAGh6AT/6PCy5rvVmYcz0e77HGrgZN4aA9+cuPu8PK7mQB3rENyS/lbYQtvXeVTSE7NkdNO5ARpLYizQ6zZr1doJAhAPpHLir5LIozBEhhtY6yYJIyC2FWZnvVOlbVE+Bj/cXd6AIYmCCjzi1kKsP4SGrL+tzz5m1mwnu5om1q9r9eA6HlhYi4IzJw3fSnqqximFlwEHJf1MgCfjDxqcssHChiVtRVm3Rxk9SSwZFdRK8SdSTjhUFiul0dL5yletweckDJ2QNn1bUeDDbehuiOVWED4F3BY2HpQ4ds+uBpVXQjIVCBvDQm9b2Jf+ptmnrTfwRR08BNl/N++UJXxprGplEWiMlHY5ZFIOkijE8MlzBSnpfgwuG4rD8kmN+liaWbNDZZH/CNQW/3Kxqx4sbJJl90FSBb8ugVoCXjz0Pe1swwBKWmwYfIgIBg9dEKdbOJj+6ywOXM8w1bzptNMDwrEqMIpZ6RrDv9ENpFxh7sIcuFKpz9fg3s2YLGyyMS67MlAgfUyAk5BjGBfI0qGoEKYK/mHIz8U8ygrKUQhjwea44eutNFLWWfF0Jf5Uw+hKg6MtnCGWZIYQAzZBVotuC8A5a45fWgd/LDFG4Yt3/E9mBQvHqA32xxYiQl2Can2f22If2YJlv3aW6Mcwcnb1N0DuWpS4rHFdtwbs68pvbKKwthaonHVxRew90L5gQ1QujsszR/dHuQev8cvk1HtR8FirJR2eio+aHaxzfk/JKoskIgzhwvRm1ST55f07ivX4BG3t4NXRdRfcu6HIiODWdqEq8ma+az3dTHjLo3+zDCnmm501WR+HnW7md6WIDqFVfKnGaXave2mV6LFGTYcuEa7r5hO+2hEj5LD9DBddLrb/gW1iNxtDeHsSN0QskY0vkBJ13/aJGeM8rZbN5xVi+kLplhg5W4OxYemlobvm2glpVpXclNq6debN/vOJzqle5eqm1tDVLctOvdzKhPJUdE6p51xobGukxkXdMnob/3hE9SCCC39yMYc6bnUj63RFWb4BBG73QAPsjBZwOVTefDLWvTdHdjWgDyewo5M2Wcs6ZxSk7fFCGvDuSM8vwSeTjXAP8PDxU/dLsrjHcBT5l2ZqQlKw9RvcKBwPu/WU/lgXof3p5yDblL6xhVWarPgqX3P7H+a1vcaPM2tTCjwS0jfYcJ5kYdruEVVEOvOBGv3+ju0bvNm32j85hzDkgUmXfN8x1p36Qq+5w0D2/mAcPDcfy05SLb6+v3S9477/OfUN9S7RlatyUahr2SxdlZt4EJD01H0+SfYV6l5zFHGJvYy/ud92DznMJ/2iIbpq/TS2rZSF/c63gEG+bnDx9ZPid3D9K0U+Uq1vWH6R1iGdfuVYWBxKYKptgNLG37zDsMwiep46lYWefNfZJSbFqZMrLy/aAKb8yZS/W9xWYDvcYEILPpQl6fgueVszPpdrDlZRkTNbMfnbMzDFTi8NmyeEPOJMvPxkwApSWYYxDO7G2g58k/oga4jnyGSBoYFzuqn7awY71vrXSIPxZXv+OIHQdr/Mk5tWYzkHN742nhdIGsJXDqfyrxt+pkUa5PqD6dwFV1KduJvIQtvpM0pf6xn8q56Iv5T6iAz66YBHJq2anBoW9wHQsZJZdKnZ6eXSyjUI16SQBs83Wy6oH6OJ+Rlu702U1rYdRw5wL/YB8PaCnHoSz9G78xnePA9koJkycgJw5Pmpbdxy0bwKmAvXDGzfHF+ZpgG14DIoFk4iNDQHYuD2prw+h5RFQg/mbVLDQInMVLZjZdRXniYcX2IWhdUUtl7AyvSB4QJUMoHcbIuMD79BQyDFO4DC55236C++LAQSXX5UuDgfqTLmehrmuuC/Bi2q9qUropsYXl2aZB094QiBooGFLbujzdOODYsy3JxHldLC14VS85jyFzxZDG+KEXNbpYkcLKlYJ7BKe/H/N9gvJsHqby9OVlStaVtVyb1xUml9rt9T4sTp7vOFxnFb2bdz7+twmc8dU2kpvEtdPnxtVLwginK2ERcYL+cyx8vnHaQesKqQx/7/xLn52Rz4DrOIaaV5O2vf9q+Thv/PW769Hn4iXJlG04Xn4d7EneO1EUtevh1unuYAEpRFRBR4/QuHZyYBcCs9bkAtlmCbDVw+WtjUZTOsIAV3KBzBYyBCiC6sqZgRcwFjdeVL6mUG66guw5gFHUqM069hHPOxd3l332PA5KAZvAAjEwPfE58pI6KDH+5oxNzZ2VEzgmngSmgYyDU651lJaubflIUKRto+UytSoo8KwQgYWPQmWGnWOoSJxJzYmjc2qSR8WhQzG70LR1nRkG+17kA0ewteUjFSJgkJJ9FklINkaVCpWEgq0WaXbju68vpy4TyY4rSwbv7ok6dEiGAn+ydB5UA+ptUkIynG5TK+Dz+yfW6ZniExI/PPA6QxQOvOYdyHzvPpvz/9CB+JfMl+3xxUDbGnvX+OGPf0cAn/PU3fWb/vff/tiZP3cULn/Zbpjx3ytn/sKRv1zV+dJWnnu7Ia7lrc/1rE/BmW9Lth66UGo65/tG3uDzg6VsDtu0RaUvs1KqD5rsSdn/RicJgiWJhS0V9eeLj7g/6PTvU4+UbHHa1TNFFJ1bwApizeqRoc21IcXsnMKZ6gxDNW1K4G7DPGdBr4/E95WYVOPS01S1YTk+QVJsWJl+Yt0h+tQaZjO36dzBrqO7s5QzC3Pmy3PmVLfE5zKvMfLjp06Z0tRSI7cc1WQIVH6Oiq2ZhlmDUa/L0S9FKPiGgNeYo+4swNaUrcXYl4fi3YtDe9ygnThxfXaoozZTOSe/cI46y1iH4YP31WVHmItSyMrkcrO6Nvj1xGkTRMHocR33atBdMLID3fbj1X0vH2Y8Ww+BRQQcM1msrxjmK/aHMW/OLCuX1zP+3vgJf1fJstKb8fjAAEoem377UJf8HAvgOGCdTZBlZyvtYfV82Tl3xMCgBTMw4IzFPsBlEYPCXbRrdOp5jkAwiMJ7YC4eiztOEcMcWg+GXaOB+QT6G3oO4181eu7YpyusNcSxQyj9OSOHfpNRDHMTvt3SWkQm1y35/zTqrVjuDcP4mRnCX6JI8fuWPuxRUlsMxgvGSPq3VKTjfXMf+oj5AnQQK5bnhDbXhBSzRxZOVadUrh4Z6lDOOSOLbkpgnCPXoqxPaxw9q9SeZ1bWpU8eMwfsPNh1fJelTtaCuJGoRZYUU131W5Utj3GdkRc/tbGp1dcvnRWDv7U3j6+qap4w4dAN/B0zYaPbY7VYPBb3xjoMmjSVxcKZA1jCkTr8kVDd/vWfUjeBVXX3Qm0jCi+4a+7/wCkVKOraXnM0mFqW53BNmcNYMEaV8g1bfHl08sIjyAkaDb5cdpIUaRz2En/HTF/v8RpNRq/Rsx4kEE2Dhqaoemm37YkfpSdLEH2aTyvhCp+OgwvJ+YWpKmFaoqmMabOOYez9c39hVpg/1U+SyR2onMX7c9VYuBQqzvErBSmJhnIG0Eswtvo8dg3FurHIrTbQa9h5Ov4OviYmtfD9yfza5Ep2NMNE62qKRhSGQlmFRRUp0t7o2lLnnFlOUEagee8MT9q+8iPMuNL2hif9lb/jIQ2+ODHHJgq4CTT+qlup++0jhfZw4WGKqBNa+4hKPbnuKJl7jLLgEcZ6sv9O2tp+Gq1/1b4/kP19a38GVQT074wP3ykNj7gfI/9UQq8/Hv4sPvT543sK2h8ZiQGGXuUH7p5XkXsjzoTJOsM+vocwAoPZICzQl3FW9JQGhX089A/98D8f78NYN+H734NoQOkCo9HezbsjmznicnoPhnXTN6Zcx54kUtRG734M9dDBK6IuXyT3yPQtzbTR6kRVfNKQNxj7kZgtv8cdr+7UMpzD7N6XvzD/Nt7JjOZm5EvjRnr78Ft0+ktcGVUx9Qn4nmguFimIN9RCGxuXqNghEg5+mVer7lE/C9NyVVz60nKNQRNkb2TmmgZJ5iHqROLvcRsUAuFshkdNKPgq6MfsQ2/633Gtv2H8XEgYanQjHiQ6sTIJ5BLjy2y9O5PwPg2zj8nAB5jMaIak+vIsNkeRTVeXlqprKLaVFvLHM726dFeqkd+wP5HSXOmAQ8z6Ot42PtXCyXfYCzhmdoAE9a/K5x2Jyn9JYUMCVJDszXRQesZGbYOse34KS3IFfxPtw226htQ0XV2xzW7LtfQ5hwvrnY/33S9VH5O6rzfPhjX0XwBGHNBstlV63JbyapNHnkjD2mkgyz/VxWp15Azp6ZpSKLERhoRPYk57tfKqn0XuG2vIGfLkv9WpXNun5FGc8Q4vu8YZKBKai4R118Xxdp9FUPxEbLf7gIpYMMpmr08NxNfX2H3aDPZ+Zq4pdibiSET/DdjHEki2M70qQr4l3XzPOrCJwAQ8JKe2wchqaoaSU1lZURIVG1zXlMd7eWuWSsMfKBdXI3AbNStkB7wz+jLybHFPgH/8x6OpQ+kpTrs9l/i60Gp1llh145IMzJFL0jmq+Hzr7TYfHq3RDuAzJjdPbhIJxzOdco8r1byD43hpoIVgozkToswyvcXil/JHut8Zzxbgb0xb4gx2t+mJXeQeyexla9nvPoSDdK2s99oQtxRnlXB5QRaeUfK5Ank6eGCXhdd3YaHsJB6t1Q7g/7WLghnisAcRJDNWZ2qZ7pCvB23dp7mHYbsFsfuOa/93PVbwEKFHhO85OmizHfxIDBUU5j/6segH8jG8qLvFt5cxUEtpaxBM54CaaspgDOBJ+1Qhk9niN/w8XFtqtRoTpdwWZgAXGf83o0umMrhtDzRW7rFUxpTUB9u9s2uGx4mWVputwXUDzjyO6QHqYwr2wuh+s7b2VbNOav1u/4aOuLD5vfv3dQAaMbPFZiXtbXfm4OolVsafpE+odrk9pRbduEDsTMScGAu3uApalxnpia/bSEgYnGBfhJ+qdLokG6elkzmAK/AB2EyUuu91vi3eXuy7b5wim8OWZ+2jXuHRK2OoMgiAO9WiGZ4wiXlwNq+G9OVabUPaIz7P9npfqqIMpeY92mM6AQcLvdATBr8I2lwRjg6U+t/NwYvPTTfxPuglSoeRsvq7JWFbPjd4hnOCXtKQn74fFfvE7tQptZ4Cvk0WiNX8uCsX2kr4YzGmekWndF4YFWsf4kzQJ9VngMNEqZXi6e8M8I58GeQV0Tw30JFvilKRBIeKcvyvk21uCq1WYHf6vdvBdMct/3r27Km2EexnUu6TDFfT7KGUudOTKHafXqnwZgsBi5hULBVnJtzTDvV8bR7w8/NGD+87bvQNZbuCtLL1QB8G3Yg4vwq8JdpyZIIc1zvWv1rmcLYvbKlcneA2Pb3/oxtrtzH6mMAzT6YJRBLQAac21s3x/EBDjuydm85cGNxzAYVXZa7sqN+dBP4hoJG7W+vnld1D4SPrGwPI1MyJW2D4SFlTJmVK2tpeMnW1ds6S+jVJKJq0ZmauaVrOWhMoDYevEiI6LltWn6IgV2Dkj67Ja2SNa269gJGTBMrSE8aOixByFYFf3JqxRTJ9y81boLMTPuaZ7VqlPbp1TpYSaAG++0R7J+n5PxhGntk888Ugt/YNMh9G5iEi+NDi+ueEJN2fQQp4PgLOE1WF0DvBvgLB9i8385nGnSqNU+tNhK+i6GrIbPgYovFq3SNGpGXMm21+uTuyfRPnW0rTGuLiMy3xzrxNJChRLgxo7LqRZYrQ+iwtL68sJt4p2b8wH7pV73qr5g9QmO/YalYvzgxjsy+F7JGZeifOcnC4DhbuBHNXq78XKTKE6VqZKm48hTSPTnlnoJrp/fqYispwf83Rj2sFVMXjXtFKoYCsJ1EG/XcGHGiL8/FFboVC5PLx4uK8PJHrtHV7+Tc4LTJZM4ezqBCVxUBKnDDt9P5J5k0NwVDLzOMHJpo312eGqtz25rlz7Y1ul6MxBBzNYP0iqLpXsbpf45eNlITXTOqSLMiw1JEoxzB5Bfd/WVgPBuawrtFJ+FdX770QporUvVaOK1ZA6y2ftom2dzRDH6iM02UnSLA0ffBM53mOgHYSwzppgEE0j6Dtsd6uKecmz/HHimTH/+ConUq7nd6Doj10rWDkM7b8pplvj6nAwoomHpDuqaQbkipl+gyLBHe3Lxjqc04b6ou35dUrwXoCU4ynfsaT6DERQ10X3aXAGJO9RsXoxrBuhioVjyn4bGT8msMBKmJ4M+2ptKu4Isyc6qdIJWc+8owut4V15Oq8/8WgaxAf7RotidaNoT208LfsZVl8javUqC9zeWxVDWbgIWaPzUhYV5srWphSVKfyyXKxpv72Gu8HCflbpjlNJxoT9A9tCElME6hsBSZdudNtHl1l9Zfzah8LhI+Kebz0n4WCX4rAHgLyKPNYnEHmpvWgWA9tFo2GwQeW0ZjbuEBKzLfL43MS1KKAT3GP8o+l0Gm1ZI6TJfvHySyZVhkn6Y/VkIc4YnhyQnzOBHlwlM+n1+t9Op83UafXJ+o9VlHjC5bSqbdYHHqlymEAH4jSUhW5selCSWgSZy1ccIXDY66utrpHTgkmrNcswB7LK1YY1cYURZQOpERLu90xPtnIz3e7inimlAkJbkDufzUMhaLjLJ9SyfIeFwsvs71KJdt3GayirkaQ1dQJEt38dOJdzdeniYsyzI+GUk/QC8ZS5yHIPCqYgcyFoSbxCGl9itHL5bmUHG+Mwnifb3tC+DQKUrkKeSqPSsT1JTlr4wMMhKySI/OpgHvGNIZ2QnKjwPOdpDydIop36lRqt9rhViuRVVSLoOoFS/bCxHLH/Bv10dP2RnS0GFJ5ysX6NKOQ6VhcPdQtSClxW6wjauRgbScdx5v7Gb+SSX9yYq3rlY3R6D9sthSbhCCNmLQZx3PRoR5P4SEgPWMZzVgz+EyB5y42KRkWS9Z/xzM6nAa2ZtSbJdHwGFSL7kK9aBuV2oaGP2bNCLLkCcVqfZHLYR1VqwcuYvaoDNu62lzhwkBRjconL2As/uXrr9VnieEOKduSahbWh5KH1oS6U/lKW75RW5LgMlVXWpOKeiHjMXT0X5J5HDuB/ug7yhxqiBITqpH2FCE/mE7+Z+EBWj1vhNwmCANe/jf/EObMsbKk5E03Jx4350EuYpbTltOAilcyGIyhjYZEg8cmmvKCrXYaFGdQ3zgT+HRGXkhd9/Oir7XnieQUEtuSahRWehOGNod6pEQF1S6Nd5urqqyeLDApNX55ZaZwdqCgRsn1PzKFKoPweXcmPGAdO04Pp2/tFqRkjx6rh4Pbu/nJpNZBEz2TWQ4uqf2rCZ7JbDeokkqgLEr8n77BOD/2pt6fIX+wJnq4ZNFwibdMApVTQD60E4p50FlWvSCJgnYzSOYvblcfT8PaXTFs2T+efPZv2qJS4jIO/1aAE+HClJh2bMmTh8mm+TA7B0NIuAwuh6BymIVDCBTFuhoJmX8+bsH2u2I4rhSLRuzLHto7SSGY66GDiDDqdpi+CDlJHv5sf9sz31Uatg57AsWUQdTSGIgOtyVt3EGddgoCZ8L5qTFLBo+7tvuL+QnKqcNZ8RxS4uNyQ5ToaUynSHQBKoMo5dCSImj4bQb/W4tELrT72KA7PGQdW+ZVlGbpTPT1VmLW06b7KEJSGRwONKracW9s9npNEr7dxZW7cS3OcjHxEIsVArPDyBsKV6xVsfdIpVAm5XvKVmj4npZlgmlLwJnwQInDKDbuIPp+4+uyrF5vllXH/z6buCNRbMx1+N2CfTTaPoFgA422gX+MVYhiATY7gGKFYEM4fbV1sOXZfy6jwhiV0e5Ao4qYLtTs85qkhW5uXChnTLlHMWqEjterwC8KznSxWC4gbN19XJPa2jC99dRxra0VTA3nzGCz5nO4VSx2NVg0+uaFIvot423Iwd3JYTVyuC0y6sy5GNmcwiiOxT54bFb9Awh31LCf2k32URjNvHw+L8ALJ4jwud5s8oOY2snP5zFyYS85dkQkbTDPyqVQfu2e95ATKfgPyP98szti2R9NIjs0qEyfVfQ2ZWE1XZFQKNYmqXF4kuLXFKJQmCS9xTb6r84kFAi0XrlUmGzuj4lkNapYso9CvR3WM3yqEv/gJ3CSvioNrUh7m7e6FBMhnEZCU9CUURrB1LOc+UyetVUgIjs4KFelqeXy9KBaq8yIU6VrVMq0oAI0l2PBcwkl6ISI4sMU6GjJhEhiQsX5IDqYWRxXFB03bAWOYY7zCcVRE7glRyDKkeIJEcSE8nN2TDJ8cVxxtHz4iuGgmYA4m93mr06MTtwwDJoGZ1+R9f5cEp0ULXkqXGekLfTMgigSH9LYgs74REP2Q1un+/ph5HYkRYx+QolNke1InYGxVDeEAZ3egi2gKHjDmr1vNYNsekYr3r439MO1jI5b7XtC4CX9h+uhziW3OjK+zz60tx1vBVqD29Q8gq9R4B74HmVLpxy2AP+eVB4TU0Y6SsqcemWRHsmu1TTJpLKkctJiUhbKjNbDzbYS/cPaZGSpZpHI3pE47MO6acym4VOSHNFTmCkU+7oPwxJh0ebiiMzedVQ7Y0oqaKfA9y7D2GEtNjyqTaYuVS8ChMOCMccE58QX0ll5EJTLCl4QnTP/bvYh3RDUBHEhHdyFL99PC3ffuxzvgnVYRpmLhLoRYDgMP05u81ssXHWmRo9hnzDvqPCc6K5D6YfIfqX9rlgyG2wcWeJv8DDFD/ASZCEELUR8J33fJgHNYXhtzlo404A2z7OnyDD5K2Rohhizr+t8qoxr8ApScndw06TpK59r9Nw8X5hDtiOTDX/fgOsZkVHtKV+fF1/wN22KIggvbdPV6xpWrALpGcLtK/QN+vqVF4UE5fzkpguiC4Gv26lgyqrYXZTYE/IcHHrdB8WeoCwA328t3mhtaLBtLC1P2DJ54taEskkH8ku212crW0a4zTank/Yz1ZXn1qdnj8pO0tcXO+J1Lu0h0pzRcUh1IrtLIRnCrMHYYe5D4wsCsxZ5S8d15OZsq6/NbF+bWe0czdxH/6E/jX5rpnCCXPBfVoZe2SoTdLIDGt0DYCIObFaYM00ciTNAJmOdglSJWuHPFlsyijJ8AobLYRs3bNcR2kXtG6WxjYqtl6TCmezE1OGFwziCKyh8ANjsjP9N0plLlcm87xTX72q7yKtkdIVDl07lneCSD9xfd3B1RJaCMx7wO+FKeKe9SKctTEjQFhZrHW8Y/2rIcjlcCX9q/yQHkWe0BWTNT7uToW2E5wEShxN2lM74a2OzET6/l6+Qp+1ZGuPgmE3BCplLmwt1If8mol4kkrissK3cn5vqCg5fbSfbZMqolJ0k4FMjxwavG3O6F/xOYTVQQpgBJ1YTU6bpS0v1s1JStuzSErCUNKGkhCsptQtonbXyYCiuzumk7GAGMSclZGRwGaEfr0MFZRMmlo2aUF/G+Pfsgzbx6wk/mpvIxgRXfHyC10iuzqXu6Wzp32+PyfNsEuUr1U7adXqLL9ltNCdZXbl49ROKc/0zjJRpp+eXP4esf05Rgz/8HBrOpHH84DWErKGmki6NHga3bJ7xlDL96eYaGLqCpaqV1AXUF7G1p6p/GjL4S3XtqdgX6gzadTqcicyDkbkIqiOB5yGZMP06OL0yzisSeWQykTsUxsV5hCHdiyKZl/stbx2Gy73J5d3sZZvVCPlEQhXOrFSaCZF5YMlp5gAedYPN5iXEMMbxIvAmIV74RvtBFooaA3sT5RpcEvdzgVNd7VLSM/T2gOQHxZivY9E7DZe9EaaTe3/ek887QvTHoWy+Qch2J2Y5EOliydEI282fzqbDxYPzRLUNhuxm7q4qpPrFEqq/sGo3fc9uRmfl/USqSORD7ns7+3Z34p2VNXCyWIwk1zZezDXMPa3wqFiUhN6r3N31e6PgR55TJN4G/CgQfPaUk48VD8Kb4NOUnHL3V6MZN3ZLlfjJ/20u3a5+cJUGKx9WVsO55JyCgMWUX2nwhMcXUk5b7r2WmbapAg/8unFqaJD/nA9S2xONcs4J/1ikCMrJTTabRpZpnZG8wZTTYDYxaYQtuXFYlruX3EYmX0d0IEyzBHHeDRGYOmxE5uTqHZAkz6WlvZm22PlyaPo6prDP171NNJ+8IDZ2AXl5OWxBg8uSJ//sn7ZJPH1CPLWDdsvZVPMUL2SCHPh3GHkDJ0z4q8pD3kmGdpA9o1ucmpIqXZqmkhFF7d9Q+hXtwQBrbtRNv7wI2gGRd0LTrocjLxH4OQKkBAazVdORuRTKXGS6+xymHN775YC3G4UOnd/1N319re6ehdBHgv/v/gSXYZVPL3OBHycw8n0oIMXhRnhrB2UShWw72uHJCFwJt3fAFemEFXDHVrgK5L0r8W16rQ5YkzKga4wdaG1dvvya7FLz+WvL5qIB1Xw2eNLCfK5ZHow9dG3pUpBP4thYcvcmdg37fZY9NOw0tuCOiqQjcjdc+gYTs8sp2h4GFdrIbR+xh58OH4tXkX56SPu4LXLJrjtxSHE1eKtdsvOOAqmpfshtkXYl0hl5BRsXSGfCjXD9JphtAN5Uj2hVF6lH9Qf8fmaTdyhou4UGQ66N0aR/Pm+6U9/SGrrLo9a5wLkY0tBPm+7MaNkU+g78OgupgrdVHiNZgUxGbijA6FlMbtvupXPuwFLqZ3E7uXhM0Zz9W2wHtsxJA/M39zQ/u6jesFa5OsFlerKVFN1/FcbwI26TlCd5RYjcx3wFMghLuy9p45fWTVvac0yX2vpkbGbB+DKXuChNYzygARXbGUJUOhrnmsaj0qaT4Z6GTqlug4YNCwrTmQNMxm93BvOPJ4xoraDRDkQKjFv3LAtMblbmTH90Wct4cfkaI0qhiHqkf3nFf1nHaxnX7icw6jwUIsVmQH10RiwpBN1bxCD+QP11+kP9DPLwGCYTx1n4NSIQpyj+z6aU8h9/mZm8YtqaDYeBXKEi27Brmn/FzMefy1P3g8WZS9ZM3bI4vXm61xdvmbpmiW/WMT6C6I4BDreVwDFEruPylkRy9YTJRoaOTtcy6G463QM2u1++VWujDkygoaH+91LKGx025JfvAclHe3nGjfg+lvLEW0NYxLvVm7DCw6cdLSdHj7UkD+m69c7+Ke5i1klIaKxWXTnmT/voC9l7ax6yefq6pYFJLcqRrVcfuOnPTXNIwtfSjglNlUJ+rJr8+T0CSUMGky00vj4OufcmSoWIdfpRP/xMu6T693TDOE/6TZr2wePpqtzmyYFlVf7guL22pc+7c/rjB1rpC6CPtQ2TU4V42DALHeW6MJxnSZkdCW9B1LO5aM3FKvJQE9zuvd9AzBgAeuQVEd9tr/B/f378cOxM9JAhkNPb+pJNLg2NKPCnDPX/fXj8YLGMI3TIQcT7WIhNgEdN2Ls0UNXcVSeLdqP75vHYcJq1Pv2NTXCJYXXX6YLHP2xKaVhcXdwFCA3R2VVcvTilYdMPjwX064DjIk7frqnakFh21wkj6u98Zfuqam6fziwB76FVsyH//6qPrDzutqro70/MgrBfXDZ614vLaVXTw4rQP1Osw9B6/h4ej5+4bnNgsinOp8s6+o3PN6AytUlmHlxW1BZB6qAcY8IsKFUlG3OCJ3hDpnnQ3Xo52+bJKcvySqhOCAizop9K08ftWZaiyQrtfqCR3QC/xVqHSTi5osGDTTRBN+W9J2CZ/SHiIlVVz4Bz7mTGEqOhQ0fdjb5hVBeyigq3IWAbvfXqZU9qhyzZEnm+XRZoPfnAnSB/VLrawRXvulnFhJ9x7doFQo9F8Wp1AKvTGWSzlfD32rVeL5vldrfmZjLvXbNA9D7EadT+gJdBwDB02hEHUplULJVK5USBBaIL+j+mRNZ5LOqSToZUJhUTKZZ3SZsjlUnFRGowqvBIrDs8nQ6QyqRiqbRLXWYYCtwIlAu2OalMKiZSI4KDwhGQ+5aXNqLl3KOSiP1ZHyIKC8ceHiNFJCHa0t92kJQkHCOtXViNB1TEICEOqB8nCPKP1wVPCsmINvS3GcDIGKIFG/Gww2PEegnRlv62gwgHtzTBSAdJiAPq9wQZIzn9eAAuTj8C+RnLyhsRlivhABKaiuBssTRNep4bwsoBSnAtAZlFlpJlZDlZQVaSVWQ1WROzdm1elr5+O/INYGhZUwFMXFG6ucunr0WjlBz1F/B8fkXdcKB0cLkofI/e9QsRfkQe4cfkMX4mPnMHPyfP8ctuvnRLrbQPmpEP//aTPr5t+fBH/xbA+xbrhlPkI+6D4wLXwP7zu8Qvr32zZT7u27t/QHqCDUR9YwCw/w+Yucb7ndjIscrmYKS7Opsxb9Jp3ng/A+UNu8jCyqvqCXIsaA4M2D/nD/6B3FIh3QfZTyGfW5DnOkkTfZlqnhwLnoOhYqJ/CZvJgJUakGNZc6BcssYSaWOeKwoq1/DD7vsUHxzcA/MmRhRjd2Pc5G6tF41w/8Z3cOlImitK2r+mIt7x7ZJXruM9yb3cJN6Drt5+n/QzFOtPnSVzUGmKd3BlTI3JEojviwmBdzj1wrdcEb1d65dqbixvkrRJalKGqWin1whHNXfTe7hFlkovExlVhnoJrYbhCsaKUUxHHlvLNERGQhcMVAKrxKA0qqkwdPjIlW320QnfELcZkq4qZK3HmSfW84xcvHb2ZSYlLkd4L8DxUJeJYEnnrhKq4JgZnmVc1jWouqp5W+1NKqqNsvJhuCIKc27c1vj6DE+hvKmto+mTpW47PEjFxi0JGgLqk18nft5BDPuM/S2KILoBPr2kHwHgi2s6/L+/HYqLbAqggwEC/jy59PMa1FMcEbK/gbImfYS0G7djrvPu9bufrG7HvDn/Jqun3x8WkQUhm3+LeTiQFVViDyOqVbweV1Dcpoqc/qDAFhpXZu7E5nQ28Dx6wt7XehSBbX79vifDLe4aVCvB0PV4tQHJxobAGk8W9JCBHzflTdVKUp5i5GuFtOZoh0oTuJRh6AEkccBWOA7yjp/Yt4B9Jd+PcBTBTaWkJASmmRS6Cj2UiJGbRYoODSg80kFSutmccM4nv8gU4t2yXEA2RairF1gR0FtSnuPTUFnFkNRKcNml5o4hPAXIU4601pJZFcAMXqCHJAiDQDCCD3hDPaQaoTEkQERmVHpgxuNGEGloA9BgAAZYQ+lmnuLmzHZ3Lm/m+2nQh3UBgFNxvLdBV38K2V+/DQNzAwxdjA1LQV4uoSk5kKj+z22K+v1uB4lN6ntf6vZaH1RqqHKZ8n8MLjIVNOikXNApSMth/kQEzNAwAZibco5wvcLnKOY+JqpteDSaYQL5w5xOwsk4dHqF0QJh5UN8rcQIIvAAJUyHIAiETBIEPkZYMOJOiJ544BzABPoqB0PhLNTAR6iHqRCfvLhZQ43lnMpWyEC58UMMUyvTSUhzNG5of+D/fzHAlRlDxSYMz09jX6Sq6ZRXyMGWD9dQGtPHMQhkjTIcDUgr0+KljTYTATU+gKfcDo0Qvd2NMJG1jQiRaoLJdCMOFQvjcg7fERHAGFoOEJE0cgIeQdU6AuB0rZqVa5HsvJtUGcCu/O6rV2mQavVq1bHL1q5FPbtW/tKMZmdTzpL0LlbNZoT6V96CFSqAWZAQ8I6RLUe2tJkUg3yKs2/XpJyN2nyWpbCD24xhu4zNChEkWJhmhYDqaUiYuWyhtEG1SqqZpB1WndYyLJa3hGnXlowfLVCgWvXJYdtVCFBZPRVhrWC13qpWUzyziw8fqCVToQ/Cvn39fmrDvh7H8PPkHAAAAA==";
 
 // desktop/src/book.css
-var book_default = "/* The book of moments, what looks out of it behind the panel, and who asks about a picture. For every host that has the book */\n@keyframes pxm-come {\n  from {\n    opacity: 0;\n    transform: translateY(24px);\n  }\n}\n/* ---- the book, and the window that keeps a moment: a picture with buttons over it ---- */\n.pxm-book {\n  position: relative;\n  overflow: hidden;\n  outline: none;\n  animation: pxm-come 0.18s cubic-bezier(0.1, 0.9, 0.2, 1);\n}\n.pxm-leaf,\n.pxm-leaf > * {\n  position: absolute;\n}\n/* over the note as well, which is a field of its own */\n.pxm-leaf .pxm-over {\n  z-index: 1;\n  top: 0;\n  left: 0;\n}\n/* what stands up is larger than the book */\n.pxm-book.pxm-turns {\n  overflow: visible;\n}\n.pxm-turns canvas:not(.pxm-over),\n.pxm-opens .pxm-shut {\n  visibility: hidden;\n}\n.pxm-leaf canvas {\n  pointer-events: none;\n}\n.pxm-book button {\n  margin: 0;\n  padding: 0;\n  border: 0;\n  border-radius: 4px;\n  background: none;\n  color: #4a3a30;\n  cursor: pointer;\n}\n/* a picture is on its way out: what lies behind can be seen */\n.pxm-book {\n  transition: opacity 0.15s;\n}\n.pxm-book.pxm-aside {\n  opacity: 0.3;\n}\n.pxm-out {\n  cursor: grab;\n}\n.pxm-leaf button {\n  --wash: rgb(255 236 190 / 0.18);\n}\n.pxm-leaf button:active {\n  --wash: rgb(90 50 20 / 0.12);\n}\n.pxm-leaf button:is(:hover, :active) {\n  background: linear-gradient(var(--wash), var(--wash)) var(--lit, 0 0 / 100% 100%) no-repeat;\n}\n/* a tab that lies under another one comes up in front of it */\n.pxm-leaf button.pxm-rises {\n  background: none;\n}\n.pxm-rises canvas {\n  position: absolute;\n  left: 0;\n  top: 0;\n  visibility: hidden;\n}\n.pxm-rises:is(:hover, :active, :focus-visible) {\n  z-index: 1;\n}\n.pxm-rises:is(:hover, :active, :focus-visible) canvas {\n  visibility: visible;\n  animation: pxm-rises 0.09s steps(3);\n}\n.pxm-turns .pxm-rises canvas {\n  visibility: hidden;\n}\n@keyframes pxm-rises {\n  from {\n    clip-path: inset(0 0 9% 0);\n    transform: translateY(9%);\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  .pxm-rises canvas {\n    animation: none !important;\n  }\n}\n/* only the corner that is folded up */\n.pxm-leaf button[data-fold]:is(:hover, :active) {\n  background: linear-gradient(to top left, var(--wash) 22%, transparent 22%);\n}\n.pxm-leaf button[data-fold='-1']:is(:hover, :active) {\n  background: linear-gradient(to top right, var(--wash) 22%, transparent 22%);\n}\n.pxm-leaf textarea {\n  transition: opacity 0.2s;\n}\n.pxm-turns textarea {\n  opacity: 0;\n  transition: none;\n}\n/* it is chosen already, or a page is going over it */\n.pxm-leaf button[aria-pressed='true'],\n.pxm-turns .pxm-leaf button {\n  background: none !important;\n  cursor: default;\n}\n.pxm-book :is(button, .pxm-strip, textarea):focus-visible {\n  outline: 3px solid #4a6cf0;\n  outline-offset: 1px;\n}\n.pxm-strip {\n  cursor: ew-resize;\n  touch-action: none;\n}\n.pxm-leaf textarea {\n  box-sizing: border-box;\n  padding: 0;\n  border: 0;\n  background: none;\n  color: #5a6fae;\n  font-family: 'Pixel Mascots Small', system-ui, sans-serif;\n  font-weight: 700;\n  overflow: hidden;\n  resize: none;\n}\n.pxm-leaf textarea::placeholder {\n  color: #b9a583;\n}\n.pxm-book .pxm-shut {\n  min-width: 32px;\n  height: 32px;\n  border: 2px solid #2b2433;\n  border-radius: 6px;\n  background: #fdf4df;\n}\n.pxm-book .pxm-shut {\n  position: absolute;\n  top: 0;\n  right: 0;\n}\n.pxm-book .pxm-shut::before {\n  content: '';\n  display: block;\n  width: 14px;\n  height: 14px;\n  margin: auto;\n  background:\n    linear-gradient(45deg, transparent 43%, currentColor 43% 57%, transparent 57%),\n    linear-gradient(-45deg, transparent 43%, currentColor 43% 57%, transparent 57%);\n}\n@media (prefers-reduced-motion: reduce) {\n  .pxm-book {\n    animation: none;\n  }\n}\n.pxm-leaf .pxm-name {\n  box-sizing: border-box;\n  padding: 0 2px;\n  border: 0;\n  background: #fffdf7;\n  color: #4a3a30;\n  font-family: 'Pixel Mascots';\n  opacity: 0;\n  outline: none;\n  cursor: text;\n}\n.pxm-leaf .pxm-name:focus {\n  opacity: 1;\n  box-shadow: 0 0 0 2px #d59a34;\n}\n.pxm-said {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  margin: 0;\n  overflow: hidden;\n  clip-path: inset(50%);\n  white-space: nowrap;\n}\n/* ---- the book behind the panel ---- */\n.pxm-peek {\n  position: absolute;\n  right: 40px;\n  width: 60px;\n  height: 30px;\n  margin: 0;\n  padding: 0;\n  border: 0;\n  background: none;\n  cursor: pointer;\n  pointer-events: auto;\n  transition: height 0.18s steps(5);\n  animation: pxm-peeks 0.35s 0.15s steps(8) backwards;\n}\n.pxm-peek:is(:hover, :focus-visible) {\n  height: 66px;\n}\n.pxm-peek canvas {\n  position: absolute;\n  top: 0;\n  left: 0;\n  clip-path: inset(0);\n  image-rendering: pixelated;\n}\n.pxm-peek span {\n  position: absolute;\n  top: 8px;\n  right: 66px;\n  padding: 6px 9px;\n  border: 2px solid #2b2433;\n  background: #fdf4df;\n  color: #4a3a30;\n  font: 20px/1 'Pixel Mascots';\n  white-space: nowrap;\n  opacity: 0;\n  pointer-events: none;\n}\n.pxm-peek:is(:hover, :focus-visible) span {\n  opacity: 1;\n}\n.pxm-peek i {\n  position: absolute;\n  top: -4px;\n  left: -10px;\n  min-width: 14px;\n  padding: 2px 4px;\n  border: 2px solid #2b2433;\n  background: #e2574c;\n  color: #fff;\n  font: 18px/1 'Pixel Mascots';\n  text-align: center;\n}\n.pxm-peek i:empty {\n  display: none;\n}\n@keyframes pxm-peeks {\n  from {\n    height: 0;\n  }\n}\n/* ---- somebody took a picture, and asks ---- */\n.pxm-asked {\n  position: absolute;\n  top: 0;\n  left: 0;\n  pointer-events: auto;\n}\n.pxm-asked canvas {\n  display: block;\n  image-rendering: pixelated;\n}\n/* the tip points at whoever asks */\n.pxm-asked::before {\n  content: '';\n  position: absolute;\n  bottom: -8px;\n  left: calc(var(--at) - 8px);\n  width: 16px;\n  height: 10px;\n  background:\n    linear-gradient(#fdf4df, #fdf4df) 4px 0 / 8px 4px no-repeat,\n    linear-gradient(#2b2433, #2b2433) 2px 0 / 12px 6px no-repeat,\n    linear-gradient(#2b2433, #2b2433) 6px 0 / 4px 10px no-repeat;\n}\n.pxm-asked button {\n  position: absolute;\n  margin: 0;\n  padding: 0;\n  border: 0;\n  border-radius: 6px;\n  background: none;\n  cursor: pointer;\n}\n.pxm-asked button:hover {\n  background: linear-gradient(rgb(255 236 190 / 0.32) 0 0) var(--lit) no-repeat;\n}\n.pxm-asked button:active {\n  background: linear-gradient(rgb(90 50 20 / 0.14) 0 0) var(--lit) no-repeat;\n}\n.pxm-asked > * {\n  animation: pxm-asks-you 0.24s steps(6);\n}\n.pxm-going {\n  opacity: 0;\n  transition: opacity 0.15s;\n  pointer-events: none;\n}\n@keyframes pxm-asks-you {\n  from {\n    opacity: 0;\n    transform: translateY(24px);\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  .pxm-peek,\n  .pxm-asked > * {\n    animation: none;\n    transition: none;\n  }\n}\n";
+var book_default = "/* The book of moments, what looks out of it behind the panel, and who asks about a picture. For every host that has the book */\n@keyframes pxm-come {\n  from {\n    opacity: 0;\n    transform: translateY(24px);\n  }\n}\n/* ---- the book, and the window that keeps a moment: a picture with buttons over it ---- */\n.pxm-book {\n  position: relative;\n  overflow: hidden;\n  outline: none;\n  animation: pxm-come 0.18s cubic-bezier(0.1, 0.9, 0.2, 1);\n}\n.pxm-leaf,\n.pxm-leaf > * {\n  position: absolute;\n}\n/* over the note as well, which is a field of its own */\n.pxm-leaf .pxm-over {\n  z-index: 1;\n  top: 0;\n  left: 0;\n}\n/* what stands up is larger than the book */\n.pxm-book.pxm-turns {\n  overflow: visible;\n}\n.pxm-turns canvas:not(.pxm-over),\n.pxm-opens .pxm-shut {\n  visibility: hidden;\n}\n.pxm-leaf canvas {\n  pointer-events: none;\n}\n.pxm-book button {\n  margin: 0;\n  padding: 0;\n  border: 0;\n  border-radius: 4px;\n  background: none;\n  color: #4a3a30;\n  cursor: pointer;\n}\n/* a picture is on its way out: what lies behind can be seen */\n.pxm-book {\n  transition: opacity 0.15s;\n}\n.pxm-book.pxm-aside {\n  opacity: 0.3;\n}\n.pxm-out {\n  cursor: grab;\n}\n.pxm-leaf button {\n  --wash: rgb(255 236 190 / 0.18);\n}\n.pxm-leaf button:active {\n  --wash: rgb(90 50 20 / 0.12);\n}\n.pxm-leaf button:is(:hover, :active) {\n  background: linear-gradient(var(--wash), var(--wash)) var(--lit, 0 0 / 100% 100%) no-repeat;\n}\n/* a tab that lies under another one comes up in front of it */\n.pxm-leaf button.pxm-rises {\n  background: none;\n}\n.pxm-rises canvas {\n  position: absolute;\n  left: 0;\n  top: 0;\n  visibility: hidden;\n}\n.pxm-rises:is(:hover, :active, :focus-visible) {\n  z-index: 1;\n}\n.pxm-rises:is(:hover, :active, :focus-visible) canvas {\n  visibility: visible;\n  animation: pxm-rises 0.09s steps(3);\n}\n.pxm-turns .pxm-rises canvas {\n  visibility: hidden;\n}\n@keyframes pxm-rises {\n  from {\n    clip-path: inset(0 0 9% 0);\n    transform: translateY(9%);\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  .pxm-rises canvas {\n    animation: none !important;\n  }\n}\n/* only the corner that is folded up */\n.pxm-leaf button[data-fold]:is(:hover, :active) {\n  background: linear-gradient(to top left, var(--wash) 22%, transparent 22%);\n}\n.pxm-leaf button[data-fold='-1']:is(:hover, :active) {\n  background: linear-gradient(to top right, var(--wash) 22%, transparent 22%);\n}\n.pxm-leaf textarea {\n  transition: opacity 0.2s;\n}\n.pxm-turns textarea {\n  opacity: 0;\n  transition: none;\n}\n/* it is chosen already, or a page is going over it */\n.pxm-leaf button[aria-pressed='true'],\n.pxm-turns .pxm-leaf button {\n  background: none !important;\n  cursor: default;\n}\n.pxm-book :is(button, .pxm-strip, textarea):focus-visible {\n  outline: 3px solid #4a6cf0;\n  outline-offset: 1px;\n}\n.pxm-strip {\n  cursor: ew-resize;\n  touch-action: none;\n}\n.pxm-leaf textarea {\n  box-sizing: border-box;\n  padding: 0;\n  border: 0;\n  background: none;\n  color: #5a6fae;\n  font-family: 'Pixel Mascots Small', system-ui, sans-serif;\n  font-weight: 700;\n  overflow: hidden;\n  resize: none;\n}\n.pxm-leaf textarea::placeholder {\n  color: #b9a583;\n}\n.pxm-book .pxm-shut {\n  min-width: 32px;\n  height: 32px;\n  border: 2px solid #2b2433;\n  border-radius: 6px;\n  background: #fdf4df;\n}\n.pxm-book .pxm-shut {\n  position: absolute;\n  top: 0;\n  right: 0;\n}\n.pxm-book .pxm-shut::before {\n  content: '';\n  display: block;\n  width: 14px;\n  height: 14px;\n  margin: auto;\n  background:\n    linear-gradient(45deg, transparent 43%, currentColor 43% 57%, transparent 57%),\n    linear-gradient(-45deg, transparent 43%, currentColor 43% 57%, transparent 57%);\n}\n@media (prefers-reduced-motion: reduce) {\n  .pxm-book {\n    animation: none;\n  }\n}\n.pxm-leaf .pxm-name {\n  box-sizing: border-box;\n  padding: 0 2px;\n  border: 0;\n  background: #fffdf7;\n  color: #4a3a30;\n  font-family: 'Pixel Mascots';\n  opacity: 0;\n  outline: none;\n  cursor: text;\n}\n.pxm-leaf .pxm-name:focus {\n  opacity: 1;\n  box-shadow: 0 0 0 2px #d59a34;\n}\n.pxm-said {\n  position: absolute;\n  width: 1px;\n  height: 1px;\n  margin: 0;\n  overflow: hidden;\n  clip-path: inset(50%);\n  white-space: nowrap;\n}\n/* ---- the book behind the panel ---- */\n.pxm-peek {\n  position: absolute;\n  right: 40px;\n  width: 60px;\n  height: 30px;\n  margin: 0;\n  padding: 0;\n  border: 0;\n  background: none;\n  cursor: pointer;\n  pointer-events: auto;\n  transition: height 0.18s steps(5);\n  animation: pxm-peeks 0.35s 0.15s steps(8) backwards;\n}\n.pxm-peek:is(:hover, :focus-visible) {\n  height: 66px;\n}\n.pxm-peek canvas {\n  position: absolute;\n  top: 0;\n  left: 0;\n  clip-path: inset(0);\n  image-rendering: pixelated;\n}\n.pxm-peek span {\n  position: absolute;\n  top: 8px;\n  right: 66px;\n  padding: 6px 9px;\n  border: 2px solid #2b2433;\n  background: #fdf4df;\n  color: #4a3a30;\n  font: 20px/1 'Pixel Mascots';\n  white-space: nowrap;\n  opacity: 0;\n  pointer-events: none;\n}\n.pxm-peek:is(:hover, :focus-visible) span {\n  opacity: 1;\n}\n.pxm-peek i {\n  position: absolute;\n  top: -4px;\n  left: -10px;\n  min-width: 14px;\n  padding: 2px 4px;\n  border: 2px solid #2b2433;\n  background: #e2574c;\n  color: #fff;\n  font: 18px/1 'Pixel Mascots';\n  text-align: center;\n}\n.pxm-peek i:empty {\n  display: none;\n}\n@keyframes pxm-peeks {\n  from {\n    height: 0;\n  }\n}\n/* ---- somebody took a picture, and asks ---- */\n.pxm-asked {\n  position: absolute;\n  top: 0;\n  left: 0;\n  pointer-events: auto;\n}\n.pxm-asked canvas {\n  display: block;\n  image-rendering: pixelated;\n}\n/* the tip points at whoever asks */\n.pxm-asked::before {\n  content: '';\n  position: absolute;\n  bottom: -8px;\n  left: calc(var(--at) - 8px);\n  width: 16px;\n  height: 10px;\n  background:\n    linear-gradient(#fdf4df, #fdf4df) 4px 0 / 8px 4px no-repeat,\n    linear-gradient(#2b2433, #2b2433) 2px 0 / 12px 6px no-repeat,\n    linear-gradient(#2b2433, #2b2433) 6px 0 / 4px 10px no-repeat;\n}\n.pxm-asked button {\n  position: absolute;\n  margin: 0;\n  padding: 0;\n  border: 0;\n  border-radius: 6px;\n  background: none;\n  cursor: pointer;\n}\n.pxm-asked button:hover {\n  background: linear-gradient(rgb(255 236 190 / 0.32) 0 0) var(--lit) no-repeat;\n}\n.pxm-asked button:active {\n  background: linear-gradient(rgb(90 50 20 / 0.14) 0 0) var(--lit) no-repeat;\n}\n.pxm-asked > * {\n  animation: pxm-asks-you 0.24s steps(6);\n}\n/* ---- one that stays by itself: the photo comes up over the book and goes into it ---- */\n.pxm-slip {\n  position: absolute;\n  top: 0;\n  left: 0;\n  pointer-events: auto;\n}\n.pxm-slip button {\n  position: relative;\n  isolation: isolate;\n  display: block;\n  width: calc(88 * var(--k));\n  height: calc(112 * var(--k));\n  margin: 0;\n  padding: 0;\n  border: 0;\n  background: none;\n  cursor: pointer;\n}\n.pxm-slip button:focus-visible {\n  outline: 2px solid #fff;\n}\n.pxm-slip canvas {\n  position: absolute;\n  image-rendering: pixelated;\n}\n.pxm-slip-photo {\n  top: 0;\n  left: 0;\n  z-index: 1;\n  transform-origin: 50% 100%;\n  animation: pxm-slip-up 0.3s steps(7) 0.16s backwards;\n}\n.pxm-slip-book {\n  bottom: 0;\n  left: calc(11 * var(--k));\n  animation: pxm-asks-you 0.24s steps(6);\n}\n/* up and out of the way, then smaller and down behind the cover */\n.pxm-in .pxm-slip-photo {\n  animation: pxm-slip-in 0.7s linear forwards;\n}\n.pxm-in .pxm-slip-book {\n  animation: pxm-slip-full 0.36s steps(6) 0.66s;\n}\n@keyframes pxm-slip-up {\n  from {\n    opacity: 0;\n    transform: translateY(calc(30 * var(--k))) scale(0.5);\n  }\n  15% {\n    opacity: 1;\n  }\n}\n@keyframes pxm-slip-in {\n  40% {\n    z-index: 1;\n    transform: translateY(calc(-36 * var(--k))) scale(0.62);\n    animation-timing-function: ease-in;\n  }\n  41% {\n    z-index: -1;\n  }\n  99% {\n    visibility: visible;\n  }\n  100% {\n    z-index: -1;\n    visibility: hidden;\n    transform: translateY(calc(30 * var(--k))) scale(0.62);\n  }\n}\n@keyframes pxm-slip-full {\n  30% {\n    transform: translateY(calc(3 * var(--k)));\n  }\n  70% {\n    transform: translateY(calc(-3 * var(--k)));\n  }\n}\n.pxm-going {\n  opacity: 0;\n  transition: opacity 0.15s;\n  pointer-events: none;\n}\n@keyframes pxm-asks-you {\n  from {\n    opacity: 0;\n    transform: translateY(24px);\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  .pxm-peek,\n  .pxm-asked > *,\n  .pxm-slip canvas,\n  .pxm-in canvas {\n    animation: none !important;\n    transition: none;\n  }\n}\n";
 
 // desktop/src/boxes.js
 var NONE2 = /^(none|normal|auto|0px|)$/;
@@ -132133,7 +132464,7 @@ function goings(w) {
   ];
 }
 var going = (w) => goings(w)[0] || null;
-var shotsOf = (list6, run2) => list6.flatMap((m) => {
+var shotsOf = (list7, run2) => list7.flatMap((m) => {
   if (m.on?.run === run2) return [m];
   const on2 = m.also?.find((o) => o.run === run2);
   return on2 ? [{ ...m, on: on2, said: on2.said }] : [];
@@ -132536,7 +132867,7 @@ var isBest = (m, c) => {
   return b && (b[0] ? c?.anim === b[0] && Math.abs(c.f - b[1]) < (b[2] || 3) : !c?.anim);
 };
 var SAYS4 = {};
-var seenBest = (list6, on2) => !(bestOf2(on2.by, on2.id) || SAYS4[on2.by]?.includes(on2.id)) || list6.some(
+var seenBest = (list7, on2) => !(bestOf2(on2.by, on2.id) || SAYS4[on2.by]?.includes(on2.id)) || list7.some(
   (m) => m.on?.run === on2.run && (m.on.key || isBest(
     m,
     m.crew.find((c) => c.id === on2.by)
@@ -132577,8 +132908,8 @@ function spot3(p) {
   return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
 }
 var around = (a2, b) => a2 && b ? [Math.min(a2[0], b[0]), Math.min(a2[1], b[1]), Math.max(a2[2], b[2]), Math.max(a2[3], b[3])] : a2 || b;
-var SMALL5 = 114;
-var NEAR5 = 60;
+var SMALL6 = 114;
+var NEAR6 = 60;
 var WIDE7 = 254;
 var LOOSE2 = 24;
 var CLOSE = 0.4;
@@ -132617,7 +132948,7 @@ function frame2(m, only3, stay = []) {
       }
     if (!box4) return null;
   }
-  const far3 = m.on ? NEAR5 : 3, near6 = [box4[0] - far3, box4[1] - NEAR5 * 1.5, box4[2] + far3, box4[3] + 12], all2 = [];
+  const far3 = m.on ? NEAR6 : 3, near6 = [box4[0] - far3, box4[1] - NEAR6 * 1.5, box4[2] + far3, box4[3] + 12], all2 = [];
   for (const p of m.parts) {
     if (p.pet) {
       if (names.has(p.pet)) all2.push(p);
@@ -132679,26 +133010,26 @@ function worth(m, only3) {
     if (s && s[2] - s[0] < WIDE7 && s[3] - s[1] < HIGH7)
       for (let u = s[0] >> 2; u < s[2] / 4; u++) for (let v = s[1] >> 2; v < s[3] / 4; v++) seen3.add(u * 4096 + v);
   }
-  const sum2 = seen3.size * 16, group = m.on?.kind === "group", many = group || m.on?.with?.length > 0, does = (c2) => ASLEEP.test(c2.anim) && m.on.id !== "lullaby" ? 0 : DULL.test(c2.anim) ? 0.35 : 1, lead2 = x.who.find((c2) => c2.id === m.on?.by), busy = group ? (x.who.reduce((n, c2) => n + does(c2), 0) / x.who.length + (lead2 ? does(lead2) : 0)) / 2 : 1, good = x.who.length ? x.who.filter((p) => p.good).length / x.who.length : 1, fits3 = m.on?.key ? 1 : Math.min(1, (many ? WIDE7 : SMALL5) / (c - a2), HIGH7 / (d - b));
+  const sum2 = seen3.size * 16, group = m.on?.kind === "group", many = group || m.on?.with?.length > 0, does = (c2) => ASLEEP.test(c2.anim) && m.on.id !== "lullaby" ? 0 : DULL.test(c2.anim) ? 0.35 : 1, lead2 = x.who.find((c2) => c2.id === m.on?.by), busy = group ? (x.who.reduce((n, c2) => n + does(c2), 0) / x.who.length + (lead2 ? does(lead2) : 0)) / 2 : 1, good = x.who.length ? x.who.filter((p) => p.good).length / x.who.length : 1, fits3 = m.on?.key ? 1 : Math.min(1, (many ? WIDE7 : SMALL6) / (c - a2), HIGH7 / (d - b));
   return (0.1 + good) * (0.3 + busy) * (0.3 + x.who.length / (cast2(m, only3).length || 1)) * Math.sqrt(sum2) * (0.4 + 0.6 * Math.min(1, sum2 / all2)) * fits3 ** 2 * (group ? 1.1 - Math.min(1, Math.max(0, ...Object.values(hidden(x.parts)).map(([a3, b2]) => Math.max(a3, b2)))) : 1) * (group && m.on.id === "tower" ? ((d - b) / 40) ** 3 : 1) * // the higher the better
   (group && m.on.id === "carol" && !m.said ? 0.2 : 1) * // while they sing, not how they cheer afterwards
   (isBest(m, x.who[0]) ? 99 : 1) * (m.on?.key ? 999 : 1) * (m.on?.best ? 99 * m.on.key.length : 1);
 }
 var RANK = { egg: 2, group: 1 };
-function* picks(list6, only3) {
-  if (!list6.length) return null;
-  const last = list6.at(-1), on2 = list6.reduce((best3, m) => m.on && (!best3 || RANK[m.on.kind] >= RANK[best3.kind]) ? m.on : best3, null);
-  let from2 = 0, to = list6.length - 1;
+function* picks(list7, only3) {
+  if (!list7.length) return null;
+  const last = list7.at(-1), on2 = list7.reduce((best3, m) => m.on && (!best3 || RANK[m.on.kind] >= RANK[best3.kind]) ? m.on : best3, null);
+  let from2 = 0, to = list7.length - 1;
   if (on2) {
-    from2 = list6.findIndex((m) => m.on?.run === on2.run);
-    to = list6.findLastIndex((m) => m.on?.run === on2.run);
-    const what2 = (m) => m?.crew.find((c) => c.id === on2.by)?.anim, before3 = what2(list6[from2 - 1]), after3 = list6.findIndex((m, i) => i > from2 && i <= to && what2(m) !== before3);
-    if (before3 && before3 === what2(list6[from2]) && before3 !== on2.id && after3 > 0) from2 = after3;
-  } else from2 = list6.findIndex((m) => last.t - m.t < 1500);
+    from2 = list7.findIndex((m) => m.on?.run === on2.run);
+    to = list7.findLastIndex((m) => m.on?.run === on2.run);
+    const what2 = (m) => m?.crew.find((c) => c.id === on2.by)?.anim, before3 = what2(list7[from2 - 1]), after3 = list7.findIndex((m, i) => i > from2 && i <= to && what2(m) !== before3);
+    if (before3 && before3 === what2(list7[from2]) && before3 !== on2.id && after3 > 0) from2 = after3;
+  } else from2 = list7.findIndex((m) => last.t - m.t < 1500);
   let at4 = to, best2 = -1;
-  const share3 = BEST2[on2?.by]?.[on2?.id], then = share3 > 0 ? list6[from2].t + share3 * (list6[to].t - list6[from2].t) : NaN;
+  const share3 = BEST2[on2?.by]?.[on2?.id], then = share3 > 0 ? list7[from2].t + share3 * (list7[to].t - list7[from2].t) : NaN;
   for (let i = from2; i <= to; i++) {
-    const v = (Math.abs(list6[i].t - then) < 400 ? 99 : 1) * worth(nearer(list6[i]), only3 ?? on2?.by);
+    const v = (Math.abs(list7[i].t - then) < 400 ? 99 : 1) * worth(nearer(list7[i]), only3 ?? on2?.by);
     if (v > best2 || !on2 && v === best2) [at4, best2] = [i, v];
     yield;
   }
@@ -132721,11 +133052,11 @@ var CLEAR2 = [
 ];
 var over6 = (parts4, by, [some7, face12]) => Object.entries(hidden(parts4, by)).filter(([, [a2, b]]) => a2 > some7 || b > face12);
 var BLOCK = "*";
-function apart3(list6, i) {
-  const m = list6[i], x = m.on?.kind === "group" && frame2(m);
-  if (!x || x.who.length < 2) return list6;
+function apart3(list7, i) {
+  const m = list7[i], x = m.on?.kind === "group" && frame2(m);
+  if (!x || x.who.length < 2) return list7;
   const as = (id4) => m.on.key?.includes(id4) ? BLOCK : id4, names = new Set(x.who.map((c) => c.id)), parts4 = x.parts.filter((p) => p.pet && p.pack && names.has(p.pet)).map((p) => as(p.pet) === p.pet ? p : { ...p, pet: BLOCK });
-  if (!over6(parts4, {}, CLEAR2[0]).length) return list6;
+  if (!over6(parts4, {}, CLEAR2[0]).length) return list7;
   const l = [...new Set(x.who.map((c) => as(c.id)))].map((id4) => {
     const c = x.who.find((c2) => as(c2.id) === id4), [a2, , b] = parts4.filter((p) => p.pet === id4).reduce((q, p) => around(q, spot3(p)), null) || [c.x, 0, c.x];
     return { id: id4, x: id4 === BLOCK ? (a2 + b) / 2 : c.x, a: a2, b };
@@ -132745,12 +133076,12 @@ function apart3(list6, i) {
     }
     most2 = goes;
   }
-  if (!by && m.on.key?.length > 1) return list6;
+  if (!by && m.on.key?.length > 1) return list7;
   by ||= most2;
   const mid = Math.round((Math.min(...Object.values(by)) + Math.max(...Object.values(by))) / 2);
   for (const id4 in by) by[id4] -= mid;
   if (BLOCK in by) for (const id4 of m.on.key) by[id4] = by[BLOCK];
-  return list6.map((q) => {
+  return list7.map((q) => {
     const at4 = q.crew.filter((c) => c.id in by).sort((c, d) => c.x - d.x);
     const near6 = (v) => {
       const k = at4.findIndex((c2) => c2.x >= v);
@@ -132829,22 +133160,22 @@ var nearer = (m) => {
   const to = closer(m);
   return to ? moved3(m, to) : m;
 };
-function moveUp(list6, i) {
-  if (list6[i].on && list6[i].on.id !== "selfie") {
-    const to = closer(list6[i]);
-    return to ? list6.map((m2) => moved3(m2, to)) : list6;
+function moveUp(list7, i) {
+  if (list7[i].on && list7[i].on.id !== "selfie") {
+    const to = closer(list7[i]);
+    return to ? list7.map((m2) => moved3(m2, to)) : list7;
   }
-  const m = list6[i], who2 = m.on?.id === "selfie" ? cast2(m) : [];
-  if (who2.length < 2) return list6;
+  const m = list7[i], who2 = m.on?.id === "selfie" ? cast2(m) : [];
+  if (who2.length < 2) return list7;
   const xs = who2.map((c) => c.x), mid = (Math.max(...xs) + Math.min(...xs)) / 2, l = who2.map((c) => {
     const [a2, , b] = boxAround(m, c);
     return { ...c, a: a2, b };
   }), goes = (c, f2) => Math.round((mid - c.x) * (1 - f2)), wide5 = (f2) => Math.max(...l.map((c) => c.b + goes(c, f2))) - Math.min(...l.map((c) => c.a + goes(c, f2)));
   let f = 1;
   while (f > CLOSE && wide5(f) > WIDE7) f -= 0.05;
-  if (f === 1) return list6;
+  if (f === 1) return list7;
   const by = new Map(l.map((c) => [c.id, goes(c, f)]));
-  return list6.map((x) => ({
+  return list7.map((x) => ({
     ...x,
     crew: x.crew.map((c) => ({ ...c, x: c.x + (by.get(c.id) || 0) })),
     parts: x.parts.map((p) => by.get(p.pet) ? { ...p, m: [...p.m.slice(0, 4), p.m[4] + by.get(p.pet), p.m[5]] } : p)
@@ -132882,6 +133213,7 @@ __export(pictures_exports, {
   strip: () => strip2,
   take: () => take3,
   talking: () => talking,
+  theirs: () => theirs,
   thumbs: () => thumbs,
   wornBy: () => wornBy
 });
@@ -132934,14 +133266,14 @@ function print(to, parts4, x, y) {
 
 // desktop/src/pictures/grid.js
 var TITLE = "Pixel Mascots";
-var SMALL6 = "Pixel Mascots Small";
+var SMALL7 = "Pixel Mascots Small";
 var DARK4 = "#2b2433";
-var SMALLS = `'${SMALL6}', system-ui, sans-serif`;
+var SMALLS = `'${SMALL7}', system-ui, sans-serif`;
 var FOREIGN = /[^\u0000-\u024f\u1e00-\u206f\u20ac]/;
 var TALL = 14;
 var JERSEY = 1400 / 75;
 var hex4 = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
-var mix7 = (a2, b, t) => "#" + hex4(a2).map(
+var mix6 = (a2, b, t) => "#" + hex4(a2).map(
   (v, i) => Math.round(v + (hex4(b)[i] - v) * t).toString(16).padStart(2, "0")
 ).join("");
 var BAYER2 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
@@ -132978,7 +133310,7 @@ var dots3 = (x, rows3, colours, a2, b) => rows3.forEach((r2, j) => [...r2].forEa
 var inks3 = /* @__PURE__ */ new Map();
 function ink3(text6) {
   if (inks3.has(text6)) return inks3.get(text6);
-  const z = 8, font = `${JERSEY * z}px '${TITLE}'`, [, ask] = make2(1, 1);
+  const z = 8, font = FOREIGN.test(text6) ? `700 ${TALL * z}px ${SMALLS}` : `${JERSEY * z}px '${TITLE}'`, [, ask] = make2(1, 1);
   ask.font = font;
   const w = Math.ceil(ask.measureText(text6).width / z) + 4, h = 28, base = 20, [, big] = make2(w * z, h * z);
   big.font = font;
@@ -133134,9 +133466,9 @@ var some6 = (l, n, here2) => {
   const k = l.length / Math.max(1, n);
   return k <= 1 ? l : l.filter((x, q) => x === here2 || !q || Math.floor(q / k) !== Math.floor((q - 1) / k)).slice(0, n);
 };
-function round8(list6, i, from2 = 0) {
-  const { t, on: on2 } = list6[i], all2 = list6.filter((m) => on2 ? m.on?.run === on2.run : Math.abs(m.t - t) <= SIDE3), before3 = all2.filter((m) => m.t < from2), few2 = Math.min(before3.length, MOST5 / 6), l = all2.length <= MOST5 ? all2 : [...some6(before3, few2, list6[i]), ...some6(all2.slice(before3.length), MOST5 - few2, list6[i])];
-  return { l, still: Math.max(0, l.indexOf(list6[i])) };
+function round8(list7, i, from2 = 0) {
+  const { t, on: on2 } = list7[i], all2 = list7.filter((m) => on2 ? m.on?.run === on2.run : Math.abs(m.t - t) <= SIDE3), before3 = all2.filter((m) => m.t < from2), few2 = Math.min(before3.length, MOST5 / 6), l = all2.length <= MOST5 ? all2 : [...some6(before3, few2, list7[i]), ...some6(all2.slice(before3.length), MOST5 - few2, list7[i])];
+  return { l, still: Math.max(0, l.indexOf(list7[i])) };
 }
 
 // plugin/src/words.js
@@ -133177,6 +133509,54 @@ var WORDS3 = {
   topLevel: "Level {n}, as high as it goes",
   snacks: "Snacks",
   snacksHelp: "Finished answers earn more",
+  snacksOut: "Nothing left right now. They find more by themselves.",
+  snacksAll: "All {n} snacks",
+  snacksFew: "Only what is there",
+  feedAll: "Feed everybody",
+  favs: "Favourites",
+  favsNone: "Right-click any button below, and it stays up here.",
+  favIn: "Right-click to add it to your favourites",
+  favOut: "Right-click to take it out of your favourites",
+  favNew: "“{name}” is in your favourites",
+  favGone: "“{name}” is no longer in your favourites",
+  andMore: "{n} more",
+  looksMine: "My looks",
+  looksHelp: "Outfit, colour and background as one.",
+  looksKeep: "Keep this look",
+  looksKept: "This look is kept",
+  looksDrop: "Remove {name}",
+  looksDaily: "Something else every day",
+  looksDailyHelp: "One of your looks once you have two, or else something from the wardrobe.",
+  groups: "Who is out together",
+  groupAll: "Everybody",
+  groupKeep: "Keep these as a group",
+  groupName: "What to call it, like Work",
+  groupDrop: "Remove {name}",
+  keep: "Keep",
+  gone: "{name} is removed",
+  undo: "Undo",
+  hush_30: "For 30 minutes",
+  hush_60: "For an hour",
+  hush_tomorrow: "Until tomorrow",
+  hush_on: "Until I turn it off",
+  hushTill: "Quiet until {at}",
+  search: "Search the settings",
+  searchNone: "Nothing has that in it. Try another word.",
+  backTo: "Back to {name}",
+  helpOf: "What is this? {name}",
+  none: "None",
+  moreAbout: "More about {name}",
+  more_who: "Your own mascots and clothes",
+  more_where: "Bring everybody back home",
+  more_does: "Pointer, typing, shaking",
+  sub_who: "Who is here, how large, your own",
+  sub_where: "Where they go, how much they wander",
+  sub_does: "What they do by themselves",
+  sub_sound: "Volume, quiet hours",
+  sub_progress: "Snacks, snail post, start over",
+  sub_app: "Updates, reset",
+  sub_about: "Version, credits, tips",
+  resetDone: "The settings are as they came",
   snackNew: "Answers will earn these too",
   left: "{n} left",
   atLevel: "Level {n}",
@@ -133306,7 +133686,7 @@ var WORDS3 = {
   tie_best: "Best friends",
   tie_friends: "Friends",
   tie_rivals: "Not talking to each other",
-  hush: "Quiet for now, they only peek over the edge",
+  hush: "Quiet for a while, they only peek over the edge",
   unhush: "End quiet",
   stats: "Fed {fed} times, played {played} times, days in a row: {days}.",
   since: "Moved in on {day}.",
@@ -133381,7 +133761,7 @@ var WORDS3 = {
   group_who: "Mascots",
   group_where: "Places",
   group_does: "Behaviour",
-  group_sound: "Sound",
+  group_sound: "Sound and quiet",
   group_progress: "Progress",
   group_app: "App",
   sWho: "Who is here",
@@ -133657,10 +134037,16 @@ var WORDS3 = {
   shot_no: "Discard",
   shot_now: "{name}, just now",
   shot_copied: "Copied! Paste me into a chat.",
+  shot_in: "It is in your book now",
   photos: "They take pictures",
-  photosHelp: "Now and then one of them takes a picture of something special. It waits in the book for a week, unless you keep it. Only the mascots are in it.",
-  askMe: "Ask me about each picture",
-  askMeHelp: "A small window shows it right away. Without it, a number on the book says how many are waiting for you.",
+  photosHelp: "Now and then one of them takes a picture of something special. Only the mascots are in it.",
+  keeping: "When there is a picture",
+  keeping_ask: "Ask me",
+  keeping_keep: "Keep it",
+  keeping_wait: "Let it wait",
+  keepingHelp_ask: "A small window asks right away. Without an answer the picture waits in the book for a week.",
+  keepingHelp_keep: "Every picture goes into the book by itself, and you can take it out there. Of the same moment the newest three stay.",
+  keepingHelp_wait: "A number on the book says how many are waiting for you. Each stays for a week, unless you keep it.",
   keepNow: "Keep this moment",
   keepNowHelp: "The last ten seconds are still there. Only the mascots get into the picture, never your screen.",
   keepNobody: "There is nobody to see right now.",
@@ -133713,7 +134099,7 @@ var month = (at4) => {
   const s = day2({ month: "short" }).format(at4).replace(".", "").toUpperCase();
   return /^\d/.test(s) ? s : s.slice(0, 3);
 };
-var both = (list6) => form("ListFormat", { type: "conjunction" }).format(list6);
+var both = (list7) => form("ListFormat", { type: "conjunction" }).format(list7);
 var low = (s) => language() === "de" ? s : s.toLowerCase();
 
 // desktop/src/pictures/backdrop.js
@@ -133812,7 +134198,7 @@ var SCENES4 = {
   fence: "A wall between them",
   tornmap: "The torn map"
 };
-var ALONE = [
+var ALONE2 = [
   [/^(honk|loud)/, "Honk!"],
   [/^(flap|stretch|preen)/, "A good stretch"],
   [/^(sleep|oneleg|bathnap|snore|nap|hang-sleep)/, "Fast asleep"],
@@ -133842,15 +134228,16 @@ var ALONE = [
 ];
 var clothesOf = (pack3, wear) => pack3?.wear.filter((x) => wear.split("+").includes(x.id) && x !== pack3.wear[0]) || [];
 var wornBy = (pack3, wear) => clothesOf(pack3, wear).map((x) => low(x.name)).join(", ");
+var theirs = (id4) => !!id4?.includes("@");
 function recordOf({ m, at: at4, store, now: now2 = /* @__PURE__ */ new Date() }) {
-  const { on: on2 } = m, line5 = store.line || ((x) => x), lead2 = on2?.by || at4.who[0], of = m.crew.find((c) => c.id === lead2), pack3 = store.pack(lead2), egg2 = on2?.kind === "egg" && pack3?.secrets.find((s) => s.id === on2.id), wear = of?.wear || "", dressed4 = clothesOf(pack3, wear), who2 = [.../* @__PURE__ */ new Set([...at4.who, lead2, ...on2?.with || []])].filter((id4) => at4.who.includes(id4) || store.pack(id4)), kind2 = egg2 ? "egg" : who2.length > 1 ? "together" : dressed4.length ? "season" : "everyday";
+  const { on: on2 } = m, line5 = store.line || ((x) => x), who2 = [.../* @__PURE__ */ new Set([...at4.who, on2?.by, ...on2?.with || []])].filter((id4) => at4.who.includes(id4) || store.pack(id4)), first = on2?.by || at4.who[0], lead2 = theirs(first) ? who2.find((id4) => !theirs(id4)) || first : first, of = m.crew.find((c) => c.id === lead2), pack3 = store.pack(lead2), egg2 = on2?.kind === "egg" && lead2 === first && !theirs(first) && pack3?.secrets.find((s) => s.id === on2.id), wear = of?.wear || "", dressed4 = clothesOf(pack3, wear), kind2 = egg2 ? "egg" : who2.length > 1 ? "together" : dressed4.length ? "season" : "everyday";
   return {
     at: now2.getTime(),
     kind: kind2,
     of: on2?.id || of?.anim || "",
     by: lead2,
     who: who2,
-    name: egg2 ? egg2.name : on2?.kind === "group" ? line5(SCENES4[on2.id]) || store.world.together.nameOf(on2.id) || line5("All together") : who2.length > 1 ? line5("Side by side") : line5(ALONE.find(([r2]) => r2.test(of?.anim || ""))?.[1]) || say("justOne", { name: store.nameOf(lead2) }),
+    name: egg2 ? egg2.name : on2?.kind === "group" ? line5(SCENES4[on2.id]) || store.world.together.nameOf(on2.id) || line5("All together") : who2.length > 1 ? line5("Side by side") : line5(ALONE2.find(([r2]) => r2.test(of?.anim || ""))?.[1]) || say("justOne", { name: store.nameOf(lead2) }),
     names: who2.map((id4) => store.nameOf(id4)),
     wears: wornBy(pack3, wear),
     said: m.said || "",
@@ -134016,21 +134403,21 @@ function meant(b, packs2, scenes) {
   };
 }
 function around2(w, h) {
-  const nx = Math.ceil((w + 2) / LONG6), ny = Math.ceil((h + 2) / LONG6), W16 = nx * LONG6 + 2 * DEEP6, H16 = ny * LONG6 + 2 * DEEP6, along5 = (n) => Array.from({ length: n }, (_, i) => DEEP6 + i * LONG6), cells = [
-    ...along5(nx).map((x) => [x, 0, LONG6, DEEP6]),
-    ...along5(ny).map((y) => [W16 - DEEP6, y, DEEP6, LONG6]),
-    ...along5(nx).reverse().map((x) => [x, H16 - DEEP6, LONG6, DEEP6]),
-    ...along5(ny).reverse().map((y) => [0, y, DEEP6, LONG6])
+  const nx = Math.ceil((w + 2) / LONG6), ny = Math.ceil((h + 2) / LONG6), W16 = nx * LONG6 + 2 * DEEP6, H16 = ny * LONG6 + 2 * DEEP6, along6 = (n) => Array.from({ length: n }, (_, i) => DEEP6 + i * LONG6), cells = [
+    ...along6(nx).map((x) => [x, 0, LONG6, DEEP6]),
+    ...along6(ny).map((y) => [W16 - DEEP6, y, DEEP6, LONG6]),
+    ...along6(nx).reverse().map((x) => [x, H16 - DEEP6, LONG6, DEEP6]),
+    ...along6(ny).reverse().map((y) => [0, y, DEEP6, LONG6])
   ];
   return { w: W16, h: H16, x: Math.floor((W16 - w) / 2), y: Math.floor((H16 - h) / 2), cells };
 }
-var mixed = (bytes2) => {
+var mixed2 = (bytes2) => {
   let r2 = 90;
   return bytes2.map((b) => b ^ (r2 = r2 * 73 + 41 & 255) ^ r2 >> 4);
 };
 var room3 = (cells) => Math.floor(Math.floor(cells.length / 2) * 3 / 8);
 function stripes(visit, cells) {
-  const n = room3(cells), bytes2 = mixed(guard(written2(visit), n - DATA)), bit = (i) => (bytes2[i >> 3] || 0) >> (i & 7) & 1;
+  const n = room3(cells), bytes2 = mixed2(guard(written2(visit), n - DATA)), bit = (i) => (bytes2[i >> 3] || 0) >> (i & 7) & 1;
   return cells.map((_, i) => {
     const q = (i >> 1) * 3, v = bit(q) | bit(q + 1) << 1 | bit(q + 2) << 2;
     return i % 2 ? v % 3 : Math.floor(v / 3);
@@ -134052,7 +134439,7 @@ function found({ data, width, height }) {
         if (b >> 3 < n) bytes2[b >> 3] |= (v >> k & 1) << (b & 7);
       }
     }
-    const good = mend(mixed(bytes2), n - DATA);
+    const good = mend(mixed2(bytes2), n - DATA);
     if (good) return good;
   }
   return null;
@@ -134107,8 +134494,8 @@ function stamp(x, a2, b, face12) {
   for (let i = 2; i < w - 1; i += 4) for (const j of [0, h - 1]) o.clearRect(i, j, 2, 1);
   for (let j = 2; j < h - 1; j += 4) for (const i of [0, w - 1]) o.clearRect(i, j, 1, 2);
   for (let j = 3; j < h - 3; j++)
-    for (let i = 3; i < w - 3; i++) box(o, grain(i, j) < j / h * 0.8 ? mix7(red, "#ffffff", 0.25) : red, i, j);
-  line4(o, mix7(red, "#000000", 0.25), 3, 3, w - 6, h - 6);
+    for (let i = 3; i < w - 3; i++) box(o, grain(i, j) < j / h * 0.8 ? mix6(red, "#ffffff", 0.25) : red, i, j);
+  line4(o, mix6(red, "#000000", 0.25), 3, 3, w - 6, h - 6);
   o.drawImage(face12, 7, h - 6 - face12.height);
   e2.drawImage(c, 0, 0);
   e2.globalCompositeOperation = "source-in";
@@ -134212,7 +134599,7 @@ var shine3 = (kind2, a2, y, long2 = 100) => {
   const m = KINDS3[kind2], v = (a2 + y * 0.9 + 4 * long2) % long2 / long2;
   if (kind2 !== "egg") return v < 0.12 || v > 0.62 && v < 0.68 ? m.c : v < 0.5 ? m.a : m.b;
   const k = Math.floor(v * 7);
-  return mix7(RAINBOW[k % 7], RAINBOW[(k + 1) % 7], Math.floor((v * 7 - k) * 3) / 3);
+  return mix6(RAINBOW[k % 7], RAINBOW[(k + 1) % 7], Math.floor((v * 7 - k) * 3) / 3);
 };
 var STAR2 = ["...k...", "..kyk..", "kkkykkk", "kyyyyyk", ".kyyyk.", ".kykyk.", "kkk.kkk"];
 function gloss(x, w, h, kind2) {
@@ -134260,7 +134647,7 @@ function card({ facts, cut: cut3, look: look4, words: words2 }) {
       if (side2 >= 5 && end >= 5 || side2 + end < 2) continue;
       box(x, shine3(kind2, a2, y2), a2, y2);
     }
-  const light4 = mix7(m.c, "#ffffff", 0.3);
+  const light4 = mix6(m.c, "#ffffff", 0.3);
   box(x, light4, 5, 2, W16 - 10, 1);
   box(x, m.d, 5, H16 - 3, W16 - 10, 1);
   box(x, light4, 2, 5, 1, H16 - 10);
@@ -134268,7 +134655,7 @@ function card({ facts, cut: cut3, look: look4, words: words2 }) {
   line4(x, DARK4, 7, 7, w + 2, H16 - 14);
   box(x, m.plate, 8, 8, w, H16 - 16);
   box(x, m.head, 8, 8, w, 19);
-  box(x, mix7(m.head, "#ffffff", 0.3), 8, 8, w, 1);
+  box(x, mix6(m.head, "#ffffff", 0.3), 8, 8, w, 1);
   box(x, m.low, 8, 27, w, 2);
   box(x, DARK4, 8, 29, w, 1);
   const on2 = { colour: "#ffffff", align: "center", most: w - 8 };
@@ -134279,7 +134666,7 @@ function card({ facts, cut: cut3, look: look4, words: words2 }) {
   p.window(8, 30, under4, over9);
   let y = 30 + h;
   box(x, DARK4, 8, y, w, 1);
-  box(x, mix7(m.plate, m.a, 0.55), 8, y + 1, w, 12);
+  box(x, mix6(m.plate, m.a, 0.55), 8, y + 1, w, 12);
   p.small(facts.who, W16 / 2, y + 9.6, { align: "center", colour: m.ink, size: 8, most: w - 10 });
   y += 24;
   [
@@ -134287,12 +134674,12 @@ function card({ facts, cut: cut3, look: look4, words: words2 }) {
     ["where", facts.where],
     ["wears", facts.wears]
   ].forEach(([k, v], i) => {
-    if (i) for (let q = 15; q < W16 - 15; q += 2) box(x, mix7(m.plate, m.a, 0.6), q, y - 8);
+    if (i) for (let q = 15; q < W16 - 15; q += 2) box(x, mix6(m.plate, m.a, 0.6), q, y - 8);
     p.small(words2[k], 15, y, { colour: m.soft });
     p.small(v, W16 - 15, y, { align: "right", colour: m.ink, most: W16 - 62 });
     y += 11;
   });
-  const none2 = mix7(m.plate, m.a, 0.45);
+  const none2 = mix6(m.plate, m.a, 0.45);
   for (let i = 0; i < STARS; i++)
     dots3(x, STAR2, i < m.stars ? { k: DARK4, y: "#ffcf3f" } : { k: none2, y: none2 }, 14 + i * 9, H16 - 20);
   p.small(words2[kind2], 53, H16 - 13, { colour: m.ink });
@@ -134348,7 +134735,7 @@ var sheet5 = (w, h, seed2) => {
   const p = new Print(w, h), r2 = dice(seed2);
   box(p.x, PAPER2, 0, 0, w, h);
   for (let i = 0; i < w * h / 60; i++)
-    box(p.x, mix7(PAPER2, "#b7ab92", 0.15 + 0.15 * r2()), r2() * w, r2() * h, r2() > 0.7 ? 2 : 1, 1);
+    box(p.x, mix6(PAPER2, "#b7ab92", 0.15 + 0.15 * r2()), r2() * w, r2() * h, r2() > 0.7 ? 2 : 1, 1);
   box(p.x, "#d9d2c0", 0, h - 1, w, 1);
   box(p.x, "#d9d2c0", w - 1, 0, 1, h);
   return p;
@@ -134665,7 +135052,7 @@ var bytes = (...l) => {
 };
 var u162 = (n) => Uint8Array.of(n >> 8, n);
 var u322 = (n) => Uint8Array.of(n >>> 24, n >> 16, n >> 8, n);
-var list4 = (l) => {
+var list5 = (l) => {
   const out2 = new Uint8Array(l.length * 4), v = new DataView(out2.buffer);
   l.forEach((n, i) => v.setUint32(i * 4, n));
   return out2;
@@ -134722,11 +135109,11 @@ function track(id4, { rate, l, how, w = 0, h = 0, skip = 0 }, at4) {
         box2(
           "stbl",
           full2("stsd", 0, u322(1), how),
-          full2("stts", 0, u322(steps6.length), list4(steps6.flat())),
-          w ? full2("stss", 0, u322(keys2.length), list4(keys2)) : [],
+          full2("stts", 0, u322(steps6.length), list5(steps6.flat())),
+          w ? full2("stss", 0, u322(keys2.length), list5(keys2)) : [],
           full2("stsc", 0, u322(1), u322(1), u322(1), u322(1)),
-          full2("stsz", 0, u322(0), u322(l.length), list4(l.map((x) => x.data.length))),
-          full2("stco", 0, u322(at4.length), list4(at4))
+          full2("stsz", 0, u322(0), u322(l.length), list5(l.map((x) => x.data.length))),
+          full2("stco", 0, u322(at4.length), list5(at4))
         )
       )
     )
@@ -134910,6 +135297,7 @@ __export(book_exports, {
   LEFT: () => LEFT4,
   PAGE: () => PAGE,
   RIGHT: () => RIGHT2,
+  SLIP: () => SLIP2,
   SOFT: () => SOFT3,
   TAB: () => TAB,
   alone: () => alone2,
@@ -134936,6 +135324,7 @@ __export(book_exports, {
   ribbon: () => ribbon,
   seatsOf: () => seatsOf,
   shelves: () => shelves2,
+  slip: () => slip,
   soft: () => soft3,
   spot: () => spot4,
   tape: () => tape,
@@ -135054,7 +135443,7 @@ function leather(x, a2, b, w, h) {
   const r2 = dice(5);
   for (let i = 0; i < w * h / 26; i++) {
     const p = a2 + 3 + r2() * (w - 8), q = b + 3 + r2() * (h - 6);
-    box(x, r2() > 0.5 ? mix7(LEATHER[1], LEATHER[2], 0.45) : mix7(LEATHER[1], LEATHER[0], 0.35), p, q, r2() > 0.6 ? 2 : 1, 1);
+    box(x, r2() > 0.5 ? mix6(LEATHER[1], LEATHER[2], 0.45) : mix6(LEATHER[1], LEATHER[0], 0.35), p, q, r2() > 0.6 ? 2 : 1, 1);
   }
   box(x, LEATHER[3], a2 + 4, b + 2, w - 8, 1);
   box(x, LEATHER[2], a2 + 3, b + 3, w - 6, 1);
@@ -135069,7 +135458,7 @@ function corner(x, a2, b, i, j, n = 26) {
       const edge4 = p + q > n - 4 || p < 2 || q < 2, v = (p + q * 2) / (n * 1.5);
       box(
         x,
-        p + q > n - 3 ? DARK4 : edge4 ? GOLD8[2] : p === q + 3 || p === q + 4 ? GOLD8[3] : v < 0.32 ? mix7(GOLD8[1], GOLD8[2], 0.5) : GOLD8[1],
+        p + q > n - 3 ? DARK4 : edge4 ? GOLD8[2] : p === q + 3 || p === q + 4 ? GOLD8[3] : v < 0.32 ? mix6(GOLD8[1], GOLD8[2], 0.5) : GOLD8[1],
         a2 + i * p,
         b + j * q
       );
@@ -135119,12 +135508,17 @@ function* open2(tab, t, half2, news2) {
     const on2 = k === tab, y = BY2 + 26 + i * 50, w = on2 ? 34 : 27, [c, icon2, at4] = TABS[k];
     soft3(x, DARK4, BX + BW2 - 6, y, w + 6, 40, 2);
     soft3(x, c, BX + BW2 - 6, y + 1, w + 5, 38, 2);
-    box(x, mix7(c, "#ffffff", 0.4), BX + BW2, y + 1, w - 3, 1);
-    box(x, mix7(c, "#000000", 0.25), BX + BW2, y + 38, w - 3, 1);
+    box(x, mix6(c, "#ffffff", 0.4), BX + BW2, y + 1, w - 3, 1);
+    box(x, mix6(c, "#000000", 0.25), BX + BW2, y + 38, w - 3, 1);
     for (let q = 0; q < 5; q++) box(x, `rgba(20,10,20,${0.3 - q * 0.05})`, BX + BW2 + q, y + 1, 1, 38);
     dots3(x, icon2, { w: "#ffffff" }, BX + BW2 + (on2 ? 12 : 9) - at4, y + 8);
     spot4(p, { tab: k }, BX + BW2, y, w, 40, told2(t, t(`book_${k}`), news2?.[k]), { on: on2, lit: [0, 1, 1, 1] });
-    p.small(t(`book_${k}`), BX + BW2 + (on2 ? 16 : 13), y + 28, { colour: "#ffffff", align: "center", size: 7.6 });
+    p.small(t(`book_${k}`), BX + BW2 + (on2 ? 16 : 13), y + 28, {
+      colour: "#ffffff",
+      align: "center",
+      size: 7.6,
+      most: on2 ? 34 : 30
+    });
     mark2(p, BX + BW2 + w - 7, y + 3, news2?.[k]);
   });
   yield;
@@ -135173,7 +135567,7 @@ function ribbon(p, colour4 = "#c8414b", a2 = MID4 - 14) {
     const s = 0, cut3 = Math.max(0, y - end + 5);
     for (let i = 0; i < 9; i++) {
       if (Math.abs(i - 4) < cut3) continue;
-      box(x, i < 1 || i > 7 ? mix7(colour4, "#000000", 0.32) : i < 3 ? mix7(colour4, "#ffffff", 0.24) : colour4, a2 + i + s, y);
+      box(x, i < 1 || i > 7 ? mix6(colour4, "#000000", 0.32) : i < 3 ? mix6(colour4, "#ffffff", 0.24) : colour4, a2 + i + s, y);
     }
     if (y < PY2 + PH) box(p.x, "rgba(94,62,30,.16)", a2 + 9 + s, y, 2, 1);
   }
@@ -135192,7 +135586,7 @@ function tape(p, a2, b, w = 40, kind2 = "stripes") {
       x.globalAlpha = 0.9;
       box(
         x,
-        j === 0 ? mix7(TAPES[kind2](i, j), "#ffffff", 0.4) : j === h - 1 ? mix7(TAPES[kind2](i, j), "#6b4a3a", 0.25) : TAPES[kind2](i, j),
+        j === 0 ? mix6(TAPES[kind2](i, j), "#ffffff", 0.4) : j === h - 1 ? mix6(TAPES[kind2](i, j), "#6b4a3a", 0.25) : TAPES[kind2](i, j),
         a2 + i,
         b + j
       );
@@ -135208,7 +135602,7 @@ function corners(p, a2, b, w, h, colour4 = "#3b3448") {
     [a2 + w + 1, b + h + 1, -1, -1]
   ])
     for (let q = 0; q < n; q++)
-      for (let k = 0; k < n - q; k++) box(p.top, k + q > n - 3 ? mix7(colour4, "#ffffff", 0.35) : colour4, u + i * k, v + j * q);
+      for (let k = 0; k < n - q; k++) box(p.top, k + q > n - 3 ? mix6(colour4, "#ffffff", 0.35) : colour4, u + i * k, v + j * q);
 }
 function clip2(p, a2, b) {
   const l = [
@@ -135262,8 +135656,8 @@ function twig(p, a2, b) {
     box(x, "#8a6a47", a2 - i + 3, b + j - 3, 1, 3);
     soft3(x, DARK4, a2 - i - 1, b + j - 1, 9, 9, 2);
     soft3(x, c, a2 - i, b + j, 7, 7, 2);
-    box(x, mix7(c, "#ffffff", 0.65), a2 - i + 1, b + j + 2, 2, 2);
-    box(x, mix7(c, "#000000", 0.25), a2 - i + 2, b + j + 6, 4, 1);
+    box(x, mix6(c, "#ffffff", 0.65), a2 - i + 1, b + j + 2, 2, 2);
+    box(x, mix6(c, "#000000", 0.25), a2 - i + 2, b + j + 6, 4, 1);
   }
 }
 var FEET3 = {
@@ -135439,8 +135833,8 @@ function seatsOf(ids, who2, half2) {
 function tabOf(x, m, a2, y, w, up, light4) {
   const b = y - (up ? 4 : 0), h = BY2 + 18 - b;
   soft3(x, DARK4, a2, b, w, h, 3);
-  soft3(x, mix7(m.colour, "#ffffff", light4 ? 0.5 : 0.18), a2 + 1, b + 1, w - 2, h, 3);
-  box(x, mix7(m.colour, "#ffffff", 0.75), a2 + 4, b + 1, w - 8, 1);
+  soft3(x, mix6(m.colour, "#ffffff", light4 ? 0.5 : 0.18), a2 + 1, b + 1, w - 2, h, 3);
+  box(x, mix6(m.colour, "#ffffff", 0.75), a2 + 4, b + 1, w - 8, 1);
   x.drawImage(m.head, a2 + Math.round((w - m.head.width) / 2), b + 3 + TAB.h - m.head.height);
 }
 var risen2 = (m, w, n) => (k) => {
@@ -135477,7 +135871,7 @@ function* cardPages({ who: who2, crew: crew2, slots, kept: kept5, page, turns, h
   yield;
   soft3(x, DARK4, LEFT4 - 1, PY2 + 6, 50, 49, 4);
   soft3(x, GOLD8[1], LEFT4, PY2 + 7, 48, 47, 4);
-  soft3(x, mix7(who2.colour, "#ffffff", 0.62), LEFT4 + 2, PY2 + 9, 44, 43, 3);
+  soft3(x, mix6(who2.colour, "#ffffff", 0.62), LEFT4 + 2, PY2 + 9, 44, 43, 3);
   x.drawImage(who2.head, LEFT4 + 2 + Math.round((44 - who2.head.width) / 2), PY2 + 52 - who2.head.height);
   p.title(who2.name, LEFT4 + 58, PY2 + 29, { colour: INK23 });
   p.small(who2.count, LEFT4 + 284, PY2 + 28, { colour: SOFT3, size: 9, align: "right" });
@@ -135831,6 +136225,18 @@ function asks({ laid, cut: cut3, word: word5, keys: keys2 }) {
   }
   return p;
 }
+var SLIP2 = { w: 76, h: 52 };
+function slip(picture8, name) {
+  const { w, h } = SLIP2, p = new Print(w + 12, h + 24), { x } = p;
+  layers(p);
+  soft3(x, DARK4, 0, 0, p.w, p.h);
+  box(x, "#fffdf7", 1, 1, p.w - 2, p.h - 2);
+  box(x, "#e9e3d6", 1, p.h - 2, p.w - 2, 1);
+  box(x, "#c9c2b4", 5, 5, w + 1, h + 1);
+  p.lies.push({ picture: picture8, x: 6, y: 6, w, h });
+  p.small(name, p.w / 2, h + 17, { align: "center", colour: "#3b3448", size: 8.4, most: p.w - 8 });
+  return p;
+}
 function* printBook(p, k) {
   const [c, x] = make2(p.w * k, p.h * k);
   x.drawImage(p.c, 0, 0, p.w * k, p.h * k);
@@ -135875,9 +136281,9 @@ var noise2 = (seed2) => {
     return (v(X4, Y3) * (1 - a2) + v(X4 + 1, Y3) * a2) * (1 - b) + (v(X4, Y3 + 1) * (1 - a2) + v(X4 + 1, Y3 + 1) * a2) * b;
   };
 };
-var steps5 = (list6, v, x, y) => {
-  const t = Math.max(0, Math.min(0.9999, v)) * (list6.length - 1), i = Math.floor(t);
-  return list6[t - i > grain(x, y) ? i + 1 : i];
+var steps5 = (list7, v, x, y) => {
+  const t = Math.max(0, Math.min(0.9999, v)) * (list7.length - 1), i = Math.floor(t);
+  return list7[t - i > grain(x, y) ? i + 1 : i];
 };
 var S2 = (x, rows3, ink4, a2, b) => dots3(x, rows3, { k: L3, ...ink4 }, Math.round(a2 - rows3[0].length / 2), Math.round(b - rows3.length));
 function shadow3(x, a2, b, rx, ry, c = "#3b2a1c40") {
@@ -135915,7 +136321,7 @@ function mount(x, a2, b, h, snow = 1, c = ["#e9cf9c", "#c39a63", "#8f6844"], gro
       const u = i < 0 ? i / wl : i / wr, end = h + bulge * (1 - u * u) - 1 - j;
       if (end < 0 || end < 3 && (end + 1) / 4 < grain(a2 + i, b + j)) continue;
       const lit3 = i < ridge, rib = ((j - Math.abs(i - ridge) * 0.62 + turn4) % 9 + 9) % 9, cap = snow && j < h * 0.4 + zig(i + turn4, 6) * h * 0.09, edge4 = (i === -l || i === q || !j) && end > 3;
-      const col2 = edge4 ? ground2.ink || L3 : cap ? lit3 ? "#fffdf6" : rib < 3 ? "#a9bccd" : "#c9d8e4" : lit3 ? i === 1 - l || rib > 7 ? mix7(c[0], "#fff6d8", 0.55) : rib < 1.6 ? c[1] : c[0] : rib < 2.4 ? c[1] : c[2];
+      const col2 = edge4 ? ground2.ink || L3 : cap ? lit3 ? "#fffdf6" : rib < 3 ? "#a9bccd" : "#c9d8e4" : lit3 ? i === 1 - l || rib > 7 ? mix6(c[0], "#fff6d8", 0.55) : rib < 1.6 ? c[1] : c[0] : rib < 2.4 ? c[1] : c[2];
       box(x, col2, a2 + i, b - h + j);
     }
   }
@@ -137931,8 +138337,8 @@ function island2(name, def) {
         if ([4, 9].includes(d) && (a2 + y) % 9 < 6) col2 = def.foam;
       }
       const e2 = Math.min(a2, y, W14 - 1 - a2, H14 - 1 - y), s = (1 - e2 / 26) * 0.8 + (n2(a2 / 14, y / 14 + 30) - 0.55) * 0.55;
-      if (e2 < 30 && s > grain(a2, y)) col2 = mix7(col2, old, e2 < 5 ? 0.55 : 0.33);
-      if (r2() > 0.985) col2 = mix7(col2, "#8a6238", 0.22);
+      if (e2 < 30 && s > grain(a2, y)) col2 = mix6(col2, old, e2 < 5 ? 0.55 : 0.33);
+      if (r2() > 0.985) col2 = mix6(col2, "#8a6238", 0.22);
       im.data.set([...HEX3(col2), 255], i * 4);
     }
   x.putImageData(im, 0, 0);
@@ -138076,6 +138482,7 @@ function mapOf2(n, name, id4 = "map") {
 var AT8 = [PAGE.x + 9, PAGE.y + 9];
 var MID5 = PAGE.x + PAGE.w;
 var PENCIL = "#b9a78a";
+var SPACELESS = /[\u3000-\u9fff]/;
 var RED6 = "#c3392c";
 var SPOTS = [
   [212, 150],
@@ -138204,11 +138611,16 @@ function* storyPages({ parts: parts4, pieces: pieces3, words: words2, half: half
   if (whole9) {
     const w = 236, q = a2 + W14 - (turns[1] ? 44 : 14) - w;
     paper5(x, q, y + 314, w, 18);
-    p.small(words2.lines.join(" "), q + w / 2, y + 326, { colour: INK23, size: 9.2, align: "center", most: w - 12 });
+    p.small(words2.lines.join(SPACELESS.test(words2.lines[0]) ? "" : " "), q + w / 2, y + 326, {
+      colour: INK23,
+      size: 9.2,
+      align: "center",
+      most: w - 12
+    });
   } else {
     const [q, r2] = [a2 + 440, y + (n < 4 ? 116 : 236)];
     paper5(x, q, r2, 186, 88);
-    title(x, words2.title, q + 12, r2 + 21, { colour: INK23 });
+    p.title(words2.title, q + 12, r2 + 21, { colour: INK23, most: 164, lines: 1 });
     words2.lines.forEach((l, i) => p.small(l, q + 12, r2 + 37 + i * 13, { colour: INK23, size: 9.6, most: 164 }));
     p.small(words2.count, q + 12, r2 + 79, { colour: SOFT3, size: 8.4 });
     if (n < 4) {
@@ -138228,7 +138640,8 @@ function* storyPages({ parts: parts4, pieces: pieces3, words: words2, half: half
 var little_exports = {};
 __export(little_exports, {
   book: () => book,
-  framed: () => framed2
+  framed: () => framed2,
+  tome: () => tome
 });
 var sheet6 = (w, h, draw5) => {
   const [c, x] = make2(w, h);
@@ -138270,6 +138683,59 @@ var book = () => sheet6(30, 36, (b) => {
   b("#6cc24a", 19, 21, 2, 2);
   b("#c8414b", 10, 34, 3, 2);
 });
+function tome(k) {
+  const W16 = 66, H16 = 76, c = sheet6(W16, H16, (b) => {
+    const corner2 = (x2, y, i, j) => {
+      for (let q = 0; q < 11; q++)
+        for (let p = 0; p < 11 - q; p++)
+          b(p + q > 9 ? DARK4 : p + q > 8 || p < 1 || q < 1 ? "#f5cf6b" : "#d59a34", x2 + i * p, y + j * q);
+      b("#fff0b3", x2 + i * 3, y + j * 3);
+    };
+    b(DARK4, 56, 3, 9, 71);
+    b("#5b2c22", 57, 4, 7, 69);
+    b(DARK4, 55, 6, 7, 65);
+    b("#f3e6c6", 56, 7, 5, 63);
+    for (let y = 9; y < 69; y += 3) b("#d9c69c", 56, y, 5);
+    b(DARK4, 1, 1, 57, 73);
+    b(DARK4, 2, 0, 55, 75);
+    b("#7d4030", 2, 1, 55, 73);
+    b("#96523d", 3, 1, 53, 2);
+    b("#5b2c22", 2, 71, 55, 3);
+    b("#5b2c22", 2, 3, 8, 69);
+    b("#96523d", 4, 3, 1, 68);
+    b("#4a221b", 10, 3, 1, 69);
+    for (const y of [11, 34, 57]) {
+      b("#8a5a1c", 2, y + 3, 8);
+      b("#d59a34", 2, y, 8, 3);
+      b("#f5cf6b", 2, y, 8);
+    }
+    corner2(56, 1, -1, 1);
+    corner2(56, 73, -1, -1);
+    b("#8a5a1c", 16, 14, 28, 11);
+    b("#f5cf6b", 16, 14, 28, 10);
+    b("#fdf4df", 18, 16, 24, 6);
+    b("#5b2c22", 21, 18, 18, 1);
+    b("#c9a37e", 24, 20, 12, 1);
+    b("#8a5a1c", 16, 31, 30, 28);
+    b("#f5cf6b", 16, 31, 30, 27);
+    b("#8fc3ee", 18, 33, 26, 15);
+    b("#ffffff", 21, 36, 8, 2);
+    b("#ffffff", 23, 35, 4);
+    b("#8fd07a", 18, 47, 26, 9);
+    b("#6cb35c", 18, 53, 26, 3);
+    b("#e0662f", 20, 44, 5, 8);
+    b(DARK4, 21, 46);
+    b(DARK4, 23, 46);
+    b("#a8683c", 27, 46, 7, 6);
+    b(DARK4, 32, 48);
+    b("#ffffff", 36, 43, 3, 6);
+    b("#ffffff", 36, 47, 6, 4);
+    b("#f2a23c", 39, 44, 2);
+    b("#c8414b", 22, 74, 5, 2);
+  }), [big, x] = make2(W16 * k, H16 * k);
+  x.drawImage(c, 0, 0, W16 * k, H16 * k);
+  return big;
+}
 var EDGE3 = 8;
 function framed2(r2, cut3, most2 = 200) {
   const [a2, b, c] = r2.box, w = Math.max(72, Math.min(most2, c - a2 + 14)), h = Math.max(62, Math.min(130, r2.ground - b + 22)), feet = h - 10, W16 = w + 2 * EDGE3, H16 = h + 2 * EDGE3;
@@ -138306,7 +138772,7 @@ __export(clothes_exports, {
   dressed: () => dressed,
   instead: () => instead,
   parts: () => parts3,
-  places: () => places2,
+  places: () => places3,
   racks: () => racks,
   shows: () => shows3,
   wearing: () => wearing2,
@@ -138354,7 +138820,7 @@ var inThem = (film, i, clothes, things2, packOf) => {
   return partsOf2(film.poses.frames[i], things2, packOf).map((p) => fits2(p, was, clothes));
 };
 function aside2(film, clothes, things2, packOf) {
-  const b = places2(inThem(film, film.still, clothes, things2, packOf)).reduce((n, [, q]) => around(n, q), null);
+  const b = places3(inThem(film, film.still, clothes, things2, packOf)).reduce((n, [, q]) => around(n, q), null);
   if (!b) return 0;
   const [left, right] = [Math.floor(b[0]), Math.floor(SHEET.w - b[2])];
   return left < 0 && right > 0 ? Math.min(-left, right) : right < 0 && left > 0 ? -Math.min(-right, left) : 0;
@@ -138364,9 +138830,9 @@ function parts3(film, i, clothes, things2, packOf) {
   if (!by) return l;
   return l.map((p) => ({ ...p, m: p.m.map((v, k) => k === 4 ? v + by : v) }));
 }
-function shows3(part7, wear, kind2, list6) {
+function shows3(part7, wear, kind2, list7) {
   const { pack: pack3 } = part7, drawn10 = (w) => poseOf(wearing2(part7, w)), now2 = drawn10(wear);
-  return list6.slice(0, 4).some((x) => {
+  return list7.slice(0, 4).some((x) => {
     if (wearsIt(pack3, wear, kind2, x.id)) return false;
     const next = drawn10(change2(pack3, wear, kind2, x.id));
     return next.some((v, i) => v !== now2[i]);
@@ -138390,21 +138856,21 @@ function dressed(film, clothes, things2, packOf) {
   );
   return { ...film, cuts };
 }
-function places2(l) {
+function places3(l) {
   const at4 = /* @__PURE__ */ new Map();
   for (const p of l) if (p.pet) at4.set(p.pet, around(at4.get(p.pet), spot3(p)));
   return [...at4].filter(([, b]) => b);
 }
-var boxWith = (box4, l) => places2(l).reduce((b, [, q]) => around(b, q), box4).map((v, i) => Math.round(Math.min(i % 2 ? SHEET.most : SHEET.w, Math.max(0, v))));
+var boxWith = (box4, l) => places3(l).reduce((b, [, q]) => around(b, q), box4).map((v, i) => Math.round(Math.min(i % 2 ? SHEET.most : SHEET.w, Math.max(0, v))));
 
 // desktop/src/pictures/index.js
 var KINDS6 = Object.keys(FORMATS);
 var K = 4;
-var ready = () => Promise.all([document.fonts.load(`19px '${TITLE}'`), document.fonts.load(`700 9px '${SMALL6}'`)]);
+var ready = () => Promise.all([document.fonts.load(`19px '${TITLE}'`), document.fonts.load(`700 9px '${SMALL7}'`)]);
 function take3({ list: all2, i, only: only3, store, now: now2, film = true, from: from2, later: later2 = (draw5) => draw5() }) {
-  const list6 = apart3(moveUp(all2, i), i), m = list6[i], lead2 = only3 || m.on?.by || m.crew[0]?.id, at4 = aim(m, lead2);
+  const list7 = apart3(moveUp(all2, i), i), m = list7[i], lead2 = only3 || m.on?.by || m.crew[0]?.id, at4 = aim(m, lead2);
   if (!at4) return null;
-  const { l, still: still3 } = film ? round8(list6, i, from2) : { l: [m], still: 0 }, stage2 = stageIn([m, ...l], at4, lead2), on2 = l.map((x) => stageIn([x], at4, lead2)?.on ?? 1);
+  const { l, still: still3 } = film ? round8(list7, i, from2) : { l: [m], still: 0 }, stage2 = stageIn([m, ...l], at4, lead2), on2 = l.map((x) => stageIn([x], at4, lead2)?.on ?? 1);
   return {
     ...recordOf({ m, at: at4, store, now: now2 }),
     box: at4.box,
@@ -138422,8 +138888,8 @@ function take3({ list: all2, i, only: only3, store, now: now2, film = true, from
     ...film && { poses: posesOf(l, at4, lead2) }
   };
 }
-var spanOf = (list6, i) => {
-  const { l } = round8(list6, i);
+var spanOf = (list7, i) => {
+  const { l } = round8(list7, i);
   return [l[0].t, l.at(-1).t + 100];
 };
 var words = (t) => new Proxy({}, { get: (_, k) => t(`card_${String(k)}`) });
@@ -138471,8 +138937,8 @@ var strip2 = (r2, cuts, n) => ({
   down: 62 - r2.ground
 });
 function thumbs({ list: all2, at: at4, only: only3, from: from2, to, n, look: look4 }) {
-  const list6 = apart3(moveUp(all2, at4), at4), lead2 = only3 || list6[at4].on?.by || list6[at4].crew[0]?.id, where = aim(list6[at4], lead2), down2 = 62 - look4.ground;
-  const one3 = (i) => cutOut(list6[i], where, lead2);
+  const list7 = apart3(moveUp(all2, at4), at4), lead2 = only3 || list7[at4].on?.by || list7[at4].crew[0]?.id, where = aim(list7[at4], lead2), down2 = 62 - look4.ground;
+  const one3 = (i) => cutOut(list7[i], where, lead2);
   return {
     one: one3,
     // for the one that is chosen
@@ -138497,7 +138963,7 @@ function rest(x) {
     box(x, colour4, PAGE.x - 1 - d, y, 1, Math.round(mid + (top2 + tall - mid) * s) - y);
   };
   for (let d = 0; d < SEEN2 + 3; d++) {
-    const v = d / SEEN2, paper6 = d < 2 ? "#b0946a" : mix7("#d3bd93", "#efe0bf", Math.min(1, v * 1.6));
+    const v = d / SEEN2, paper6 = d < 2 ? "#b0946a" : mix6("#d3bd93", "#efe0bf", Math.min(1, v * 1.6));
     for (let i = 5; i > 0; i--) column4(d, "rgba(24,16,40,.07)", BOOK.y, BOOK.tall + i);
     column4(d, DARK4, BOOK.y, BOOK.tall);
     if (d === SEEN2 + 2) continue;
@@ -138549,7 +139015,7 @@ function onePage(p, im, k, side2, t) {
 }
 
 // player/gallery/frames.js
-var LOOKS3 = {
+var LOOKS4 = {
   plain: { colour: "#8d5a34", b: 4, tag: "#b99a6c" },
   carved: { colour: "#c0713c", b: 5, tag: "#cb8450" },
   silver: { colour: "#b4b8c8", b: 6, tag: "#c3c7d6" },
@@ -138590,7 +139056,7 @@ var RUBY = "#d8344a";
 var SAPPHIRE = "#3a8fe0";
 var paletteOf = (c, gem) => {
   const [d, , m, h] = tones(c);
-  return { o: c, d, m, h, g: gem, G: gem && mix6(gem, "#ffffff", 0.5) };
+  return { o: c, d, m, h, g: gem, G: gem && mix5(gem, "#ffffff", 0.5) };
 };
 var drawn9 = (p, rows3, x, y, pal, flipX, flipY) => p.part(
   (t) => rows3.forEach(
@@ -138633,8 +139099,8 @@ function beads(p, x, y, w, h, b, colour4) {
   for (let i = 2; i < w - 3; i += 5) for (const v of [y - m - 1, y + h + m - 1]) bead(x + i, v);
   for (let i = 2; i < h - 3; i += 5) for (const u of [x - m - 1, x + w + m - 1]) bead(u, y + i);
 }
-function frame3(p, x, y, w, h, name = "plain", b = LOOKS3[name].b) {
-  const { colour: colour4 } = LOOKS3[name], rich2 = Object.keys(LOOKS3).indexOf(name), pal = paletteOf(colour4);
+function frame3(p, x, y, w, h, name = "plain", b = LOOKS4[name].b) {
+  const { colour: colour4 } = LOOKS4[name], rich2 = Object.keys(LOOKS4).indexOf(name), pal = paletteOf(colour4);
   for (let i = 0; i < 4; i++) p.rect(x - b + 3 + i, y - b + 4 + i, w + 2 * b, h + 2 * b, "#14081a28");
   bars(p, x, y, w, h, b, colour4, { grain: !rich2, line: rich2 > 2 && "#8a1f33" });
   if (rich2) for (const u of [0, 1]) for (const v of [0, 1]) drawn9(p, CORNER, u ? x + w + b - 8 : x - b - 1, v ? y + h + b - 8 : y - b - 1, pal, u, v);
@@ -138648,7 +139114,7 @@ function frame3(p, x, y, w, h, name = "plain", b = LOOKS3[name].b) {
     ]) {
       p.rect(u - 1, v - 1, 4, 4, "#6b4310");
       p.rect(u, v, 2, 2, c);
-      p.put(u, v, mix6(c, "#ffffff", 0.65));
+      p.put(u, v, mix5(c, "#ffffff", 0.65));
     }
   }
   const top2 = rich2 > 2 ? CROWN2 : rich2 > 1 && SHELL2;
@@ -138699,18 +139165,18 @@ function anyLook(pack3, dice2 = Math.random) {
 }
 function lookOf2(d, pack3) {
   let n = 0;
-  const any = anyLook(pack3, () => seed(d, `look${n++}`) % 1e3 / 1e3), theirs = d.mascot === pack3.id;
+  const any2 = anyLook(pack3, () => seed(d, `look${n++}`) % 1e3 / 1e3), theirs2 = d.mascot === pack3.id;
   return {
-    colour: theirs && pack3.colours.some((c) => c.id === d.colour) ? d.colour : any.colour,
-    wear: theirs && d.wear && fits(pack3, d.wear) ? d.wear : any.wear
+    colour: theirs2 && pack3.colours.some((c) => c.id === d.colour) ? d.colour : any2.colour,
+    wear: theirs2 && d.wear && fits(pack3, d.wear) ? d.wear : any2.wear
   };
 }
 var kingOf = (d, packs2) => packs2.find((p) => p.id === d.mascot) || packs2.find((p) => p.id === "bruno") || packs2[0];
 var kingLook = (d, pack3) => {
-  const theirs = d.mascot === pack3.id;
+  const theirs2 = d.mascot === pack3.id;
   return {
-    colour: theirs && pack3.colours.some((c) => c.id === d.colour) ? d.colour : pack3.colours[0].id,
-    wear: theirs && d.wear && fits(pack3, d.wear) ? d.wear : COURT2
+    colour: theirs2 && pack3.colours.some((c) => c.id === d.colour) ? d.colour : pack3.colours[0].id,
+    wear: theirs2 && d.wear && fits(pack3, d.wear) ? d.wear : COURT2
   };
 };
 
@@ -138762,7 +139228,7 @@ function framed3(p, x, y, w, h, d, packs2) {
   picture7(p, x, y, w, h, placeOf(d, SCENES3), LOW3, pack3 ? [[pack3, (w - 1) / 2, 0, { ...lookOf2(d, pack3), centred: true }]] : []);
 }
 function tag2(p, x, y, w, h, d) {
-  plate3(p, x, y, w, h, LOOKS3[d?.frame || "plain"].tag);
+  plate3(p, x, y, w, h, LOOKS4[d?.frame || "plain"].tag);
   sign2(p, x + w - 1, y + 1, d?.sign);
 }
 function plate3(p, x, y, w, h, colour4 = "#cfa24a") {
@@ -138778,7 +139244,7 @@ function plate3(p, x, y, w, h, colour4 = "#cfa24a") {
     for (let j = 3; j < h - 3; j++)
       for (let i = 3; i < w - 3; i++) {
         const k = (i + j * 0.8) % 70;
-        if (k < 7 || k > 10 && k < 12) t.put(x + i, y + j, mix6(colour4, "#fff6d0", 0.35));
+        if (k < 7 || k > 10 && k < 12) t.put(x + i, y + j, mix5(colour4, "#fff6d0", 0.35));
       }
   });
   if (h < 25) return;
@@ -138804,7 +139270,7 @@ var INK25 = "#4a3a30";
 var SOFT4 = "#94806a";
 var NAME2 = "#3a2208";
 var BIG = { x: 28, y: 22, w: 236, h: 150, b: 10 };
-var SMALL7 = { x: 9, y: 15, right: 98, down: 117 };
+var SMALL8 = { x: 9, y: 15, right: 98, down: 117 };
 var NINE = 9;
 var spreadsOf = (n) => 1 + Math.ceil(Math.max(0, n - NINE) / (2 * NINE));
 var from = (i) => i ? 1 + NINE + (i - 1) * 2 * NINE : 0;
@@ -138820,7 +139286,7 @@ function* thanksPages({ donors, packs: packs2, i, says: says8, half: half2, news
   const nine = (left, n) => {
     const pic3 = new Picture(304, 354);
     for (let k = 0; k < NINE && n + k <= donors.length; k++) {
-      const d = donors[n + k], x = SMALL7.x + k % 3 * SMALL7.right, y = SMALL7.y + Math.floor(k / 3) * SMALL7.down, name = d ? d.name || t("thanks_somebody") : t("thanks_you");
+      const d = donors[n + k], x = SMALL8.x + k % 3 * SMALL8.right, y = SMALL8.y + Math.floor(k / 3) * SMALL8.down, name = d ? d.name || t("thanks_somebody") : t("thanks_you");
       framed3(pic3, x, y, WIDE8, TALL2, d, packs2);
       tag2(pic3, x - 2, y + TALL2 + 9, 84, 13, d);
       p.small(name, left + x + WIDE8 / 2, top2 + y + TALL2 + 13, { colour: NAME2, align: "center", size: 8.4, most: 76 });
@@ -139041,11 +139507,11 @@ function news(was, now2, { pack: pack3, nameOf: nameOf3, t }) {
 var dressed2 = (was, now2) => Object.entries(now2).flatMap(
   ([id4, q]) => was[id4] ? q.wear.filter((k) => !was[id4].wear.includes(k)).map((k) => [id4, k.slice(5)]) : []
 );
-function createDiary({ store, t, days, write: write2, now: now2 = Date.now }) {
+function createDiary({ store, t, days: days2, write: write2, now: now2 = Date.now }) {
   let was = known3(store.save), timer = 0, sum2 = { secs: 0, eggs: 0, scenes: 0 }, day3 = "";
   const seen3 = /* @__PURE__ */ new WeakSet();
   const keep2 = () => {
-    const minutes2 = Math.floor(sum2.secs / 60), had = days()[day3] || {}, more = {
+    const minutes2 = Math.floor(sum2.secs / 60), had = days2()[day3] || {}, more = {
       ...minutes2 && { together: (had.together || 0) + minutes2 },
       ...sum2.eggs && { eggs: (had.eggs || 0) + sum2.eggs },
       ...sum2.scenes && { scenes: (had.scenes || 0) + sum2.scenes }
@@ -139060,10 +139526,10 @@ function createDiary({ store, t, days, write: write2, now: now2 = Date.now }) {
     was = is2;
     if (wear.length) {
       const k = dayKey(now2());
-      write2(k, { wear: [...days()[k]?.wear || [], ...wear] });
+      write2(k, { wear: [...days2()[k]?.wear || [], ...wear] });
     }
     if (!l.length) return;
-    const day4 = dayKey(now2()), before3 = days()[day4]?.lines || [], fresh = l.filter(([, x]) => !before3.some(([, y]) => y === x));
+    const day4 = dayKey(now2()), before3 = days2()[day4]?.lines || [], fresh = l.filter(([, x]) => !before3.some(([, y]) => y === x));
     const all2 = [...before3, ...fresh], few2 = all2.length > MOST6 ? [...all2.filter((x) => x[0] === "egg"), ...all2.filter((x) => x[0] !== "egg")].slice(0, MOST6) : all2;
     if (fresh.length) write2(day4, { lines: all2.filter((x) => few2.includes(x)) });
   };
@@ -139096,7 +139562,7 @@ function createDiary({ store, t, days, write: write2, now: now2 = Date.now }) {
     /* so many minutes of focus are over */
     worked(minutes2) {
       const day4 = dayKey(now2());
-      write2(day4, { minutes: (days()[day4]?.minutes || 0) + minutes2 });
+      write2(day4, { minutes: (days2()[day4]?.minutes || 0) + minutes2 });
     }
   };
 }
@@ -139105,7 +139571,7 @@ function createDiary({ store, t, days, write: write2, now: now2 = Date.now }) {
 var SHORT2 = 5;
 var LONG7 = 11;
 var STORIES = 3;
-var LOOKS4 = 3;
+var LOOKS5 = 3;
 var monthOf = (day3) => day3.slice(0, 7);
 var lastOf = (month2) => {
   const [y, m] = month2.split("-").map(Number);
@@ -139120,16 +139586,16 @@ function others2(l, lead2, n) {
     for (const m of l) if (out2.length <= n && !out2.includes(m) && good(m)) out2.push(m);
   return out2.slice(1);
 }
-function few(lines, n, any) {
+function few(lines, n, any2) {
   const kinds = ["egg", "heart", "star", "time"].map((k) => lines.filter((l) => l[0] === k)).filter((l) => l.length), out2 = [];
   while (out2.length < n && kinds.some((l) => l.length))
-    for (const l of kinds) if (l.length && out2.length < n) out2.push(...l.splice(Math.floor(any() * l.length), 1));
+    for (const l of kinds) if (l.length && out2.length < n) out2.push(...l.splice(Math.floor(any2() * l.length), 1));
   return out2.sort((a2, b) => a2[1] < b[1] ? -1 : 1);
 }
 function issueOf({ month: month2, book: book2, dayKey: dayKey2, now: now2 }) {
   const kept5 = book2.moments.filter((m) => !m.waits && monthOf(dayKey2(m.at)) === month2), l = best(kept5), lead2 = l.find((m) => m.id === book2.days[`${month2}-01`]?.lead) || l[0];
   if (!lead2) return null;
-  const any = dice([...month2].reduce((n, c) => n * 31 + c.charCodeAt(0), 7)), days = Object.entries(book2.days).filter(([k]) => monthOf(k) === month2).sort(([a2], [b]) => a2 < b ? -1 : 1), stories = others2(l, lead2, STORIES), told3 = days.flatMap(([k, v]) => (v.lines || []).map(([icon2, text6]) => [icon2, k, text6])), room4 = stories.length ? SHORT2 : LONG7, short4 = few(told3, room4, any), sum2 = (k) => days.reduce((n, [, v]) => n + (v[k] || 0), 0), fresh = days.flatMap(([, v]) => v.wear || []).reverse(), wear = [...fresh.filter((x, i) => fresh.findIndex((y) => y[0] === x[0]) === i), ...fresh].filter(
+  const any2 = dice([...month2].reduce((n, c) => n * 31 + c.charCodeAt(0), 7)), days2 = Object.entries(book2.days).filter(([k]) => monthOf(k) === month2).sort(([a2], [b]) => a2 < b ? -1 : 1), stories = others2(l, lead2, STORIES), told3 = days2.flatMap(([k, v]) => (v.lines || []).map(([icon2, text6]) => [icon2, k, text6])), room4 = stories.length ? SHORT2 : LONG7, short4 = few(told3, room4, any2), sum2 = (k) => days2.reduce((n, [, v]) => n + (v[k] || 0), 0), fresh = days2.flatMap(([, v]) => v.wear || []).reverse(), wear = [...fresh.filter((x, i) => fresh.findIndex((y) => y[0] === x[0]) === i), ...fresh].filter(
     (x, i, a2) => a2.indexOf(x) === i
   ), often = /* @__PURE__ */ new Map();
   for (const m of kept5) for (const id4 of m.who) often.set(id4, (often.get(id4) || 0) + 1);
@@ -139141,7 +139607,7 @@ function issueOf({ month: month2, book: book2, dayKey: dayKey2, now: now2 }) {
     stories,
     short: short4,
     rest: told3.length - short4.length,
-    wear: wear.slice(0, LOOKS4),
+    wear: wear.slice(0, LOOKS5),
     looks: fresh.length,
     stars: [...often].sort((a2, b) => b[1] - a2[1]).slice(0, 3),
     sums: {
@@ -139154,7 +139620,7 @@ function issueOf({ month: month2, book: book2, dayKey: dayKey2, now: now2 }) {
       levels: told3.filter((x) => x[0] === "star").length,
       pictures: kept5.length
     },
-    any
+    any: any2
   };
 }
 
@@ -139404,9 +139870,9 @@ var POCKETS = 6;
 var widthOf = (m) => m.box[2] - m.box[0];
 var wideAsPhoto = (m) => widthOf(m) > 94;
 var wideAsCard = (m) => widthOf(m) > 112;
-function daysOf({ moments, days }, dayKey2, now2 = 0) {
+function daysOf({ moments, days: days2 }, dayKey2, now2 = 0) {
   const all2 = /* @__PURE__ */ new Map();
-  for (const [k, v] of Object.entries(days)) if (v.note || v.minutes || v.lines?.length) all2.set(k, []);
+  for (const [k, v] of Object.entries(days2)) if (v.note || v.minutes || v.lines?.length) all2.set(k, []);
   for (const m of moments) {
     const k = dayKey2(m.at);
     all2.set(k, [...all2.get(k) || [], m]);
@@ -139419,7 +139885,7 @@ function daysOf({ moments, days }, dayKey2, now2 = 0) {
   );
   const papers = monthsOf(moments, dayKey2, now2);
   papers.forEach((day3, n) => {
-    const at4 = out2.findLastIndex((x) => x.day.slice(0, 7) <= day3), fresh = n === papers.length - 1 && !days[`${day3}-01`]?.read;
+    const at4 = out2.findLastIndex((x) => x.day.slice(0, 7) <= day3), fresh = n === papers.length - 1 && !days2[`${day3}-01`]?.read;
     out2.splice(at4 + 1, 0, { day: day3, paper: true, fresh, moments: [] });
   });
   return out2;
@@ -139447,11 +139913,11 @@ function cardsOf(moments, id4, eggs) {
     out2.push({ eggs: own4[i] || none2, rest: rest2[i] || none2, got, more: others3.length });
   return out2;
 }
-function newsOf({ days, kept: kept5, crew: crew2, stories = [] }) {
+function newsOf({ days: days2, kept: kept5, crew: crew2, stories = [] }) {
   const l = stories.flatMap(
     ({ sides, seen: seen3 }, i) => sides.flatMap((side2, n) => n < seen3 ? [] : [{ tab: "stories", i, side: side2, id: `story ${i} ${n + 1}` }])
   );
-  days.forEach(({ moments, day: day3, fresh }, i) => {
+  days2.forEach(({ moments, day: day3, fresh }, i) => {
     if (fresh) l.push({ tab: "days", i, side: 0, id: day3, paper: day3 });
     moments.forEach((m, n) => (m.diary || m.waits) && l.push({ tab: "days", i, side: n ? 1 : 0, id: m.id }));
   });
@@ -139465,6 +139931,198 @@ function newsOf({ days, kept: kept5, crew: crew2, stories = [] }) {
   }
   return l;
 }
+var ALIKE = 3;
+function leaving(moments, most2, not) {
+  const mine = moments.filter((m) => m.auto && !m.waits && !m.first && !m.story), alike = /* @__PURE__ */ new Map(), out2 = /* @__PURE__ */ new Set();
+  for (const m of mine) {
+    if (!m.of) continue;
+    const key = JSON.stringify(m.kind === "egg" ? [m.by, m.of] : [m.of, ...[...m.who].sort()]);
+    alike.set(key, [...alike.get(key) || [], m]);
+  }
+  for (const l of alike.values()) for (const m of l.slice(0, -ALIKE)) out2.add(m);
+  for (const m of mine) {
+    if (moments.length - out2.size < most2) break;
+    if (m.id !== not) out2.add(m);
+  }
+  return [...out2];
+}
+
+// desktop/main/moment.js
+var MOST7 = 1e3;
+var FRAMES = 240;
+var WEEK = 7 * 864e5;
+var LARGE = 4e5;
+var ID2 = /^[0-9a-f]{12}$/;
+var DAY4 = /^\d{4}-\d\d-\d\d$/;
+var PNG = /^data:image\/png;base64,[A-Za-z0-9+/=]+$/;
+var KINDS7 = ["everyday", "season", "together", "egg"];
+var AS = ["card", "photo", "postcard", "airmail"];
+var PLACE = /^(room:)?[a-z]{2,20}$/;
+var CHANGES = ["as", "back", "fresh", "diary", "waits", "pic", "name", "clothes", "box", "wears", "was", "auto"];
+var WEAR = /^[\w:+-]{1,200}$/;
+var ICONS3 = ["egg", "heart", "time", "star"];
+var text5 = (x, most2 = 80) => typeof x === "string" ? x.slice(0, most2) : "";
+var whole8 = (x, from2, to) => Number.isFinite(x) ? Math.min(to, Math.max(from2, Math.round(x))) : from2;
+var list6 = (l, most2, one3) => Array.isArray(l) ? l.slice(0, most2).map(one3) : [];
+var share2 = (x) => Number.isFinite(x) ? Math.min(1, Math.max(0, x)) : 0;
+var boxed2 = (l) => Array.isArray(l) && l.length === 4 && l.map((x) => whole8(x, 0, 300));
+var cleanClothes = (raw) => Object.fromEntries(
+  Object.entries(raw && typeof raw === "object" ? raw : {}).filter(([k, v]) => k.length <= 60 && k !== "__proto__" && typeof v === "string" && WEAR.test(v)).slice(0, 20)
+);
+function cleanMoment(raw) {
+  if (!raw || typeof raw !== "object" || !ID2.test(raw.id) || !KINDS7.includes(raw.kind) || !Number.isFinite(raw.at)) return null;
+  if (!Number.isFinite(new Date(raw.at).getTime()) || !Array.isArray(raw.box) || raw.box.length !== 4) return null;
+  const who2 = list6(raw.who, 20, (x) => text5(x, 60)).filter(Boolean);
+  if (!who2.length) return null;
+  const clothes = cleanClothes(raw.clothes), was = boxed2(raw.was?.box);
+  return {
+    id: raw.id,
+    at: raw.at,
+    kind: raw.kind,
+    of: text5(raw.of),
+    by: text5(raw.by, 60) || who2[0],
+    who: who2,
+    name: text5(raw.name) || "…",
+    names: list6(raw.names, 20, (x) => text5(x, 40)),
+    wears: text5(raw.wears, 120),
+    said: text5(raw.said, 160),
+    nr: Array.isArray(raw.nr) ? [whole8(raw.nr[0], 0, 999), whole8(raw.nr[1], 0, 999)] : null,
+    box: boxed2(raw.box),
+    ground: whole8(raw.ground, 0, 400),
+    /* the scene of an easter egg: which one, where whoever it belongs to stands, and whether it is turned round */
+    ...typeof raw.stage?.scene === "string" && /^[a-z]{1,30}$/.test(raw.stage.scene) && {
+      stage: { scene: raw.stage.scene, x: whole8(raw.stage.x, 0, 400), flip: raw.stage.flip === true }
+    },
+    as: AS.includes(raw.as) ? raw.as : "card",
+    ...typeof raw.back === "string" && PLACE.test(raw.back) && { back: raw.back },
+    // the background it has
+    fresh: raw.fresh === true,
+    // its card hasn't been seen yet
+    ...raw.diary === true && { diary: true },
+    // nor has it on the page of its day
+    ...raw.first === true && { first: true },
+    // of an easter egg nobody had seen before: that one waits as long as it takes
+    ...raw.waits === true && { waits: true },
+    // one of them took it, and you haven't said whether you want it
+    ...raw.auto === true && { auto: true },
+    // it came in without a question, and you have done nothing with it yet
+    ...raw.story > 0 && { story: whole8(raw.story, 1, 20) },
+    // a part of the story, see player/story.js
+    ...raw.taker && { taker: text5(raw.taker, 60) },
+    // who that was
+    ...Object.keys(clothes).length && was && { clothes, was: { box: was, wears: text5(raw.was.wears, 120) } },
+    // and how it was before
+    ...Number.isFinite(raw.pic) && { pic: whole8(raw.pic, 0, FRAMES - 1) }
+    // the picture you chose instead of the usual one
+  };
+}
+function cleanFilm(raw) {
+  const cuts = list6(raw?.cuts, FRAMES, (x) => x);
+  if (!cuts.length || !cuts.every((x) => typeof x === "string" && x.length < LARGE && PNG.test(x))) return null;
+  const poses = cleanPoses(raw.poses, cuts.length);
+  return {
+    cuts,
+    ms: cuts.map((_, i) => whole8(raw.ms?.[i], 20, 2e3)),
+    still: whole8(raw.still, 0, cuts.length - 1),
+    ...Array.isArray(raw.on) && { on: cuts.map((_, i) => share2(raw.on[i] ?? 1)) },
+    // how far the sun in the scene has got
+    ...Array.isArray(raw.dark) && { dark: cuts.map((_, i) => share2(raw.dark[i])) },
+    // how dark it was behind them
+    ...poses && { poses },
+    ...isSound(raw.sound) && { sound: raw.sound }
+  };
+}
+function isSound(s) {
+  const text6 = (x, most2) => typeof x === "string" && x.length <= most2 && /^[A-Za-z0-9+/]*={0,2}$/.test(x);
+  return !!s && ["aac", "opus"].includes(s.kind) && [s.from, s.rate, s.channels, s.step].every(Number.isInteger) && s.from >= 0 && s.channels > 0 && s.channels < 3 && text6(s.about, 400) && text6(s.data, 6e6) && Array.isArray(s.sizes) && s.sizes.length > 0 && s.sizes.length < 2e4 && s.sizes.every((n) => Number.isInteger(n) && n > 0) && s.sizes.reduce((a2, b) => a2 + b, 0) <= s.data.length * 3 / 4 && Object.keys(s).length === 8;
+}
+var PARTS4 = 400;
+var THINGS = 3e3;
+var HEAVY = 12e6;
+var at3 = (l, n) => Array.isArray(l) && l.length === n && l.every(Number.isFinite);
+var size2 = (x) => Number.isFinite(x) ? Math.min(4e3, Math.max(0, x)) : 1;
+var short3 = (x, deep6 = 0) => Number.isFinite(x) || typeof x === "boolean" || typeof x === "string" && x.length <= 80 || deep6 < 4 && !!x && typeof x === "object" && Object.keys(x).length <= 40 && Object.values(x).every((v) => short3(v, deep6 + 1));
+var cleanLook = (l) => {
+  if (!l || typeof l !== "object" || !short3(l)) return null;
+  const all2 = (x, most2 = 40) => Array.isArray(x) && x.length > 0 && x.length <= most2 && x.every(Array.isArray);
+  if (l.shade && (!all2(l.shade.stops) || !["linear", "radial", "conic"].includes(l.shade.kind))) return null;
+  if (l.shade?.head !== void 0 && typeof l.shade.head !== "string") return null;
+  if (l.cut && !all2(l.cut) || l.edge && !Array.isArray(l.edge)) return null;
+  if (l.shadows && !(Array.isArray(l.shadows) && l.shadows.every((s) => Array.isArray(s?.at)))) return null;
+  return Object.fromEntries(
+    ["colour", "shade", "cut", "round", "edge", "shadows", "light"].filter((k) => k in l).map((k) => [k, l[k]])
+  );
+};
+function part6(p, things2) {
+  if (!p || typeof p !== "object" || !at3(p.m, 6)) return null;
+  const where = {
+    m: p.m,
+    ...at3(p.clip, 4) && { clip: p.clip },
+    ...at3(p.within, 4) && { within: p.within },
+    ...Number.isFinite(p.fade) && { fade: Math.min(1, Math.max(0, p.fade)) }
+  };
+  if (typeof p.pet === "string") {
+    const [id4, f, o] = Array.isArray(p.shown) ? p.shown : [];
+    if (typeof id4 !== "string" || !Number.isFinite(f) || !o || typeof o !== "object" || Array.isArray(o)) return null;
+    return {
+      pet: text5(p.pet, 60),
+      shown: [id4, f, o],
+      wears: list6(p.wears, 2, (x) => typeof x === "string" ? text5(x, 200) : null),
+      ...where
+    };
+  }
+  if (Number.isInteger(p.thing)) return p.thing >= 0 && p.thing < things2 ? { thing: p.thing, ...where } : null;
+  if (p.look) {
+    const look4 = cleanLook(p.look);
+    return look4 && { look: look4, wide: size2(p.wide), tall: size2(p.tall), ...where };
+  }
+  if (typeof p.colour !== "string") return null;
+  const colour4 = text5(p.colour, 60);
+  if (typeof p.text === "string")
+    return {
+      text: text5(p.text),
+      colour: colour4,
+      size: Number.isFinite(p.size) ? Math.min(200, Math.max(1, p.size)) : 9,
+      ...at3(p.mid, 2) && { mid: p.mid },
+      ...where
+    };
+  return { colour: colour4, wide: whole8(p.wide, 1, 600), tall: whole8(p.tall, 1, 600), ...where };
+}
+function cleanPoses(raw, n) {
+  if (!raw || !Array.isArray(raw.things) || !Array.isArray(raw.frames) || raw.frames.length !== n) return null;
+  const { things: things2 } = raw;
+  if (things2.length > THINGS || !things2.every((x) => typeof x === "string" && x.length < LARGE && PNG.test(x))) return null;
+  const frames = raw.frames.map((l) => Array.isArray(l) && l.length <= PARTS4 ? l.map((p) => part6(p, things2.length)) : [null]);
+  if (frames.some((l) => l.includes(null))) return null;
+  const poses = { things: things2, frames };
+  return JSON.stringify(poses).length < HEAVY ? poses : null;
+}
+var cleanDays = (raw) => Object.fromEntries(
+  Object.entries(raw && typeof raw === "object" ? raw : {}).filter(([k]) => DAY4.test(k)).slice(-4e3).map(([k, v]) => [
+    k,
+    {
+      note: text5(v?.note, 400),
+      minutes: whole8(v?.minutes, 0, 1440),
+      lines: list6(v?.lines, 12, (l) => [ICONS3.includes(l?.[0]) ? l[0] : "star", text5(l?.[1], 90)]).filter((l) => l[1]),
+      /* for the newspaper of the month: minutes with them, easter eggs and scenes you saw, and new clothes */
+      ...v?.together > 0 && { together: whole8(v.together, 0, 1440) },
+      ...v?.eggs > 0 && { eggs: whole8(v.eggs, 0, 9999) },
+      ...v?.scenes > 0 && { scenes: whole8(v.scenes, 0, 9999) },
+      ...Array.isArray(v?.wear) && v.wear.length && { wear: list6(v.wear, 40, (l) => [text5(l?.[0], 60), text5(l?.[1], 60)]).filter((l) => l[0] && l[1]) },
+      /* on the first day of a month: the picture you put on its front page, and that you have seen it */
+      ...ID2.test(v?.lead) && { lead: v.lead },
+      ...v?.read === true && { read: true }
+    }
+  ]).filter(([, v]) => v.minutes || Object.values(v).some((x) => x?.length || x === true || x > 0))
+);
+var cleanList = (raw) => unique(list6(raw, Infinity, cleanMoment).filter(Boolean));
+var unique = (l) => [...new Map(l.map((m) => [m.id, m])).values()].slice(-MOST7);
+var changed = (m, x) => cleanMoment({
+  ...m,
+  ...Object.fromEntries(CHANGES.filter((k) => x[k] !== void 0 && (x[k] !== "" || k === "wears")).map((k) => [k, x[k]]))
+});
+var withDay = (days2, day3, value2) => cleanDays({ ...days2, [day3]: { ...days2[day3], ...value2 } });
+var over8 = (m, now2) => m.waits && !m.first && now2 - m.at > WEEK;
 
 // desktop/src/album.js
 var CACHED = 40;
@@ -139513,6 +140171,7 @@ function createAlbum({
   news: news2 = false,
   stills,
   copies = true,
+  keeping = () => store.settings.keeping,
   later: later2,
   cached = CACHED,
   t,
@@ -139562,7 +140221,8 @@ function createAlbum({
     book2 = { ...book2, days: { ...book2.days, [day3]: { note: "", lines: [], minutes: 0, ...book2.days[day3], ...value2 } } };
     desktop.say("book", "day", day3, value2);
   };
-  const change3 = (id4, value2) => {
+  const change3 = (id4, x) => {
+    const value2 = Object.keys(x).every((k) => ["fresh", "diary"].includes(k)) ? x : { ...x, auto: false };
     edits++;
     book2 = { ...book2, moments: book2.moments.map((m) => m.id === id4 ? { ...m, ...value2 } : m) };
     desktop.say("book", "change", id4, value2);
@@ -139683,7 +140343,7 @@ function createAlbum({
       crew: store.met.map((id4) => store.pack(id4)).filter(Boolean).map((p) => [p.id, p.secrets]),
       stories: told3().map(({ id: id4, parts: parts4, seen: seen4 }) => ({ sides: sidesOf(id4).slice(0, parts4.length), seen: seen4 }))
     });
-    const here2 = (x) => at4 && x.tab === at4.tab && x.i === at4.i && (x.tab !== "cards" || x.who === at4.who), far3 = l.filter((x) => !here2(x) && !x.guest), mine = far3.filter((x) => at4 && x.tab === at4.tab && (x.tab !== "cards" || x.who === at4.who));
+    const here2 = (x) => at4 && x.tab === at4.tab && x.i === at4.i && (x.tab !== "cards" || x.who === at4.who), far3 = l.filter((x) => !here2(x) && !x.guest), mine2 = far3.filter((x) => at4 && x.tab === at4.tab && (x.tab !== "cards" || x.who === at4.who));
     return {
       tabs: TABS2.filter((k) => (k !== "thanks" || thanks) && (k !== "stories" || told3().length)),
       all: l,
@@ -139692,8 +140352,8 @@ function createAlbum({
       cards: far3.filter((x) => x.tab === "cards").length,
       stories: far3.filter((x) => x.tab === "stories").length,
       of: (id4) => far3.filter((x) => x.who === id4).length,
-      back: mine.filter((x) => x.i < at4.i).length,
-      on: mine.filter((x) => x.i > at4.i).length
+      back: mine2.filter((x) => x.i < at4.i).length,
+      on: mine2.filter((x) => x.i > at4.i).length
     };
   };
   const seenOn = (v, key) => {
@@ -139702,27 +140362,27 @@ function createAlbum({
   };
   const see = (v, { here: here2 }, side2) => {
     const now2 = here2.filter((x) => side2 === void 0 || x.side === side2);
-    let any = false;
+    let any2 = false;
     for (const x of now2) {
       here2.splice(here2.indexOf(x), 1);
       if (x.tab === "stories") {
         v.shown.add(x.id);
         store.readStory(x.i);
-        any = true;
+        any2 = true;
         continue;
       }
       if (x.paper) {
         v.shown.add(x.id);
         writeDay(`${x.paper}-01`, { read: true });
-        any = true;
+        any2 = true;
         continue;
       }
       const m = book2.moments.find((q) => q.id === x.id), what2 = x.tab === "days" ? "diary" : "fresh";
       v.shown.add(x.id);
       if (m?.[what2]) change3(x.id, { [what2]: false });
-      any = true;
+      any2 = true;
     }
-    if (any) changed2();
+    if (any2) changed2();
   };
   async function drawDays(v) {
     const all2 = spreads(), i = Math.max(0, Math.min(all2.length - 1, v.i ?? all2.findIndex((x) => x.day === all2.at(-1).day))), { day: day3, moments: l } = all2[i], at4 = /* @__PURE__ */ new Date(`${day3}T12:00`), kept6 = book2.days[day3], first = !all2[i - 1] || all2[i - 1].day !== day3, shown = seenOn(v, `days ${i}`), stuck = [];
@@ -139775,7 +140435,7 @@ function createAlbum({
   const issueFor = async (month2, lost = []) => {
     const all2 = { ...book2, moments: book2.moments.filter((m) => !lost.includes(m)) }, is2 = issueOf({ month: month2, book: all2, dayKey, now: Date.now() });
     if (!is2) return null;
-    const { lead: lead2, stars: stars2, sums: s, any } = is2, f = await film(lead2.id);
+    const { lead: lead2, stars: stars2, sums: s, any: any2 } = is2, f = await film(lead2.id);
     if (!f) return issueFor(month2, [...lost, lead2]);
     const seen4 = /* @__PURE__ */ new Map();
     if (!is2.wear.length)
@@ -139783,11 +140443,12 @@ function createAlbum({
         const x = m === lead2 ? f : await film(m.id);
         if (canDress(x)) {
           for (const [id4, [wear, colour4]] of clothes_exports.worn(x))
-            if (!seen4.has(id4) || wornBy(store.pack(id4), wear)) seen4.set(id4, [id4, m.clothes?.[id4] || wear, colour4]);
+            if (!theirs(id4) && (!seen4.has(id4) || wornBy(store.pack(id4), wear)))
+              seen4.set(id4, [id4, m.clothes?.[id4] || wear, colour4]);
         }
       }
-    const looks3 = (is2.wear.length ? is2.wear : [...seen4.values()]).filter(([id4]) => store.pack(id4)).slice(0, 3), wornBy2 = ([id4, wear]) => wornBy(store.pack(id4), wear), headOf3 = (w, id4, wear, colour4) => head2(store.pack(id4), w, 56, wear, colour4 ?? void 0), star = looks3[Math.floor(any() * looks3.length)]?.[0] || lead2.by, ads = store.met.filter((id4) => t(`paper_ad_${id4}`) !== `paper_ad_${id4}`), adOf = () => {
-      const [id4] = ads.length ? ads.splice(Math.floor(any() * ads.length), 1) : [], end = id4 ? `_${id4}` : "";
+    const looks3 = (is2.wear.length ? is2.wear : [...seen4.values()]).filter(([id4]) => store.pack(id4)).slice(0, 3), wornBy2 = ([id4, wear]) => wornBy(store.pack(id4), wear), headOf3 = (w, id4, wear, colour4) => head2(store.pack(id4), w, 56, wear, colour4 ?? void 0), star = looks3[Math.floor(any2() * looks3.length)]?.[0] || lead2.by, ads = store.met.filter((id4) => t(`paper_ad_${id4}`) !== `paper_ad_${id4}`), adOf = () => {
+      const [id4] = ads.length ? ads.splice(Math.floor(any2() * ads.length), 1) : [], end = id4 ? `_${id4}` : "";
       return {
         title: t(`paper_ad${end}`),
         words: t(`paper_adText${end}`).split("|"),
@@ -139818,7 +140479,7 @@ function createAlbum({
         })),
         words: [
           is2.wear.length ? some7("paper_new", is2.looks) : t(looks3.some(wornBy2) ? "paper_worn" : "paper_bare"),
-          t(`paper_quip_${Math.floor(any() * 6)}`, { name: store.nameOf(star) })
+          t(`paper_quip_${Math.floor(any2() * 6)}`, { name: store.nameOf(star) })
         ]
       },
       title: t("paper_numbers"),
@@ -139828,7 +140489,7 @@ function createAlbum({
       short: is2.short.map(([icon2, day3, text6]) => [icon2, short4(day3), text6]),
       rest: is2.rest > 0 && is2.short.length ? some7("paper_rest", is2.rest) : "",
       most: t("paper_most"),
-      stars: stars2.filter(([id4]) => store.pack(id4)).map(([id4, n]) => ({ head: headOf3(51, id4, store.wears(store.pack(id4))), word: some7("paper_shots", n) })),
+      stars: stars2.filter(([id4]) => store.pack(id4) && !theirs(id4)).map(([id4, n]) => ({ head: headOf3(51, id4, store.wears(store.pack(id4))), word: some7("paper_shots", n) })),
       ads: [adOf(), adOf()]
     };
   };
@@ -139890,7 +140551,7 @@ function createAlbum({
       name: store.nameOf(p.id),
       colour: COLOURS5[p.id] || MORE2[i2 % MORE2.length],
       head: head2(p, TAB.w - 2, TAB.h)
-    })), mine = kept5(), who2 = crew2.find((c) => c.id === (v.who || mine.at(-1)?.by)) || crew2[0], pack3 = store.pack(who2.id), all2 = cardsOf(mine, who2.id, pack3.secrets), i = Math.max(0, Math.min(all2.length - 1, v.i || 0)), { eggs, rest: rest2, got, more } = all2[i];
+    })), mine2 = kept5(), who2 = crew2.find((c) => c.id === (v.who || mine2.at(-1)?.by)) || crew2[0], pack3 = store.pack(who2.id), all2 = cardsOf(mine2, who2.id, pack3.secrets), i = Math.max(0, Math.min(all2.length - 1, v.i || 0)), { eggs, rest: rest2, got, more } = all2[i];
     v.who = who2.id;
     v.i = i;
     const shown = seenOn(v, `cards ${who2.id} ${i}`);
@@ -139949,7 +140610,7 @@ function createAlbum({
   }
   const small2 = /* @__PURE__ */ new Map();
   const placesOf = async (r2) => {
-    const all2 = r2.who.filter((id4) => store.pack(id4)).flatMap((id4) => store.backs(id4).filter((x) => x.open)), order2 = ["place", "room", "meadow", "trip", "reward"], scenes = [...all2].sort((a2, b) => order2.indexOf(a2.kind) - order2.indexOf(b.kind)).map((x) => x.scene), { season, dark: dark3 } = lookOf(r2);
+    const all2 = r2.who.filter((id4) => store.pack(id4) && !theirs(id4)).flatMap((id4) => store.backs(id4).filter((x) => x.open)), order2 = ["place", "room", "meadow", "trip", "reward"], scenes = [...all2].sort((a2, b) => order2.indexOf(a2.kind) - order2.indexOf(b.kind)).map((x) => x.scene), { season, dark: dark3 } = lookOf(r2);
     const out2 = [];
     for (const scene of new Set(scenes)) {
       const key = [scene, season, dark3].join();
@@ -140020,8 +140681,8 @@ function createAlbum({
   async function peopleOf(m, f, at4) {
     if (!canDress(f)) return [];
     const { clothes } = pictures_exports, was = clothes.worn(f), l = clothes.parts(f, at4, m.clothes || {}, await loadedThings(f), store.pack);
-    return clothes.places(l).map(([id4, b]) => {
-      const pack3 = store.pack(id4), [first, colour4] = was.get(id4), wear = m.clothes?.[id4] || first, part7 = l.findLast((p) => p.pet === id4), all2 = clothes.racks(pack3, (x) => store.owns(id4, "wear", x), `${wear}+${first}`).filter(([kind2, list6]) => clothes.shows(part7, wear, kind2, list6));
+    return clothes.places(l).filter(([id4]) => !theirs(id4)).map(([id4, b]) => {
+      const pack3 = store.pack(id4), [first, colour4] = was.get(id4), wear = m.clothes?.[id4] || first, part7 = l.findLast((p) => p.pet === id4), all2 = clothes.racks(pack3, (x) => store.owns(id4, "wear", x), `${wear}+${first}`).filter(([kind2, list7]) => clothes.shows(part7, wear, kind2, list7));
       return [id4, store.nameOf(id4), b, wear, colour4 ?? void 0, all2];
     }).filter((p) => p[5].length);
   }
@@ -140037,7 +140698,7 @@ function createAlbum({
     return l.map((k, i) => [t(k), { [k]: true }, room5 / l.length, !!first && !i]);
   };
   function drawWardrobe(v, m, f, people) {
-    const [id4, name, , wear, colour4, all2] = people.find((p) => p[0] === v.dress), pack3 = store.pack(id4), { wearsIt: wearsIt2 } = clothes_exports, [kind2, list6] = all2.find(([k]) => k === v.kind) || all2.find(([k]) => k === "full") || all2[0], items = list6.map((x) => {
+    const [id4, name, , wear, colour4, all2] = people.find((p) => p[0] === v.dress), pack3 = store.pack(id4), { wearsIt: wearsIt2 } = clothes_exports, [kind2, list7] = all2.find(([k]) => k === v.kind) || all2.find(([k]) => k === "full") || all2[0], items = list7.map((x) => {
       const on2 = wearsIt2(pack3, wear, kind2, x.id), next = on2 ? wear : clothes_exports.change(pack3, wear, kind2, x.id);
       return [x.id, x.name, smallOf(doll, id4, next, colour4), on2];
     }), rows3 = shelves2(items.map(([, , d]) => d)), many = Math.max(1, Math.ceil(items.length / (3 * rows3))), page = Math.min(many - 1, Math.max(0, v.page || 0));
@@ -140197,14 +140858,14 @@ function createAlbum({
   const newId = () => [...crypto.getRandomValues(new Uint8Array(6))].map((b) => b.toString(16).padStart(2, "0")).join("");
   async function does(what2) {
     const v = view2;
-    if (!v) return;
+    if (!v && !what2.take) return;
     if ("tab" in what2) return go({ tab: what2.tab });
     if (what2.visit || what2.tip) {
       window.open(what2.visit || `${LINKS[0][1]}support.html`);
       return leaves4 ? leaves4() : close();
     }
     if ("who" in what2) return go({ tab: "cards", who: what2.who });
-    if (v.dress) {
+    if (v?.dress) {
       if (what2.close || what2.dressed) return go({ ...v, dress: null, page: 0, moving: v.moved });
       if (what2.turn) return go({ ...v, page: v.page + what2.turn });
       if (what2.kind) return go({ ...v, kind: what2.kind, page: 0 });
@@ -140257,7 +140918,7 @@ function createAlbum({
     await new Promise((r2) => setTimeout(r2, 40));
     try {
       if (what2.keep) {
-        const { cuts, span: _, ...rest2 } = await loud(v), m = { ...rest2, id: newId(), as: v.as, fresh: true, diary: true }, ok2 = await desktop.store({ ...m, cuts: cuts.map((c) => c.toDataURL()) });
+        const { cuts, span: _, ...rest2 } = await loud(v), m = { ...rest2, id: newId(), as: v.as, fresh: true, diary: true }, ok2 = await stored({ ...m, cuts: cuts.map((c) => c.toDataURL()) });
         if (ok2) {
           const { ms, still: still3, poses, dark: dark3, sound, ...plain5 } = m;
           edits++;
@@ -140268,6 +140929,7 @@ function createAlbum({
       }
       const bytes2 = await made6(v, v.as);
       const called3 = calledOf(v);
+      if (v.take) mine(v.take);
       if (what2.copy) return word5(t(!await desktop.copy(bytes2, called3) ? "copiedNot" : v.moving ? "copiedFile" : "copied"));
       if (what2.share) {
         const b = document.querySelector(".pxm-out")?.getBoundingClientRect(), ok2 = b && await desktop.share(bytes2, called3, b.left + b.width / 2, b.top + b.height / 2);
@@ -140308,6 +140970,12 @@ function createAlbum({
     }
     changed2();
   }
+  const mine = (id4) => book2.moments.some((m) => m.id === id4 && m.auto) && change3(id4, { auto: false });
+  const tidy2 = (not) => leaving(book2.moments, MOST7, not).forEach((m) => settle(m.id, false));
+  const stored = (m) => {
+    if (book2.moments.length >= MOST7) tidy2();
+    return desktop.store(m);
+  };
   const sizeOf4 = (w, hi) => {
     const { w: W16, h: H16 } = room4(), d = window.devicePixelRatio || 1, fit = Math.min(W16 * d / w, H16 * d / hi), k = fit < 2 ? Math.floor(fit * 2) / 2 : Math.floor(fit);
     return Math.max(1, Math.min(k, Math.round(2 * d))) / d;
@@ -140700,7 +141368,10 @@ function createAlbum({
       return kept5();
     },
     /* is there one of this easter egg, or of what they do together? */
-    pictured: ({ kind: kind2, by, id: id4 }) => book2.moments.some((m) => m.of === id4 && kind2 === "egg" === (m.kind === "egg") && (kind2 !== "egg" || m.by === by)),
+    pictured: ({ kind: kind2, by, id: id4, with: l = [] }) => (
+      /* with friends in it: is there one with friends in it? */
+      [by, ...l].some(theirs) ? book2.moments.some((m) => m.of === id4 && m.who.some(theirs)) : book2.moments.some((m) => m.of === id4 && kind2 === "egg" === (m.kind === "egg") && (kind2 !== "egg" || m.by === by))
+    ),
     /* how many lie in it that you haven't seen */
     get news() {
       return new Set(newIn().all.map((x) => x.id)).size;
@@ -140713,8 +141384,9 @@ function createAlbum({
     // another window may have changed it
     /* Somebody took a picture: the best of the last seconds, or the last one. It is written down at once, so nothing is lost when you
        aren't looking. story: which part of it this is. That one stays, and lies only on the page of the story as something new.
-       yours: you wanted it, so it doesn't have to ask */
-    async shoot({ by, shots, on: on2, last, first, story: story2, yours }) {
+       yours: you wanted it, so it doesn't have to ask   asked: you did as well, but somebody of them took it */
+    async shoot({ by, shots, on: on2, last, first, story: story2, yours, asked: asked2 }) {
+      const keeps = keeping() === "keep";
       await Promise.all([loaded, ready()]);
       const calm5 = later2 ? breaks((r3) => setTimeout(r3)) : null, k = await stepped(picks(shots, on2?.by), calm5);
       if (!k) return null;
@@ -140731,14 +141403,20 @@ function createAlbum({
         ...rest2,
         id: newId(),
         as: "photo",
-        ...story2 ? { story: story2, name: titleOf(latest(store.story).id, story2) } : { fresh: true, diary: true, ...first && { first }, ...!yours && { waits: true, taker: by } }
-      }, ok2 = await desktop.store({ ...plain5, ms, still: still3, poses, dark: dark3, sound, cuts: cuts.map((c) => c.toDataURL()) });
+        ...story2 ? { story: story2, name: titleOf(latest(store.story).id, story2) } : {
+          fresh: true,
+          diary: true,
+          ...first && { first },
+          ...!yours && { taker: by, ...!keeps ? { waits: true } : !asked2 && { auto: true } }
+        }
+      }, ok2 = await stored({ ...plain5, ms, still: still3, poses, dark: dark3, sound, cuts: cuts.map((c) => c.toDataURL()) });
       if (!ok2) return null;
       edits++;
       book2 = { ...book2, moments: [...book2.moments, plain5] };
       if (!later2) films.set(plain5.id, Promise.resolve({ cuts, ms, still: still3, poses, dark: dark3, sound }));
       const waits2 = book2.moments.filter((m) => m.waits && !m.first);
       if (waits2.length > WAITING) settle(waits2[0].id, false);
+      if (plain5.auto) tidy2(plain5.id);
       changed2();
       return plain5;
     },
@@ -140752,7 +141430,7 @@ function createAlbum({
         keys: asked2 ? [
           ...shares ? [[t("shot_share"), "send", 0.4, true]] : [],
           [t("copy"), "copy", shares ? 0.3 : 0.5, !shares],
-          [t("shot_keep"), "yes", shares ? 0.3 : 0.5]
+          m.waits ? [t("shot_keep"), "yes", shares ? 0.3 : 0.5] : [t("shot_no"), "no", shares ? 0.3 : 0.5]
         ] : [
           [t("shot_share"), "share", 0.42, true],
           [t("shot_keep"), "yes", 0.3],
@@ -140778,15 +141456,39 @@ function createAlbum({
       );
       return e2;
     },
+    /* It stays by itself: the photo comes up over the book, and goes into it (book.css). k: how large a pixel is   open(): you pressed it.
+       `in` on it lets the photo go in */
+    async slip(m, k, open3) {
+      const f = await film(m.id), d = window.devicePixelRatio || 1, fine = Math.max(1, Math.round(k * d)), e2 = document.createElement("div"), b = document.createElement("button"), put4 = (c, name) => {
+        c.className = name;
+        Object.assign(c.style, { width: `${c.width / fine * k}px`, height: `${c.height / fine * k}px` });
+        b.append(c);
+      };
+      e2.className = "pxm-slip";
+      e2.setAttribute("role", "status");
+      b.type = "button";
+      b.setAttribute("aria-label", `${m.name}. ${t("shot_in")}`);
+      b.onclick = open3;
+      put4(
+        whole6(printBook(slip(paper_exports.story(f.cuts[stillOf(m, f)], m, lookOf(m), SLIP2), m.name), fine)),
+        "pxm-slip-photo"
+      );
+      put4(little_exports.tome(fine), "pxm-slip-book");
+      b.style.setProperty("--k", `${k}px`);
+      e2.append(b);
+      return e2;
+    },
     /* Out of the app with it: into the clipboard, or to Windows' share window over x, y. Gives whether that worked */
     async out(id4, what2, x, y) {
       const m = book2.moments.find((q) => q.id === id4), f = m && await drawn10(id4);
       if (!f) return false;
+      mine(id4);
       const rec = { ...m, ...f, still: stillOf(m, f) }, bytes2 = await made6({ rec, moving: false }, m.as), called3 = calledOf({ rec });
       return what2 === "copy" ? desktop.copy(bytes2, called3) : desktop.share(bytes2, called3, x, y);
     },
     answer(id4, what2) {
-      if (what2 === "share") go({ take: id4, as: "photo", moving: false });
+      if (what2 === "open") does({ take: id4 });
+      else if (what2 === "share") go({ take: id4, as: "photo", moving: false });
       else settle(id4, what2 === "yes");
     },
     /* a moment in a wooden frame, or an empty one */
@@ -140807,7 +141509,7 @@ function createAlbum({
     /* a moment that is made already goes into the book */
     async put(m) {
       const all2 = { ...m, id: newId(), fresh: true, diary: true };
-      if (!await desktop.store({ ...all2, cuts: m.cuts.map((c) => c.toDataURL()) })) return false;
+      if (!await stored({ ...all2, cuts: m.cuts.map((c) => c.toDataURL()) })) return false;
       const { ms, still: still3, cuts, ...plain5 } = all2;
       edits++;
       book2 = { ...book2, moments: [...book2.moments, plain5] };
@@ -140836,6 +141538,8 @@ function createAlbum({
 
 // desktop/src/asked.js
 var LONG8 = 2e4;
+var SHORT3 = 6e3;
+var INTO = 1500;
 var GAP5 = 8;
 function createAsked({
   root,
@@ -140845,6 +141549,7 @@ function createAsked({
   closed,
   t = (k) => k,
   asks: asks2 = () => true,
+  keeps = () => false,
   clock = () => performance.now()
 }) {
   let now2 = null, pending = false, missed = 0;
@@ -140869,7 +141574,8 @@ function createAsked({
     const t2 = clock();
     if (!now2.card.matches(":hover, :focus-within")) now2.left -= t2 - now2.last;
     now2.last = t2;
-    if (now2.left <= 0) missed++;
+    if (now2.left < INTO && now2.slip) now2.card.classList.add("pxm-in");
+    if (now2.left <= 0 && !now2.slip) missed++;
     if (now2.left <= 0 || !closed() || !seat()) return hide();
     requestAnimationFrame(step3);
   };
@@ -140878,7 +141584,7 @@ function createAsked({
       return pending || !!now2;
     },
     get missed() {
-      return missed;
+      return keeps() ? 0 : missed;
     },
     hide,
     /* x: { by, shots, on, last, who, first, quiet } from photographer.js, or asked: you wanted it yourself. who(): where it stands,
@@ -140889,7 +141595,20 @@ function createAsked({
       let m = null;
       try {
         m = await album2.shoot(x);
-        if (!m || x.quiet || !x.asked && !asks2()) return m;
+        if (!m || x.quiet) return m;
+        if (m.auto) {
+          if (!closed()) return m;
+          hide();
+          const card3 = await album2.slip(m, Math.max(1, Math.round(store.world.unit)), () => {
+            hide();
+            album2.answer(m.id, "open");
+          });
+          root.append(card3);
+          now2 = { m, by: x.by, who: x.who, card: card3, slip: true, left: SHORT3, last: clock() };
+          step3();
+          return m;
+        }
+        if (!x.asked && !asks2()) return m;
         for (const from2 = clock(); !closed() && clock() - from2 < LONG8 * 3; ) await new Promise((r2) => setTimeout(r2, 250));
         if (!closed() || !x.asked && !asks2()) return m;
         hide();
@@ -140945,7 +141664,9 @@ function createPeek({ root, album: album2, open: open3, t }) {
     el2.title = word5;
   };
   const place3 = () => {
-    if (el2 && seen3) el2.style.bottom = `${root.offsetHeight - seen3.offsetTop}px`;
+    if (!el2 || !seen3) return;
+    el2.style.bottom = `${root.offsetHeight - seen3.offsetTop}px`;
+    el2.style.right = `${root.offsetWidth - seen3.offsetLeft - seen3.offsetWidth + 28}px`;
   };
   const size3 = new ResizeObserver(place3);
   return {
@@ -140962,7 +141683,8 @@ function createPeek({ root, album: album2, open: open3, t }) {
       size3.observe(panel);
       place3();
     },
-    say: () => el2 && say2()
+    say: () => el2 && say2(),
+    place: place3
   };
 }
 
@@ -140972,7 +141694,7 @@ var TIRED = 3;
 var OFTEN = { egg: 0.35, group: 0.3 };
 var SELFIE = 0.15;
 var MORE3 = 6e4;
-var LOOKS5 = [2e3, 3600];
+var LOOKS6 = [2e3, 3600];
 var STAYS3 = 6e4;
 var HEARS = 12e3;
 var LATE3 = 6e4;
@@ -140984,14 +141706,16 @@ var BIG2 = "party birthday heroes race snow campfire fountain bath tower band ca
 );
 var free3 = (w, on2) => w.pets.filter((p) => {
   const lead2 = on2.run.pet, part7 = p.part?.open && p.part, only3 = !part7 || part7.crowd?.has(p);
-  return p !== lead2 && p.key === lead2.key && only3 && !(p.scene?.open && p.scene !== on2.run) && !(p.dead || p.gone || p.leaving || p.parting || p.held || p.air || p.roof || p.side || p.sink || p.asleep || p.item) && !["held", "drop", "thrown", "secret", "moment", "danger", "play", "leave", "sleep"].includes(p.busy);
+  return p !== lead2 && p.key === lead2.key && only3 && !(p.scene?.open && p.scene !== on2.run) && !w.together?.inRoom(p) && // they do the same on every screen, and there is no camera on the others
+  !(p.dead || p.gone || p.leaving || p.parting || p.held || p.air || p.roof || p.side || p.sink || p.asleep || p.item) && !["held", "drop", "thrown", "secret", "moment", "danger", "play", "leave", "sleep"].includes(p.busy);
 });
 var SHOTS = "race snow wake chase fish ice lullaby tower campfire fountain bath ride hat tongue revenge hide goal copy band listen carol story photo yawn share sit huff block unplug soak shock behind shove peck bird spell setfree morning hatjet housecall squatter court dragon".split(
   " "
 );
 var waits = (on2) => on2?.kind === "group" && SHOTS.includes(on2.id);
 var missedIt = (on2) => waits(on2) && !on2.run.shown;
-var keyOf5 = (on2) => on2.kind === "egg" ? `${on2.by}:${on2.id}` : `all:${on2.id}`;
+var along5 = (on2) => [on2.by, ...on2.with || []].some(theirs);
+var keyOf5 = (on2) => (on2.kind === "egg" ? `${on2.by}:${on2.id}` : `all:${on2.id}`) + (along5(on2) ? "@" : "");
 var castOf = (w, on2) => w.pets.filter((p) => p === on2.run.pet || p.part === on2.run);
 var Photographer = class {
   /* world(): the one there is now   list(): the last seconds   on(): may they?   hush(): but without anybody coming or asking
@@ -141000,7 +141724,7 @@ var Photographer = class {
      taken({ by, shots, on, first, quiet }): there is a picture; gives what it became, or nothing when there was nothing to see */
   constructor({
     world,
-    list: list6,
+    list: list7,
     on: on2,
     hush = () => false,
     known: known4,
@@ -141014,7 +141738,7 @@ var Photographer = class {
     clock = () => performance.now(),
     top: top2 = () => 0
   }) {
-    Object.assign(this, { world, list: list6, on: on2, hush, known: known4, pictured, part: part7, taken, asking, missed, dice: dice2, clock, top: top2 });
+    Object.assign(this, { world, list: list7, on: on2, hush, known: known4, pictured, part: part7, taken, asking, missed, dice: dice2, clock, top: top2 });
     this.last = -Infinity;
     this.runs = /* @__PURE__ */ new Map();
     this.owed = [];
@@ -141051,13 +141775,13 @@ var Photographer = class {
   }
   /* what is known at the beginning, for by the end it has been seen */
   plan(on2, now2, hush) {
-    const key = keyOf5(on2), without2 = !this.shot.has(key) && !this.pictured(on2), first = on2.kind === "egg" ? !this.shot.has(key) && (!this.known(on2.by, on2.id) || this.news.has(key)) : without2 && BIG2.includes(on2.id), often = without2 ? 1 : OFTEN[on2.kind], goes = !TAKES3.includes(on2.id) && on2.id !== STORY && (first || !hush && this.rested && this.dice() < often);
+    const key = keyOf5(on2), without2 = !this.shot.has(key) && !this.pictured(on2), first = along5(on2) ? without2 : on2.kind === "egg" ? !this.shot.has(key) && (!this.known(on2.by, on2.id) || this.news.has(key)) : without2 && BIG2.includes(on2.id), often = without2 ? 1 : OFTEN[on2.kind], goes = !TAKES3.includes(on2.id) && on2.id !== STORY && (first || !hush && this.rested && this.dice() < often);
     return {
       ...on2,
       on: on2,
       key,
       first: first && !TAKES3.includes(on2.id),
-      at: goes ? now2 + LOOKS5[0] + this.dice() * (LOOKS5[1] - LOOKS5[0]) : 0
+      at: goes ? now2 + LOOKS6[0] + this.dice() * (LOOKS6[1] - LOOKS6[0]) : 0
     };
   }
   step() {
@@ -141095,7 +141819,7 @@ var Photographer = class {
       if (r2.id === "photo") {
         const p = w.pets.find((q) => q.id === r2.by);
         this.show(r2.by, r2.on);
-        p?.go(() => this.stay(p), "moment");
+        if (p && !w.together?.inRoom(p)) p.go(() => this.stay(p), "moment");
       } else if (r2.kind === "group" && r2.id !== "selfie" && !r2.taken && this.rested && this.dice() < SELFIE) this.together(w);
     }
     this.hit(w, now2);
@@ -141235,6 +141959,7 @@ var Photographer = class {
   }
   /* whoever has a phone holds it up, and the others come over */
   together(w) {
+    if (w.together?.room) return;
     const p = w.pets.find((q) => q.pack.anims.selfie && !q.busy && !q.asleep && !q.air && !q.roof && !q.gone);
     if (!p) return false;
     p.go(async () => {
@@ -141328,7 +142053,7 @@ function createBook({ React: React2, store, desktop, t }) {
     book: () => h(Layer, { name: "book" }, h(album2.View))
   };
   const extra2 = (kit2) => {
-    const { useStore, Switch } = kit2;
+    const { useStore, Switch, Rare, Fold } = kit2;
     const Shown = ({ off: off2, View }) => {
       useStore();
       return here2 ? h(View, { off: off2 }) : null;
@@ -141336,9 +142061,13 @@ function createBook({ React: React2, store, desktop, t }) {
     const Kept2 = ({ off: off2 }) => {
       const [no2, set2] = React2.useState(false), n = album2.news;
       return h(
-        "section",
-        null,
-        h("h3", null, t("book")),
+        Fold,
+        {
+          id: "book",
+          glyph: "book",
+          title: t("book"),
+          sub: n > 0 ? t(n > 1 ? "book_new_n" : "book_new_1", { n }) : t("keepNow")
+        },
         h(
           "div",
           { className: "pxm-row" },
@@ -141361,8 +142090,13 @@ function createBook({ React: React2, store, desktop, t }) {
       );
     };
     const Does = ({ off: off2 }) => {
-      const { photos, askMe } = store.settings, row3 = (k, on2, no2) => h(Switch, { label: t(k), help: t(`${k}Help`), off: off2 || no2, on: on2, set: (x) => store.set({ [k]: x }) });
-      return h(React2.Fragment, null, row3("photos", photos), row3("askMe", askMe, !photos));
+      const { photos, keeping } = store.settings;
+      return h(
+        React2.Fragment,
+        null,
+        h(Switch, { label: t("photos"), help: t("photosHelp"), off: off2, on: photos, set: (x) => store.set({ photos: x }) }),
+        h(Keeping, { off: off2 || !photos, now: keeping, set: (x) => store.set({ keeping: x }) })
+      );
     };
     const Hud = () => {
       useStore();
@@ -141396,7 +142130,8 @@ function createBook({ React: React2, store, desktop, t }) {
       store,
       album: album2,
       closed,
-      asks: () => store.settings.askMe,
+      asks: () => store.settings.keeping === "ask",
+      keeps: () => store.settings.keeping === "keep",
       t
     }), photographer = new Photographer({
       world: () => here2 ? store.world : null,
@@ -141444,7 +142179,7 @@ function createBook({ React: React2, store, desktop, t }) {
 
 // player/logo.js
 var FACE5 = ["..gggggg..", ".gggggggg.", "ggwwggwwgg", "ggwkggwkgg", "ggwkggwkgg", "gggggggggg", "gggggggggg", ".gggggggg."];
-var SMALL8 = [
+var SMALL9 = [
   "...gggggggg...",
   ".gggggggggggg.",
   "gggggggggggggg",
@@ -141459,7 +142194,7 @@ var SMALL8 = [
 ];
 var INK27 = { g: "#7cb85c", w: "#ffffff", k: "#23241f" };
 function placed(n) {
-  const wide5 = (l) => l[0].length * Math.floor(n / l[0].length), rows3 = wide5(SMALL8) > wide5(FACE5) * 1.2 ? SMALL8 : FACE5, [w, h] = [rows3[0].length, rows3.length], u = Math.max(1, Math.floor(n / w));
+  const wide5 = (l) => l[0].length * Math.floor(n / l[0].length), rows3 = wide5(SMALL9) > wide5(FACE5) * 1.2 ? SMALL9 : FACE5, [w, h] = [rows3[0].length, rows3.length], u = Math.max(1, Math.floor(n / w));
   return { n, u, x: Math.floor((n - w * u) / 2), y: Math.floor((n - h * u) / 2), rows: rows3 };
 }
 function logoPaths(n) {
@@ -141702,6 +142437,545 @@ function drawBoard(packs2, board3, dressOf, chosen = "", wordOf = null) {
   return { w, h, px };
 }
 
+// plugin/src/badges.js
+var COLOURS6 = {
+  k: "#17131f",
+  g: "#35c26a",
+  d: "#22303a",
+  w: "#ffffff",
+  y: "#ffd45e",
+  b: "#4fa8e8",
+  o: "#c98a4a",
+  s: "#c3ced8"
+};
+var MARKS2 = {
+  /* a chip */
+  hwmon: [
+    "#1f8a55",
+    ".k.k.k.k.",
+    "kgggggggk",
+    ".gdddddg.",
+    "kgdwyddgk",
+    ".gdyyddg.",
+    "kgdddddgk",
+    ".gdddddg.",
+    "kgggggggk",
+    ".k.k.k.k."
+  ],
+  /* a picture in a speech bubble */
+  "comfy-chat": [
+    "#c23a6b",
+    ".wwwwwww.",
+    "wwwwwwwww",
+    "wbbbbbybw",
+    "wbbbbyyyw",
+    "wbbgbbybw",
+    "wbgggbbgw",
+    "wgggggggw",
+    ".wwwwwww.",
+    "..ww....."
+  ],
+  /* a clipboard */
+  "clean-paste": [
+    "#2b6cb0",
+    "..kkkkk..",
+    "ookssskoo",
+    "owwkkkwwo",
+    "owwwwwwwo",
+    "owbbbbbwo",
+    "owwwwwwwo",
+    "owbbbwwwo",
+    "owwwwwwwo",
+    "ooooooooo"
+  ]
+};
+var PUZZLE = [
+  "#6b5bb0",
+  "...yy....",
+  "..yyyy...",
+  "yyyyyyyy.",
+  "yyyyyyyyy",
+  "y.yyyyyyy",
+  "..yyyyyy.",
+  "y.yyyyyy.",
+  "yyyy.yyy.",
+  "yyy...yy."
+];
+var NEEDLE = [
+  "#b34a2e",
+  ".......ww",
+  "......w.w",
+  ".....www.",
+  ".y..www..",
+  "y.yw.w...",
+  "y..ww....",
+  ".ywwy....",
+  ".ww..y...",
+  "w...y...."
+];
+var ROOM4 = 11;
+var shortened = (name) => {
+  let out2 = "";
+  for (const word5 of name.split(" ")) {
+    if (out2 && `${out2} ${word5}`.length > ROOM4) break;
+    out2 = out2 ? `${out2} ${word5}` : word5;
+  }
+  return out2;
+};
+var made5 = /* @__PURE__ */ new Map();
+function markOf({ id: id4, icon: icon2, colour: colour4, made: by }) {
+  if (!made5.has(id4)) {
+    const [paint2, ...rows3] = by ? NEEDLE : Object.hasOwn(MARKS2, id4) ? MARKS2[id4] : PUZZLE;
+    made5.set(id4, {
+      colour: paint2,
+      icon: { w: rows3[0].length, h: rows3.length, px: rows3.flatMap((r2) => [...r2].map((c) => COLOURS6[c] || null)) }
+    });
+  }
+  const own4 = made5.get(id4);
+  return { icon: icon2 || own4.icon, colour: colour4 || own4.colour };
+}
+
+// plugin/src/glyphs.js
+var DRAWN = {
+  care: ".##...##.|####.####|#########|#########|.#######.|..#####..|...###...|....#....",
+  play: ".#######.|#########|##.###.##|#...####.|##.###.##|#########|###...###|##.....##",
+  friends: "..##.....|.####.##.|.####.###|..##..###|......##.|.####....|######.##|######.##|######.##",
+  book: "####.####|#..###..#|#...#...#|#...#...#|#...#...#|#...#...#|#########",
+  windows: "#########|#.......#|#########|#.......#|#.......#|#.......#|#########",
+  settings: "...###...|.#.###.#.|.#######.|###...###|###...###|###...###|.#######.|.#.###.#.|...###...",
+  who: "##....##.|###..###.|########.|#.####.#.|########.|###..###.|.######..",
+  where: "..#####..|.##...##.|.#.....#.|.##...##.|..#####..|...###...|....#....|.#######.",
+  does: ".....###.|....###..|...###...|..######.|....###..|...###...|..##.....|.#.......",
+  sound: "...#...#.|..##....#|####..#.#|####..#.#|####..#.#|..##....#|...#...#.",
+  progress: "#########|.#######.|.#######.|.#######.|..#####..|...###...|....#....|..#####..",
+  app: "#########|#.......#|#########|#.......#|#.......#|#.......#|#########",
+  about: "#########|##.....##|#.#...#.#|#..#.#..#|#...#...#|#.......#|#########",
+  search: ".####...|#....#..|#....#..|#....#..|.####...|....##..|.....##.|......##",
+  back: "...##|..##.|.##..|##...|.##..|..##.|...##",
+  go: "##...|.##..|..##.|...##|..##.|.##..|##...",
+  down: "##...##|.##.##.|..###..|...#..."
+};
+var rowsOf = (id4) => DRAWN[id4].split("|");
+var drawnOf = (id4) => {
+  const rows3 = rowsOf(id4), d = rows3.flatMap((l, y) => [...l.matchAll(/#+/g)].map((m) => `M${m.index} ${y}h${m[0].length}v1h-${m[0].length}z`));
+  return { w: rows3[0].length, h: rows3.length, d: d.join("") };
+};
+var GLYPHS = Object.keys(DRAWN);
+
+// plugin/src/pieces.js
+var CROSS3 = "M0 0h1v1H0zM1 1h1v1H1zM2 2h1v1H2zM3 3h1v1H3zM4 4h1v1H4zM5 5h1v1H5zM6 6h1v1H6zM6 0h1v1H6zM5 1h1v1H5zM4 2h1v1H4zM2 4h1v1H2zM1 5h1v1H1zM0 6h1v1H0z";
+function createPieces({ React: React2, h, t, useStore, picked }) {
+  function Pic({ data, max: max2, k }) {
+    const ref = React2.useRef(null);
+    k ||= Math.max(1, Math.floor(max2 / Math.max(data.w, data.h) * 2) / 2);
+    React2.useEffect(() => {
+      paint(ref.current, data.w, data.h, data.px);
+      sharp(ref.current, k);
+    }, [data, k]);
+    return h("canvas", { ref, className: "pxm-pic", "aria-hidden": true, style: { width: data.w * k, height: data.h * k } });
+  }
+  const cut3 = (pack3, px, wide5, tall, hangs, whole9) => {
+    let w = Math.min(pack3.W, wide5), hi = Math.min(pack3.H, tall), feet = hangs ? pack3.hang.feet : pack3.feet, x0 = Math.max(0, Math.min(pack3.W - w, Math.round(feet.x - w / 2))), y0 = hangs ? feet.y : Math.max(0, feet.y + 2 - hi);
+    const out2 = [];
+    if (whole9) {
+      let [x1, y1] = [x0 + w, y0 + hi];
+      px.forEach((on2, i) => {
+        if (!on2) return;
+        const x = i % pack3.W, y = Math.floor(i / pack3.W);
+        [x0, x1, y0, y1] = [Math.min(x0, x), Math.max(x1, x + 1), Math.min(y0, y), Math.max(y1, y + 1)];
+      });
+      [w, hi] = [x1 - x0, y1 - y0];
+    }
+    for (let y = 0; y < hi; y++) for (let x = 0; x < w; x++) out2.push(px[(y + y0) * pack3.W + x + x0]);
+    return { w, h: hi, px: out2 };
+  };
+  function Portrait({ pack: pack3, anim, wear, colour: colour4, size: size3 = 64, pad = 22, k, tall, hangs }) {
+    const data = React2.useMemo(() => {
+      const id4 = anim || (hangs ? pack3.hang.states.idle[0] : pack3.states.idle[0]), f = anim ? Math.floor(pack3.total(id4) * 0.55) : 0;
+      const px = anim ? pack3.draw(id4, f, { ...pack3.dress(wear, colour4), solo: 1 }) : still2(pack3, wear, colour4, { id: id4 });
+      return cut3(pack3, px, pack3.body.w + pad, pack3.body.h + pad, hangs, !anim);
+    }, [pack3, anim, wear, colour4, pad, hangs]);
+    return h(Pic, { data, max: size3, k: tall && k * data.h > tall ? Math.floor(tall / data.h * 4) / 4 || 0.25 : k });
+  }
+  function Alive({ pack: pack3, anim, size: size3 }) {
+    const [f, set2] = React2.useState(0), id4 = pack3.states[anim]?.[0] || (pack3.anims[anim] ? anim : pack3.states.idle[0]), still3 = React2.useMemo(() => matchMedia("(prefers-reduced-motion: reduce)").matches, []);
+    React2.useEffect(() => {
+      if (still3) return void 0;
+      const go = setInterval(() => set2((n) => n + 1), 1e3 / pack3.fps(id4));
+      return () => clearInterval(go);
+    }, [pack3, id4]);
+    const data = React2.useMemo(() => {
+      const dress = pack3.dress(pack3.wear[0].id, pack3.colours[0]?.id);
+      return cut3(pack3, pack3.draw(id4, f % pack3.total(id4), { ...dress, cycles: 1e6, solo: 1 }), pack3.body.w + 34, pack3.body.h + 27);
+    }, [pack3, id4, f]);
+    return h(Pic, { data, max: size3 });
+  }
+  function Thing2({ pack: pack3, id: id4, max: max2 = 36 }) {
+    const data = React2.useMemo(() => pack3.thing(id4, 0), [pack3, id4]);
+    return h(Pic, { data, max: max2 });
+  }
+  const views = /* @__PURE__ */ new Map(), queue = [];
+  let busy = 0;
+  const next = () => {
+    queue.shift()?.();
+    busy = queue.length ? setTimeout(next, 8) : 0;
+  };
+  function View({ scene }) {
+    const ref = React2.useRef(null);
+    React2.useEffect(() => {
+      const draw5 = () => {
+        const key = `${scene} ${seasonOf(/* @__PURE__ */ new Date())}`;
+        if (!views.has(key)) views.set(key, cut2(scene, 300, 76, { season: seasonOf(/* @__PURE__ */ new Date()) }));
+        if (ref.current) views.get(key).onto(ref.current);
+      };
+      queue.push(draw5);
+      busy ||= setTimeout(next, 8);
+      return () => queue.includes(draw5) && queue.splice(queue.indexOf(draw5), 1);
+    }, [scene]);
+    return h("canvas", { ref, className: "pxm-view", width: 300, height: 76, "aria-hidden": true });
+  }
+  const Coins = ({ n }) => h("span", { className: "pxm-price" }, h("img", { src: coinIcon, alt: "", width: 16, height: 16 }), n);
+  const Stamp = ({ id: id4, k }) => {
+    const [w, high2] = sizeOf2(id4);
+    return h(
+      "svg",
+      { viewBox: `0 0 ${w} ${high2}`, width: w * k, height: high2 * k, shapeRendering: "crispEdges", "aria-hidden": true },
+      partsOf3(id4).map(([x, y, n, fill4]) => h("path", { key: `${x} ${y}`, fill: fill4, d: `M${x} ${y}h${n}v1h-${n}z` }))
+    );
+  };
+  const Bar = ({ part: part7 }) => h("div", { className: "pxm-bar" }, h("i", { style: { width: `${part7 * 100}%` } }));
+  const rarity = (thing) => t(`rarity_${rarityOf(thing)}`);
+  const source = (from2) => from2.made ? from2.made.by ? t("madeBy", { name: from2.made.by }) : t("handmade") : t("fromPlugin", from2);
+  const From = ({ x: { from: from2 }, small: small2 }) => {
+    if (!from2) return null;
+    const { icon: icon2, colour: colour4 } = markOf(from2), name = from2.made ? from2.made.by || t("handmade") : from2.name;
+    return h(
+      "small",
+      { className: `pxm-from${small2 ? " pxm-small" : ""}`, style: { "--ribbon": colour4 }, title: source(from2) },
+      h(Pic, { data: icon2, k: 1 }),
+      h("span", null, small2 ? name : shortened(name))
+    );
+  };
+  const Offer = ({ title: title2, sub, foot, children }) => h(
+    "div",
+    { className: `pxm-offer${foot ? " pxm-foot" : ""}` },
+    h("span", { role: "status" }, title2 && h("b", null, title2), sub && h("small", null, sub)),
+    children && h("div", { className: "pxm-do" }, children)
+  );
+  function Buy({ n, name, onBuy, word: word5 }) {
+    const s = useStore(), poor = n > s.coins;
+    return h(
+      "button",
+      {
+        type: "button",
+        className: "pxm-go",
+        disabled: poor || !s.writable,
+        "aria-label": n ? t("buyFor", { name, n }) : void 0,
+        onClick: onBuy
+      },
+      n ? poor ? t(n - s.coins === 1 ? "shortOne" : "short", { n: n - s.coins }) : h(React2.Fragment, null, word5 || t("buy"), h(Coins, { n })) : word5
+    );
+  }
+  const Kinds = ({ label: label2, list: list7, now: now2, pick: pick4, className = "" }) => {
+    const ref = React2.useRef(null), ids = list7.map(([id4]) => id4);
+    const keys2 = (e2) => {
+      const i = ids.indexOf(now2), next2 = { ArrowRight: ids[i + 1] ?? ids[0], ArrowLeft: ids[i - 1] ?? ids.at(-1), Home: ids[0], End: ids.at(-1) }[e2.key];
+      if (next2 === void 0) return;
+      e2.preventDefault();
+      pick4(next2);
+      ref.current.children[ids.indexOf(next2)].focus();
+    };
+    return h(
+      "div",
+      { ref, className: `pxm-kinds ${className}`, role: "tablist", "aria-label": label2, onKeyDown: keys2 },
+      list7.map(
+        ([id4, name]) => h(
+          "button",
+          {
+            key: id4,
+            type: "button",
+            role: "tab",
+            tabIndex: now2 === id4 ? 0 : -1,
+            "aria-selected": now2 === id4,
+            onClick: () => pick4(id4)
+          },
+          name
+        )
+      )
+    );
+  };
+  const Glyph = ({ id: id4, k = 2 }) => {
+    const { w, h: high2, d } = drawnOf(id4);
+    return h(
+      "svg",
+      {
+        className: "pxm-glyph",
+        viewBox: `0 0 ${w} ${high2}`,
+        width: w * k,
+        height: high2 * k,
+        shapeRendering: "crispEdges",
+        "aria-hidden": true
+      },
+      h("path", { fill: "currentColor", d })
+    );
+  };
+  const Row = ({ glyph, title: title2, sub, open: open3, ...more }) => h(
+    "button",
+    { type: "button", className: "pxm-way", "aria-expanded": open3, ...more },
+    glyph && h("i", null, h(Glyph, { id: glyph })),
+    h("span", null, h("b", null, title2), sub && !open3 && h("small", null, sub)),
+    h(Glyph, { id: open3 ? "down" : "go", k: 1.5 })
+  );
+  function Fold({ id: id4, children, ...row3 }) {
+    const [open3, set2] = React2.useState(!!picked.folds[id4]), ref = React2.useRef(null);
+    const turn4 = () => {
+      picked.folds[id4] = !open3;
+      set2(!open3);
+      if (!open3) requestAnimationFrame(() => ref.current?.scrollIntoView({ block: "nearest" }));
+    };
+    return h(
+      "div",
+      { ref, className: "pxm-fold" },
+      h(Row, { ...row3, open: open3, onClick: turn4 }),
+      open3 && h("div", { className: "pxm-folded" }, children)
+    );
+  }
+  function Menu({ label: label2, list: list7, now: now2, pick: pick4, close }) {
+    const ref = React2.useRef(null), [up, setUp] = React2.useState(false);
+    React2.useLayoutEffect(() => {
+      const e2 = ref.current, page = e2.closest(".pxm-body")?.getBoundingClientRect(), r2 = e2.getBoundingClientRect();
+      if (page && r2.bottom > page.bottom && r2.top - page.top > r2.height + 40) setUp(true);
+      (e2.querySelector("[aria-checked=true]") || e2.firstChild).focus({ preventScroll: true });
+    }, []);
+    const keys2 = (e2) => {
+      const l = [...ref.current.children], i = l.indexOf(document.activeElement), next2 = { ArrowDown: l[i + 1] || l[0], ArrowUp: l[i - 1] || l.at(-1), Home: l[0], End: l.at(-1) }[e2.key];
+      if (e2.key === "Escape") {
+        e2.stopPropagation();
+        close(true);
+      }
+      if (!next2) return;
+      e2.preventDefault();
+      next2.focus();
+    };
+    return h(
+      "div",
+      {
+        ref,
+        role: "menu",
+        "aria-label": label2,
+        className: `pxm-answers${up ? " pxm-up" : ""}`,
+        onKeyDown: keys2,
+        onBlur: (e2) => !ref.current.parentNode.contains(e2.relatedTarget) && close(false)
+      },
+      list7.map(
+        ([id4, name]) => h(
+          "button",
+          {
+            key: id4,
+            type: "button",
+            role: now2 === void 0 ? "menuitem" : "menuitemradio",
+            "aria-checked": now2 === void 0 ? void 0 : now2 === id4,
+            onClick: () => {
+              close(true);
+              pick4(id4);
+            }
+          },
+          name
+        )
+      )
+    );
+  }
+  function Opens({ label: label2, list: list7, now: now2, off: off2, pick: pick4, face: face12, className, ...more }) {
+    const [open3, set2] = React2.useState(false), ref = React2.useRef(null);
+    return h(
+      "span",
+      { className: "pxm-opens" },
+      h(
+        "button",
+        {
+          ref,
+          type: "button",
+          className,
+          disabled: off2,
+          "aria-haspopup": "menu",
+          "aria-expanded": open3,
+          ...more,
+          onClick: () => set2(!open3)
+        },
+        face12
+      ),
+      open3 && h(Menu, {
+        label: label2,
+        list: list7,
+        now: now2,
+        pick: pick4,
+        close: (back7) => {
+          set2(false);
+          if (back7) ref.current.focus();
+        }
+      })
+    );
+  }
+  const Shelf = React2.createContext(null);
+  const plain5 = (x) => typeof x === "string" ? x : "";
+  const finds2 = (q, ...words2) => {
+    const all2 = words2.map(plain5).join(" ").toLowerCase();
+    return q.toLowerCase().split(/\s+/).every((w) => all2.includes(w));
+  };
+  const useShown = (...words2) => {
+    const on2 = React2.useContext(Shelf);
+    return { on: on2, shown: !on2 || on2.part !== "more" && (!on2.q || finds2(on2.q, ...words2)) };
+  };
+  const Rare = ({ children }) => {
+    const on2 = React2.useContext(Shelf);
+    if (on2?.part === "main") return null;
+    return h(Shelf.Provider, { value: on2 && { ...on2, part: "all" } }, children);
+  };
+  const Common = ({ children }) => React2.useContext(Shelf)?.part === "more" ? null : children;
+  function Name({ label: label2, help, note: note3, on: on2 }) {
+    const [open3, set2] = React2.useState(false);
+    if (!on2) return h("span", null, label2, (note3 || help) && h("small", null, note3 || help));
+    return h(
+      "span",
+      null,
+      label2,
+      help && h(
+        "button",
+        {
+          type: "button",
+          className: "pxm-help",
+          "aria-expanded": open3,
+          "aria-label": t("helpOf", { name: plain5(label2) }),
+          onClick: (e2) => {
+            e2.preventDefault();
+            set2(!open3);
+          }
+        },
+        "?"
+      ),
+      note3 && h("small", null, note3),
+      help && open3 && h("small", null, help)
+    );
+  }
+  const Field = ({ label: label2, name, help, note: note3, tall, children }) => {
+    const { on: on2, shown } = useShown(label2, name, help);
+    if (!shown) return null;
+    return h(
+      "div",
+      { className: `pxm-field${tall ? " pxm-tall" : ""}` },
+      label2 && h(Name, { label: label2, help, note: note3, on: on2 }),
+      on2 ? h(Shelf.Provider, { value: { part: "all", q: "" } }, children) : children
+    );
+  };
+  const Switch = ({ label: label2, name = label2, help, note: note3, on: is2, off: off2, set: set2 }) => {
+    const { on: on2, shown } = useShown(label2, name, help);
+    if (!shown) return null;
+    return h(
+      "label",
+      { className: "pxm-field" },
+      h(Name, { label: label2, help, note: note3, on: on2 }),
+      h("input", {
+        type: "checkbox",
+        role: "switch",
+        className: "pxm-switch",
+        "aria-label": name,
+        disabled: off2,
+        checked: is2,
+        onChange: (e2) => set2(e2.target.checked)
+      })
+    );
+  };
+  const Answer = ({ label: label2, help, note: note3, list: list7, now: now2, off: off2, set: set2 }) => {
+    const name = list7.find((x) => x[0] === now2)?.[1];
+    return h(
+      Field,
+      { label: label2, help, note: note3 },
+      h(Opens, {
+        className: "pxm-pick",
+        label: label2,
+        "aria-label": `${label2}: ${name}`,
+        list: list7,
+        now: now2,
+        off: off2,
+        pick: set2,
+        face: h(React2.Fragment, null, name, h(Glyph, { id: "down", k: 1.5 }))
+      })
+    );
+  };
+  const OneOf = ({ label: label2, help, list: list7, now: now2, off: off2, set: set2 }) => h(
+    Field,
+    { label: label2, help, tall: true },
+    h(
+      "div",
+      { className: "pxm-seg", role: "group", "aria-label": label2 },
+      list7.map(
+        ([id4, name]) => h("button", { key: id4, type: "button", disabled: off2, "aria-pressed": now2 === id4, onClick: () => set2(id4) }, name)
+      )
+    )
+  );
+  const Keeping2 = (p) => h(OneOf, {
+    label: t("keeping"),
+    help: t(`keepingHelp_${p.now}`),
+    list: CHOICES.keeping.map((x) => [x, t(`keeping_${x}`)]),
+    ...p
+  });
+  const newer = (x) => x.version ? t("newer", { v: x.version }) : t("newerNew");
+  const Notes = ({ x }) => x.notes && h("a", { className: "pxm-notes", href: x.notes, target: "_blank", rel: "noreferrer" }, t("whatsNew"));
+  const Update = ({ x }) => x.update && h("button", { type: "button", className: "pxm-go", onClick: () => x.update() }, t(x.word || "update"));
+  function News() {
+    const s = useStore(), x = s.newer;
+    if (!x || x.hid) return null;
+    return h(
+      "div",
+      { className: "pxm-news", role: "status" },
+      h("span", null, h("b", null, newer(x)), " ", h(Notes, { x })),
+      h(Update, { x }),
+      h(
+        "button",
+        { type: "button", className: "pxm-x", "aria-label": t("dismiss"), title: t("dismiss"), onClick: () => s.dismiss() },
+        h(
+          "svg",
+          { viewBox: "0 0 7 7", width: 10.5, height: 10.5, shapeRendering: "crispEdges", "aria-hidden": true },
+          h("path", { fill: "currentColor", d: CROSS3 })
+        )
+      )
+    );
+  }
+  return {
+    newer,
+    Notes,
+    Update,
+    News,
+    Pic,
+    cut: cut3,
+    Portrait,
+    Alive,
+    Thing: Thing2,
+    View,
+    Coins,
+    Stamp,
+    Bar,
+    rarity,
+    From,
+    source,
+    Offer,
+    Buy,
+    Kinds,
+    Glyph,
+    Row,
+    Fold,
+    Opens,
+    Shelf,
+    Rare,
+    Common,
+    Field,
+    Switch,
+    Answer,
+    OneOf,
+    Keeping: Keeping2
+  };
+}
+
 // plugin/src/board.js
 var ORDER2 = ["rivals", "best", "friends"];
 var here = (s) => s.settings.pets.filter((id4) => s.pack(id4));
@@ -141774,7 +143048,10 @@ function createPages(kit2) {
     trying,
     act,
     invite,
-    picked
+    picked,
+    undo,
+    Fold,
+    Switch
   } = kit2;
   const free4 = (s, pack3) => !!s.hand(pack3.id) && s.world.mode() !== "hidden";
   const about2 = (x) => [x.from && source(x.from), rarity(x), x.season && t(`free_${x.season}`)].filter(Boolean).join(". ");
@@ -141798,15 +143075,38 @@ function createPages(kit2) {
     );
   }
   function Snacks({ pack: pack3 }) {
-    const s = useStore(), own4 = s.save.pets[pack3.id], pet = s.hand(pack3.id), [sel, setSel] = React2.useState(null), has13 = (f) => bought("foods", f, own4, s.settings), want = pack3.foods.find((f) => f.id === sel && !has13(f));
+    const s = useStore(), own4 = s.save.pets[pack3.id], pet = s.hand(pack3.id), [sel, setSel] = React2.useState(null), [every2, setEvery] = React2.useState(picked.foods), has13 = (f) => bought("foods", f, own4, s.settings), foods = byRarity(pack3.foods.filter((f) => onShow("foods", f, own4))), there = foods.filter((f) => has13(f) && own4.snacks[f.id] > 0), want = every2 && foods.find((f) => f.id === sel && !has13(f));
+    const most2 = (p) => mostOf(p, s.save.pets[p.id], s.settings), hungryOnes = s.settings.pets.map((id4) => s.pack(id4)).filter((p) => p && free4(s, p) && most2(p));
+    const eat = (p, f) => {
+      s.hand(p.id).feed(f.id);
+      if (p === pack3) act(pack3, f.after || f.eat, { item: f.id, skip: f.skip });
+    };
     return h(
       "section",
       null,
-      h("div", { className: "pxm-title" }, h("h3", null, t("snacks")), h("small", null, t("snacksHelp"))),
       h(
         "div",
+        { className: "pxm-title" },
+        h("h3", null, t("snacks")),
+        s.settings.pets.length > 1 && h(
+          "button",
+          {
+            type: "button",
+            className: "pxm-link",
+            disabled: !hungryOnes.length,
+            onClick: () => {
+              for (const p of hungryOnes) eat(p, most2(p));
+              s.tell();
+              kit2.acted?.();
+            }
+          },
+          t("feedAll")
+        )
+      ),
+      (every2 || there.length > 0) && h(
+        "div",
         { className: "pxm-grid" },
-        byRarity(pack3.foods.filter((f) => onShow("foods", f, own4))).map((f) => {
+        (every2 ? foods : there).map((f) => {
           const open3 = has13(f), n = own4.snacks[f.id] || 0;
           return h(
             "button",
@@ -141821,8 +143121,7 @@ function createPages(kit2) {
               disabled: open3 && (!n || !free4(s, pack3)),
               onClick: () => {
                 if (!open3) return setSel(sel === f.id ? null : f.id);
-                pet.feed(f.id);
-                act(pack3, f.after || f.eat, { item: f.id, skip: f.skip });
+                eat(pack3, f);
                 s.tell();
                 kit2.acted?.(pack3.id);
               }
@@ -141838,6 +143137,21 @@ function createPages(kit2) {
         Offer,
         { title: want.name, sub: `${about2(want)}. ${t("snackNew")}` },
         h(Buy, { n: s.priceOf(want), name: want.name, onBuy: () => s.buy(pack3.id, "foods", want.id) && setSel(null) })
+      ),
+      h(
+        "div",
+        { className: "pxm-title" },
+        h("small", null, every2 || !there.length ? t(there.length ? "snacksHelp" : "snacksOut") : ""),
+        foods.length > there.length && h(
+          "button",
+          {
+            type: "button",
+            className: "pxm-link",
+            "aria-expanded": every2,
+            onClick: () => setEvery(picked.foods = !every2)
+          },
+          t(every2 ? "snacksFew" : "snacksAll", { n: foods.length })
+        )
       )
     );
   }
@@ -141853,120 +143167,141 @@ function createPages(kit2) {
       ].filter(Boolean).join(" ")
     );
   }
-  function Together2({ pack: pack3 }) {
-    const s = useStore(), [now2, setNow] = React2.useState(picked.together), w = s.world?.together, pet = s.pet(pack3.id), ok2 = !!pet && free4(s, pack3);
-    if (!w || s.settings.pets.length < 2) return null;
-    const all2 = w.scenes(s.settings.pets), kindOf2 = (k) => w.nameOf(k) ? "yours" : GAMES2.includes(k) ? "games" : COSY.includes(k) ? "cosy" : "pranks", kinds = ["games", "cosy", "pranks", "yours"].filter((x) => all2.some((k) => kindOf2(k) === x)), kind2 = kinds.includes(now2) ? now2 : kinds[0];
-    const go = (k) => {
-      w.start(k, pet);
-      act(pack3, "party");
-      kit2.acted?.();
+  function deeds(s, pack3) {
+    const pet = s.hand(pack3.id), here2 = s.pet(pack3.id), ok2 = free4(s, pack3), w = s.world?.together, many = w && s.settings.pets.length > 1, own4 = (key, name, fn2, more) => ({ key, name, off: !ok2, go: () => (fn2(), kit2.acted?.(pack3.id)), ...more });
+    return {
+      with: [
+        own4("do:bring", t("bring"), () => pet.fetch(), { off: !ok2 || !s.settings.things }),
+        own4("do:trick", t("trick"), () => {
+          pet.trick();
+          act(pack3, "moment");
+        }),
+        ...(pack3.acts || []).map(
+          (a2) => own4(
+            `act:${a2.id}`,
+            a2.name,
+            () => {
+              pet.special(a2.id);
+              act(pack3, typeof a2.play === "string" ? a2.play : pack3.anims[a2.id] ? a2.id : "moment");
+            },
+            { x: a2 }
+          )
+        ),
+        /* last, so nothing moves when it says something else */
+        own4("do:ball", t(s.world?.toy ? "ballAway" : "playBall"), () => {
+          if (!s.world.toy) act(pack3, "kick");
+          if (pet.far) pet.ball();
+          else s.world.ball(pet);
+          s.tell();
+        })
+      ],
+      games: (here2 && s.world?.games.list(here2) || []).map(
+        (id4) => own4(`game:${id4}`, t(`game_${id4}`), () => s.world.games.start(id4, here2))
+      ),
+      all: many ? w.scenes(s.settings.pets).map((k) => ({
+        key: `all:${k}`,
+        id: k,
+        name: w.nameOf(k) || t(`all_${k}`),
+        off: !here2 || !ok2,
+        go() {
+          w.start(k, here2);
+          act(pack3, "party");
+          kit2.acted?.();
+        }
+      })) : []
     };
+  }
+  function Deed({ d }) {
+    const s = useStore(), on2 = s.settings.favs.includes(d.key);
     return h(
-      "section",
-      null,
+      "button",
+      {
+        type: "button",
+        disabled: d.off,
+        onClick: d.go,
+        title: t(on2 ? "favOut" : "favIn"),
+        onContextMenu: (e2) => {
+          e2.preventDefault();
+          e2.stopPropagation();
+          if (!s.writable) return;
+          const was = s.settings.favs;
+          s.set({ favs: on2 ? was.filter((x) => x !== d.key) : [...was, d.key].slice(-FAVS) });
+          undo.offer({ text: t(on2 ? "favGone" : "favNew", { name: d.name }), back: () => s.set({ favs: was }) });
+        }
+      },
+      d.name,
+      d.x && h(From, { x: d.x, small: true })
+    );
+  }
+  const Deeds = ({ list: list7 }) => h(
+    "div",
+    { className: "pxm-row" },
+    list7.map((d) => h(Deed, { key: d.key, d }))
+  );
+  const some7 = (list7, n = 2) => [...list7.slice(0, n), list7.length > n && t("andMore", { n: list7.length - n })].filter(Boolean).join(", ");
+  function Favourites({ all: all2 }) {
+    const s = useStore(), list7 = s.settings.favs.map((k) => all2.find((d) => d.key === k)).filter(Boolean);
+    return h("section", null, h("h3", null, t("favs")), list7.length ? h(Deeds, { list: list7 }) : h("p", null, t("favsNone")));
+  }
+  function Together2({ pack: pack3, all: all2 }) {
+    const s = useStore(), [now2, setNow] = React2.useState(picked.together), w = s.world?.together;
+    if (!all2.length) return null;
+    const kindOf2 = (k) => w.nameOf(k) ? "yours" : GAMES2.includes(k) ? "games" : COSY.includes(k) ? "cosy" : "pranks", kinds = ["games", "cosy", "pranks", "yours"].filter((x) => all2.some((d) => kindOf2(d.id) === x)), kind2 = kinds.includes(now2) ? now2 : kinds[0];
+    return h(
+      Fold,
+      { id: "all", glyph: "friends", title: t("everybody"), sub: kinds.map((x) => t(`kind_${x}`)).join(", ") },
       h(
         "div",
         { className: "pxm-title" },
-        h("h3", null, t("everybody")),
-        h("button", { type: "button", className: "pxm-link", disabled: !ok2, onClick: () => go(one(all2)) }, t("surprise"))
+        h(Kinds, {
+          label: t("everybody"),
+          list: kinds.map((x) => [x, t(`kind_${x}`)]),
+          now: kind2,
+          pick: (x) => setNow(picked.together = x)
+        }),
+        h("button", { type: "button", className: "pxm-link", disabled: all2[0].off, onClick: () => one(all2).go() }, t("surprise"))
       ),
-      h(Kinds, {
-        label: t("everybody"),
-        list: kinds.map((x) => [x, t(`kind_${x}`)]),
-        now: kind2,
-        pick: (x) => setNow(picked.together = x)
-      }),
-      h(
-        "div",
-        { className: "pxm-row" },
-        all2.filter((k) => kindOf2(k) === kind2).map((k) => h("button", { key: k, type: "button", disabled: !ok2, onClick: () => go(k) }, w.nameOf(k) || t(`all_${k}`)))
-      ),
+      h(Deeds, { list: all2.filter((d) => kindOf2(d.id) === kind2) }),
       h(Ties, { pack: pack3 })
     );
   }
-  function Games2({ pack: pack3 }) {
-    const s = useStore(), pet = s.pet(pack3.id), list6 = pet && s.world?.games.list(pet) || [];
-    if (!list6.length) return null;
-    return h(
-      "section",
-      null,
-      h("div", { className: "pxm-title" }, h("h3", null, t("game")), h("small", null, t("gameHelp"))),
-      h(
-        "div",
-        { className: "pxm-row" },
-        list6.map(
-          (id4) => h(
-            "button",
-            {
-              key: id4,
-              type: "button",
-              disabled: !free4(s, pack3),
-              onClick: () => {
-                s.world.games.start(id4, pet);
-                kit2.acted?.(pack3.id);
-              }
-            },
-            t(`game_${id4}`)
-          )
-        )
-      )
-    );
-  }
   function Care({ pack: pack3 }) {
-    const s = useStore(), own4 = s.save.pets[pack3.id], pet = s.hand(pack3.id), ok2 = free4(s, pack3), count3 = (k) => own4.n[k] || 0;
-    const does = (name, fn2, { x = {}, ...more } = {}) => h(
-      "button",
-      { key: x.id || name, type: "button", disabled: !ok2, onClick: () => (fn2(), kit2.acted?.(pack3.id)), ...more },
-      name,
-      h(From, { x, small: true })
-    );
+    const s = useStore(), own4 = s.save.pets[pack3.id], l = deeds(s, pack3), count3 = (k) => own4.n[k] || 0;
     return h(
       React2.Fragment,
       null,
       h(Notes),
       h(Snacks, { pack: pack3 }),
+      h(Favourites, { all: [...l.with, ...l.games, ...l.all] }),
       h(
-        "section",
-        null,
-        h("h3", null, t("with", { name: s.nameOf(pack3.id) })),
+        "div",
+        { className: "pxm-ways" },
         h(
-          "div",
-          { className: "pxm-row" },
-          does(t("bring"), () => pet.fetch(), { disabled: !ok2 || !s.settings.things }),
-          does(t("trick"), () => {
-            pet.trick();
-            act(pack3, "moment");
-          }),
-          (pack3.acts || []).map(
-            (a2) => does(
-              a2.name,
-              () => {
-                pet.special(a2.id);
-                act(pack3, typeof a2.play === "string" ? a2.play : pack3.anims[a2.id] ? a2.id : "moment");
-              },
-              { x: a2 }
-            )
-          ),
-          /* last, so nothing moves when it says something else */
-          does(t(s.world?.toy ? "ballAway" : "playBall"), () => {
-            if (!s.world.toy) act(pack3, "kick");
-            if (pet.far) pet.ball();
-            else s.world.ball(pet);
-            s.tell();
-          })
+          Fold,
+          {
+            id: "with",
+            glyph: "care",
+            title: t("with", { name: s.nameOf(pack3.id) }),
+            sub: some7(l.with.map((d) => d.name))
+          },
+          h(Deeds, { list: l.with }),
+          h(
+            "p",
+            null,
+            s.settings.hunger && `${t(hungry(own4, s.settings) ? "peckish" : "content")} `,
+            t("stats", { fed: count3("feed"), played: count3("play"), days: own4.days || 1 }),
+            own4.since && ` ${t("since", { day: medalDay(own4.since, language()) })}`
+          )
         ),
-        h(
-          "p",
-          null,
-          s.settings.hunger && `${t(hungry(own4, s.settings) ? "peckish" : "content")} `,
-          t("stats", { fed: count3("feed"), played: count3("play"), days: own4.days || 1 }),
-          own4.since && ` ${t("since", { day: medalDay(own4.since, language()) })}`
-        )
-      ),
-      h(Games2, { pack: pack3 }),
-      h(Together2, { pack: pack3 }),
-      kit2.extra?.care && h(kit2.extra.care, { off: !s.writable })
+        l.games.length > 0 && h(
+          Fold,
+          { id: "games", glyph: "play", title: t("game"), sub: some7(l.games.map((d) => d.name)) },
+          h(Deeds, { list: l.games }),
+          h("p", null, t("gameHelp"))
+        ),
+        h(Together2, { pack: pack3, all: l.all }),
+        kit2.extra?.care && h(kit2.extra.care, { off: !s.writable })
+      )
     );
   }
   function Board({ pack: pack3 }) {
@@ -142119,11 +143454,11 @@ function createPages(kit2) {
       pack3.slotNames?.[k] || t(`wear_${k}`),
       pack3.wear.filter((w, i) => pack3.slots[k].includes(w.id) || k === "full" && !i && !placed2.includes(w.id))
     ]) : [["all", t("wardrobe"), pack3.wear]];
-    return [...l, ["colours", t("colours"), pack3.colours]].map(([k, name, list6]) => [
+    return [...l, ["colours", t("colours"), pack3.colours]].map(([k, name, list7]) => [
       k,
       name,
-      byRarity(list6.filter((x) => [onShow, sealed].some((is2) => is2(k === "colours" ? k : "wear", x, own4))))
-    ]).filter(([, , list6]) => list6.length).concat([["backs", t("backs"), []]]);
+      byRarity(list7.filter((x) => [onShow, sealed].some((is2) => is2(k === "colours" ? k : "wear", x, own4))))
+    ]).filter(([, , list7]) => list7.length).concat([["backs", t("backs"), []]]);
   };
   const costs = (s, x) => x.reward ? t("sealed") : t("coins", { n: s.priceOf(x) });
   const Price = ({ x }) => {
@@ -142133,7 +143468,7 @@ function createPages(kit2) {
   };
   const Seal = () => h("i", { className: "pxm-seal" }, h(Stamp, { id: "seal", k: 2 }));
   function Looks({ pack: pack3 }) {
-    const s = useStore(), own4 = s.save.pets[pack3.id], racks2 = racksOf(pack3, own4), [now2, setNow] = React2.useState(picked.looks), [kind2, , list6] = racks2.find((r2) => r2[0] === now2) || racks2[0], type = kind2 === "colours" ? "colours" : "wear", colour4 = coloured(pack3, own4, s.settings);
+    const s = useStore(), own4 = s.save.pets[pack3.id], racks2 = [["mine", t("looksMine"), []], ...racksOf(pack3, own4)], [now2, setNow] = React2.useState(picked.looks), [kind2, , list7] = racks2.find((r2) => r2[0] === now2) || racks2[s.settings.looks[pack3.id] ? 0 : 1], type = kind2 === "colours" ? "colours" : "wear", colour4 = coloured(pack3, own4, s.settings);
     const click = (x) => {
       if (!bought(type, x, own4, s.settings)) trying.now = trying.now?.x === x ? null : { pet: pack3.id, type, x };
       else {
@@ -142159,11 +143494,12 @@ function createPages(kit2) {
           s.tell();
         }
       }),
+      kind2 === "mine" && h(Mine, { pack: pack3 }),
       kind2 === "backs" && h(Views, { pack: pack3 }),
-      kind2 !== "backs" && h(
+      !["mine", "backs"].includes(kind2) && h(
         "div",
         { className: "pxm-grid" },
-        list6.map((x) => {
+        list7.map((x) => {
           const open3 = bought(type, x, own4, s.settings), tried2 = trying.now?.x === x, on2 = type === "colours" ? colour4 === x.id : s.isOn(pack3.id, x.id);
           return h(
             "button",
@@ -142193,6 +143529,93 @@ function createPages(kit2) {
           );
         })
       )
+    );
+  }
+  function Mine({ pack: pack3 }) {
+    const s = useStore(), own4 = s.save.pets[pack3.id], { looks: looks3, daily } = s.settings, list7 = looks3[pack3.id] || [], now2 = s.look(pack3.id), known4 = list7.some((x) => sameLook(x, now2)), nameOf3 = (x) => pack3.wear.filter((w) => pieces(x.wear).includes(w.id)).map((w) => w.name).join(", ");
+    return h(
+      "section",
+      { className: "pxm-looks" },
+      h("p", null, t("looksHelp")),
+      h(
+        "div",
+        { className: "pxm-row" },
+        h(
+          "button",
+          { type: "button", className: "pxm-go", disabled: known4 || !s.writable, onClick: () => s.keepLook(pack3.id) },
+          t(known4 ? "looksKept" : "looksKeep")
+        ),
+        h(
+          "button",
+          {
+            type: "button",
+            disabled: !s.writable,
+            onClick: () => {
+              s.dealLook(pack3.id);
+              act(pack3, "tap");
+              s.tell();
+            }
+          },
+          t("surprise")
+        )
+      ),
+      list7.length > 0 && h(
+        "div",
+        { className: "pxm-grid pxm-views" },
+        list7.map((x) => {
+          const back7 = s.backs(pack3.id).find((b) => b.id === x.back), name = nameOf3(x);
+          return h(
+            "div",
+            { key: `${x.wear} ${x.colour} ${x.back}`, className: "pxm-look" },
+            h(
+              "button",
+              {
+                type: "button",
+                className: "pxm-item",
+                "aria-pressed": sameLook(x, now2),
+                disabled: !s.writable || !wearable(pack3, own4, s.settings, x),
+                onClick: () => {
+                  s.putLook(pack3.id, x);
+                  act(pack3, "tap");
+                  s.tell();
+                }
+              },
+              back7 && h(View, { scene: back7.scene }),
+              h(Portrait, { pack: pack3, wear: x.wear, colour: x.colour, size: 72, pad: 20, k: 1, tall: 72 }),
+              h("span", null, name)
+            ),
+            h(
+              "button",
+              {
+                type: "button",
+                className: "pxm-x",
+                "aria-label": t("looksDrop", { name }),
+                title: t("looksDrop", { name }),
+                disabled: !s.writable,
+                onClick: () => {
+                  s.dropLook(pack3.id, x);
+                  undo.offer({ text: t("gone", { name }), back: () => s.set({ looks: looks3 }) });
+                }
+              },
+              h(
+                "svg",
+                { viewBox: "0 0 7 7", width: 10.5, height: 10.5, shapeRendering: "crispEdges", "aria-hidden": true },
+                h("path", { fill: "currentColor", d: CROSS3 })
+              )
+            )
+          );
+        })
+      ),
+      h(Switch, {
+        label: t("looksDaily"),
+        help: t("looksDailyHelp"),
+        off: !s.writable,
+        on: pack3.id in daily,
+        set: (on2) => {
+          const { [pack3.id]: _, ...rest2 } = daily;
+          s.set({ daily: on2 ? { ...rest2, [pack3.id]: dayOf(/* @__PURE__ */ new Date()) } : rest2 });
+        }
+      })
     );
   }
   const backName = (x) => t(`back_${x.scene.split(":")[0]}`);
@@ -142283,352 +143706,18 @@ function createPages(kit2) {
   return { Care, Finds, Looks, Till };
 }
 
-// plugin/src/badges.js
-var COLOURS6 = {
-  k: "#17131f",
-  g: "#35c26a",
-  d: "#22303a",
-  w: "#ffffff",
-  y: "#ffd45e",
-  b: "#4fa8e8",
-  o: "#c98a4a",
-  s: "#c3ced8"
-};
-var MARKS2 = {
-  /* a chip */
-  hwmon: [
-    "#1f8a55",
-    ".k.k.k.k.",
-    "kgggggggk",
-    ".gdddddg.",
-    "kgdwyddgk",
-    ".gdyyddg.",
-    "kgdddddgk",
-    ".gdddddg.",
-    "kgggggggk",
-    ".k.k.k.k."
-  ],
-  /* a picture in a speech bubble */
-  "comfy-chat": [
-    "#c23a6b",
-    ".wwwwwww.",
-    "wwwwwwwww",
-    "wbbbbbybw",
-    "wbbbbyyyw",
-    "wbbgbbybw",
-    "wbgggbbgw",
-    "wgggggggw",
-    ".wwwwwww.",
-    "..ww....."
-  ],
-  /* a clipboard */
-  "clean-paste": [
-    "#2b6cb0",
-    "..kkkkk..",
-    "ookssskoo",
-    "owwkkkwwo",
-    "owwwwwwwo",
-    "owbbbbbwo",
-    "owwwwwwwo",
-    "owbbbwwwo",
-    "owwwwwwwo",
-    "ooooooooo"
-  ]
-};
-var PUZZLE = [
-  "#6b5bb0",
-  "...yy....",
-  "..yyyy...",
-  "yyyyyyyy.",
-  "yyyyyyyyy",
-  "y.yyyyyyy",
-  "..yyyyyy.",
-  "y.yyyyyy.",
-  "yyyy.yyy.",
-  "yyy...yy."
-];
-var NEEDLE = [
-  "#b34a2e",
-  ".......ww",
-  "......w.w",
-  ".....www.",
-  ".y..www..",
-  "y.yw.w...",
-  "y..ww....",
-  ".ywwy....",
-  ".ww..y...",
-  "w...y...."
-];
-var ROOM4 = 11;
-var shortened = (name) => {
-  let out2 = "";
-  for (const word5 of name.split(" ")) {
-    if (out2 && `${out2} ${word5}`.length > ROOM4) break;
-    out2 = out2 ? `${out2} ${word5}` : word5;
-  }
-  return out2;
-};
-var made5 = /* @__PURE__ */ new Map();
-function markOf({ id: id4, icon: icon2, colour: colour4, made: by }) {
-  if (!made5.has(id4)) {
-    const [paint2, ...rows3] = by ? NEEDLE : Object.hasOwn(MARKS2, id4) ? MARKS2[id4] : PUZZLE;
-    made5.set(id4, {
-      colour: paint2,
-      icon: { w: rows3[0].length, h: rows3.length, px: rows3.flatMap((r2) => [...r2].map((c) => COLOURS6[c] || null)) }
-    });
-  }
-  const own4 = made5.get(id4);
-  return { icon: icon2 || own4.icon, colour: colour4 || own4.colour };
-}
-
-// plugin/src/pieces.js
-var CROSS3 = "M0 0h1v1H0zM1 1h1v1H1zM2 2h1v1H2zM3 3h1v1H3zM4 4h1v1H4zM5 5h1v1H5zM6 6h1v1H6zM6 0h1v1H6zM5 1h1v1H5zM4 2h1v1H4zM2 4h1v1H2zM1 5h1v1H1zM0 6h1v1H0z";
-function createPieces({ React: React2, h, t, useStore }) {
-  function Pic({ data, max: max2, k }) {
-    const ref = React2.useRef(null);
-    k ||= Math.max(1, Math.floor(max2 / Math.max(data.w, data.h) * 2) / 2);
-    React2.useEffect(() => {
-      paint(ref.current, data.w, data.h, data.px);
-      sharp(ref.current, k);
-    }, [data, k]);
-    return h("canvas", { ref, className: "pxm-pic", "aria-hidden": true, style: { width: data.w * k, height: data.h * k } });
-  }
-  const cut3 = (pack3, px, wide5, tall, hangs, whole9) => {
-    let w = Math.min(pack3.W, wide5), hi = Math.min(pack3.H, tall), feet = hangs ? pack3.hang.feet : pack3.feet, x0 = Math.max(0, Math.min(pack3.W - w, Math.round(feet.x - w / 2))), y0 = hangs ? feet.y : Math.max(0, feet.y + 2 - hi);
-    const out2 = [];
-    if (whole9) {
-      let [x1, y1] = [x0 + w, y0 + hi];
-      px.forEach((on2, i) => {
-        if (!on2) return;
-        const x = i % pack3.W, y = Math.floor(i / pack3.W);
-        [x0, x1, y0, y1] = [Math.min(x0, x), Math.max(x1, x + 1), Math.min(y0, y), Math.max(y1, y + 1)];
-      });
-      [w, hi] = [x1 - x0, y1 - y0];
-    }
-    for (let y = 0; y < hi; y++) for (let x = 0; x < w; x++) out2.push(px[(y + y0) * pack3.W + x + x0]);
-    return { w, h: hi, px: out2 };
-  };
-  function Portrait({ pack: pack3, anim, wear, colour: colour4, size: size3 = 64, pad = 22, k, tall, hangs }) {
-    const data = React2.useMemo(() => {
-      const id4 = anim || (hangs ? pack3.hang.states.idle[0] : pack3.states.idle[0]), f = anim ? Math.floor(pack3.total(id4) * 0.55) : 0;
-      const px = anim ? pack3.draw(id4, f, { ...pack3.dress(wear, colour4), solo: 1 }) : still2(pack3, wear, colour4, { id: id4 });
-      return cut3(pack3, px, pack3.body.w + pad, pack3.body.h + pad, hangs, !anim);
-    }, [pack3, anim, wear, colour4, pad, hangs]);
-    return h(Pic, { data, max: size3, k: tall && k * data.h > tall ? Math.floor(tall / data.h * 4) / 4 || 0.25 : k });
-  }
-  function Alive({ pack: pack3, anim, size: size3 }) {
-    const [f, set2] = React2.useState(0), id4 = pack3.states[anim]?.[0] || (pack3.anims[anim] ? anim : pack3.states.idle[0]), still3 = React2.useMemo(() => matchMedia("(prefers-reduced-motion: reduce)").matches, []);
-    React2.useEffect(() => {
-      if (still3) return void 0;
-      const go = setInterval(() => set2((n) => n + 1), 1e3 / pack3.fps(id4));
-      return () => clearInterval(go);
-    }, [pack3, id4]);
-    const data = React2.useMemo(() => {
-      const dress = pack3.dress(pack3.wear[0].id, pack3.colours[0]?.id);
-      return cut3(pack3, pack3.draw(id4, f % pack3.total(id4), { ...dress, cycles: 1e6, solo: 1 }), pack3.body.w + 34, pack3.body.h + 27);
-    }, [pack3, id4, f]);
-    return h(Pic, { data, max: size3 });
-  }
-  function Thing2({ pack: pack3, id: id4, max: max2 = 36 }) {
-    const data = React2.useMemo(() => pack3.thing(id4, 0), [pack3, id4]);
-    return h(Pic, { data, max: max2 });
-  }
-  const views = /* @__PURE__ */ new Map(), queue = [];
-  let busy = 0;
-  const next = () => {
-    queue.shift()?.();
-    busy = queue.length ? setTimeout(next, 8) : 0;
-  };
-  function View({ scene }) {
-    const ref = React2.useRef(null);
-    React2.useEffect(() => {
-      const draw5 = () => {
-        const key = `${scene} ${seasonOf(/* @__PURE__ */ new Date())}`;
-        if (!views.has(key)) views.set(key, cut2(scene, 300, 76, { season: seasonOf(/* @__PURE__ */ new Date()) }));
-        if (ref.current) views.get(key).onto(ref.current);
-      };
-      queue.push(draw5);
-      busy ||= setTimeout(next, 8);
-      return () => queue.includes(draw5) && queue.splice(queue.indexOf(draw5), 1);
-    }, [scene]);
-    return h("canvas", { ref, className: "pxm-view", width: 300, height: 76, "aria-hidden": true });
-  }
-  const Coins = ({ n }) => h("span", { className: "pxm-price" }, h("img", { src: coinIcon, alt: "", width: 16, height: 16 }), n);
-  const Stamp = ({ id: id4, k }) => {
-    const [w, high2] = sizeOf2(id4);
-    return h(
-      "svg",
-      { viewBox: `0 0 ${w} ${high2}`, width: w * k, height: high2 * k, shapeRendering: "crispEdges", "aria-hidden": true },
-      partsOf3(id4).map(([x, y, n, fill4]) => h("path", { key: `${x} ${y}`, fill: fill4, d: `M${x} ${y}h${n}v1h-${n}z` }))
-    );
-  };
-  const Bar = ({ part: part7 }) => h("div", { className: "pxm-bar" }, h("i", { style: { width: `${part7 * 100}%` } }));
-  const rarity = (thing) => t(`rarity_${rarityOf(thing)}`);
-  const source = (from2) => from2.made ? from2.made.by ? t("madeBy", { name: from2.made.by }) : t("handmade") : t("fromPlugin", from2);
-  const From = ({ x: { from: from2 }, small: small2 }) => {
-    if (!from2) return null;
-    const { icon: icon2, colour: colour4 } = markOf(from2), name = from2.made ? from2.made.by || t("handmade") : from2.name;
-    return h(
-      "small",
-      { className: `pxm-from${small2 ? " pxm-small" : ""}`, style: { "--ribbon": colour4 }, title: source(from2) },
-      h(Pic, { data: icon2, k: 1 }),
-      h("span", null, small2 ? name : shortened(name))
-    );
-  };
-  const Offer = ({ title: title2, sub, foot, children }) => h(
-    "div",
-    { className: `pxm-offer${foot ? " pxm-foot" : ""}` },
-    h("span", { role: "status" }, title2 && h("b", null, title2), sub && h("small", null, sub)),
-    children && h("div", { className: "pxm-do" }, children)
-  );
-  function Buy({ n, name, onBuy, word: word5 }) {
-    const s = useStore(), poor = n > s.coins;
-    return h(
-      "button",
-      {
-        type: "button",
-        className: "pxm-go",
-        disabled: poor || !s.writable,
-        "aria-label": n ? t("buyFor", { name, n }) : void 0,
-        onClick: onBuy
-      },
-      n ? poor ? t(n - s.coins === 1 ? "shortOne" : "short", { n: n - s.coins }) : h(React2.Fragment, null, word5 || t("buy"), h(Coins, { n })) : word5
-    );
-  }
-  const Kinds = ({ label: label2, list: list6, now: now2, pick: pick4, className = "" }) => {
-    const ref = React2.useRef(null), ids = list6.map(([id4]) => id4);
-    const keys2 = (e2) => {
-      const i = ids.indexOf(now2), next2 = { ArrowRight: ids[i + 1] ?? ids[0], ArrowLeft: ids[i - 1] ?? ids.at(-1), Home: ids[0], End: ids.at(-1) }[e2.key];
-      if (next2 === void 0) return;
-      e2.preventDefault();
-      pick4(next2);
-      ref.current.children[ids.indexOf(next2)].focus();
-    };
-    return h(
-      "div",
-      { ref, className: `pxm-kinds ${className}`, role: "tablist", "aria-label": label2, onKeyDown: keys2 },
-      list6.map(
-        ([id4, name]) => h(
-          "button",
-          {
-            key: id4,
-            type: "button",
-            role: "tab",
-            tabIndex: now2 === id4 ? 0 : -1,
-            "aria-selected": now2 === id4,
-            onClick: () => pick4(id4)
-          },
-          name
-        )
-      )
-    );
-  };
-  const Field = ({ label: label2, help, tall, children }) => h(
-    "div",
-    { className: `pxm-field${tall ? " pxm-tall" : ""}` },
-    h("span", null, label2, help && h("small", null, help)),
-    children
-  );
-  const Switch = ({ label: label2, name = label2, help, on: on2, off: off2, set: set2 }) => h(
-    "label",
-    { className: "pxm-field" },
-    h("span", null, label2, help && h("small", null, help)),
-    h("input", {
-      type: "checkbox",
-      role: "switch",
-      className: "pxm-switch",
-      "aria-label": name,
-      disabled: off2,
-      checked: on2,
-      onChange: (e2) => set2(e2.target.checked)
-    })
-  );
-  const OneOf = ({ label: label2, help, list: list6, now: now2, off: off2, set: set2 }) => h(
-    Field,
-    { label: label2, help, tall: true },
-    h(
-      "div",
-      { className: "pxm-seg", role: "group", "aria-label": label2 },
-      list6.map(
-        ([id4, name]) => h("button", { key: id4, type: "button", disabled: off2, "aria-pressed": now2 === id4, onClick: () => set2(id4) }, name)
-      )
-    )
-  );
-  const Slide = ({ label: label2, help, max: max2, now: now2, off: off2, set: set2 }) => h(
-    Field,
-    { label: label2, help },
-    h("input", {
-      type: "range",
-      "aria-label": label2,
-      disabled: off2,
-      min: 0,
-      max: max2,
-      value: now2,
-      onChange: (e2) => set2(Number(e2.target.value))
-    }),
-    h("output", null, now2)
-  );
-  const newer = (x) => x.version ? t("newer", { v: x.version }) : t("newerNew");
-  const Notes = ({ x }) => x.notes && h("a", { className: "pxm-notes", href: x.notes, target: "_blank", rel: "noreferrer" }, t("whatsNew"));
-  const Update = ({ x }) => x.update && h("button", { type: "button", className: "pxm-go", onClick: () => x.update() }, t(x.word || "update"));
-  function News() {
-    const s = useStore(), x = s.newer;
-    if (!x || x.hid) return null;
-    return h(
-      "div",
-      { className: "pxm-news", role: "status" },
-      h("span", null, h("b", null, newer(x)), " ", h(Notes, { x })),
-      h(Update, { x }),
-      h(
-        "button",
-        { type: "button", className: "pxm-x", "aria-label": t("dismiss"), title: t("dismiss"), onClick: () => s.dismiss() },
-        h(
-          "svg",
-          { viewBox: "0 0 7 7", width: 10.5, height: 10.5, shapeRendering: "crispEdges", "aria-hidden": true },
-          h("path", { fill: "currentColor", d: CROSS3 })
-        )
-      )
-    );
-  }
-  return {
-    newer,
-    Notes,
-    Update,
-    News,
-    Pic,
-    cut: cut3,
-    Portrait,
-    Alive,
-    Thing: Thing2,
-    View,
-    Coins,
-    Stamp,
-    Bar,
-    rarity,
-    From,
-    source,
-    Offer,
-    Buy,
-    Kinds,
-    Field,
-    Switch,
-    OneOf,
-    Slide
-  };
-}
-
 // plugin/src/own.js
 var SITE = "https://mascots.dumiflex.dev/";
 function createOwn({ React: React2, h, t, useStore, Portrait, Alive, Pic, cut: cut3 }) {
-  const Problems = ({ list: list6 }) => h(
+  const Problems = ({ list: list7 }) => h(
     React2.Fragment,
     null,
     h(
       "ul",
       { className: "pxm-problems" },
-      list6.slice(0, 8).map((p, i) => h("li", { key: i }, p.at && h("code", null, p.at), p.at && " ", p.text))
+      list7.slice(0, 8).map((p, i) => h("li", { key: i }, p.at && h("code", null, p.at), p.at && " ", p.text))
     ),
-    list6.length > 8 && h("p", null, t("ownMore", { n: list6.length - 8 }))
+    list7.length > 8 && h("p", null, t("ownMore", { n: list7.length - 8 }))
   );
   const SHOW2 = ["idle", "walk", "writing", "waiting", "done", "failed", "asleep", "party"];
   function Tried({ clothes }) {
@@ -142740,7 +143829,7 @@ function createOwn({ React: React2, h, t, useStore, Portrait, Alive, Pic, cut: c
         )
       )
     );
-    const list6 = s.packs.filter((p2) => p2.custom && !p2.from), p = found2?.pack, c = found2?.clothes, errors = found2?.problems.filter((x) => x.level === "error") || [], tips = found2?.problems.filter((x) => x.level !== "error") || [], worn4 = found2?.from === "clothes", extras = p && ["wear", "things", "foods", "secrets", "scenes", "acts"].filter(
+    const list7 = s.packs.filter((p2) => p2.custom && !p2.from), p = found2?.pack, c = found2?.clothes, errors = found2?.problems.filter((x) => x.level === "error") || [], tips = found2?.problems.filter((x) => x.level !== "error") || [], worn4 = found2?.from === "clothes", extras = p && ["wear", "things", "foods", "secrets", "scenes", "acts"].filter(
       (k) => found2.mascot[{ wear: "outfits", scenes: "together", acts: "tricks" }[k] || k]?.length
     ), done2 = () => {
       setFound(null);
@@ -142757,7 +143846,7 @@ function createOwn({ React: React2, h, t, useStore, Portrait, Alive, Pic, cut: c
         h("a", { href: `${SITE}make.html`, target: "_blank", rel: "noreferrer" }, t("ownGuide")),
         h("a", { href: `${SITE}dress.html`, target: "_blank", rel: "noreferrer" }, t("clothesGuide"))
       ),
-      list6.map(
+      list7.map(
         (x) => item({
           key: x.id,
           name: s.nameOf(x.id),
@@ -142782,7 +143871,7 @@ function createOwn({ React: React2, h, t, useStore, Portrait, Alive, Pic, cut: c
           })
         });
       }),
-      list6.length + shelf.clothes.length > 0 && shelf.ready && !shelf.shared && h("p", null, t("ownHere")),
+      list7.length + shelf.clothes.length > 0 && shelf.ready && !shelf.shared && h("p", null, t("ownHere")),
       shelf.broken.map(
         (x) => h(
           "div",
@@ -142925,7 +144014,28 @@ function createOwn({ React: React2, h, t, useStore, Portrait, Alive, Pic, cut: c
 // plugin/src/settings.js
 var sizeIn = (x) => unitOf(x) / unitOf("huge") * 1.5;
 function createSettings(kit2) {
-  const { React: React2, h, t, useStore, Portrait, From, Arrivals, Field, Kinds, Switch, OneOf, Slide, Level, picked, extra: extra2 = {} } = kit2, Own = createOwn(kit2);
+  const {
+    React: React2,
+    h,
+    t,
+    useStore,
+    Portrait,
+    From,
+    Arrivals,
+    Field,
+    Row,
+    Glyph,
+    Fold,
+    Shelf,
+    Rare,
+    Switch,
+    Answer,
+    Level,
+    About,
+    picked,
+    undo,
+    extra: extra2 = {}
+  } = kit2, Own = createOwn(kit2);
   function Map2({ off: off2 }) {
     const s = useStore(), on2 = s.settings.places, here2 = s.settings.pets.map((id4) => s.pack(id4)), left = [...here2];
     const sits = {};
@@ -142973,7 +144083,7 @@ function createSettings(kit2) {
       key: id4,
       label: h(React2.Fragment, null, name, h(From, { x: { from: from2 }, small: true })),
       name,
-      help: last && t("lastPlace"),
+      note: last && t("lastPlace"),
       off: off2 || last,
       on: on2.includes(id4),
       set: (x) => s.set({ places: x ? [...on2, id4] : on2.filter((y) => y !== id4) })
@@ -142986,12 +144096,12 @@ function createSettings(kit2) {
       "div",
       { className: "pxm-addons" },
       s.addons.map(({ id: id4, name, from: from2, counts: counts2 }) => {
-        const list6 = Object.keys(counts2).map((k) => t(`brings_${k}`)), { without: without2 } = s.settings;
+        const list7 = Object.keys(counts2).map((k) => t(`brings_${k}`)), { without: without2 } = s.settings;
         return h(Switch, {
           key: id4,
           label: h(From, { x: { from: from2 }, small: true }),
           name,
-          help: list6.length ? t("ownExtras", { list: list6.join(", ") }) : t("addonTells"),
+          help: list7.length ? t("ownExtras", { list: list7.join(", ") }) : t("addonTells"),
           off: off2,
           on: !without2.includes(id4),
           set: (x) => s.set({ without: x ? without2.filter((y) => y !== id4) : [...without2, id4] })
@@ -143034,16 +144144,20 @@ function createSettings(kit2) {
       )
     );
   }
-  return function Settings({ pack: pack3 }) {
-    const s = useStore(), v = s.settings, off2 = !s.writable, model = pack3 || s.pack(v.pets[0]) || s.packs[0], ref = React2.useRef(null);
-    React2.useEffect(() => {
-      if (!picked.sent) return;
-      picked.sent = false;
-      ref.current.querySelector("[aria-selected=true]")?.focus({ preventScroll: true });
-    });
-    const pick4 = (k, label2, name = (x) => t(`${k}_${x}`), help) => h(OneOf, { label: label2, help, off: off2, now: v[k], list: CHOICES[k].map((x) => [x, name(x)]), set: (x) => s.set({ [k]: x }) });
+  const RARE2 = { who: (s) => s.shelf || s.addons.length, where: () => true, does: () => true, app: () => kit2.more?.app }, IDS = ["who", "where", "does", "sound", "progress", "app", "about"];
+  const titleOf = (id4) => t(id4 === "about" ? "about" : `group_${id4}`);
+  function Rows({ id: id4, pack: pack3, part: part7, q = "" }) {
+    const s = useStore(), v = s.settings, off2 = !s.writable, model = pack3 || s.pack(v.pets[0]) || s.packs[0], More = extra2[id4];
+    const pick4 = (k, label2, name = (x) => t(`${k}_${x}`), help, set2 = (x) => s.set({ [k]: x })) => h(Answer, { label: label2, help, off: off2, now: v[k], list: CHOICES[k].map((x) => [x, name(x)]), set: set2 });
     const tick = (k, label2, help) => h(Switch, { label: label2, help, off: off2, on: v[k], set: (x) => s.set({ [k]: x }) });
-    const slide = (k, label2, max2, help) => h(Slide, { label: label2, help, off: off2, max: max2, now: v[k], set: (x) => s.set({ [k]: x }) });
+    const count3 = (k, label2, max2, help) => h(Answer, {
+      label: label2,
+      help,
+      off: off2,
+      now: v[k],
+      list: Array.from({ length: max2 + 1 }, (_, n) => [n, n ? `${n}` : t("none")]),
+      set: (x) => s.set({ [k]: x })
+    });
     const minutesOr = (x) => x ? t("min", { n: x }) : t("never");
     const sizes = () => h(
       Field,
@@ -143090,14 +144204,13 @@ function createSettings(kit2) {
         )
       )
     );
-    const GROUPS2 = {
+    const GROUPS3 = {
       who: () => [
         tick("on", t("on"), t("onHelp")),
         h(Field, { label: t("sWho"), tall: true }, h(Arrivals, { off: off2 })),
         sizes(),
         tick("season", t("season")),
-        s.shelf && h(Field, { label: t("sOwn"), tall: true }, h(Own, { off: off2 })),
-        others3(s, off2)
+        h(Rare, null, s.shelf && h(Field, { label: t("sOwn"), tall: true }, h(Own, { off: off2 })), others3(s, off2))
       ],
       where: () => [
         h(Field, { label: t("places"), help: t("placesHelp"), tall: true }, h(Map2, { off: off2 })),
@@ -143105,29 +144218,37 @@ function createSettings(kit2) {
         pick4("wander", t("wander")),
         pick4("side", t("side"), void 0, t("sideHelp")),
         h(
-          Field,
-          { label: t("forget"), help: t("forgetHelp") },
-          h("button", { type: "button", onClick: () => s.goHome() }, t("forgetDo"))
+          Rare,
+          null,
+          h(
+            Field,
+            { label: t("forget"), help: t("forgetHelp") },
+            h("button", { type: "button", onClick: () => s.goHome() }, t("forgetDo"))
+          )
         )
       ],
       does: () => [
         pick4("surprises", t("surprisesOften")),
-        slide("things", t("things"), MAX_THINGS, t("thingsHelp")),
+        count3("things", t("things"), MAX_THINGS, t("thingsHelp")),
         pick4("tidy", t("tidy"), minutesOr),
         pick4("sleep", t("sleep"), minutesOr),
         tick("hunger", t("hunger")),
         tick("wishes", t("wishes")),
         tick("bubbles", t("bubbles")),
-        tick("eyes", t("eyes")),
-        kit2.types !== false && tick("company", t("company")),
-        kit2.shakes !== false && tick("shake", t("shake"), t("shakeHelp")),
-        !kit2.alone && kit2.helpers !== false && slide("helpers", t("helpers"), MAX_HELPERS),
-        s.rival?.here && h(Switch, { label: t("rival"), help: t("rivalHelp"), off: off2, on: s.rival.on, set: (x) => s.rival.turn(x) })
+        h(
+          Rare,
+          null,
+          tick("eyes", t("eyes")),
+          kit2.types !== false && tick("company", t("company")),
+          kit2.shakes !== false && tick("shake", t("shake"), t("shakeHelp")),
+          !kit2.alone && kit2.helpers !== false && count3("helpers", t("helpers"), MAX_HELPERS),
+          s.rival?.here && h(Switch, { label: t("rival"), help: t("rivalHelp"), off: off2, on: s.rival.on, set: (x) => s.rival.turn(x) })
+        )
       ],
       sound: () => [
         h(Field, { label: t("sound"), help: t("soundHelp") }, h(Level, { off: off2 }), h("output", null, v.sound ? v.volume : 0)),
         pick4("ears", t("ears"), void 0, t("earsHelp")),
-        pick4("quiet", t("quiet")),
+        pick4("quiet", t("quiet"), void 0, void 0, (x) => s.set({ quiet: x, hushTill: 0 })),
         hours(),
         !kit2.alone && tick("quietTyping", t("quietTyping"))
       ],
@@ -143137,47 +144258,133 @@ function createSettings(kit2) {
         tick("unlocked", t("unlocked"), t("unlockedHelp")),
         tick("snacks", t("earn"))
       ],
-      app: () => [!kit2.alone && pick4("panel", t("panel"), void 0, t("panelHelp"))]
+      app: () => [
+        !kit2.alone && pick4("panel", t("panel"), void 0, t("panelHelp")),
+        s.asks && tick("updates", t("updates"), t("updatesHelp", { who: s.asks }))
+      ]
     };
-    const now2 = picked.settings, More = extra2[now2];
-    const turn4 = (id4) => {
-      picked.settings = id4;
-      s.tell();
-      const page = ref.current.closest(".pxm-body");
-      if (page) page.scrollTop = 0;
+    return h(Shelf.Provider, { value: { part: part7, q } }, h(React2.Fragment, null, ...GROUPS3[id4]()), More && h(More, { off: off2 }));
+  }
+  function Last({ id: id4, q }) {
+    const s = useStore(), off2 = !s.writable;
+    const reset = () => {
+      const before3 = { ...s.settings };
+      s.reset();
+      undo.offer({ text: t("resetDone"), back: () => s.set(before3) });
     };
-    if (!v.on)
-      return h("div", { ref, className: "pxm-settings" }, h("div", { className: "pxm-set" }, tick("on", t("on"), t("away"))));
+    return h(
+      Shelf.Provider,
+      { value: { part: "main", q } },
+      id4 === "progress" && h(Again, { off: off2 }),
+      id4 === "app" && h(
+        Field,
+        { label: t("reset"), help: t("resetHelp") },
+        h("button", { type: "button", disabled: off2, onClick: reset }, t("resetDo"))
+      )
+    );
+  }
+  function Page2({ id: id4, pack: pack3 }) {
+    const s = useStore();
+    if (id4 === "about") return h(About);
+    return h(
+      React2.Fragment,
+      null,
+      h("div", { className: "pxm-set" }, h(Rows, { id: id4, pack: pack3, part: "main" })),
+      RARE2[id4]?.(s) && h(
+        Fold,
+        { id: `more ${id4}`, title: t("moreAbout", { name: titleOf(id4) }), sub: t(`more_${id4}`) },
+        h("div", { className: "pxm-set" }, h(Rows, { id: id4, pack: pack3, part: "more" }))
+      ),
+      ["progress", "app"].includes(id4) && h("div", { className: "pxm-set" }, h(Last, { id: id4, q: "" }))
+    );
+  }
+  const Hits = ({ q, pack: pack3 }) => h(
+    "div",
+    { className: "pxm-hits" },
+    IDS.filter((id4) => id4 !== "about").map(
+      (id4) => h(
+        "section",
+        { key: id4 },
+        h("h3", null, titleOf(id4)),
+        h("div", { className: "pxm-set" }, h(Rows, { id: id4, pack: pack3, part: "all", q }), h(Last, { id: id4, q }))
+      )
+    ),
+    h("p", { role: "status" }, t("searchNone"))
+  );
+  const Search = ({ q, set: set2 }) => h(
+    "label",
+    { className: "pxm-search" },
+    h(Glyph, { id: "search" }),
+    h("input", {
+      type: "search",
+      value: q,
+      placeholder: t("search"),
+      "aria-label": t("search"),
+      spellCheck: false,
+      onChange: (e2) => set2(e2.target.value),
+      onKeyDown: (e2) => {
+        if (e2.key !== "Escape" || !q) return;
+        e2.stopPropagation();
+        set2("");
+      }
+    })
+  );
+  const List = ({ at: at4, go }) => h(
+    "nav",
+    { className: "pxm-ways", "aria-label": t("settings") },
+    IDS.map(
+      (id4) => h(Row, {
+        key: id4,
+        "data-group": id4,
+        glyph: id4,
+        title: titleOf(id4),
+        sub: t(`sub_${id4}`),
+        "aria-current": at4 === id4 ? "page" : void 0,
+        onClick: () => go(id4)
+      })
+    )
+  );
+  const Off = () => {
+    const s = useStore();
+    return h(
+      "div",
+      { className: "pxm-set" },
+      h(Switch, { label: t("on"), note: t("away"), off: !s.writable, on: false, set: (x) => s.set({ on: x }) })
+    );
+  };
+  function Settings({ pack: pack3, at: at4 }) {
+    const s = useStore(), [q, set2] = React2.useState(""), ref = React2.useRef(null);
+    React2.useEffect(() => {
+      const e2 = at4 ? ref.current.closest(".pxm-inside")?.querySelector(".pxm-head button") : picked.left && ref.current.querySelector(`[data-group=${picked.left}]`);
+      picked.left = "";
+      if (e2) e2.focus({ preventScroll: !!at4 });
+    }, []);
     return h(
       "div",
       { ref, className: "pxm-settings" },
-      h(Kinds, {
-        className: "pxm-top",
-        label: t("settings"),
-        list: Object.keys(GROUPS2).map((id4) => [id4, t(`group_${id4}`)]),
-        now: now2,
-        pick: turn4
-      }),
-      h(
-        "div",
-        { key: now2, className: "pxm-set", role: "tabpanel", "aria-label": t(`group_${now2}`) },
-        ...GROUPS2[now2](),
-        More && h(More, { off: off2 }),
-        /* what can't be undone is always at the end */
-        now2 === "progress" && h(Again, { off: off2 }),
-        now2 === "app" && h(
-          React2.Fragment,
-          null,
-          s.asks && tick("updates", t("updates"), t("updatesHelp", { who: s.asks })),
-          h(
-            Field,
-            { label: t("reset"), help: t("resetHelp") },
-            h("button", { type: "button", disabled: off2, onClick: () => s.reset() }, t("resetDo"))
-          )
-        )
+      !s.settings.on ? h(Off) : at4 ? h(Page2, { id: at4, pack: pack3 }) : h(
+        React2.Fragment,
+        null,
+        h(Search, { q, set: set2 }),
+        q.trim() ? h(Hits, { q: q.trim(), pack: pack3 }) : h(List, { go: (id4) => kit2.settings(id4) })
       )
     );
-  };
+  }
+  function Card() {
+    const s = useStore(), [q, set2] = React2.useState(""), [at4, go] = React2.useState("who");
+    if (!s.settings.on) return h(Off);
+    return h(
+      "div",
+      { className: "pxm-settings pxm-beside" },
+      h("div", null, h(Search, { q, set: set2 }), h(List, { at: q.trim() ? "" : at4, go: (id4) => (set2(""), go(id4)) })),
+      h(
+        "div",
+        { key: at4 },
+        q.trim() ? h(Hits, { q: q.trim() }) : h(React2.Fragment, null, h("h3", null, titleOf(at4)), h(Page2, { id: at4 }))
+      )
+    );
+  }
+  return { Settings, Card, titleOf };
 }
 
 // plugin/src/stage.js
@@ -143329,20 +144536,53 @@ function createUi(React2, store, marks, start2, more) {
     React2.useEffect(() => store.subscribe(() => set2((n) => n + 1)), []);
     return store;
   };
-  const cue = { pet: "", id: "", opts: {}, n: 0 }, trying = { now: null }, picked = { looks: "", finds: "secrets", together: "games", settings: "who", sent: false };
+  const cue = { pet: "", id: "", opts: {}, n: 0 }, trying = { now: null }, picked = { looks: "", finds: "secrets", together: "games", settings: "", from: "care", folds: {}, foods: false, left: "" };
+  const LINGERS = 8e3;
+  let gone = null;
+  const undo = {
+    get now() {
+      return gone;
+    },
+    /* back() makes it as it was; go() does what was asked for, later. key: what is on its way out, for leaving(key) */
+    offer({ text: text6, back: back7, go, key }) {
+      undo.done();
+      const x = gone = { text: text6, back: back7, go, key };
+      x.timer = setTimeout(() => gone === x && undo.done(), LINGERS);
+      store.tell();
+    },
+    done() {
+      const x = gone;
+      if (!x) return;
+      gone = null;
+      clearTimeout(x.timer);
+      x.go?.();
+      store.tell();
+    },
+    take() {
+      const x = gone;
+      gone = null;
+      clearTimeout(x?.timer);
+      x?.back?.();
+      store.tell();
+    },
+    leaving: (key) => gone?.key === key
+  };
   const act = (pack3, id4, opts = {}) => {
     const l = pack3.anims[id4] ? [id4] : pack3.states[id4] || [];
     if (l.length) Object.assign(cue, { pet: pack3.id, id: l[Math.floor(Math.random() * l.length)], opts, n: cue.n + 1 });
   };
   const turn4 = (x) => {
     trying.now = null;
+    if (!inSettings()) picked.from = store.tab;
     store.tab = x;
     store.tell();
   };
-  const invite = () => {
-    Object.assign(picked, { settings: "who", sent: true });
+  const inSettings = () => ["settings", "about"].includes(store.tab);
+  const settings = (id4 = "") => {
+    picked.settings = id4;
     turn4("settings");
   };
+  const invite = () => settings("who");
   const Level = ({ off: off2 }) => {
     const s = useStore(), { sound, volume } = s.settings, before3 = React2.useRef(volume);
     return h("input", {
@@ -143391,12 +144631,12 @@ function createUi(React2, store, marks, start2, more) {
       h("span", { className: "pxm-level" }, h("span", null, h(Level, { off: !s.writable })))
     );
   }
-  const kit2 = { React: React2, h, t, useStore, cue, act, trying, picked, invite, Level };
+  const kit2 = { React: React2, h, t, useStore, cue, act, trying, picked, invite, settings, undo, Level };
   Object.assign(kit2, createPieces(kit2));
   Object.assign(kit2, more?.(kit2));
   const pages = kit2.pages || [], brought2 = Object.fromEntries(pages.map((p) => [p.id, p.View]));
-  const TABS3 = ["care", ...pages.map((p) => p.id), "looks", "finds", "settings", "about"];
-  const { Portrait, Coins, Bar, From, Offer, Buy, News } = kit2, Stage = createStage(kit2);
+  const TABS3 = ["care", ...pages.map((p) => p.id), "looks", "finds"];
+  const { Portrait, Coins, Bar, From, Offer, Buy, News, Glyph, Opens } = kit2, Stage = createStage(kit2);
   function Faces({ sel, setSel, off: off2, first }) {
     const s = useStore();
     return h(
@@ -143436,12 +144676,77 @@ function createUi(React2, store, marks, start2, more) {
       })
     );
   }
+  function Groups({ off: off2 }) {
+    const s = useStore(), [name, set2] = React2.useState(null), { groups, pets } = s.settings, same5 = (l) => l.length === pets.length && l.every((id4) => pets.includes(id4)), all2 = groups.map((g) => ({ ...g, pets: g.pets.filter((id4) => s.met.includes(id4)) })), now2 = all2.find((g) => same5(g.pets));
+    const chip2 = (word5, l) => h(
+      "button",
+      {
+        key: word5,
+        type: "button",
+        disabled: off2 || !l.length,
+        "aria-pressed": same5(l),
+        onClick: () => s.set({ pets: [...pets.filter((id4) => l.includes(id4)), ...l.filter((id4) => !pets.includes(id4))] })
+      },
+      word5
+    );
+    const keep2 = (e2) => {
+      e2.preventDefault();
+      const word5 = name.trim();
+      if (word5) s.set({ groups: [...groups.filter((g) => g.name !== word5), { name: word5, pets: [...pets] }] });
+      set2(null);
+    };
+    return h(
+      "div",
+      { className: "pxm-groups" },
+      h(
+        "div",
+        { className: "pxm-row", role: "group", "aria-label": t("groups") },
+        chip2(t("groupAll"), s.met),
+        all2.map((g) => chip2(g.name, g.pets)),
+        name === null && !now2 && !same5(s.met) && groups.length < 8 && h("button", { type: "button", className: "pxm-link", disabled: off2, onClick: () => set2("") }, t("groupKeep")),
+        now2 && h(
+          "button",
+          {
+            type: "button",
+            className: "pxm-link",
+            disabled: off2,
+            onClick: () => {
+              s.set({ groups: groups.filter((g) => g.name !== now2.name) });
+              undo.offer({ text: t("gone", { name: now2.name }), back: () => s.set({ groups }) });
+            }
+          },
+          t("groupDrop", { name: now2.name })
+        )
+      ),
+      name !== null && h(
+        "form",
+        { className: "pxm-row", onSubmit: keep2 },
+        h("input", {
+          type: "text",
+          className: "pxm-text",
+          autoFocus: true,
+          maxLength: 20,
+          value: name,
+          placeholder: t("groupName"),
+          "aria-label": t("groupName"),
+          onChange: (e2) => set2(e2.target.value),
+          onKeyDown: (e2) => {
+            if (e2.key !== "Escape") return;
+            e2.stopPropagation();
+            set2(null);
+          }
+        }),
+        h("button", { type: "submit", className: "pxm-go", disabled: !name.trim() }, t("keep"))
+      )
+    );
+  }
   kit2.Arrivals = function Arrivals({ off: off2 }) {
     const s = useStore(), [sel, setSel] = React2.useState(null), p = s.pack(sel), open3 = p && !s.met.includes(sel), price2 = s.roomPrice;
     return h(
       "div",
       { className: "pxm-arrivals" },
       h("p", null, price2 === null ? t("whoHelp") : price2 ? t("soonerHelp", s.next) : t("moreHelp")),
+      s.met.length > 1 && h(Groups, { off: off2 }),
       h(Faces, { sel, setSel, off: off2 }),
       open3 && h(
         Offer,
@@ -143485,9 +144790,96 @@ function createUi(React2, store, marks, start2, more) {
       )
     );
   }
-  const { Care, Finds, Looks, Till } = createPages(kit2), Settings = createSettings(kit2), About = createAbout(kit2);
+  const { Care, Finds, Looks, Till } = createPages(kit2), { Settings, Card: Wide, titleOf } = createSettings(Object.assign(kit2, { About: createAbout(kit2) }));
+  const Cross = () => h(
+    "svg",
+    { viewBox: "0 0 7 7", width: 14, height: 14, shapeRendering: "crispEdges", "aria-hidden": true },
+    h("path", { fill: "currentColor", d: CROSS3 })
+  );
+  function Head({ close }) {
+    const s = useStore(), at4 = s.tab === "about" ? "about" : picked.settings, on2 = s.settings.on && s.settings.pets.length > 0, word5 = t(at4 ? "settings" : picked.from);
+    return h(
+      "header",
+      { className: "pxm-head" },
+      (at4 || on2) && s.settings.on && h(
+        "button",
+        {
+          type: "button",
+          className: "pxm-x",
+          "aria-label": t("backTo", { name: word5 }),
+          title: t("backTo", { name: word5 }),
+          onClick: () => at4 ? (picked.left = at4, settings()) : turn4(picked.from)
+        },
+        h(Glyph, { id: "back" })
+      ),
+      h("h3", null, at4 && s.settings.on ? titleOf(at4) : t("settings")),
+      close && h(
+        "button",
+        { type: "button", className: "pxm-x", "aria-label": t("close"), title: t("close"), onClick: close },
+        h(Cross)
+      )
+    );
+  }
+  const Undo = () => {
+    useStore();
+    return undo.now && h(
+      "div",
+      { className: "pxm-undo", role: "status" },
+      h("span", null, undo.now.text),
+      h("button", { type: "button", className: "pxm-link", onClick: undo.take }, t("undo"))
+    );
+  };
+  function Quiet() {
+    const s = useStore(), { hushTill, quiet } = s.settings, on2 = s.hushed, [, again] = React2.useState(0);
+    React2.useEffect(() => {
+      const left = hushTill - Date.now();
+      if (left <= 0) return void 0;
+      const wait = setTimeout(() => again((n) => n + 1), Math.min(left + 50, 2 ** 31 - 1));
+      return () => clearTimeout(wait);
+    }, [hushTill]);
+    const sun = h(
+      "svg",
+      {
+        viewBox: on2 ? "0 0 12 13" : "0 0 13 13",
+        width: on2 ? 15 : 16.25,
+        height: 16.25,
+        shapeRendering: "crispEdges",
+        "aria-hidden": true
+      },
+      h("path", { fill: "currentColor", d: on2 ? MOON5 : SUN })
+    ), till = quiet === "off" && new Date(hushTill), common2 = { type: "button", className: "pxm-key", disabled: !s.writable };
+    if (on2)
+      return h(
+        "button",
+        {
+          ...common2,
+          "aria-pressed": true,
+          "aria-label": t("unhush"),
+          title: till ? `${t("hushTill", { at: clock(till) })}
+${t("unhush")}` : t("unhush"),
+          onClick: () => s.hush(0)
+        },
+        sun
+      );
+    return h(Opens, {
+      className: "pxm-key",
+      off: !s.writable,
+      label: t("hush"),
+      "aria-label": t("hush"),
+      title: t("hush"),
+      face: sun,
+      list: [
+        [30, t("hush_30")],
+        [60, t("hush_60")],
+        ["tomorrow", t("hush_tomorrow")],
+        [true, t("hush_on")]
+      ],
+      pick: (how) => s.hush(how)
+    });
+  }
+  const clock = (d) => d.toTimeString().slice(0, 5);
   function Hud({ pack: pack3, close }) {
-    const s = useStore(), own4 = s.save.pets[pack3.id], level = levelOf(own4.xp), pct = Math.floor(progress(own4.xp) * 100), { quiet, through } = s.settings;
+    const s = useStore(), own4 = s.save.pets[pack3.id], level = levelOf(own4.xp), pct = Math.floor(progress(own4.xp) * 100), { through } = s.settings;
     return h(
       "div",
       { className: "pxm-hud" },
@@ -143524,29 +144916,7 @@ function createUi(React2, store, marks, start2, more) {
         h(Coins, { n: s.coins })
       ),
       !close && kit2.hud && h(kit2.hud),
-      h(
-        "button",
-        {
-          type: "button",
-          className: "pxm-key",
-          disabled: !s.writable,
-          "aria-pressed": quiet !== "off",
-          "aria-label": t("hush"),
-          title: t(quiet === "off" ? "hush" : "unhush"),
-          onClick: () => s.set({ quiet: quiet === "off" ? "peek" : "off" })
-        },
-        h(
-          "svg",
-          {
-            viewBox: quiet === "off" ? "0 0 13 13" : "0 0 12 13",
-            width: quiet === "off" ? 16.25 : 15,
-            height: 16.25,
-            shapeRendering: "crispEdges",
-            "aria-hidden": true
-          },
-          h("path", { fill: "currentColor", d: quiet === "off" ? SUN : MOON5 })
-        )
-      ),
+      h(Quiet),
       h(
         "button",
         {
@@ -143566,17 +144936,21 @@ ${t("throughHelp")}`,
         )
       ),
       h(Loud),
+      h(
+        "button",
+        {
+          type: "button",
+          className: "pxm-key",
+          "aria-label": t("settings"),
+          title: t("settings"),
+          onClick: () => settings()
+        },
+        h(Glyph, { id: "settings" })
+      ),
       close && h(
         "button",
         { type: "button", className: "pxm-key", "aria-label": t("close"), title: t("close"), onClick: close },
-        h(
-          "svg",
-          { viewBox: "0 0 7 7", width: 14, height: 14, shapeRendering: "crispEdges", "aria-hidden": true },
-          h("path", {
-            fill: "currentColor",
-            d: CROSS3
-          })
-        )
+        h(Cross)
       )
     );
   }
@@ -143589,8 +144963,20 @@ ${t("throughHelp")}`,
       turn4(next);
       ref.current.querySelector(`[data-tab=${next}]`).focus();
     };
-    if (!pack3) return h("div", { className: "pxm-inside" }, h("div", { className: "pxm-body" }, h(Settings)));
-    const own4 = s.save.pets[id4], now2 = trying.now?.pet === id4 && tab === "looks" ? trying.now : null, wear = now2?.type === "wear" ? putOn(pack3, s.wears(pack3), now2.x.id) : s.wears(pack3), colour4 = now2?.type === "colours" ? now2.x.id : coloured(pack3, own4, s.settings), scene = now2?.type === "backs" ? now2.x.scene : s.scene(id4).scene, off2 = !s.settings.on, View = off2 ? Settings : { care: Care, finds: Finds, looks: Looks, settings: Settings, about: About, ...brought2 }[tab] || Care;
+    if (!pack3 || !s.settings.on || inSettings())
+      return h(
+        "div",
+        { className: "pxm-inside" },
+        h(Head, { close }),
+        h(News),
+        h(
+          "div",
+          { key: `${tab} ${picked.settings}`, className: "pxm-body pxm-only" },
+          h(Settings, { pack: pack3, at: tab === "about" ? "about" : picked.settings })
+        ),
+        h(Undo)
+      );
+    const own4 = s.save.pets[id4], now2 = trying.now?.pet === id4 && tab === "looks" ? trying.now : null, wear = now2?.type === "wear" ? putOn(pack3, s.wears(pack3), now2.x.id) : s.wears(pack3), colour4 = now2?.type === "colours" ? now2.x.id : coloured(pack3, own4, s.settings), scene = now2?.type === "backs" ? now2.x.scene : s.scene(id4).scene, View = { care: Care, finds: Finds, looks: Looks, ...brought2 }[tab] || Care;
     return h(
       "div",
       { ref, className: "pxm-inside", onKeyDown: keys2 },
@@ -143633,19 +145019,19 @@ ${t("throughHelp")}`,
             })
           );
         }),
-        !off2 && (s.roomPrice !== null || s.settings.pets.length < s.packs.length) && h(
+        s.packs.length > 1 && h(
           "button",
           {
             type: "button",
             className: `pxm-face pxm-new${s.room ? " pxm-room" : ""}`,
-            "aria-label": t(s.room ? "more" : "sooner"),
-            title: t(s.room ? "more" : "sooner"),
+            "aria-label": t(s.room ? "more" : s.roomPrice === null ? "sWho" : "sooner"),
+            title: t(s.room ? "more" : s.roomPrice === null ? "sWho" : "sooner"),
             onClick: invite
           },
           "+"
         )
       ),
-      !off2 && h(
+      h(
         "div",
         { role: "tablist", className: "pxm-tabs" },
         TABS3.map(
@@ -143668,14 +145054,15 @@ ${t("throughHelp")}`,
       h(
         "div",
         {
-          key: tab + (["settings", "about", ...pages.map((p) => p.id)].includes(tab) ? "" : id4),
+          key: tab + (pages.some((p) => p.id === tab) ? "" : id4),
           className: "pxm-body",
           role: "tabpanel",
           "aria-label": t(tab)
         },
         h(View, { pack: pack3 })
       ),
-      !off2 && tab === "looks" && h(Till, { pack: pack3 })
+      tab === "looks" && h(Till, { pack: pack3 }),
+      h(Undo)
     );
   }
   function Rival() {
@@ -143708,7 +145095,7 @@ ${t("throughHelp")}`,
     React2.useEffect(() => {
       if (!id4) return void 0;
       const back7 = document.activeElement;
-      ref.current?.querySelector(".pxm-tabs [aria-selected=true]")?.focus();
+      ref.current?.querySelector(".pxm-tabs [aria-selected=true], .pxm-head button")?.focus();
       return () => {
         trying.now = null;
         if (back7?.isConnected) back7.focus?.();
@@ -143743,7 +145130,7 @@ ${t("throughHelp")}`,
     );
   }
   function Dock() {
-    const s = useStore(), list6 = s.settings.pets, choose = (x) => {
+    const s = useStore(), list7 = s.settings.pets, choose = (x) => {
       s.docked = x;
       s.tell();
     };
@@ -143758,10 +145145,10 @@ ${t("throughHelp")}`,
     return h(
       "div",
       { className: "pxm-dock pxm-ui" },
-      s.known && !s.met.length ? h(First) : h(Inside, { id: list6.includes(s.docked) ? s.docked : list6[0], choose })
+      s.known && !s.met.length ? h(First) : h(Inside, { id: list7.includes(s.docked) ? s.docked : list7[0], choose })
     );
   }
-  const Card = () => h("div", { className: "pxm-card pxm-ui" }, h(Settings));
+  const Card = () => h("div", { className: "pxm-card pxm-ui" }, h(Wide), h(Undo));
   const Layer = () => {
     const ref = React2.useRef(null);
     React2.useEffect(() => start2(ref.current), []);
@@ -144045,7 +145432,7 @@ var de_default = {
     did_born: "Das war schon so, als sie kamen.",
     sorryOf: "{name} hat sich {n} von {all} Mal entschuldigt.",
     sorryNone: "{name} hat sich noch nicht entschuldigt.",
-    hush: "Ruhe für jetzt, sie schauen nur über den Rand",
+    hush: "Eine Weile Ruhe, sie schauen nur über den Rand",
     unhush: "Ruhe beenden",
     stats: "{fed}-mal gefüttert, {played}-mal gespielt, Tage in Folge: {days}.",
     since: "Eingezogen am {day}.",
@@ -144119,7 +145506,7 @@ var de_default = {
     group_who: "Maskottchen",
     group_where: "Orte",
     group_does: "Verhalten",
-    group_sound: "Ton",
+    group_sound: "Ton und Ruhe",
     group_progress: "Fortschritt",
     group_app: "App",
     sWho: "Wer hier ist",
@@ -144395,10 +145782,16 @@ var de_default = {
     shot_no: "Verwerfen",
     shot_now: "{name}, gerade eben",
     shot_copied: "Kopiert! Füg mich in einen Chat ein.",
+    shot_in: "Es ist jetzt in deinem Buch",
     photos: "Sie machen Fotos",
-    photosHelp: "Ab und zu fotografiert jemand etwas Besonderes. Das Bild wartet eine Woche im Buch, wenn du es nicht behältst. Nur die Maskottchen sind darauf.",
-    askMe: "Bei jedem Bild fragen",
-    askMeHelp: "Ein kleines Fenster zeigt es sofort. Sonst sagt eine Zahl am Buch, wie viele auf dich warten.",
+    photosHelp: "Ab und zu fotografiert jemand etwas Besonderes. Nur die Maskottchen sind darauf.",
+    keeping: "Wenn es ein Bild gibt",
+    keeping_ask: "Frag mich",
+    keeping_keep: "Behalten",
+    keeping_wait: "Warten lassen",
+    keepingHelp_ask: "Ein kleines Fenster fragt sofort. Ohne Antwort wartet das Bild eine Woche im Buch.",
+    keepingHelp_keep: "Jedes Bild kommt von selbst ins Buch, und du kannst es dort wieder herausnehmen. Vom selben Moment bleiben die neuesten drei.",
+    keepingHelp_wait: "Eine Zahl am Buch sagt, wie viele auf dich warten. Jedes bleibt eine Woche, wenn du es nicht behältst.",
     keepNow: "Diesen Moment behalten",
     keepNowHelp: "Die letzten zehn Sekunden sind noch da. Nur die Maskottchen kommen aufs Bild, nie dein Bildschirm.",
     keepNobody: "Gerade ist niemand zu sehen.",
@@ -144413,7 +145806,55 @@ var de_default = {
     savedNot: "Das hat nicht geklappt. Versuch einen anderen Ordner.",
     copied: "Kopiert. Füg es in einen Chat oder ein Bild ein.",
     copiedNot: "Das hat nicht geklappt. Versuch Speichern.",
-    share: "Teilen"
+    share: "Teilen",
+    snacksOut: "Gerade ist nichts da. Sie finden von selbst wieder etwas.",
+    snacksAll: "Alle {n} Snacks",
+    snacksFew: "Nur was da ist",
+    feedAll: "Alle füttern",
+    favs: "Favoriten",
+    favsNone: "Klick unten mit der rechten Maustaste auf einen Knopf, dann bleibt er hier oben.",
+    favIn: "Rechtsklick: zu den Favoriten",
+    favOut: "Rechtsklick: aus den Favoriten nehmen",
+    favNew: "„{name}“ ist jetzt bei den Favoriten",
+    favGone: "„{name}“ ist nicht mehr bei den Favoriten",
+    andMore: "{n} weitere",
+    looksMine: "Meine Looks",
+    looksHelp: "Outfit, Farbe und Hintergrund zusammen.",
+    looksKeep: "Diesen Look behalten",
+    looksKept: "Dieser Look ist gespeichert",
+    looksDrop: "{name} entfernen",
+    looksDaily: "Jeden Tag etwas anderes",
+    looksDailyHelp: "Einer deiner Looks, sobald du zwei hast, sonst etwas aus dem Schrank.",
+    groups: "Wer zusammen draußen ist",
+    groupAll: "Alle",
+    groupKeep: "Als Gruppe behalten",
+    groupName: "Ein Name, etwa Arbeit",
+    groupDrop: "{name} entfernen",
+    keep: "Behalten",
+    gone: "{name} ist entfernt",
+    undo: "Rückgängig",
+    hush_30: "Für 30 Minuten",
+    hush_60: "Für eine Stunde",
+    hush_tomorrow: "Bis morgen",
+    hush_on: "Bis ich es ausschalte",
+    hushTill: "Ruhe bis {at}",
+    search: "Einstellungen durchsuchen",
+    searchNone: "Dazu gibt es nichts. Versuch ein anderes Wort.",
+    backTo: "Zurück zu {name}",
+    helpOf: "Was ist das? {name}",
+    none: "Keine",
+    moreAbout: "Mehr zu {name}",
+    more_who: "Deine eigenen Maskottchen und Kleider",
+    more_where: "Alle nach Hause holen",
+    more_does: "Mauszeiger, Tippen, Wackeln",
+    sub_who: "Wer da ist, wie groß, deine eigenen",
+    sub_where: "Wohin sie gehen, wie viel sie wandern",
+    sub_does: "Was sie von selbst tun",
+    sub_sound: "Lautstärke, Ruhezeiten",
+    sub_progress: "Snacks, Schneckenpost, neu anfangen",
+    sub_app: "Neue Versionen, zurücksetzen",
+    sub_about: "Version, Dank, Trinkgeld",
+    resetDone: "Die Einstellungen sind wieder wie am Anfang"
   },
   texts: {
     "A small boulder with a big hat": "Ein kleiner Felsbrocken mit einem großen Hut",
@@ -146870,7 +148311,7 @@ var es_default = {
     did_born: "Ya eran así cuando llegaron.",
     sorryOf: "{name} ha pedido perdón {n} de {all} veces.",
     sorryNone: "{name} todavía no ha pedido perdón.",
-    hush: "Silencio por ahora, solo asoman por el borde",
+    hush: "Silencio un rato, solo asoman por el borde",
     unhush: "Terminar el silencio",
     stats: "Ha comido {fed} veces, ha jugado {played} veces, días seguidos: {days}.",
     since: "Vive aquí desde el {day}.",
@@ -146944,7 +148385,7 @@ var es_default = {
     group_who: "Mascotas",
     group_where: "Lugares",
     group_does: "Conducta",
-    group_sound: "Sonido",
+    group_sound: "Sonido y silencio",
     group_progress: "Progreso",
     group_app: "App",
     sWho: "Quién está aquí",
@@ -147220,10 +148661,16 @@ var es_default = {
     shot_no: "Descartar",
     shot_now: "{name}, ahora mismo",
     shot_copied: "¡Copiado! Pégame en un chat.",
+    shot_in: "Ya está en tu libro",
     photos: "Hacen fotos",
-    photosHelp: "De vez en cuando alguno hace una foto de algo especial. Espera en el libro una semana, si no la guardas. Solo salen las mascotas.",
-    askMe: "Preguntarme por cada foto",
-    askMeHelp: "Una ventanita la muestra enseguida. Sin ella, un número en el libro dice cuántas te esperan.",
+    photosHelp: "De vez en cuando alguno hace una foto de algo especial. Solo salen las mascotas.",
+    keeping: "Cuando hay una foto",
+    keeping_ask: "Preguntarme",
+    keeping_keep: "Guardarla",
+    keeping_wait: "Dejarla esperar",
+    keepingHelp_ask: "Una ventanita pregunta enseguida. Sin respuesta, la foto espera en el libro una semana.",
+    keepingHelp_keep: "Cada foto va sola al libro, y allí puedes quitarla. Del mismo momento se quedan las tres más nuevas.",
+    keepingHelp_wait: "Un número en el libro dice cuántas te esperan. Cada una se queda una semana, si no la guardas.",
     keepNow: "Guardar este momento",
     keepNowHelp: "Los últimos diez segundos siguen ahí. En la foto solo salen las mascotas, nunca tu pantalla.",
     keepNobody: "Ahora mismo no se ve a nadie.",
@@ -147238,7 +148685,55 @@ var es_default = {
     savedNot: "No ha funcionado. Prueba otra carpeta.",
     copied: "Copiado. Pégalo en un chat o una imagen.",
     copiedNot: "No ha funcionado. Prueba con Guardar.",
-    share: "Compartir"
+    share: "Compartir",
+    snacksOut: "Ahora no queda nada. Ya encontrarán más por su cuenta.",
+    snacksAll: "Los {n} bocaditos",
+    snacksFew: "Solo lo que hay",
+    feedAll: "Dar de comer a todos",
+    favs: "Favoritos",
+    favsNone: "Haz clic derecho en un botón de abajo y se queda aquí arriba.",
+    favIn: "Clic derecho para añadirlo a favoritos",
+    favOut: "Clic derecho para quitarlo de favoritos",
+    favNew: "«{name}» está en tus favoritos",
+    favGone: "«{name}» ya no está en tus favoritos",
+    andMore: "{n} más",
+    looksMine: "Mis looks",
+    looksHelp: "Atuendo, color y fondo en uno.",
+    looksKeep: "Guardar este look",
+    looksKept: "Este look está guardado",
+    looksDrop: "Quitar {name}",
+    looksDaily: "Algo distinto cada día",
+    looksDailyHelp: "Uno de tus looks cuando tengas dos; si no, algo del armario.",
+    groups: "Quién sale junto",
+    groupAll: "Todos",
+    groupKeep: "Guardar como grupo",
+    groupName: "Un nombre, como Trabajo",
+    groupDrop: "Quitar {name}",
+    keep: "Guardar",
+    gone: "{name} se ha quitado",
+    undo: "Deshacer",
+    hush_30: "Durante 30 minutos",
+    hush_60: "Durante una hora",
+    hush_tomorrow: "Hasta mañana",
+    hush_on: "Hasta que lo quite",
+    hushTill: "Silencio hasta las {at}",
+    search: "Buscar en los ajustes",
+    searchNone: "No hay nada con eso. Prueba otra palabra.",
+    backTo: "Volver a {name}",
+    helpOf: "¿Qué es esto? {name}",
+    none: "Ninguna",
+    moreAbout: "Más sobre {name}",
+    more_who: "Tus propias mascotas y ropa",
+    more_where: "Traer a todos a casa",
+    more_does: "Puntero, escribir, temblores",
+    sub_who: "Quién está, qué tamaño, las tuyas",
+    sub_where: "Adónde van, cuánto pasean",
+    sub_does: "Lo que hacen por su cuenta",
+    sub_sound: "Volumen, horas de silencio",
+    sub_progress: "Bocaditos, correo caracol, empezar de nuevo",
+    sub_app: "Novedades, restablecer",
+    sub_about: "Versión, créditos, propinas",
+    resetDone: "Los ajustes están como al principio"
   },
   texts: {
     "A small boulder with a big hat": "Una roca pequeña con un sombrero grande",
@@ -149695,7 +151190,7 @@ var fr_default = {
     did_born: "Ils étaient déjà comme ça en arrivant.",
     sorryOf: "{name} a demandé pardon {n} fois sur {all}.",
     sorryNone: "{name} n’a pas encore demandé pardon.",
-    hush: "Silence pour l’instant, ils dépassent à peine du bord",
+    hush: "Silence un moment, ils dépassent à peine du bord",
     unhush: "Fin du silence",
     stats: "Nourri {fed} fois, a joué {played} fois, jours d’affilée : {days}.",
     since: "A emménagé le {day}.",
@@ -149769,7 +151264,7 @@ var fr_default = {
     group_who: "Mascottes",
     group_where: "Lieux",
     group_does: "Attitude",
-    group_sound: "Son",
+    group_sound: "Son et silence",
     group_progress: "Progrès",
     group_app: "App",
     sWho: "Qui est là",
@@ -150045,10 +151540,16 @@ var fr_default = {
     shot_no: "Jeter",
     shot_now: "{name}, à l’instant",
     shot_copied: "Copié ! Colle-moi dans un chat.",
+    shot_in: "Elle est maintenant dans ton livre",
     photos: "Ils prennent des photos",
-    photosHelp: "De temps en temps, l’un d’eux photographie quelque chose de spécial. L’image attend une semaine dans le livre, sauf si tu la gardes. On n’y voit que les mascottes.",
-    askMe: "Me demander pour chaque image",
-    askMeHelp: "Une petite fenêtre la montre aussitôt. Sinon, un nombre sur le livre dit combien t’attendent.",
+    photosHelp: "De temps en temps, l’un d’eux photographie quelque chose de spécial. On n’y voit que les mascottes.",
+    keeping: "Quand il y a une image",
+    keeping_ask: "Me demander",
+    keeping_keep: "La garder",
+    keeping_wait: "La laisser attendre",
+    keepingHelp_ask: "Une petite fenêtre demande aussitôt. Sans réponse, l’image attend une semaine dans le livre.",
+    keepingHelp_keep: "Chaque image va toute seule dans le livre, et tu peux l’en retirer. D’un même moment, les trois plus récentes restent.",
+    keepingHelp_wait: "Un nombre sur le livre dit combien t’attendent. Chacune reste une semaine, sauf si tu la gardes.",
     keepNow: "Garder ce moment",
     keepNowHelp: "Les dix dernières secondes sont encore là. Seules les mascottes sont sur l’image, jamais ton écran.",
     keepNobody: "On ne voit personne en ce moment.",
@@ -150063,7 +151564,55 @@ var fr_default = {
     savedNot: "Ça n’a pas marché. Essaie un autre dossier.",
     copied: "Copié. Colle-le dans un chat ou une image.",
     copiedNot: "Ça n’a pas marché. Essaie Enregistrer.",
-    share: "Partager"
+    share: "Partager",
+    snacksOut: "Plus rien pour l’instant. Ils en retrouveront tout seuls.",
+    snacksAll: "Les {n} friandises",
+    snacksFew: "Seulement ce qu’il y a",
+    feedAll: "Nourrir tout le monde",
+    favs: "Favoris",
+    favsNone: "Clic droit sur un bouton plus bas, et il reste ici en haut.",
+    favIn: "Clic droit pour l’ajouter aux favoris",
+    favOut: "Clic droit pour le retirer des favoris",
+    favNew: "« {name} » est dans tes favoris",
+    favGone: "« {name} » n’est plus dans tes favoris",
+    andMore: "{n} de plus",
+    looksMine: "Mes looks",
+    looksHelp: "Tenue, couleur et fond en un seul.",
+    looksKeep: "Garder ce look",
+    looksKept: "Ce look est gardé",
+    looksDrop: "Retirer {name}",
+    looksDaily: "Autre chose chaque jour",
+    looksDailyHelp: "Un de tes looks dès que tu en as deux, sinon quelque chose de l’armoire.",
+    groups: "Qui sort ensemble",
+    groupAll: "Tout le monde",
+    groupKeep: "Garder comme groupe",
+    groupName: "Un nom, comme Travail",
+    groupDrop: "Retirer {name}",
+    keep: "Garder",
+    gone: "{name} est retiré",
+    undo: "Annuler",
+    hush_30: "Pendant 30 minutes",
+    hush_60: "Pendant une heure",
+    hush_tomorrow: "Jusqu’à demain",
+    hush_on: "Jusqu’à ce que je l’arrête",
+    hushTill: "Silence jusqu’à {at}",
+    search: "Chercher dans les réglages",
+    searchNone: "Rien ne contient cela. Essaie un autre mot.",
+    backTo: "Retour à {name}",
+    helpOf: "Qu’est-ce que c’est ? {name}",
+    none: "Aucune",
+    moreAbout: "Plus sur {name}",
+    more_who: "Tes propres mascottes et vêtements",
+    more_where: "Ramener tout le monde à la maison",
+    more_does: "Pointeur, frappe, secousses",
+    sub_who: "Qui est là, quelle taille, les tiennes",
+    sub_where: "Où ils vont, combien ils se promènent",
+    sub_does: "Ce qu’ils font tout seuls",
+    sub_sound: "Volume, heures de silence",
+    sub_progress: "Friandises, poste escargot, recommencer",
+    sub_app: "Nouveautés, réinitialiser",
+    sub_about: "Version, crédits, pourboires",
+    resetDone: "Les réglages sont comme au début"
   },
   texts: {
     "A small boulder with a big hat": "Un petit rocher avec un grand chapeau",
@@ -152520,7 +154069,7 @@ var ja_default = {
     did_born: "来たときからこうだった。",
     sorryOf: "{name}は{all}回のうち{n}回あやまった。",
     sorryNone: "{name}はまだあやまっていない。",
-    hush: "今は静かにしています。端からのぞくだけです",
+    hush: "しばらく静かに。端からのぞくだけです",
     unhush: "静かな時間を終える",
     stats: "食事{fed}回、遊び{played}回、連続{days}日。",
     since: "{day}に引っ越してきました。",
@@ -152594,7 +154143,7 @@ var ja_default = {
     group_who: "マスコット",
     group_where: "場所",
     group_does: "行動",
-    group_sound: "音",
+    group_sound: "音と静けさ",
     group_progress: "進み具合",
     group_app: "アプリ",
     sWho: "ここにいる子",
@@ -152870,10 +154419,16 @@ var ja_default = {
     shot_no: "捨てる",
     shot_now: "{name}、たった今",
     shot_copied: "コピーしたよ！チャットに貼ってね。",
+    shot_in: "アルバムに入りました",
     photos: "写真をとる",
-    photosHelp: "ときどきだれかが特別な場面を写真にとります。残さなければアルバムに1週間あります。写るのはマスコットだけです。",
-    askMe: "写真ごとに聞く",
-    askMeHelp: "小さな窓ですぐに見せます。オフのときは、アルバムの数字で待っている枚数がわかります。",
+    photosHelp: "ときどきだれかが特別な場面を写真にとります。写るのはマスコットだけです。",
+    keeping: "写真がとれたら",
+    keeping_ask: "聞く",
+    keeping_keep: "残す",
+    keeping_wait: "待たせておく",
+    keepingHelp_ask: "小さな窓ですぐに聞きます。答えなければ、写真はアルバムで1週間待ちます。",
+    keepingHelp_keep: "どの写真も自動でアルバムに入り、あとから取り出せます。同じ場面は新しい3枚が残ります。",
+    keepingHelp_wait: "アルバムの数字で、待っている枚数がわかります。残さなければ、それぞれ1週間あります。",
     keepNow: "この瞬間を残す",
     keepNowHelp: "直前の10秒がまだ残っています。写るのはマスコットだけで、画面は写りません。",
     keepNobody: "いまはだれもいません。",
@@ -152888,7 +154443,55 @@ var ja_default = {
     savedNot: "うまくいきませんでした。別のフォルダーで試してください。",
     copied: "コピーしました。チャットや画像に貼り付けられます。",
     copiedNot: "うまくいきませんでした。保存を試してください。",
-    share: "共有"
+    share: "共有",
+    snacksOut: "今は何も残っていません。そのうち自分たちで見つけてきます。",
+    snacksAll: "おやつ全{n}種",
+    snacksFew: "あるものだけ",
+    feedAll: "みんなにあげる",
+    favs: "お気に入り",
+    favsNone: "下のボタンを右クリックすると、ここに置いておけます。",
+    favIn: "右クリックでお気に入りに追加",
+    favOut: "右クリックでお気に入りから外す",
+    favNew: "「{name}」をお気に入りに入れました",
+    favGone: "「{name}」をお気に入りから外しました",
+    andMore: "ほか{n}件",
+    looksMine: "マイコーデ",
+    looksHelp: "衣装と色と背景をひとまとめに。",
+    looksKeep: "このコーデを残す",
+    looksKept: "このコーデは保存済み",
+    looksDrop: "{name}を外す",
+    looksDaily: "毎日ちがう服装",
+    looksDailyHelp: "コーデが二つあればその中から、なければ衣装棚から選びます。",
+    groups: "いっしょに出る顔ぶれ",
+    groupAll: "みんな",
+    groupKeep: "グループとして残す",
+    groupName: "名前（例：仕事）",
+    groupDrop: "{name}を外す",
+    keep: "残す",
+    gone: "{name}を外しました",
+    undo: "元に戻す",
+    hush_30: "30分間",
+    hush_60: "1時間",
+    hush_tomorrow: "明日まで",
+    hush_on: "自分で戻すまで",
+    hushTill: "{at}まで静か",
+    search: "設定を検索",
+    searchNone: "見つかりません。別の言葉で試してください。",
+    backTo: "{name}に戻る",
+    helpOf: "これは何？ {name}",
+    none: "なし",
+    moreAbout: "{name}の詳細",
+    more_who: "自分のマスコットと服",
+    more_where: "みんなを家に帰す",
+    more_does: "ポインター、入力中、揺れ",
+    sub_who: "だれがいるか、大きさ、自作",
+    sub_where: "行き先と動きまわる量",
+    sub_does: "自分からすること",
+    sub_sound: "音量、静かな時間帯",
+    sub_progress: "おやつ、かたつむり便、最初から",
+    sub_app: "更新、リセット",
+    sub_about: "バージョン、クレジット、チップ",
+    resetDone: "設定を最初の状態に戻しました"
   },
   texts: {
     "A small boulder with a big hat": "大きな帽子をかぶった小さな岩",
@@ -155345,7 +156948,7 @@ var pt_default = {
     did_born: "Já eram assim quando chegaram.",
     sorryOf: "{name} pediu desculpa {n} de {all} vezes.",
     sorryNone: "{name} ainda não pediu desculpa.",
-    hush: "Silêncio por enquanto, só espiam pela borda",
+    hush: "Silêncio por um tempo, só espiam pela borda",
     unhush: "Acabar com o silêncio",
     stats: "Comeu {fed} vezes, brincou {played} vezes, dias seguidos: {days}.",
     since: "Mora aqui desde {day}.",
@@ -155419,7 +157022,7 @@ var pt_default = {
     group_who: "Mascotes",
     group_where: "Lugares",
     group_does: "Conduta",
-    group_sound: "Som",
+    group_sound: "Som e silêncio",
     group_progress: "Progresso",
     group_app: "App",
     sWho: "Quem está aqui",
@@ -155695,10 +157298,16 @@ var pt_default = {
     shot_no: "Descartar",
     shot_now: "{name}, agora mesmo",
     shot_copied: "Copiado! Me cole em um chat.",
+    shot_in: "Já está no seu livro",
     photos: "Eles tiram fotos",
-    photosHelp: "De vez em quando um deles tira uma foto de algo especial. Ela espera no livro por uma semana, a não ser que você guarde. Só os mascotes aparecem.",
-    askMe: "Me perguntar sobre cada foto",
-    askMeHelp: "Uma janelinha mostra na hora. Sem ela, um número no livro diz quantas esperam por você.",
+    photosHelp: "De vez em quando um deles tira uma foto de algo especial. Só os mascotes aparecem.",
+    keeping: "Quando há uma foto",
+    keeping_ask: "Me perguntar",
+    keeping_keep: "Guardar",
+    keeping_wait: "Deixar esperando",
+    keepingHelp_ask: "Uma janelinha pergunta na hora. Sem resposta, a foto espera no livro por uma semana.",
+    keepingHelp_keep: "Cada foto vai sozinha para o livro, e lá você pode tirá-la. Do mesmo momento ficam as três mais novas.",
+    keepingHelp_wait: "Um número no livro diz quantas esperam por você. Cada uma fica por uma semana, a não ser que você guarde.",
     keepNow: "Guardar este momento",
     keepNowHelp: "Os últimos dez segundos ainda estão aí. Só os mascotes entram na foto, nunca a sua tela.",
     keepNobody: "Não há ninguém à vista agora.",
@@ -155713,7 +157322,55 @@ var pt_default = {
     savedNot: "Não deu certo. Tente outra pasta.",
     copied: "Copiado. Cole em um chat ou em uma imagem.",
     copiedNot: "Não deu certo. Tente Salvar.",
-    share: "Compartilhar"
+    share: "Compartilhar",
+    snacksOut: "Não sobrou nada agora. Eles acham mais sozinhos.",
+    snacksAll: "Todos os {n} petiscos",
+    snacksFew: "Só o que tem",
+    feedAll: "Alimentar todos",
+    favs: "Favoritos",
+    favsNone: "Clique com o botão direito em um botão abaixo e ele fica aqui em cima.",
+    favIn: "Clique direito para pôr nos favoritos",
+    favOut: "Clique direito para tirar dos favoritos",
+    favNew: "“{name}” está nos seus favoritos",
+    favGone: "“{name}” não está mais nos seus favoritos",
+    andMore: "mais {n}",
+    looksMine: "Meus looks",
+    looksHelp: "Roupa, cor e fundo em um só.",
+    looksKeep: "Guardar este look",
+    looksKept: "Este look está guardado",
+    looksDrop: "Remover {name}",
+    looksDaily: "Algo diferente todo dia",
+    looksDailyHelp: "Um dos seus looks quando você tiver dois; senão, algo do armário.",
+    groups: "Quem sai junto",
+    groupAll: "Todos",
+    groupKeep: "Guardar como grupo",
+    groupName: "Um nome, como Trabalho",
+    groupDrop: "Remover {name}",
+    keep: "Guardar",
+    gone: "{name} foi removido",
+    undo: "Desfazer",
+    hush_30: "Por 30 minutos",
+    hush_60: "Por uma hora",
+    hush_tomorrow: "Até amanhã",
+    hush_on: "Até eu desligar",
+    hushTill: "Silêncio até {at}",
+    search: "Buscar nas configurações",
+    searchNone: "Nada tem isso. Tente outra palavra.",
+    backTo: "Voltar para {name}",
+    helpOf: "O que é isto? {name}",
+    none: "Nenhuma",
+    moreAbout: "Mais sobre {name}",
+    more_who: "Seus próprios mascotes e roupas",
+    more_where: "Trazer todos para casa",
+    more_does: "Ponteiro, digitação, tremores",
+    sub_who: "Quem está aqui, que tamanho, os seus",
+    sub_where: "Aonde vão, quanto passeiam",
+    sub_does: "O que fazem sozinhos",
+    sub_sound: "Volume, horas de silêncio",
+    sub_progress: "Petiscos, correio do caracol, recomeçar",
+    sub_app: "Novidades, redefinir",
+    sub_about: "Versão, créditos, gorjetas",
+    resetDone: "As configurações voltaram ao início"
   },
   texts: {
     "A small boulder with a big hat": "Uma pedrinha com um chapelão",
@@ -158170,7 +159827,7 @@ var ru_default = {
     did_born: "Они такими и пришли.",
     sorryOf: "{name}: извинений {n} из {all}.",
     sorryNone: "{name} ещё не попросил прощения.",
-    hush: "Пока тихо, они только выглядывают из-за края",
+    hush: "Тишина на время, они только выглядывают из-за края",
     unhush: "Закончить тишину",
     stats: "Кормили: {fed}, играли: {played}, дней подряд: {days}.",
     since: "Дата новоселья: {day}.",
@@ -158244,7 +159901,7 @@ var ru_default = {
     group_who: "Маскоты",
     group_where: "Места",
     group_does: "Поведение",
-    group_sound: "Звук",
+    group_sound: "Звук и тишина",
     group_progress: "Прогресс",
     group_app: "Окно",
     sWho: "Кто здесь",
@@ -158520,10 +160177,16 @@ var ru_default = {
     shot_no: "Удалить",
     shot_now: "{name}, только что",
     shot_copied: "Скопировано! Вставь меня в чат.",
+    shot_in: "Он уже в твоей книге",
     photos: "Они фотографируют",
-    photosHelp: "Иногда кто-то из них снимает что-то особенное. Снимок ждёт в книге неделю, если его не оставить. На нём только маскоты.",
-    askMe: "Спрашивать о каждом снимке",
-    askMeHelp: "Маленькое окно сразу покажет его. Иначе число на книге говорит, сколько снимков ждёт тебя.",
+    photosHelp: "Иногда кто-то из них снимает что-то особенное. На снимке только маскоты.",
+    keeping: "Когда есть снимок",
+    keeping_ask: "Спросить меня",
+    keeping_keep: "Оставить",
+    keeping_wait: "Пусть ждёт",
+    keepingHelp_ask: "Маленькое окно сразу спросит. Без ответа снимок ждёт в книге неделю.",
+    keepingHelp_keep: "Каждый снимок сам попадает в книгу, и его можно оттуда убрать. Из снимков одного и того же остаются три самых новых.",
+    keepingHelp_wait: "Число на книге говорит, сколько снимков ждёт тебя. Каждый остаётся на неделю, если его не оставить насовсем.",
     keepNow: "Сохранить этот момент",
     keepNowHelp: "Последние десять секунд ещё здесь. На снимок попадают только маскоты, а твой экран никогда.",
     keepNobody: "Сейчас никого не видно.",
@@ -158538,7 +160201,55 @@ var ru_default = {
     savedNot: "Не получилось. Попробуй другую папку.",
     copied: "Скопировано. Вставь в чат или в картинку.",
     copiedNot: "Не получилось. Попробуй «Сохранить».",
-    share: "Поделиться"
+    share: "Поделиться",
+    snacksOut: "Сейчас ничего нет. Они сами найдут ещё.",
+    snacksAll: "Все угощения: {n}",
+    snacksFew: "Только то, что есть",
+    feedAll: "Покормить всех",
+    favs: "Избранное",
+    favsNone: "Щёлкните правой кнопкой по любой кнопке ниже, и она останется здесь.",
+    favIn: "Правый щелчок: добавить в избранное",
+    favOut: "Правый щелчок: убрать из избранного",
+    favNew: "«{name}» теперь в избранном",
+    favGone: "«{name}» больше не в избранном",
+    andMore: "ещё {n}",
+    looksMine: "Мои образы",
+    looksHelp: "Наряд, цвет и фон вместе.",
+    looksKeep: "Сохранить этот образ",
+    looksKept: "Этот образ сохранён",
+    looksDrop: "Убрать: {name}",
+    looksDaily: "Каждый день что-то новое",
+    looksDailyHelp: "Один из ваших образов, когда их хотя бы два, а иначе что-нибудь из гардероба.",
+    groups: "Кто гуляет вместе",
+    groupAll: "Все",
+    groupKeep: "Сохранить как группу",
+    groupName: "Название, например Работа",
+    groupDrop: "Убрать: {name}",
+    keep: "Сохранить",
+    gone: "Убрано: {name}",
+    undo: "Отменить",
+    hush_30: "На 30 минут",
+    hush_60: "На час",
+    hush_tomorrow: "До завтра",
+    hush_on: "Пока не выключу",
+    hushTill: "Тихо до {at}",
+    search: "Поиск в настройках",
+    searchNone: "Ничего не нашлось. Попробуйте другое слово.",
+    backTo: "Назад: {name}",
+    helpOf: "Что это? {name}",
+    none: "Нет",
+    moreAbout: "Ещё: {name}",
+    more_who: "Ваши собственные маскоты и одежда",
+    more_where: "Вернуть всех домой",
+    more_does: "Указатель, набор текста, тряска",
+    sub_who: "Кто здесь, какого размера, ваши",
+    sub_where: "Куда ходят и как много",
+    sub_does: "Что они делают сами",
+    sub_sound: "Громкость, тихие часы",
+    sub_progress: "Угощения, улиточная почта, начать заново",
+    sub_app: "Обновления, сброс",
+    sub_about: "Версия, авторы, чаевые",
+    resetDone: "Настройки снова как в начале"
   },
   texts: {
     "A small boulder with a big hat": "Маленький камень в большой шляпе",
@@ -160995,7 +162706,7 @@ var zh_default = {
     did_born: "他们来的时候就这样了。",
     sorryOf: "{name}已经道歉{n}次，一共要{all}次。",
     sorryNone: "{name}还没有道歉。",
-    hush: "现在很安静，它们只从边上探头",
+    hush: "安静一会儿，它们只从边上探头",
     unhush: "结束安静",
     stats: "吃过 {fed} 次，玩过 {played} 次，连续 {days} 天。",
     since: "{day}搬来的。",
@@ -161069,7 +162780,7 @@ var zh_default = {
     group_who: "宠物",
     group_where: "位置",
     group_does: "行为",
-    group_sound: "声音",
+    group_sound: "声音与安静",
     group_progress: "进度",
     group_app: "应用",
     sWho: "谁在这里",
@@ -161345,10 +163056,16 @@ var zh_default = {
     shot_no: "丢弃",
     shot_now: "{name}，刚刚",
     shot_copied: "已复制！把我粘贴到聊天里吧。",
+    shot_in: "已经放进你的相册",
     photos: "他们会拍照",
-    photosHelp: "他们偶尔会拍下特别的瞬间。不保留的话，照片会在相册里放一周。照片里只有吉祥物。",
-    askMe: "每张照片都问我",
-    askMeHelp: "会立刻弹出一个小窗口。关闭后，相册上的数字会告诉你有几张在等你。",
+    photosHelp: "他们偶尔会拍下特别的瞬间。照片里只有吉祥物。",
+    keeping: "有照片时",
+    keeping_ask: "问我",
+    keeping_keep: "保留",
+    keeping_wait: "先放着",
+    keepingHelp_ask: "会立刻弹出一个小窗口询问。不回答的话，照片会在相册里放一周。",
+    keepingHelp_keep: "每张照片都会自动放进相册，你可以在那里删掉。同一个瞬间会留下最新的三张。",
+    keepingHelp_wait: "相册上的数字会告诉你有几张在等你。不保留的话，每张会放一周。",
     keepNow: "留住这一刻",
     keepNowHelp: "最近十秒还在。照片里只有吉祥物，绝不会有你的屏幕。",
     keepNobody: "现在谁也看不到。",
@@ -161363,7 +163080,55 @@ var zh_default = {
     savedNot: "没有成功。换个文件夹试试。",
     copied: "已复制。粘贴到聊天或图片里吧。",
     copiedNot: "没有成功。试试保存。",
-    share: "分享"
+    share: "分享",
+    snacksOut: "现在什么都没有了，它们自己会再找来。",
+    snacksAll: "全部 {n} 种零食",
+    snacksFew: "只看现有的",
+    feedAll: "喂所有的",
+    favs: "收藏",
+    favsNone: "右键点击下面任意按钮，它就会留在这里。",
+    favIn: "右键点击加入收藏",
+    favOut: "右键点击移出收藏",
+    favNew: "“{name}”已加入收藏",
+    favGone: "“{name}”已移出收藏",
+    andMore: "还有 {n} 个",
+    looksMine: "我的搭配",
+    looksHelp: "服装、颜色和背景合在一起。",
+    looksKeep: "保存这套搭配",
+    looksKept: "这套搭配已保存",
+    looksDrop: "移除{name}",
+    looksDaily: "每天换一套",
+    looksDailyHelp: "有两套以上搭配时从中选，否则从衣柜里选。",
+    groups: "谁一起出来",
+    groupAll: "全部",
+    groupKeep: "保存为一组",
+    groupName: "起个名字，比如“工作”",
+    groupDrop: "移除{name}",
+    keep: "保存",
+    gone: "已移除{name}",
+    undo: "撤销",
+    hush_30: "30 分钟",
+    hush_60: "一小时",
+    hush_tomorrow: "到明天",
+    hush_on: "直到我关掉",
+    hushTill: "安静到 {at}",
+    search: "搜索设置",
+    searchNone: "没有找到，换个词试试。",
+    backTo: "返回{name}",
+    helpOf: "这是什么？{name}",
+    none: "无",
+    moreAbout: "更多：{name}",
+    more_who: "你自己的宠物和衣服",
+    more_where: "让大家都回家",
+    more_does: "指针、打字、晃动",
+    sub_who: "谁在这里、多大、你自己的",
+    sub_where: "去哪里、走动多少",
+    sub_does: "它们自己会做什么",
+    sub_sound: "音量、安静时段",
+    sub_progress: "零食、蜗牛邮递、从头开始",
+    sub_app: "更新、重置",
+    sub_about: "版本、致谢、打赏",
+    resetDone: "设置已恢复到最初"
   },
   texts: {
     "A small boulder with a big hat": "戴着大帽子的小石头",
@@ -163660,7 +165425,8 @@ var lang_default = {
       sideButton: "侧边栏里的按钮",
       sideButtonHelp: "没有它的话，点一下其中一只，再点它旁边的三个点。",
       toNode: "走到正在运行的节点",
-      toNodeHelp: "第一只会跟着从一个节点走到下一个。"
+      toNodeHelp: "第一只会跟着从一个节点走到下一个。",
+      sub_about: "版本与致谢"
     },
     texts: {
       "Finish 100 runs together": "一起完成 100 次运行"
@@ -163686,7 +165452,8 @@ var lang_default = {
       sideButton: "サイドバーのボタン",
       sideButtonHelp: "ないときは、だれかをクリックして、横の三つの点を押してください。",
       toNode: "動いているノードへ行く",
-      toNodeHelp: "最初の子がノードからノードへついて行きます。"
+      toNodeHelp: "最初の子がノードからノードへついて行きます。",
+      sub_about: "バージョンとクレジット"
     },
     texts: {
       "Finish 100 runs together": "いっしょに実行を100回終える"
@@ -163712,7 +165479,8 @@ var lang_default = {
       sideButton: "Botón en la barra lateral",
       sideButtonHelp: "Sin él, haz clic en uno de ellos y luego en los tres puntos que tiene al lado.",
       toNode: "Ir al nodo que está trabajando",
-      toNodeHelp: "El primero de ellos va de nodo en nodo."
+      toNodeHelp: "El primero de ellos va de nodo en nodo.",
+      sub_about: "Versión y créditos"
     },
     texts: {
       "Finish 100 runs together": "Terminad 100 ejecuciones juntos"
@@ -163738,7 +165506,8 @@ var lang_default = {
       sideButton: "Bouton dans la barre latérale",
       sideButtonHelp: "Sans lui, clique sur l’un d’eux, puis sur les trois points à côté.",
       toNode: "Aller au nœud qui travaille",
-      toNodeHelp: "Le premier d’entre eux va de nœud en nœud."
+      toNodeHelp: "Le premier d’entre eux va de nœud en nœud.",
+      sub_about: "Version et crédits"
     },
     texts: {
       "Finish 100 runs together": "Terminez 100 exécutions ensemble"
@@ -163764,7 +165533,8 @@ var lang_default = {
       sideButton: "Knopf in der Seitenleiste",
       sideButtonHelp: "Ohne ihn klickst du einen von ihnen an und dann die drei Punkte daneben.",
       toNode: "Zum Node gehen, der gerade arbeitet",
-      toNodeHelp: "Der erste von ihnen geht von Node zu Node mit."
+      toNodeHelp: "Der erste von ihnen geht von Node zu Node mit.",
+      sub_about: "Version und Dank"
     },
     texts: {
       "Finish 100 runs together": "Beendet zusammen 100 Durchläufe"
@@ -163790,7 +165560,8 @@ var lang_default = {
       sideButton: "Кнопка на боковой панели",
       sideButtonHelp: "Без неё нажми на одного из них, а потом на три точки рядом.",
       toNode: "Идти к узлу, который работает",
-      toNodeHelp: "Первый из них ходит от узла к узлу."
+      toNodeHelp: "Первый из них ходит от узла к узлу.",
+      sub_about: "Версия и авторы"
     },
     texts: {
       "Finish 100 runs together": "Закончите вместе 100 запусков"
@@ -163816,188 +165587,14 @@ var lang_default = {
       sideButton: "Botão na barra lateral",
       sideButtonHelp: "Sem ele, clique em um deles e depois nos três pontos ao lado.",
       toNode: "Ir até o nó que está trabalhando",
-      toNodeHelp: "O primeiro deles vai de nó em nó."
+      toNodeHelp: "O primeiro deles vai de nó em nó.",
+      sub_about: "Versão e créditos"
     },
     texts: {
       "Finish 100 runs together": "Terminem 100 execuções juntos"
     }
   }
 };
-
-// desktop/main/moment.js
-var MOST7 = 1e3;
-var FRAMES = 240;
-var WEEK = 7 * 864e5;
-var LARGE = 4e5;
-var ID2 = /^[0-9a-f]{12}$/;
-var DAY4 = /^\d{4}-\d\d-\d\d$/;
-var PNG = /^data:image\/png;base64,[A-Za-z0-9+/=]+$/;
-var KINDS7 = ["everyday", "season", "together", "egg"];
-var AS = ["card", "photo", "postcard", "airmail"];
-var PLACE = /^(room:)?[a-z]{2,20}$/;
-var CHANGES = ["as", "back", "fresh", "diary", "waits", "pic", "name", "clothes", "box", "wears", "was"];
-var WEAR = /^[\w:+-]{1,200}$/;
-var ICONS3 = ["egg", "heart", "time", "star"];
-var text5 = (x, most2 = 80) => typeof x === "string" ? x.slice(0, most2) : "";
-var whole8 = (x, from2, to) => Number.isFinite(x) ? Math.min(to, Math.max(from2, Math.round(x))) : from2;
-var list5 = (l, most2, one3) => Array.isArray(l) ? l.slice(0, most2).map(one3) : [];
-var share2 = (x) => Number.isFinite(x) ? Math.min(1, Math.max(0, x)) : 0;
-var boxed2 = (l) => Array.isArray(l) && l.length === 4 && l.map((x) => whole8(x, 0, 300));
-var cleanClothes = (raw) => Object.fromEntries(
-  Object.entries(raw && typeof raw === "object" ? raw : {}).filter(([k, v]) => k.length <= 60 && k !== "__proto__" && typeof v === "string" && WEAR.test(v)).slice(0, 20)
-);
-function cleanMoment(raw) {
-  if (!raw || typeof raw !== "object" || !ID2.test(raw.id) || !KINDS7.includes(raw.kind) || !Number.isFinite(raw.at)) return null;
-  if (!Number.isFinite(new Date(raw.at).getTime()) || !Array.isArray(raw.box) || raw.box.length !== 4) return null;
-  const who2 = list5(raw.who, 20, (x) => text5(x, 60)).filter(Boolean);
-  if (!who2.length) return null;
-  const clothes = cleanClothes(raw.clothes), was = boxed2(raw.was?.box);
-  return {
-    id: raw.id,
-    at: raw.at,
-    kind: raw.kind,
-    of: text5(raw.of),
-    by: text5(raw.by, 60) || who2[0],
-    who: who2,
-    name: text5(raw.name) || "…",
-    names: list5(raw.names, 20, (x) => text5(x, 40)),
-    wears: text5(raw.wears, 120),
-    said: text5(raw.said, 160),
-    nr: Array.isArray(raw.nr) ? [whole8(raw.nr[0], 0, 999), whole8(raw.nr[1], 0, 999)] : null,
-    box: boxed2(raw.box),
-    ground: whole8(raw.ground, 0, 400),
-    /* the scene of an easter egg: which one, where whoever it belongs to stands, and whether it is turned round */
-    ...typeof raw.stage?.scene === "string" && /^[a-z]{1,30}$/.test(raw.stage.scene) && {
-      stage: { scene: raw.stage.scene, x: whole8(raw.stage.x, 0, 400), flip: raw.stage.flip === true }
-    },
-    as: AS.includes(raw.as) ? raw.as : "card",
-    ...typeof raw.back === "string" && PLACE.test(raw.back) && { back: raw.back },
-    // the background it has
-    fresh: raw.fresh === true,
-    // its card hasn't been seen yet
-    ...raw.diary === true && { diary: true },
-    // nor has it on the page of its day
-    ...raw.first === true && { first: true },
-    // of an easter egg nobody had seen before: that one waits as long as it takes
-    ...raw.waits === true && { waits: true },
-    // one of them took it, and you haven't said whether you want it
-    ...raw.story > 0 && { story: whole8(raw.story, 1, 20) },
-    // a part of the story, see player/story.js
-    ...raw.taker && { taker: text5(raw.taker, 60) },
-    // who that was
-    ...Object.keys(clothes).length && was && { clothes, was: { box: was, wears: text5(raw.was.wears, 120) } },
-    // and how it was before
-    ...Number.isFinite(raw.pic) && { pic: whole8(raw.pic, 0, FRAMES - 1) }
-    // the picture you chose instead of the usual one
-  };
-}
-function cleanFilm(raw) {
-  const cuts = list5(raw?.cuts, FRAMES, (x) => x);
-  if (!cuts.length || !cuts.every((x) => typeof x === "string" && x.length < LARGE && PNG.test(x))) return null;
-  const poses = cleanPoses(raw.poses, cuts.length);
-  return {
-    cuts,
-    ms: cuts.map((_, i) => whole8(raw.ms?.[i], 20, 2e3)),
-    still: whole8(raw.still, 0, cuts.length - 1),
-    ...Array.isArray(raw.on) && { on: cuts.map((_, i) => share2(raw.on[i] ?? 1)) },
-    // how far the sun in the scene has got
-    ...Array.isArray(raw.dark) && { dark: cuts.map((_, i) => share2(raw.dark[i])) },
-    // how dark it was behind them
-    ...poses && { poses },
-    ...isSound(raw.sound) && { sound: raw.sound }
-  };
-}
-function isSound(s) {
-  const text6 = (x, most2) => typeof x === "string" && x.length <= most2 && /^[A-Za-z0-9+/]*={0,2}$/.test(x);
-  return !!s && ["aac", "opus"].includes(s.kind) && [s.from, s.rate, s.channels, s.step].every(Number.isInteger) && s.from >= 0 && s.channels > 0 && s.channels < 3 && text6(s.about, 400) && text6(s.data, 6e6) && Array.isArray(s.sizes) && s.sizes.length > 0 && s.sizes.length < 2e4 && s.sizes.every((n) => Number.isInteger(n) && n > 0) && s.sizes.reduce((a2, b) => a2 + b, 0) <= s.data.length * 3 / 4 && Object.keys(s).length === 8;
-}
-var PARTS4 = 400;
-var THINGS = 3e3;
-var HEAVY = 12e6;
-var at3 = (l, n) => Array.isArray(l) && l.length === n && l.every(Number.isFinite);
-var size2 = (x) => Number.isFinite(x) ? Math.min(4e3, Math.max(0, x)) : 1;
-var short3 = (x, deep6 = 0) => Number.isFinite(x) || typeof x === "boolean" || typeof x === "string" && x.length <= 80 || deep6 < 4 && !!x && typeof x === "object" && Object.keys(x).length <= 40 && Object.values(x).every((v) => short3(v, deep6 + 1));
-var cleanLook = (l) => {
-  if (!l || typeof l !== "object" || !short3(l)) return null;
-  const all2 = (x, most2 = 40) => Array.isArray(x) && x.length > 0 && x.length <= most2 && x.every(Array.isArray);
-  if (l.shade && (!all2(l.shade.stops) || !["linear", "radial", "conic"].includes(l.shade.kind))) return null;
-  if (l.shade?.head !== void 0 && typeof l.shade.head !== "string") return null;
-  if (l.cut && !all2(l.cut) || l.edge && !Array.isArray(l.edge)) return null;
-  if (l.shadows && !(Array.isArray(l.shadows) && l.shadows.every((s) => Array.isArray(s?.at)))) return null;
-  return Object.fromEntries(
-    ["colour", "shade", "cut", "round", "edge", "shadows", "light"].filter((k) => k in l).map((k) => [k, l[k]])
-  );
-};
-function part6(p, things2) {
-  if (!p || typeof p !== "object" || !at3(p.m, 6)) return null;
-  const where = {
-    m: p.m,
-    ...at3(p.clip, 4) && { clip: p.clip },
-    ...at3(p.within, 4) && { within: p.within },
-    ...Number.isFinite(p.fade) && { fade: Math.min(1, Math.max(0, p.fade)) }
-  };
-  if (typeof p.pet === "string") {
-    const [id4, f, o] = Array.isArray(p.shown) ? p.shown : [];
-    if (typeof id4 !== "string" || !Number.isFinite(f) || !o || typeof o !== "object" || Array.isArray(o)) return null;
-    return {
-      pet: text5(p.pet, 60),
-      shown: [id4, f, o],
-      wears: list5(p.wears, 2, (x) => typeof x === "string" ? text5(x, 200) : null),
-      ...where
-    };
-  }
-  if (Number.isInteger(p.thing)) return p.thing >= 0 && p.thing < things2 ? { thing: p.thing, ...where } : null;
-  if (p.look) {
-    const look4 = cleanLook(p.look);
-    return look4 && { look: look4, wide: size2(p.wide), tall: size2(p.tall), ...where };
-  }
-  if (typeof p.colour !== "string") return null;
-  const colour4 = text5(p.colour, 60);
-  if (typeof p.text === "string")
-    return {
-      text: text5(p.text),
-      colour: colour4,
-      size: Number.isFinite(p.size) ? Math.min(200, Math.max(1, p.size)) : 9,
-      ...at3(p.mid, 2) && { mid: p.mid },
-      ...where
-    };
-  return { colour: colour4, wide: whole8(p.wide, 1, 600), tall: whole8(p.tall, 1, 600), ...where };
-}
-function cleanPoses(raw, n) {
-  if (!raw || !Array.isArray(raw.things) || !Array.isArray(raw.frames) || raw.frames.length !== n) return null;
-  const { things: things2 } = raw;
-  if (things2.length > THINGS || !things2.every((x) => typeof x === "string" && x.length < LARGE && PNG.test(x))) return null;
-  const frames = raw.frames.map((l) => Array.isArray(l) && l.length <= PARTS4 ? l.map((p) => part6(p, things2.length)) : [null]);
-  if (frames.some((l) => l.includes(null))) return null;
-  const poses = { things: things2, frames };
-  return JSON.stringify(poses).length < HEAVY ? poses : null;
-}
-var cleanDays = (raw) => Object.fromEntries(
-  Object.entries(raw && typeof raw === "object" ? raw : {}).filter(([k]) => DAY4.test(k)).slice(-4e3).map(([k, v]) => [
-    k,
-    {
-      note: text5(v?.note, 400),
-      minutes: whole8(v?.minutes, 0, 1440),
-      lines: list5(v?.lines, 12, (l) => [ICONS3.includes(l?.[0]) ? l[0] : "star", text5(l?.[1], 90)]).filter((l) => l[1]),
-      /* for the newspaper of the month: minutes with them, easter eggs and scenes you saw, and new clothes */
-      ...v?.together > 0 && { together: whole8(v.together, 0, 1440) },
-      ...v?.eggs > 0 && { eggs: whole8(v.eggs, 0, 9999) },
-      ...v?.scenes > 0 && { scenes: whole8(v.scenes, 0, 9999) },
-      ...Array.isArray(v?.wear) && v.wear.length && { wear: list5(v.wear, 40, (l) => [text5(l?.[0], 60), text5(l?.[1], 60)]).filter((l) => l[0] && l[1]) },
-      /* on the first day of a month: the picture you put on its front page, and that you have seen it */
-      ...ID2.test(v?.lead) && { lead: v.lead },
-      ...v?.read === true && { read: true }
-    }
-  ]).filter(([, v]) => v.minutes || Object.values(v).some((x) => x?.length || x === true || x > 0))
-);
-var cleanList = (raw) => unique(list5(raw, Infinity, cleanMoment).filter(Boolean));
-var unique = (l) => [...new Map(l.map((m) => [m.id, m])).values()].slice(-MOST7);
-var changed = (m, x) => cleanMoment({
-  ...m,
-  ...Object.fromEntries(CHANGES.filter((k) => x[k] !== void 0 && (x[k] !== "" || k === "wears")).map((k) => [k, x[k]]))
-});
-var withDay = (days, day3, value2) => cleanDays({ ...days, [day3]: { ...days[day3], ...value2 } });
-var over8 = (m, now2) => m.waits && !m.first && now2 - m.at > WEEK;
 
 // desktop/main/folder.js
 var TRIES3 = 6;
@@ -164008,7 +165605,7 @@ function createAlbumKeep(files, { now: now2 = Date.now, film = cleanFilm, locks 
     return r2 ? r2.json().catch(() => broken) : null;
   };
   const write2 = (name, value2) => files.put(at4(name), JSON.stringify(value2));
-  const list6 = async () => {
+  const list7 = async () => {
     const l = await read4("moments", false);
     if (l !== false) return cleanList(l);
     const all2 = [];
@@ -164030,14 +165627,14 @@ function createAlbumKeep(files, { now: now2 = Date.now, film = cleanFilm, locks 
   };
   const does = {
     async add(raw) {
-      const m = cleanMoment(raw), f = film(raw), l = await list6();
+      const m = cleanMoment(raw), f = film(raw), l = await list7();
       if (!m || !f || l.length >= MOST7 || l.some((x) => x.id === m.id)) return false;
       await write2(m.id, { ...m, ...f });
       await write2("moments", [...l, m]);
       return true;
     },
     async change(id4, x) {
-      const l = await list6();
+      const l = await list7();
       if (l.some((m) => m.id === id4))
         await write2(
           "moments",
@@ -164045,7 +165642,7 @@ function createAlbumKeep(files, { now: now2 = Date.now, film = cleanFilm, locks 
         );
     },
     async remove(id4) {
-      const l = await list6();
+      const l = await list7();
       if (!l.some((m) => m.id === id4)) return;
       await write2(
         "moments",
@@ -164060,7 +165657,7 @@ function createAlbumKeep(files, { now: now2 = Date.now, film = cleanFilm, locks 
   let tidy2 = false;
   return {
     book: () => turn4(async () => {
-      let moments = await list6();
+      let moments = await list7();
       const old = tidy2 ? [] : moments.filter((m) => over8(m, now2()));
       tidy2 = true;
       if (old.length) {
@@ -164142,8 +165739,8 @@ function createKeep(api) {
           next.delete(kind2);
           try {
             if (kind2 === "save") {
-              const theirs = await read4(kind2);
-              if (theirs) store.receive(kind2, theirs);
+              const theirs2 = await read4(kind2);
+              if (theirs2) store.receive(kind2, theirs2);
             }
             await put4(`${kind2}.json`, JSON.stringify(kind2 === "save" ? store.save : value2));
           } catch {
@@ -164154,10 +165751,10 @@ function createKeep(api) {
       };
       const fresh = async () => {
         for (const kind2 of KINDS8) {
-          const theirs = await read4(kind2);
+          const theirs2 = await read4(kind2);
           if (off2) return;
-          if (theirs && !next.has(kind2)) store.receive(kind2, theirs);
-          else if (!theirs) next.set(kind2, store[kind2]);
+          if (theirs2 && !next.has(kind2)) store.receive(kind2, theirs2);
+          else if (!theirs2) next.set(kind2, store[kind2]);
         }
         work();
       };
@@ -164190,7 +165787,7 @@ var BESIDE2 = 260;
 var APART = 8;
 var TAIL2 = 22;
 var BARS2 = 52;
-var NEAR6 = 140;
+var NEAR7 = 140;
 var box3 = (x0, y0, x1, y1) => ({ x0, y0, x1, y1 });
 var isOn2 = (r2) => !!r2 && r2.width > 0 && r2.height > 0;
 function edges(l, area, least = NARROW2) {
@@ -164352,7 +165949,7 @@ function createPlaces({ app, layer, near: near6 = () => [] }) {
     if (globalThis.LiteGraph?.vueNodesMode) return;
     const who2 = near6();
     l.forEach((r2, i) => {
-      if (!who2.some((p2) => p2.x > r2.x0 - NEAR6 && p2.x < r2.x1 + NEAR6 && p2.y > r2.y0 && p2.y < r2.y1 + NEAR6)) return;
+      if (!who2.some((p2) => p2.x > r2.x0 - NEAR7 && p2.x < r2.x1 + NEAR7 && p2.y > r2.y0 && p2.y < r2.y1 + NEAR7)) return;
       const p = pressed2(nodes[i], r2, c.ds.scale);
       if (!p) return;
       const m = mark3(nodes[i].id);
@@ -164483,7 +166080,8 @@ var MINE = {
   sideButton: "Button in the sidebar",
   sideButtonHelp: "Without it, click one of them and then the three dots beside it.",
   toNode: "Go to the node that is at work",
-  toNodeHelp: "The first of them walks along from node to node."
+  toNodeHelp: "The first of them walks along from node to node.",
+  sub_about: "Version and credits"
 };
 var RUNS2 = "Finish 100 runs together";
 
@@ -164509,7 +166107,7 @@ async function start(host) {
   layer.dataset.pixelMascots = "";
   window_.className = "pxc-window";
   let store = null;
-  const places3 = createPlaces({
+  const places4 = createPlaces({
     app,
     layer,
     near: () => {
@@ -164524,11 +166122,11 @@ async function start(host) {
     line: tongue3.line,
     starter: true,
     snail: { runsOn: 30 },
-    places: places3.list,
-    avoid: places3.avoid,
-    taken: places3.taken,
+    places: places4.list,
+    avoid: places4.avoid,
+    taken: places4.taken,
     onPanel: (id4, tab) => {
-      if (store.settings.panel !== "side" || places3.mode === "app" || !host.sidebar()) return false;
+      if (store.settings.panel !== "side" || places4.mode === "app" || !host.sidebar()) return false;
       store.docked = id4;
       if (tab) store.tab = tab;
       store.open = null;
@@ -164582,7 +166180,11 @@ async function start(host) {
           does: ({ off: off2 }) => import_react.default.createElement(
             import_react.default.Fragment,
             null,
-            import_react.default.createElement(Extra, { name: "Follow", label: "toNode", help: "toNodeHelp", off: off2 }),
+            import_react.default.createElement(
+              k.Rare,
+              null,
+              import_react.default.createElement(Extra, { name: "Follow", label: "toNode", help: "toNodeHelp", off: off2 })
+            ),
             import_react.default.createElement(extra2.does, { off: off2 })
           ),
           app: ({ off: off2 }) => import_react.default.createElement(Extra, { name: "Button", label: "sideButton", help: "sideButtonHelp", off: off2 })
@@ -164643,7 +166245,7 @@ async function start(host) {
   const calm5 = (w) => !w || w.empty || w.still || w.mode() !== "off";
   let went = -APART2;
   const ledge = (p, id4) => {
-    const m = places3.of(id4), s = m && store.world.surfaces().find((x) => x.el === m);
+    const m = places4.of(id4), s = m && store.world.surfaces().find((x) => x.el === m);
     return s && store.settings.places.includes("nodes") && store.world.reach(p).includes(s) && store.world.roomy(p, s) ? s : null;
   };
   const toward = (p, s) => p.jump(s, store.world.clear(p, s, (s.x0 + s.x1) / 2) ?? p.free((s.x0 + s.x1) / 2, s));
@@ -164691,7 +166293,7 @@ async function start(host) {
   book2.start();
   store.known = true;
   store.tell();
-  if (localStorage.getItem(`${KEY4}.debug`)) window.pixelMascots = { store, places: places3, signals };
+  if (localStorage.getItem(`${KEY4}.debug`)) window.pixelMascots = { store, places: places4, signals };
   return {
     dock: (e2) => into(e2, ui.Dock, "pxc-side"),
     letter: (e2) => into(e2, () => import_react.default.createElement("div", { className: "pxm-ui" }, import_react.default.createElement(ui.Letter)), "pxc-letter"),

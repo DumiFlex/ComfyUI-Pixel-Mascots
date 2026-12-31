@@ -15668,11 +15668,11 @@ var secretsOf = (pack3, own4) => pack3.secrets.filter((s) => owns(pack3, own4, s
   locked: (s.level || 1) > levelOf(own4.xp)
 }));
 var achievementsOf = (pack3, own4) => pack3.achievements.map((a2) => {
-  const steps6 = stepsOf(a2), step3 = stepOf(a2, own4), done2 = step3 >= steps6.length, goal = steps6[Math.min(step3, steps6.length - 1)], [n, all2] = steps6.length > 1 ? [(a2.when.count ? own4.n[a2.when.count] : own4.days) || 0, goal] : reach(pack3, own4, a2.when), as = (x) => String(Math.floor(x * (a2.per || 1))), said3 = named(pack3, own4, a2);
-  if (steps6.length > 1) said3.how = said3.how.replace(as(steps6[mainOf(a2)]), as(goal));
+  const steps6 = stepsOf(a2), step3 = stepOf(a2, own4), done2 = step3 >= steps6.length, goal = steps6[Math.min(step3, steps6.length - 1)], [n, all2] = steps6.length > 1 ? [(a2.when.count ? own4.n[a2.when.count] : own4.days) || 0, goal] : reach(pack3, own4, a2.when), as = (x) => String(Math.floor(x * (a2.per || 1))), said4 = named(pack3, own4, a2);
+  if (steps6.length > 1) said4.how = said4.how.replace(as(steps6[mainOf(a2)]), as(goal));
   return {
     ...a2,
-    ...said3,
+    ...said4,
     got: step3 > 0,
     done: done2,
     step: step3,
@@ -15857,9 +15857,9 @@ var Odds = class {
     return list7.filter((x) => !out2.includes(kind2 + key(x)));
   }
   rare(id4, asked) {
-    const { chance, hours } = RARE[id4], at4 = this.pace.rare[id4];
+    const { chance: chance2, hours } = RARE[id4], at4 = this.pace.rare[id4];
     if (!asked && at4 !== void 0 && this.t - at4 < hours * HOUR * this.busy) return false;
-    if ((asked || at4 === void 0) && this.rnd() >= chance) return false;
+    if ((asked || at4 === void 0) && this.rnd() >= chance2) return false;
     if (!asked) this.pace.rare[id4] = Math.round(this.t);
     return true;
   }
@@ -15965,16 +15965,16 @@ var watch = (room4) => {
   return [seen3, l];
 };
 var Kept = class {
-  constructor(w, h, x, y, wide5, inks4, dots4) {
-    Object.assign(this, { w, h, x, y, wide: wide5, inks: inks4, dots: dots4 });
+  constructor(w, h, x, y, wide5, inks4, dots5) {
+    Object.assign(this, { w, h, x, y, wide: wide5, inks: inks4, dots: dots5 });
   }
   get bytes() {
     return SMALL2 + this.dots.length + this.inks.length * 4;
   }
   /* onto a picture of w by h that is still empty, a number for each pixel */
   fill(q) {
-    const { w, x, y, wide: wide5, inks: inks4, dots: dots4 } = this;
-    for (let i = 0, at4 = y * w + x; i < dots4.length; at4 += w) for (let a2 = 0; a2 < wide5; a2++, i++) q[at4 + a2] = inks4[dots4[i]];
+    const { w, x, y, wide: wide5, inks: inks4, dots: dots5 } = this;
+    for (let i = 0, at4 = y * w + x; i < dots5.length; at4 += w) for (let a2 = 0; a2 < wide5; a2++, i++) q[at4 + a2] = inks4[dots5[i]];
   }
   like(o) {
     const same5 = (a2, b) => a2.length === b.length && a2.every((v, i) => v === b[i]);
@@ -15992,7 +15992,7 @@ function keep(px, w, h, ink4) {
         y1 = y;
       }
   if (x1 < 0) return new Kept(w, h, 0, 0, 0, Uint32Array.of(0), new Uint8Array());
-  const wide5 = x1 - x0 + 1, dots4 = new Uint8Array(wide5 * (y1 - y0 + 1)), inks4 = [0], at4 = /* @__PURE__ */ new Map();
+  const wide5 = x1 - x0 + 1, dots5 = new Uint8Array(wide5 * (y1 - y0 + 1)), inks4 = [0], at4 = /* @__PURE__ */ new Map();
   for (let y = y0, i = 0; y <= y1; y++)
     for (let x = x0; x <= x1; x++, i++) {
       const c = px[y * w + x];
@@ -16003,9 +16003,9 @@ function keep(px, w, h, ink4) {
         at4.set(c, n = inks4.length);
         inks4.push(ink4(c));
       }
-      dots4[i] = n;
+      dots5[i] = n;
     }
-  return new Kept(w, h, x0, y0, wide5, Uint32Array.from(inks4), dots4);
+  return new Kept(w, h, x0, y0, wide5, Uint32Array.from(inks4), dots5);
 }
 var isKept = (px) => px instanceof Kept;
 var ROOM = Symbol("it depends on the room");
@@ -16195,7 +16195,18 @@ function sharpen(layer) {
   }
 }
 var STEPS2 = 5;
+var FAR = 8;
 var ON_AND_ON = 1e6;
+var ABRUPT = ["air", "drag", "shaken", "land", "faint", "tap", "slip", "scared"];
+var abrupt = (pack3, id4) => !pack3.states || !!pack3.moves?.[id4] || ABRUPT.some((k) => pack3.states[k]?.includes(id4));
+var farApart = (a2, b) => {
+  let was = 0, other2 = 0;
+  for (let i = 0; i < a2.length; i++) {
+    if (a2[i]) was++;
+    if (!a2[i] !== !b[i]) other2++;
+  }
+  return other2 > was * 0.35;
+};
 var Animator = class {
   constructor(pack3, canvas, still3 = () => false) {
     Object.assign(this, {
@@ -16238,6 +16249,8 @@ var Animator = class {
     this.settle(false);
     if (!this.pack.anims[id4]) id4 = this.pack.states.idle[0];
     this.from = this.pic;
+    this.was = this.id;
+    this.steps = 0;
     this.mix = this.pic && !this.still ? 0 : 1;
     if (skip) opts.lying = true;
     Object.assign(this, {
@@ -16349,11 +16362,17 @@ var Animator = class {
     const p = this.pack, id4 = this.id;
     return Math.round((p.total(id4) - p.intro(id4) - p.outro(id4)) * 0.55);
   }
+  /* a long way from the picture before to this one, and nobody in a hurry */
+  long(f, o) {
+    const { pack: pack3, id: id4, from: from2, was } = this;
+    return !!from2 && !pack3.custom && !abrupt(pack3, id4) && !abrupt(pack3, was) && farApart(from2, pack3.draw(id4, f, o));
+  }
   draw(f, look4) {
     const o = { ...this.dress, ...this.opts, ...this.bare, ...look4, cycles: this.cycles };
     if (this.open) o.talk = this.open;
     if (this.mix < 1) {
-      this.mix = Math.min(1, this.mix + 1 / STEPS2);
+      this.steps ||= this.long(f, o) ? FAR : STEPS2;
+      this.mix = this.mix + 1 / this.steps > 0.999 ? 1 : this.mix + 1 / this.steps;
       o.from = this.from;
       o.mix = this.mix;
     }
@@ -17326,14 +17345,14 @@ var FITTED = [...Object.keys(PIECES), ...Object.keys(SNACKS)];
 var kitchens = /* @__PURE__ */ new WeakMap();
 function kitchen(pack3) {
   if (kitchens.has(pack3)) return kitchens.get(pack3);
-  const food = /* @__PURE__ */ Object.create(null), { draw: draw5, thing } = pack3, [base, stands4] = pack3.tailor?.bite || [];
+  const food = /* @__PURE__ */ Object.create(null), { draw: draw6, thing } = pack3, [base, stands4] = pack3.tailor?.bite || [];
   pack3.draw = (n, f, o = {}) => {
     const items = pack3.hands?.items;
-    if (n !== base || !stands4 || !food[o.item] || !items?.[o.item]) return draw5(n, f, o);
+    if (n !== base || !stands4 || !food[o.item] || !items?.[o.item]) return draw6(n, f, o);
     const mine = items[stands4];
     items[stands4] = items[o.item];
     try {
-      return draw5(n, f, o);
+      return draw6(n, f, o);
     } finally {
       items[stands4] = mine;
     }
@@ -17349,9 +17368,9 @@ function serve(pack3, x, pic3) {
   if (items) {
     const { rect, whole: large } = pack3.hands, { w, h, px } = pic3;
     items[x.id] = (d, a2, b) => {
-      const x0 = Math.round(a2) - (w >> 1), y0 = Math.round(b) - h + 1, draw5 = () => px.forEach((c, i) => c && rect(d, x0 + i % w, y0 + Math.floor(i / w), 1, 1, c));
-      if (large) large(a2, b, draw5);
-      else draw5();
+      const x0 = Math.round(a2) - (w >> 1), y0 = Math.round(b) - h + 1, draw6 = () => px.forEach((c, i) => c && rect(d, x0 + i % w, y0 + Math.floor(i / w), 1, 1, c));
+      if (large) large(a2, b, draw6);
+      else draw6();
     };
   }
   pack3.tailor.food?.(x.id, pic3);
@@ -17478,7 +17497,7 @@ function pick(packs2, save, settings, rnd14 = Math.random, emojis = false) {
   const [a2, b] = PARCELS.snacks, out2 = { snacks: a2 + Math.floor(rnd14() * (b - a2 + 1)), coins: 0, find: null }, special = due2(packs2, save, save.snail.all + 1);
   if (special) return { ...out2, award: special.award, find: special.all[Math.floor(rnd14() * special.all.length)] };
   if (settings.unlocked) return out2;
-  const all2 = finds(packs2, save, settings, emojis), { odds } = PARCELS, draw5 = (names, r2) => names.find((k) => (r2 -= odds[k]) < 0), due3 = save.snail.dry + 1 >= PARCELS.sure, left = TIERS.filter((k) => all2[k].length), what2 = due3 && left.length ? draw5(left, rnd14() * left.reduce((n, k) => n + odds[k], 0)) || left[0] : draw5(Object.keys(odds), rnd14() * 100);
+  const all2 = finds(packs2, save, settings, emojis), { odds } = PARCELS, draw6 = (names, r2) => names.find((k) => (r2 -= odds[k]) < 0), due3 = save.snail.dry + 1 >= PARCELS.sure, left = TIERS.filter((k) => all2[k].length), what2 = due3 && left.length ? draw6(left, rnd14() * left.reduce((n, k) => n + odds[k], 0)) || left[0] : draw6(Object.keys(odds), rnd14() * 100);
   if (what2 === "coin" || what2 && !all2[what2]?.length && what2 !== "coins") out2.coins = 1;
   else if (what2 === "coins") out2.coins = PARCELS.coins;
   else if (what2) out2.find = all2[what2][Math.floor(rnd14() * all2[what2].length)];
@@ -17775,9 +17794,9 @@ function tell(s, { by, egg: egg2, day: day3 }) {
   else if (at4.parts.length < PARTS) at4.parts.push(p);
   else at4.end = p;
 }
-function waitsFor(s, id4, others3, passed) {
+function waitsFor(s, id4, others3, passed2) {
   const { parts: parts4, end } = latest(s);
-  return !end && parts4.length < PARTS && passed < PATIENCE && parts4.some((p) => p.by === id4) && others3.some((o) => !parts4.some((p) => p.by === o));
+  return !end && parts4.length < PARTS && passed2 < PATIENCE && parts4.some((p) => p.by === id4) && others3.some((o) => !parts4.some((p) => p.by === o));
 }
 
 // player/wear.js
@@ -21628,7 +21647,7 @@ function custom(m, images, tags = null) {
     const l = Object.entries(placed2[n].sounds).filter(([, w]) => WORDS.includes(w)), [i] = l.find(([, w]) => w === "call") || l.at(-1) || [A[n].at.length - 1];
     return Math.min(+i, A[n].at.length - 1);
   };
-  const draw5 = (id4, f, o = {}) => {
+  const draw6 = (id4, f, o = {}) => {
     const roof2 = id4.startsWith("roof:"), n = roof2 ? id4.slice(5) : id4, p = plan[n] || plan.idle, a2 = A[p.a], cycles = o.cycles || 1, all2 = length(plan[n] ? n : "idle", cycles), wear = o.outfit || "plain", colour4 = o.colour || "own";
     let t = 0, i;
     if (p.move) {
@@ -21785,7 +21804,7 @@ function custom(m, images, tags = null) {
     anims,
     states,
     moves,
-    draw: draw5,
+    draw: draw6,
     total: (n, cycles) => length(n.startsWith("roof:") ? n.slice(5) : n, cycles),
     intro: (n) => plan[n.replace("roof:", "")]?.move || plan[n.replace("roof:", "")]?.still ? 0 : A[plan[n.replace("roof:", "")].a].intro,
     outro: (n) => plan[n.replace("roof:", "")]?.move || plan[n.replace("roof:", "")]?.still ? 0 : A[plan[n.replace("roof:", "")].a].outro,
@@ -22811,6 +22830,9 @@ var tunesOf = ({ chip: chip2, mix: mix7, note: note3, TRI: TRI2, DOWN: DOWN6, FA
     "enter-lump": () => song(0.13, "G4 - D5 - Bb4:3 A4 G4 - F#4 - G4:5", "G2:2 D3:2 Bb2:2 D3:2 A2:2 D3:2 G2:5", { duty: 0.25, vib: [5, 0.4], drums: "k.h.s.h.k.h.k", loud: 0.6 }),
     // prettier-ignore
     "enter-noodle": () => song(0.1, "D5 F#5 A5 D6 - A5 B5:2 A5 F#5 E5:2 A5 D6:5", "D3:4 G3:4 A2:3 D3:6", { w: TRI2, lead2: "A4:4 D5:4 C#5:3 F#5:6", drums: "k..hs..hk..s....", loud: 0.6, echo: [0.1, 0.35] }),
+    // prettier-ignore
+    /* midnight, and a whole new year */
+    newyear: () => song(0.125, "G4 G4 C5:2 E5 D5 E5 G5 - G5 A5 G5 E5:4 F5 F5 A5:2 G5 F5 E5 D5 - D5 E5 F5 G5:4 G4 G4 C5:2 E5 D5 E5 G5 - G5 A5 B5 C6:4 A5 B5 C6 A5 G5:2 E5 C5 D5:2 E5 D5 C5:4 E5:2 G5 E5 C6:3 B5 A5:2 G5 A5 G5:4 F5:2 A5 F5 D6:3 C6 B5:2 A5 B5 G5:4 E5:2 G5 E5 C6:3 D6 E6:2 D6 C6 A5:4 G5 A5 B5 C6 D6:2 B5:2 C6 - G5 - C6:4", "C3:2 G3:2 C3:2 G3:2 C3:2 G3:2 C3:2 G3:2 F3:2 C4:2 F3:2 C4:2 G2:2 D3:2 G2:2 G3:2 C3:2 G3:2 C3:2 G3:2 A2:2 E3:2 A2:2 E3:2 F3:2 C4:2 E3:2 C4:2 G2:2 D3:2 C3:4 C3:2 G3:2 C3:2 G3:2 F3:2 C4:2 C3:2 G3:2 F3:2 C4:2 D3:2 A3:2 G2:2 D3:2 G2:2 G3:2 C3:2 G3:2 A2:2 E3:2 F3:2 C4:2 F3:2 A3:2 G2:2 D3:2 G2:2 G3:2 C3:2 G2:2 C3:4", { duty: 0.25, drums: "k.hhs.hhk.hhs.hs".repeat(8), loud: 0.6, echo: [0.125, 0.2] }),
     // prettier-ignore
     /* the piano of a spy who is not very good at it */
     spy: () => song(0.13, "E4 G4 -:2 Bb4 A4 -:2 E4 G4 -:2 C5:2 B4:2 Bb4 -:3 E5 -:3 E4:4", "E2:2 E3:2 F2:2 F3:2 F#2:2 F#3:2 F2:2 F3:2 E2:2 E3:2 F2:2 F3:2 E2:4", { duty: 0.125, drums: "h.hhh.hhh.hhh.hhh.hhh.hh" }),
@@ -24256,9 +24278,9 @@ function lend2({ hands }, name, picture8, pulls = false) {
   const pic3 = picture8 && trim(picture8);
   hands.items[name] = (d, x, y) => {
     if (!pic3) return;
-    const a2 = Math.round(x) - (pic3.w >> 1), b = Math.round(y) - pic3.h + 1, draw5 = () => pic3.px.forEach((c, i) => c && hands.rect(d, a2 + i % pic3.w, b + Math.floor(i / pic3.w), 1, 1, c));
-    if (hands.whole) hands.whole(x, y, draw5);
-    else draw5();
+    const a2 = Math.round(x) - (pic3.w >> 1), b = Math.round(y) - pic3.h + 1, draw6 = () => pic3.px.forEach((c, i) => c && hands.rect(d, a2 + i % pic3.w, b + Math.floor(i / pic3.w), 1, 1, c));
+    if (hands.whole) hands.whole(x, y, draw6);
+    else draw6();
   };
   hands.items[name].pulls = pulls;
   hands.items[name].box = pic3 && [pic3.w, pic3.h];
@@ -24290,9 +24312,9 @@ var holds = (q) => {
     h.items.nothing ??= () => {
     };
     h.items.dot ??= (d, x, y) => {
-      const draw5 = () => DOTS.forEach(([v, c]) => h.rect(d, Math.round(x + h.at[0]), Math.round(y + h.at[1]) + v, 1, 1, c));
-      if (h.whole) h.whole(x, y, draw5);
-      else draw5();
+      const draw6 = () => DOTS.forEach(([v, c]) => h.rect(d, Math.round(x + h.at[0]), Math.round(y + h.at[1]) + v, 1, 1, c));
+      if (h.whole) h.whole(x, y, draw6);
+      else draw6();
     };
     h.items.dot.grip = h.at;
     const px = pack3.draw(pack3.moves.carry.id, 0, { item: "dot", had: true, steady: true, cycles: 1e6, dir }), seen3 = DOTS.map(([v, c]) => [v, px.indexOf(c)]).find(([, i]) => i >= 0);
@@ -24302,7 +24324,7 @@ var holds = (q) => {
   return at4 ? [q.x + (q.mirrored ? -1 : 1) * at4[0] * q.cell, q.y - at4[1] * q.cell] : mouth(q);
 };
 function bottomOf(q, item) {
-  const { pack: pack3 } = q, dir = pack3.turn === "dir" ? q.dir : pack3.faces, draw5 = (item2) => pack3.draw(pack3.moves.carry.id, 0, { item: item2, had: true, steady: true, cycles: 1e6, dir }), empty3 = draw5(lend2(pack3, "nothing")), t = draw5(item);
+  const { pack: pack3 } = q, dir = pack3.turn === "dir" ? q.dir : pack3.faces, draw6 = (item2) => pack3.draw(pack3.moves.carry.id, 0, { item: item2, had: true, steady: true, cycles: 1e6, dir }), empty3 = draw6(lend2(pack3, "nothing")), t = draw6(item);
   let x0 = Infinity, x1 = -1, y1 = -1;
   t.forEach((c, i) => {
     if (c === empty3[i]) return;
@@ -24339,9 +24361,9 @@ function wayOf(pack3, id4, f, item, dir) {
   if (!ways.has(pack3)) ways.set(pack3, /* @__PURE__ */ new Map());
   const known4 = ways.get(pack3), d = pack3.turn === "dir" ? dir : pack3.faces, key = `${id4} ${f} ${item} ${d}`;
   if (!known4.has(key)) {
-    const draw5 = (item2) => pack3.draw(id4, f, { item: item2, dir: d, lying: true, had: true, steady: true, shadow: false, cycles: 1e6 }), empty3 = draw5(lend2(pack3, "nothing there", null, !!pack3.hands.items[item]?.pulls));
+    const draw6 = (item2) => pack3.draw(id4, f, { item: item2, dir: d, lying: true, had: true, steady: true, shadow: false, cycles: 1e6 }), empty3 = draw6(lend2(pack3, "nothing there", null, !!pack3.hands.items[item]?.pulls));
     let x0 = Infinity, x1 = -1, y1 = -1;
-    draw5(item).forEach((c, i) => {
+    draw6(item).forEach((c, i) => {
       if (c === empty3[i]) return;
       x0 = Math.min(x0, i % pack3.W);
       x1 = Math.max(x1, i % pack3.W);
@@ -25767,19 +25789,19 @@ var pail = (p, a2 = 0, full3 = true) => {
   if (!h) return "";
   const id4 = `pail ${a2.toFixed(1)} ${full3}`;
   if (!h.items[id4]) {
-    const [hx, hy] = h.hook || [0, 0], face12 = p.pack.turn === "dir" ? 1 : p.pack.faces, grip = (p.y - holds(p)[1]) / p.cell - hy, dots4 = drawn4(Math.max(2, Math.min(HANDLE, Math.floor(grip) - H3)), a2 * face12, full3), low2 = Math.max(...dots4.map(([, j]) => j));
+    const [hx, hy] = h.hook || [0, 0], face12 = p.pack.turn === "dir" ? 1 : p.pack.faces, grip = (p.y - holds(p)[1]) / p.cell - hy, dots5 = drawn4(Math.max(2, Math.min(HANDLE, Math.floor(grip) - H3)), a2 * face12, full3), low2 = Math.max(...dots5.map(([, j]) => j));
     h.items[id4] = (d, x, y) => {
-      const u = Math.round(x + h.at[0]) + hx, ground2 = floorOf(p.pack) - low2, v = Math.round(y) >= ground2 + low2 ? ground2 : Math.min(Math.round(y + h.at[1]) + hy, ground2), draw5 = () => dots4.forEach(([i, j, c]) => h.rect(d, u + i, v + j, 1, 1, c));
-      if (h.whole) h.whole(x, y, draw5);
-      else draw5();
+      const u = Math.round(x + h.at[0]) + hx, ground2 = floorOf(p.pack) - low2, v = Math.round(y) >= ground2 + low2 ? ground2 : Math.min(Math.round(y + h.at[1]) + hy, ground2), draw6 = () => dots5.forEach(([i, j, c]) => h.rect(d, u + i, v + j, 1, 1, c));
+      if (h.whole) h.whole(x, y, draw6);
+      else draw6();
     };
     h.items[id4].grip = h.at;
   }
   return id4;
 };
 var PAIL = (() => {
-  const dots4 = drawn4(2, 0, false), W16 = 13, top2 = Math.min(...dots4.map(([, y]) => y)), high2 = Math.max(...dots4.map(([, y]) => y)) - top2 + 1, px = new Array(W16 * high2).fill(null);
-  for (const [x, y, c] of dots4) if (Math.abs(x) < 7) px[(y - top2) * W16 + x + 6] = c;
+  const dots5 = drawn4(2, 0, false), W16 = 13, top2 = Math.min(...dots5.map(([, y]) => y)), high2 = Math.max(...dots5.map(([, y]) => y)) - top2 + 1, px = new Array(W16 * high2).fill(null);
+  for (const [x, y, c] of dots5) if (Math.abs(x) < 7) px[(y - top2) * W16 + x + 6] = c;
   return { w: W16, h: high2, px };
 })();
 
@@ -26238,7 +26260,7 @@ var jet = (s, p) => {
 var spray = (s, p, it, high2, foot) => {
   const W16 = 41, M2 = W16 >> 1, T2 = 52, G2 = T2 - 10;
   let f = 0;
-  const draw5 = (k) => {
+  const draw6 = (k) => {
     const on2 = new Uint8Array(W16 * T2), h = Math.round(22 * k), top2 = G2 - h, q = Math.min(1, h / 9), get2 = (x, y) => x >= 0 && y >= 0 && x < W16 && y < T2 && on2[y * W16 + x], set2 = (x, y) => {
       if (x >= 0 && y >= 0 && x < W16 && y < T2) on2[y * W16 + x] = 1;
     };
@@ -26299,12 +26321,12 @@ var spray = (s, p, it, high2, foot) => {
       }
     return px;
   };
-  const col2 = s.prop({ w: W16, h: T2, px: draw5(0) }, p.x, p.y, "", { of: p, behind: true });
+  const col2 = s.prop({ w: W16, h: T2, px: draw6(0) }, p.x, p.y, "", { of: p, behind: true });
   s.every(1e3 / 16, () => f++);
   s.tick(() => {
     const k = high2();
     col2.el.style.visibility = k < 0.05 ? "hidden" : "";
-    if (k >= 0.05) paint(col2.el, W16, T2, draw5(k));
+    if (k >= 0.05) paint(col2.el, W16, T2, draw6(k));
     col2.at(it.middle(), foot() + (T2 - 1 - G2) * s.u);
     return true;
   });
@@ -26972,17 +26994,17 @@ var PLAYS2 = {
         )
       );
       await s._(ready2);
-      const ball2 = s.prop({ w: N3, h: N3, px: BALL }, spot6, y, "pxm-front");
-      ball2.up();
-      ball2.el.style.transformOrigin = "50% 50%";
-      const watch2 = ball2.where, kid = s.little({ x: s.inside((line5 + spot6) / 2), watch: watch2 });
+      const ball3 = s.prop({ w: N3, h: N3, px: BALL }, spot6, y, "pxm-front");
+      ball3.up();
+      ball3.el.style.transformOrigin = "50% 50%";
+      const watch2 = ball3.where, kid = s.little({ x: s.inside((line5 + spot6) / 2), watch: watch2 });
       kid.rise();
       const bird2 = referee(s, watch2, team.slice(0, 3)), cheat = cheater(team.slice(0, 3), s);
       if (bird2) await bird2.come((right ? x1 : x0) - d * 15 * u, y - net.h * u);
       let goals = 0, plugged = false;
       for (const q of team.slice(0, 3)) {
         if (q !== p && !l.find((g) => g.pet === q)?.here) continue;
-        ball2.at(spot6, y);
+        ball3.at(spot6, y);
         if (q === cheat && bird2) {
           const near6 = line5 - d * (keeper.half + 44 * u);
           await tell2(q, async (x) => {
@@ -26990,22 +27012,22 @@ var PLAYS2 = {
             const a2 = x.x, to2 = near6 - d * x.half * 0.8, need = (m2) => Math.abs(to2 - a2) / u / (m2.speed * x.pack.fps(m2.id) * 2.4), { sneak: sneak2, walk } = x.pack.moves, m = sneak2 && need(sneak2) < 3 ? sneak2 : walk;
             let over9 = false;
             s.steps.add(() => {
-              if (x.x === a2 && ball2.near === void 0) return true;
+              if (x.x === a2 && ball3.near === void 0) return true;
               const b = clamp3(x.x + d * x.half * 0.8, ...right ? [spot6, near6] : [near6, spot6]);
-              ball2.near = b;
-              ball2.at(b, y, 0, (b - spot6) / (6 * u));
+              ball3.near = b;
+              ball3.at(b, y, 0, (b - spot6) / (6 * u));
               if (!over9 && kid.alive && Math.abs(b - kid.x) < 20 * u) {
                 over9 = true;
                 kid.hop(34);
               }
-              return !ball2.stop;
+              return !ball3.stop;
             });
             await x.stride(to2, { ...m, rate: Math.max(m.rate || 1, need(m)) });
             x.loop(x.pick("quiet"));
           });
-          ball2.stop = true;
+          ball3.stop = true;
           const red = await bird2.foul(q, tell2);
-          s.carry(500, (t) => ball2.at(lerp(near6, spot6, t), y - 20 * u * hill(t), 0, -8 * t));
+          s.carry(500, (t) => ball3.at(lerp(near6, spot6, t), y - 20 * u * hill(t), 0, -8 * t));
           if (red) {
             tell2(q, async (x) => {
               await x.walk(clamp3(mid - d * 9999, ...x.range()));
@@ -27027,7 +27049,7 @@ var PLAYS2 = {
         });
         if (plug) {
           plugged = true;
-          const { id: id4, x: far3, y: up, hits, out: out2 } = keeper.pack.plugs, c = keeper.cell, f = (n) => s._(until2(keeper, () => keeper.player.id !== id4 || keeper.player.f >= n, 6e3)), mouth2 = () => [keeper.x - d * far3 * c, y - up * c + (ball2.h || 0) / 2];
+          const { id: id4, x: far3, y: up, hits, out: out2 } = keeper.pack.plugs, c = keeper.cell, f = (n) => s._(until2(keeper, () => keeper.player.id !== id4 || keeper.player.f >= n, 6e3)), mouth2 = () => [keeper.x - d * far3 * c, y - up * c + (ball3.h || 0) / 2];
           tell2(keeper, async (x) => {
             x.dir = -d;
             await x.play(id4);
@@ -27038,17 +27060,17 @@ var PLAYS2 = {
           tell2(q, (x) => x.act("kick", { rate: 1.6 }));
           await s.carry(330, (t) => {
             const [a3, b2] = mouth2();
-            ball2.at(lerp(spot6, a3, t), lerp(y, b2, t) - 14 * u * hill(t));
+            ball3.at(lerp(spot6, a3, t), lerp(y, b2, t) - 14 * u * hill(t));
           });
           s.world.sounds.effect("thump", { x: keeper.x, loud: 0.6 });
           s.burst(...mouth2(), ["#ffffff", "#ffd45e"], 8, 24 * u, 2 * u);
           let stuck = true;
-          s.steps.add(() => stuck && (ball2.at(...mouth2()), true));
+          s.steps.add(() => stuck && (ball3.at(...mouth2()), true));
           await f(out2);
           stuck = false;
           s.world.sounds.effect("boing", { x: keeper.x, loud: 0.8 });
           const [a2, b] = mouth2();
-          await s.carry(800, (t) => ball2.at(lerp(a2, spot6, t), lerp(b, y, t * t) - 40 * u * hill(t), 0, -d * 12 * t));
+          await s.carry(800, (t) => ball3.at(lerp(a2, spot6, t), lerp(b, y, t * t) - 40 * u * hill(t), 0, -d * 12 * t));
           tell2(q, (x) => x.act("failed", { rate: 1.6 }));
           s.world.count(keeper, "saves");
           await s.wait(900);
@@ -27068,14 +27090,14 @@ var PLAYS2 = {
           x.loop(x.idle());
         });
         const to = save ? hands : into;
-        await s.carry(430, (t) => ball2.at(lerp(spot6, to, t), y - high2 * t - 16 * u * hill(t)));
+        await s.carry(430, (t) => ball3.at(lerp(spot6, to, t), y - high2 * t - 16 * u * hill(t)));
         if (save) {
           s.burst(hands, y - high2, ["#ffffff", "#ffd45e"], 8, 24 * u, 2 * u);
           s.sound("groan", { x: mid });
           tell2(q, (x) => x.act("failed", { rate: 1.6 }));
           await s.carry(
             700,
-            (t) => ball2.at(lerp(hands, spot6 + d * 40 * u, t), y - high2 * (1 - t) - 50 * u * Math.abs(Math.sin(t * 7)) * (1 - t))
+            (t) => ball3.at(lerp(hands, spot6 + d * 40 * u, t), y - high2 * (1 - t) - 50 * u * Math.abs(Math.sin(t * 7)) * (1 - t))
           );
           s.world.count(keeper, "saves");
         } else {
@@ -27093,9 +27115,9 @@ var PLAYS2 = {
           });
           s.burst(q.x, q.y - q.high, NOTES2, 16, 60 * u, 2 * u);
           tell2(q, (x) => x.act("party", { rate: 1.2 }));
-          await s.carry(420, (t) => ball2.at(into, y - high2 * (1 - t) * (1 - t)));
+          await s.carry(420, (t) => ball3.at(into, y - high2 * (1 - t) * (1 - t)));
           s.world.count(q, "goals");
-          s.shot([q, keeper], goal, ball2);
+          s.shot([q, keeper], goal, ball3);
         }
         await s.wait(900);
         s.endShot();
@@ -27105,7 +27127,7 @@ var PLAYS2 = {
           x.loop(x.idle());
         });
       }
-      ball2.down();
+      ball3.down();
       const won2 = goals * 2 >= Math.min(3, team.length);
       if (kid.alive) kid.hop();
       await s.all(all2.map((q) => tell2(q, (x) => x.act(q === keeper !== won2 ? "party" : "failed"))));
@@ -27692,7 +27714,7 @@ var WHITE = "#ffffff";
 var SKIN2 = ["#5a3f9e", "#8563d6", "#b79cf5"];
 var BELLY = ["#d9a0b8", "#ffd0dc", "#fff0f3"];
 var FIN = ["#1f8f96", "#38c4c0", "#8cebdf"];
-var FAR = ["#176a72", "#1f8f96", "#38c4c0"];
+var FAR2 = ["#176a72", "#1f8f96", "#38c4c0"];
 var NOSE = ["#2a1f45", "#3d2f63", "#7f6cb5"];
 var HORN = ["#bf9a6b", "#f0dcae", "#fffbe8"];
 var TONGUE = ["#c9446a", "#ff7f9c", "#ffb3c1"];
@@ -27963,7 +27985,7 @@ function round32(P2) {
   });
   for (const side2 of [1, -1]) {
     const behind3 = 6 * Math.max(0, -side2 * Math.cos(yaw)), pts = FOLDED.map(([x, y], i) => at4([x + 2, y - 7 - behind3 * (i ? 1 : 0.5), side2 * (5 + (x - 76) * 0.62)])).map(([x, y, z]) => [x + behind3 * Math.sign(Math.cos(yaw)), y, z]), near6 = pts[0][2] > -3.5;
-    add(side2 * Math.cos(yaw) * 20 - 14 * Math.sin(yaw), () => wing(s, flat3(pts), near6 ? FIN : FAR, near6 ? SKIN2 : [SKIN2[0], SKIN2[0], SKIN2[1]]));
+    add(side2 * Math.cos(yaw) * 20 - 14 * Math.sin(yaw), () => wing(s, flat3(pts), near6 ? FIN : FAR2, near6 ? SKIN2 : [SKIN2[0], SKIN2[0], SKIN2[1]]));
   }
   add(0, () => {
     const neck = [[70, 58, 12], [60, 47, 10], [nx, ny + 6, 8.4], [nx, ny - 6, 9]].map(([x, y, r2]) => [at4([x, y, 0]), r2]), body2 = [
@@ -27999,7 +28021,7 @@ function round32(P2) {
     const x = 61 + side2 * 5 * c, horn = [[x, 13, 6, 3.2], [x + 3, 5, 8, 2.6], [x + 10, -1, 10, 1.9], [x + 17, -1, 10, 1.1]].map(([u, v, z, r2]) => [of([u, v, side2 * z]), r2]), e2 = P2.ear || 0, ear = [[67, 16], [76, 14 - e2], [86, 18 - 4 * e2], [82, 24 - 2 * e2], [87, 31 - 5 * e2], [80, 33 - 3 * e2], [80 + 2 * e2, 41 - 6 * e2], [72, 35], [66, 25]].map(([u, v]) => of([u, v, side2 * (8 + (u - 66) * 0.85)]));
     put4(-30 + side2 * c, () => s.part(s.tube(tube2(horn)), HORN));
     put4(side2 * c > 0.25 ? 40 : -20 + side2 * c, () => {
-      const col2 = side2 * c > -0.25 ? FIN : FAR;
+      const col2 = side2 * c > -0.25 ? FIN : FAR2;
       s.part(s.blob(flat3(ear)), col2);
       for (const k of [2, 4, 6]) s.line([flat3([ear[8]])[0], flat3([ear[k]])[0]].map((q, i, l) => i ? [q[0] + (l[0][0] - q[0]) * 0.15, q[1] + (l[0][1] - q[1]) * 0.15] : q), col2[0], col2);
     });
@@ -28118,7 +28140,7 @@ function draw3(P2) {
   wing(
     s,
     spread.map(([x, y], i) => [x + (i ? 6 : 3), y - (i ? 6 : 3)]),
-    FAR,
+    FAR2,
     [SKIN2[0], SKIN2[0], SKIN2[1]]
   );
   const sway = 9 * wag, root = [hip[0] + 3, hip[1] + lerp3(5, 0)], tail = [
@@ -28929,14 +28951,14 @@ var DOUBLES = {
       const pass = async (from2, to, y0, y1, dir) => {
         k = dir;
         const ms = Math.abs(to - from2) / u / 165 * 1e3;
-        let said3 = 0;
+        let said4 = 0;
         await s.carry(ms, (t) => {
           x = lerp(from2, to, t);
           y = lerp(y0, y1, ease(t));
-          if (t * ms > 300 + said3 * 330 && x > v.x0 && x < v.x1) {
-            const p = flock[said3 % n];
-            s.sound("honk", { by: p, x: p.x, pitch: 1.05 - said3 % n * 0.06, loud: 0.45 });
-            said3++;
+          if (t * ms > 300 + said4 * 330 && x > v.x0 && x < v.x1) {
+            const p = flock[said4 % n];
+            s.sound("honk", { by: p, x: p.x, pitch: 1.05 - said4 % n * 0.06, loud: 0.45 });
+            said4++;
           }
         });
       };
@@ -30497,7 +30519,7 @@ var MISCHIEF = {
         32 * u,
         "background:#fff;border-radius:50%;box-shadow:0 0 0 2px #241822"
       );
-      const dots4 = [
+      const dots5 = [
         [6, 5],
         [3, 9]
       ].map(
@@ -30510,7 +30532,7 @@ var MISCHIEF = {
       s.sound("pop", { x: q.x, loud: 0.5 });
       await s.wait(1700);
       await s._(p.act("hello", { rate: 1.4 }));
-      for (const x of [bubble2, wish, ...dots4]) x.away(200);
+      for (const x of [bubble2, wish, ...dots5]) x.away(200);
       const cast3 = async () => {
         const turn5 = s.play(S3.play);
         await s.wait(S3.f / p.pack.fps(S3.play) * 1e3 - 180);
@@ -31263,19 +31285,19 @@ var drawing3 = (w, h, fn2) => {
     (i, j) => i >= x && j >= y && i < x + bw && j < y + bh && !((i === x || i === x + bw - 1) && (j === y || j === y + bh - 1)),
     lit(colour4, x, y, bw, bh),
     ink4
-  ), ball2 = (x, y, rx, ry, colour4, ink4) => shape2(
+  ), ball3 = (x, y, rx, ry, colour4, ink4) => shape2(
     (i, j) => ((i - x) / rx) ** 2 + ((j - y) / ry) ** 2 <= 1,
     (i, j) => typeof colour4 === "string" ? colour4 : colour4[(i - x) / rx + (j - y) / ry > 0.75 ? 0 : (i - x) / rx + (j - y) / ry < -0.8 ? 2 : 1],
     ink4
   ), dot = (x, y, colour4, bw = 1, bh = 1) => {
     for (let j = y; j < y + bh; j++) for (let i = x; i < x + bw; i++) if (inside5(i, j)) px[j * w + i] = colour4;
   };
-  fn2({ shape: shape2, box: box4, soft: soft5, ball: ball2, dot });
+  fn2({ shape: shape2, box: box4, soft: soft5, ball: ball3, dot });
   return { w, h, px };
 };
 var lit = (c, x, y, w, h) => typeof c === "string" || typeof c === "function" ? c : (i, j) => j === y + h - 1 || i === x + w - 1 ? c[0] : j === y || i === x ? c[2] : c[1];
 var SEAT = 11;
-var throne = drawing3(66, 66, ({ shape: shape2, box: box4, soft: soft5, ball: ball2, dot }) => {
+var throne = drawing3(66, 66, ({ shape: shape2, box: box4, soft: soft5, ball: ball3, dot }) => {
   const arch4 = (x, y, k) => x >= 12 + k && x <= 53 - k && y >= 18 + k + Math.abs(x - 32.5) ** 2 / 46 && y < 58;
   shape2(
     (x, y) => arch4(x, y, 0),
@@ -31291,10 +31313,10 @@ var throne = drawing3(66, 66, ({ shape: shape2, box: box4, soft: soft5, ball: ba
     box4(x, 24, 5, 35, GOLD3);
     box4(x - 1, 32, 7, 2, GOLD3, null);
     box4(x - 1, 46, 7, 2, GOLD3, null);
-    ball2(x + 2, 20, 3.4, 3.4, RED2);
+    ball3(x + 2, 20, 3.4, 3.4, RED2);
     dot(x + 1, 18, "#ffb3b8");
   }
-  ball2(32.5, 17, 4.4, 3.4, GOLD3);
+  ball3(32.5, 17, 4.4, 3.4, GOLD3);
   dot(31, 16, RED2[1], 3, 2);
   dot(31, 16, "#ffb3b8");
   box4(5, 61, 56, 5, GOLD3);
@@ -31303,7 +31325,7 @@ var throne = drawing3(66, 66, ({ shape: shape2, box: box4, soft: soft5, ball: ba
   dot(9, 56, RED2[2], 46, 1);
   for (const x of [5, 58]) soft5(x, 56, 3, 4, GOLD3), dot(x, 60, GOLD3[1], 1, 3), dot(x + 2, 60, GOLD3[1], 1, 3);
 });
-var pennant = (c, f = 0) => drawing3(21, 58, ({ shape: shape2, box: box4, ball: ball2, dot }) => {
+var pennant = (c, f = 0) => drawing3(21, 58, ({ shape: shape2, box: box4, ball: ball3, dot }) => {
   box4(9, 6, 2, 52, ["#5a3a22", "#8a5a34", "#b98350"]);
   const wide5 = (y) => y > 34 ? 7 - (y - 34) : 7, sway = (y) => Math.round(Math.sin(f / 5 + y / 9) * Math.min(1, (y - 12) / 16));
   shape2(
@@ -31317,7 +31339,7 @@ var pennant = (c, f = 0) => drawing3(21, 58, ({ shape: shape2, box: box4, ball: 
   for (const [y, l] of ["#.#.#", "#####", "#####"].entries())
     [...l].forEach((q, i) => q === "#" && dot(7 + i + m, 20 + y * 2, GOLD3[y ? 1 : 2], 1, 2));
   box4(1, 9, 18, 2, GOLD3);
-  ball2(9.5, 3.5, 2.6, 2.6, GOLD3);
+  ball3(9.5, 3.5, 2.6, 2.6, GOLD3);
 });
 var roll = (r2, turn4) => {
   const w = Math.ceil(r2) * 2 + 3, m = (w - 1) / 2;
@@ -31641,7 +31663,7 @@ var feast = async (s, { king, guard: guard2, crier, guests, minstrel, jester, kn
     else dishes2.push({ x, kind: dishes2.length % DISHES.length, left: 0 });
   }
   let flame3 = 0;
-  const board3 = stand(s, table3(w, dishes2, lit_, 0), (a2 + b) / 2, "pxm-front"), redo = () => paint(board3.el, w, TOP3 + OVER, table3(w, dishes2, lit_, flame3).px);
+  const board4 = stand(s, table3(w, dishes2, lit_, 0), (a2 + b) / 2, "pxm-front"), redo = () => paint(board4.el, w, TOP3 + OVER, table3(w, dishes2, lit_, flame3).px);
   s.every(170, () => (flame3++, redo()));
   const seats = stand(s, bench(w - 6), (a2 + b) / 2, "pxm-back");
   await put2(s, [seats]);
@@ -31654,7 +31676,7 @@ var feast = async (s, { king, guard: guard2, crier, guests, minstrel, jester, kn
       still3(x);
     });
   await s.wait(700);
-  await put2(s, [board3]);
+  await put2(s, [board4]);
   s.sound("bell", { loud: 0.5 });
   const tune2 = s.music("banquet", { loud: minstrel ? 0.35 : 0.5, loop: true });
   const acts = [
@@ -31692,7 +31714,7 @@ var feast = async (s, { king, guard: guard2, crier, guests, minstrel, jester, kn
     },
     14e3
   );
-  if (!knight) s.shot([king, ...diners], board3);
+  if (!knight) s.shot([king, ...diners], board4);
   const meal = diners.map(dine);
   if (guard2)
     tell2(
@@ -31713,7 +31735,7 @@ var feast = async (s, { king, guard: guard2, crier, guests, minstrel, jester, kn
   tune2.stop();
   if (!knight) s.endShot();
   s.set(king.pick("quiet"));
-  await put2(s, [board3], false);
+  await put2(s, [board4], false);
   await s.all(diners.map((q) => tell2(q, async (x) => (await x.jump(s.ground, x.x), x.dir = -d, still3(x)))));
   await put2(s, [seats], false);
 };
@@ -32588,8 +32610,8 @@ var sulk2 = (p, long2 = 2600) => {
   return p.play(id4, { rate: clamp3(p.pack.total(id4) / p.pack.fps(id4) / long2 * 1e3, 0.8, 2) });
 };
 var brief = (p, state, long2 = 1800) => {
-  const id4 = p.pick(state);
-  return p.play(id4, { rate: clamp3(p.pack.total(id4) / p.pack.fps(id4) / long2 * 1e3, 0.8, 2.4) });
+  const id4 = p.brief(state);
+  return p.play(id4, { rate: clamp3(p.pack.total(id4) / p.pack.fps(id4) / long2 * 1e3, 0.8, 1.8) });
 };
 var absent = (p) => p.world ? friendsOf(p.world.save, p.id).filter((id4) => !p.world.pets.some((q) => q.id === id4)).flatMap((id4) => p.world.packs.find((k) => k.id === id4) || []) : [];
 var friendNear = (p, ok2 = () => true) => {
@@ -33710,12 +33732,12 @@ var PAIRS = {
   contest: two("lump", "noodle", async (s, l, n, tell2, g) => {
     const u = s.u;
     await pairUp(s, g, 42, { room: 12 });
-    const at4 = (l.x + Math.sign(n.x - l.x) * l.half + n.x - Math.sign(n.x - l.x) * n.half) / 2, board3 = stand(s, rounds(214), at4, "pxm-back"), clock = stand(s, CLOCK, at4, "pxm-front");
+    const at4 = (l.x + Math.sign(n.x - l.x) * l.half + n.x - Math.sign(n.x - l.x) * n.half) / 2, board4 = stand(s, rounds(214), at4, "pxm-back"), clock2 = stand(s, CLOCK, at4, "pxm-front");
     tell2(l, (x) => face3(x, at4));
     tell2(n, (x) => face3(x, at4));
     s.sound("pop", { x: at4 });
-    clock.up();
-    await board3.up();
+    clock2.up();
+    await board4.up();
     await s.wait(700);
     s.says(l, "Ready?", 1300);
     await s.wait(1500);
@@ -33744,20 +33766,20 @@ var PAIRS = {
       s.sound("bell", { x: at4, loud, pitch: 1.6 });
       await s.carry(ms, (t) => {
         const k = t * ms / 130;
-        clock.at(
+        clock2.at(
           at4 + Math.sin(k * 5) * u,
           s.ground.y - high2 * u * Math.abs(Math.sin(k)) * hill(t),
           0,
           Math.sin(k * 3) * 0.16 * hill(t)
         );
       });
-      clock.at(at4, s.ground.y);
+      clock2.at(at4, s.ground.y);
       await s.wait(900);
     }
     s.sound("powerdown", { x: at4, loud: 0.4 });
-    await s.carry(700, (t) => clock.at(at4, s.ground.y + 1 * u * t, 0, -1.45 * ease(t)));
+    await s.carry(700, (t) => clock2.at(at4, s.ground.y + 1 * u * t, 0, -1.45 * ease(t)));
     s.sound("snooze", { x: at4, loud: 0.3, pitch: 1.6 });
-    s.best?.([l, n], board3);
+    s.best?.([l, n], board4);
     for (let i = 0; i < 4; i++) {
       const z = s.prop(ZED, at4, s.ground.y - 12 * u, "pxm-front");
       s.carry(1700, (t) => {
@@ -33767,7 +33789,7 @@ var PAIRS = {
       await s.wait(1050);
     }
     s.sound("snap", { x: at4, loud: 0.6 });
-    await s.carry(420, (t) => board3.show(rounds(t < 0.5 ? 214 : 215, t).px));
+    await s.carry(420, (t) => board4.show(rounds(t < 0.5 ? 214 : 215, t).px));
     s.react("laugh");
     await s.wait(2200);
     over9 = true;
@@ -33778,8 +33800,8 @@ var PAIRS = {
     await s.wait(1700);
     s.says(l, "The clock.", 1700);
     await s.wait(1300);
-    clock.away();
-    await board3.down();
+    clock2.away();
+    await board4.down();
   }),
   /* Moby spouts it up, and Nimbo rains it down again */
   cycle: two("nimbo", "moby", async (s, n, m, tell2, g) => {
@@ -34607,12 +34629,12 @@ var BLIND = {
       await s.wait(700);
       const other2 = s.invite(false).filter((o) => o.pet !== q && (o.pet.x - p.x) * side2 < 0 && o.pet.key === p.key).sort((x, y) => Math.abs(x.pet.x - p.x) - Math.abs(y.pet.x - p.x))[0], act = s.play("spat");
       await s._(until(p, () => p.player.f >= 32, 4e3));
-      const x0 = p.x - side2 * 52 * u, y0 = p.y - 16 * u, ball2 = s.prop(BALL2, x0, y0, "", { cell: u });
-      const fly2 = (from2, to, y1, ms, hop5 = 0) => s.carry(ms, (t) => ball2.at(lerp(from2, to, t), lerp(y0, y1, t) - hop5 * u * Math.sin(Math.PI * t)));
+      const x0 = p.x - side2 * 52 * u, y0 = p.y - 16 * u, ball3 = s.prop(BALL2, x0, y0, "", { cell: u });
+      const fly2 = (from2, to, y1, ms, hop5 = 0) => s.carry(ms, (t) => ball3.at(lerp(from2, to, t), lerp(y0, y1, t) - hop5 * u * Math.sin(Math.PI * t)));
       if (other2 && Math.abs(other2.pet.x - p.x) > 52 * u) {
         const o = other2.pet;
         await fly2(x0, o.x + side2 * o.half * 0.5, o.y - o.high * 0.5, clamp3(Math.abs(o.x - x0) / u, 60, 500) * 3, 8);
-        ball2.away(0);
+        ball3.away(0);
         splat(s, o);
         const wet = other2.do(async (x) => {
           await x.act("scared", { rate: 1.3 });
@@ -34636,8 +34658,8 @@ var BLIND = {
           await x.wait(1100);
           face(x, p);
         });
-        await s.carry(1100, (t) => ball2.at(lerp(start2, p.x + side2 * p.half * 0.4, t), lerp(y0 - 40 * u, p.y - 30 * u, ease(t))));
-        ball2.away(0);
+        await s.carry(1100, (t) => ball3.at(lerp(start2, p.x + side2 * p.half * 0.4, t), lerp(y0 - 40 * u, p.y - 30 * u, ease(t))));
+        ball3.away(0);
         splat(s, p);
         await s.play("ruffle");
         p.dir = side2;
@@ -35075,18 +35097,18 @@ var RIVALS2 = {
         s.set("stare");
         g.do((x) => x.loop("stare"));
       };
-      let board3 = null;
+      let board4 = null;
       const show4 = (o) => {
-        const was = board3;
-        board3 = s.prop(page(o), x0, s.ground.y, "", { of: [p, q], cell: c });
+        const was = board4;
+        board4 = s.prop(page(o), x0, s.ground.y, "", { of: [p, q], cell: c });
         was?.away(0);
         s.world.sounds.effect(o.on ? "tick" : "pop", { x: x0 });
       };
       await s.all([s.walk(mine), s._(g.do(async (x) => over3(x, s, his, "walk")))]);
       watch2();
-      board3 = s.prop(page({}), x0, s.ground.y, "", { of: [p, q], cell: c });
-      board3.at(x0, s.ground.y, board3.h);
-      await s.carry(700, (t) => board3.at(x0, s.ground.y, board3.h * (1 - ease(t))));
+      board4 = s.prop(page({}), x0, s.ground.y, "", { of: [p, q], cell: c });
+      board4.at(x0, s.ground.y, board4.h);
+      await s.carry(700, (t) => board4.at(x0, s.ground.y, board4.h * (1 - ease(t))));
       await s.wait(900);
       const on2 = [];
       s.play(id4, { at: 44, stay: [104, 105], board: true });
@@ -35133,8 +35155,8 @@ var RIVALS2 = {
       s.sound("bell", { x: x0 });
       watch2();
       await s.wait(1500);
-      await s.carry(600, (t) => board3.at(x0, s.ground.y, board3.h * ease(t)));
-      board3.away(0);
+      await s.carry(600, (t) => board4.at(x0, s.ground.y, board4.h * ease(t)));
+      board4.away(0);
       await s.all([s._(p.act("done")), g.do((x) => x.act("done"))]);
       s.world.together.bond(q, p, 2);
     }
@@ -35220,13 +35242,13 @@ var lend3 = (q, id4, pic3) => {
   const h = q.pack.hands;
   if (!h) return false;
   h.items[id4] ??= (d, x, y) => {
-    const a2 = Math.round(x + h.at[0]) - pic3.grip[0], b = Math.round(y) >= floorOf(q.pack) ? Math.round(y) - pic3.h + 1 : Math.round(y + h.at[1]) - pic3.grip[1], draw5 = () => {
+    const a2 = Math.round(x + h.at[0]) - pic3.grip[0], b = Math.round(y) >= floorOf(q.pack) ? Math.round(y) - pic3.h + 1 : Math.round(y + h.at[1]) - pic3.grip[1], draw6 = () => {
       const fingers = (i, j) => h.cell && Math.abs(j - pic3.grip[1]) < 3 && h.cell(d, a2 + i, b + j);
       const l = pic3.px.map((c, n) => c && !fingers(n % pic3.w, Math.floor(n / pic3.w)) && c);
       l.forEach((c, n) => c && h.rect(d, a2 + n % pic3.w, b + Math.floor(n / pic3.w), 1, 1, c));
     };
-    if (h.whole) h.whole(x, y, draw5);
-    else draw5();
+    if (h.whole) h.whole(x, y, draw6);
+    else draw6();
   };
   h.items[id4].grip = h.at;
   return true;
@@ -36459,11 +36481,11 @@ var WIRES = [
   ["#5b8cff", "#b4ccff"]
 ];
 var wire = (dx, dy, [base, light4]) => {
-  const w = Math.max(4, Math.round(Math.abs(dx))) + 4, sag = clamp3(w / 5, 3, 12), path3 = (t) => [2 + (w - 5) * (dx < 0 ? 1 - t : t), lerp(0, dy, t) + sag * hill(t)], low2 = Math.min(0, dy), h = Math.ceil(Math.abs(dy) + sag) + 6, px = Array(w * h).fill(null), dots4 = Array.from({ length: w * 3 }, (_, i) => path3(i / (w * 3 - 1))).map(([x, y]) => [
+  const w = Math.max(4, Math.round(Math.abs(dx))) + 4, sag = clamp3(w / 5, 3, 12), path3 = (t) => [2 + (w - 5) * (dx < 0 ? 1 - t : t), lerp(0, dy, t) + sag * hill(t)], low2 = Math.min(0, dy), h = Math.ceil(Math.abs(dy) + sag) + 6, px = Array(w * h).fill(null), dots5 = Array.from({ length: w * 3 }, (_, i) => path3(i / (w * 3 - 1))).map(([x, y]) => [
     Math.round(x),
     Math.round(y - low2) + 2
   ]), dot = (r2, c) => {
-    for (const [x, y] of dots4)
+    for (const [x, y] of dots5)
       for (let v = -r2; v <= r2; v++)
         for (let u = -r2; u <= r2; u++)
           if (Math.abs(u) + Math.abs(v) <= r2 + (r2 > 1 ? 1 : 0) && x + u >= 0 && x + u < w && y + v >= 0 && y + v < h)
@@ -36471,7 +36493,7 @@ var wire = (dx, dy, [base, light4]) => {
   };
   dot(2, "#17131f");
   dot(1, base);
-  for (const [x, y] of dots4) px[Math.max(0, y - 1) * w + x] = light4;
+  for (const [x, y] of dots5) px[Math.max(0, y - 1) * w + x] = light4;
   return { pic: { w, h, px }, path: path3, low: low2 };
 };
 var SPARK = { w: 5, h: 5, px: [..."..y...ywy.ywwwy.ywy...y.."].map((c) => ({ y: "#ffd45e", w: "#ffffff" })[c] || null) };
@@ -37136,7 +37158,17 @@ var SCENES = {
   ...BLIND,
   ...SEDAN,
   ...TIES,
-  ...PAIRS
+  ...PAIRS,
+  /* at midnight on New Year's Eve, see newyear.js. Nobody can ask for it */
+  newyear: {
+    hidden: true,
+    whole: true,
+    several: true,
+    mood: 1,
+    longest: 17e4,
+    lead: (p) => !!p.world?.newyear?.near,
+    play: (s, l) => s.world.newyear.show(s, l)
+  }
 };
 var KIND = {
   anyone: () => true,
@@ -37319,7 +37351,7 @@ var Together = class {
   /* every scene these mascots can play with each other, for buttons */
   scenes(ids = this.world.pets.map((p) => p.id)) {
     return ids.length < 2 ? [] : [...this.choices, ...Object.keys(SCENES), ...this.brought.keys(), "steal"].filter(
-      (id4) => GROUP[id4] || this.possible(id4, ids)
+      (id4) => GROUP[id4] || !SCENES[id4]?.hidden && this.possible(id4, ids)
     );
   }
   /* what they are to each other: friends, rivals, or nothing yet */
@@ -37582,10 +37614,11 @@ var Together = class {
     return near6[0] || l.sort((a2, b) => size3(b) - size3(a2))[0] || here2;
   }
   /* side by side around the middle of where they are, in the order they stand in. free: room to keep at the lead's right.
-     edge: room to keep beside all of them, on the left when it is negative */
+     edge: room to keep beside all of them, on the left when it is negative. Those who fill most of the place take the middle of it when
+     the scene is `central`, or the outermost would stand half outside while there is room on the other side */
   async gather(stage2, guests, free4 = 0, edge4 = 0) {
-    const lead2 = stage2.pet, all2 = [lead2, ...guests.map((g) => g.pet)].sort((a2, b) => a2.x - b.x), wide5 = all2.reduce((n, p) => n + p.half * 2.7, free4 + Math.abs(edge4)), s = this.stage(lead2, wide5), k = Math.min(1, (s.x1 - s.x0) / wide5);
-    let x = clamp3(lead2.x - wide5 * k / 2, s.x0, Math.max(s.x0, s.x1 - wide5 * k));
+    const lead2 = stage2.pet, all2 = [lead2, ...guests.map((g) => g.pet)].sort((a2, b) => a2.x - b.x), wide5 = all2.reduce((n, p) => n + p.half * 2.7, free4 + Math.abs(edge4)), s = this.stage(lead2, wide5), full3 = stage2.central && wide5 > (s.x1 - s.x0) * 0.55, rim = full3 ? 14 * this.world.unit : 0, k = Math.min(1, (s.x1 - s.x0 - rim * 2) / wide5);
+    let x = full3 ? (s.x0 + s.x1 - wide5 * k) / 2 : clamp3(lead2.x - wide5 * k / 2, s.x0, Math.max(s.x0, s.x1 - wide5 * k));
     if (edge4 < 0) x -= edge4 * k;
     const spots2 = /* @__PURE__ */ new Map();
     for (const p of all2) {
@@ -39296,7 +39329,7 @@ var RUNUP = 1.4;
 var SOON = 1.7;
 var GRAVITY2 = 2600;
 var THROW = 1500;
-var FAR2 = 12;
+var FAR3 = 12;
 var STANDS2 = ["idle", "quiet"];
 var BRIEF = ["done", "tap", "tickle", "failed", "thanks", "thinking", "full", "meet"];
 var BESIDE = 1.1;
@@ -39491,6 +39524,11 @@ var Pet = class {
     if (Math.abs(x - this.x) > 8) await this.walk(x);
   }
   arrive() {
+    const { called: called2 } = this.friend || {};
+    if (called2) {
+      Object.assign(this, { on: called2.surface.key, x: called2.x, y: called2.surface.y, heading: "", gone: true, sink: 1 });
+      return void this.loop(this.idle());
+    }
     const s = this.fallback();
     this.on = s.key;
     this.heading = "";
@@ -39580,7 +39618,12 @@ var Pet = class {
   wobble(k) {
     const up = 2 + 22 * k;
     this.root.animate?.(
-      [0, -up, 0, -up * 0.4, 0].map((y, i) => ({ translate: `0 ${y}px`, rotate: `${[0, 1.6, -1.6, 0.8, 0][i]}deg` })),
+      [0, -up, 0, -up * 0.4, 0].map((y, i) => ({
+        translate: `0 ${y}px`,
+        rotate: `${[0, 1.6, -1.6, 0.8, 0][i]}deg`,
+        transformOrigin: `${this.x}px ${this.y}px`
+        // its feet, or it would swing round the corner of the page
+      })),
       { duration: 420, easing: "ease-out" }
     );
   }
@@ -39610,6 +39653,7 @@ var Pet = class {
   }
   /* back to normal after whatever was interrupted */
   async recover() {
+    if (this.friend?.called?.waits) return;
     this.size = this.flat = 1;
     this.lane = this.row = 0;
     this.player.bare = null;
@@ -39671,6 +39715,11 @@ var Pet = class {
   pick(state) {
     if (state === "quiet" && !this.quietly()) return (this.roof && this.pack.hang?.states.idle || this.pack.states.idle)[0];
     return one(this.roof && this.pack.hang?.states[state] || this.pack.states[state] || this.pack.states.idle);
+  }
+  /* with others waiting: one that is short by itself, if it has any. A long one would have to be hurried, and looks like it */
+  brief(state) {
+    const { pack: pack3 } = this, long2 = (id4) => pack3.total(id4) / pack3.fps(id4), all2 = pack3.states[state] || [], least = Math.max(4.5, Math.min(...all2.map(long2)) + 0.5), short4 = all2.filter((id4) => long2(id4) <= least);
+    return short4.length ? one(short4) : this.pick(state);
   }
   idle() {
     return this.pick(this.world.calm() || this.world.together?.hush?.open ? "quiet" : "idle");
@@ -39751,7 +39800,7 @@ var Pet = class {
     if (mine) return this._(this.respond(mine));
     const next = state === "waking" && this.pack.wakes?.[this.player.id];
     if (next) return this.play(next, { skip: true, ...o });
-    const id4 = this.pick(state);
+    const id4 = this.cast && !this.roof && BRIEF.includes(state) ? this.brief(state) : this.pick(state);
     o = this.empty(["take", "give"].includes(state), o);
     if (this.cast && BRIEF.includes(state)) o = { rate: clamp3(this.pack.total(id4) / this.pack.fps(id4) / 3.2, 1, 1.8), ...o };
     if (!this.scene && !this.cast) this.inwards(id4);
@@ -40018,6 +40067,7 @@ var Pet = class {
   }
   /* comes in as far as it was going to, but never makes you wait for a long walk */
   async enter(side2 = 0) {
+    if (this.friend?.called) this.friend.called.waits = false;
     const [a2, b] = this.range(), to = clamp3(this.x, a2, b), m = this.pack.moves;
     if (!side2 && this.ledge(this.nearer)) {
       side2 = this.nearer;
@@ -40516,6 +40566,7 @@ var Pet = class {
     this.turned = now() + Math.random() * 450;
     if (was === "idle") this.alert = this === this.world.pets[0];
     if (this.held || (this.busy === "moment" || this.busy === "secret") && status !== "waiting") return;
+    if (this.world.newyear?.on && this.busy === "group" && status !== "waiting") return;
     if (this.busy === "over" && status !== "waiting") return;
     if (status === "idle") {
       if (this.busy === "work")
@@ -40732,9 +40783,9 @@ var Pet = class {
       if (roam > 0 && w.odds.due("scene") && w.together.any(this)) return;
     }
     let p = Math.random(), corner2 = null;
-    const may = (chance, ok2 = true) => {
+    const may = (chance2, ok2 = true) => {
       if (!ok2) return false;
-      p -= chance;
+      p -= chance2;
       return p < 0;
     };
     if (this.peckish && this.has("hungry") && w.odds.t >= (this.begs ??= w.odds.t + HUNGER * 60 * Math.random())) {
@@ -41598,7 +41649,7 @@ var Pet = class {
      is six pixels further on in the next one: to an eye that goes along with it that looks smeared. So what is seen comes
      after it, evenly. off: how far what is seen is away from where it is now */
   follow(t, off2) {
-    if (!this.world.glides || this.world.still || !off2 || Math.abs(off2) > FAR2 * this.cell) return null;
+    if (!this.world.glides || this.world.still || !off2 || Math.abs(off2) > FAR3 * this.cell) return null;
     return { off: off2, since: t, ms: 1e3 / (this.pack.fps(this.player.id) * this.player.rate) };
   }
   behind(t) {
@@ -41821,8 +41872,8 @@ function islands(px, W16) {
   return out2.sort((a2, b) => b.length - a2.length);
 }
 function change(pack3, wear, colour4) {
-  const id4 = pack3.states.idle[0], draw5 = (w) => pack3.draw(id4, 0, { ...pack3.dress(w, colour4), shadow: false, steady: true, nobird: 1, dir: pack3.faces }), bare4 = draw5(pack3.wear[0].id);
-  return draw5(wear).map((c, i) => c && c !== bare4[i] ? c : null);
+  const id4 = pack3.states.idle[0], draw6 = (w) => pack3.draw(id4, 0, { ...pack3.dress(w, colour4), shadow: false, steady: true, nobird: 1, dir: pack3.faces }), bare4 = draw6(pack3.wear[0].id);
+  return draw6(wear).map((c, i) => c && c !== bare4[i] ? c : null);
 }
 function worn(pack3, wear) {
   const { W: W16, feet } = pack3, px = change(pack3, wear, pack3.colours[0]?.id || ""), l = islands(px, W16), small2 = l[0].length < 40, held2 = pack3.slots?.hand?.includes(wear), top2 = (x) => Math.floor(Math.min(...x) / W16), main2 = small2 ? l[0] : l.filter((x) => x.length > 30).sort((x, y) => top2(x) - top2(y))[0], keep2 = new Set(
@@ -41900,17 +41951,17 @@ var pot = (swatch) => drawing4(
 function apart(pack3, thing) {
   const pic3 = fitted(thing.id, pack3.id);
   if (!pic3) return null;
-  const { W: W16, H: H16, feet } = pack3, px = change(pack3, thing.id, pack3.colours[0]?.id || ""), dots4 = pic3.px.flatMap((c, i) => c ? [[i % pic3.w, Math.floor(i / pic3.w), c]] : []);
+  const { W: W16, H: H16, feet } = pack3, px = change(pack3, thing.id, pack3.colours[0]?.id || ""), dots5 = pic3.px.flatMap((c, i) => c ? [[i % pic3.w, Math.floor(i / pic3.w), c]] : []);
   let best2 = [-1, 0, 0];
   for (let y = 0; y <= H16 - pic3.h; y++)
     for (let x = 0; x <= W16 - pic3.w; x++) {
       let n = 0;
-      for (const [a2, b, c] of dots4) if (px[(y + b) * W16 + x + a2] === c) n++;
+      for (const [a2, b, c] of dots5) if (px[(y + b) * W16 + x + a2] === c) n++;
       if (n > best2[0]) best2 = [n, x, y];
     }
   const w = pic3.w + 2, h = pic3.h + 2, out2 = Array(w * h).fill(null);
-  for (const [x, y] of dots4) for (const d of [1, w, w + 2, 2 * w + 1]) out2[y * w + x + d] = LINE2;
-  for (const [x, y, c] of dots4) out2[(y + 1) * w + x + 1] = c;
+  for (const [x, y] of dots5) for (const d of [1, w, w + 2, 2 * w + 1]) out2[y * w + x + d] = LINE2;
+  for (const [x, y, c] of dots5) out2[(y + 1) * w + x + 1] = c;
   return { w, h, px: out2, at: [best2[1] + pic3.w / 2 - feet.x - 0.5, feet.y - best2[2] - pic3.h] };
 }
 var known2 = /* @__PURE__ */ new Map();
@@ -42304,7 +42355,7 @@ var PULL2 = make(6, 4, (r2) => {
 var STEP5 = 8;
 var CRAWL = 500;
 var WAY = 100;
-var FAR3 = 150;
+var FAR4 = 150;
 var FALL = 2600;
 var STAYS = 1500;
 var HANGS2 = 500;
@@ -43435,7 +43486,7 @@ var SnailPost = class _SnailPost {
     }
     this.route.out = w.exits(s, side2);
     const gone = () => side2 > 0 ? q.x > (q.ground?.x1 ?? -1) + 34 * u * (this.route.out ? 1 : -1) : q.x < (q.ground?.x0 ?? 1e9) - 34 * u * (this.route.out ? 1 : -1);
-    if ((side2 > 0 ? s.x1 - q.x : q.x - s.x0) > FAR3 * u) await this.slideOff(side2);
+    if ((side2 > 0 ? s.x1 - q.x : q.x - s.x0) > FAR4 * u) await this.slideOff(side2);
     while (!gone()) await this.steps(1, 1.3);
     if (!this.route.out) await this._(q.over(700, (k) => q.sink = k));
     this.empty();
@@ -43739,8 +43790,8 @@ function sheet2(w, h, low2, ...layers2) {
     /* a picture, a and b: where the middle of its foot is */
     put: (q, a2, b) => q.px.forEach((c, i) => c && box4(c, a2 - (q.w >> 1) + i % q.w, b - q.h + Math.floor(i / q.w))),
     /* something with a line round it: draw(p) with p(colour, x, y, w, h) on a sheet of its own size */
-    stand([dw, dh], draw5, a2, b, ink4 = INK16) {
-      const q = sheet2(dw + 2, dh + 2, 0, (o) => draw5((c, x, y, ...at4) => c && o.box(c, x + 1, y + 1, ...at4))), is2 = (i, j) => i >= 0 && j >= 0 && i < q.w && j < q.h && !!q.px[j * q.w + i], [l, t] = [Math.round(a2 - dw / 2) - 1, Math.round(b) - dh - 1];
+    stand([dw, dh], draw6, a2, b, ink4 = INK16) {
+      const q = sheet2(dw + 2, dh + 2, 0, (o) => draw6((c, x, y, ...at4) => c && o.box(c, x + 1, y + 1, ...at4))), is2 = (i, j) => i >= 0 && j >= 0 && i < q.w && j < q.h && !!q.px[j * q.w + i], [l, t] = [Math.round(a2 - dw / 2) - 1, Math.round(b) - dh - 1];
       q.px.forEach((c, n) => {
         const [i, j] = [n % q.w, Math.floor(n / q.w)];
         if (c || is2(i + 1, j) || is2(i - 1, j) || is2(i, j + 1) || is2(i, j - 1)) box4(c || ink4, l + i, t + j);
@@ -44489,7 +44540,7 @@ var Stories = class {
 };
 
 // player/carry.js
-var FAR4 = 6;
+var FAR5 = 6;
 function carry(e2, { from: from2, up, move, down: down2 }) {
   const press = e2.onclick;
   let d = null, dragged = false;
@@ -44506,7 +44557,7 @@ function carry(e2, { from: from2, up, move, down: down2 }) {
     if (!d) return;
     const x = q.clientX - d.x, y = q.clientY - d.y;
     if (!d.at) {
-      if (Math.hypot(x, y) <= FAR4) return;
+      if (Math.hypot(x, y) <= FAR5) return;
       dragged = true;
       d.at = from2();
       if (!d.at) return;
@@ -50155,7 +50206,7 @@ var AGAIN5 = 4 * 6e4;
 var THERE3 = 5 * 6e4;
 var LONGEST4 = 12e4;
 var ALL = 4;
-var FAR5 = 520;
+var FAR6 = 520;
 var KNOB = "trolley";
 var BOX4 = "birthday present";
 var CUP = "birthday cupcake";
@@ -50379,7 +50430,7 @@ var Party = class {
     };
     const leaves4 = async (q, side2) => {
       await goes(q);
-      const start2 = mid + side2 * Math.min(FAR5 * u, Math.max(front4, -back7)), open4 = w.exits(g, side2) && Math.abs((side2 > 0 ? x1 : x0) - mid) < FAR5 * u;
+      const start2 = mid + side2 * Math.min(FAR6 * u, Math.max(front4, -back7)), open4 = w.exits(g, side2) && Math.abs((side2 > 0 ? x1 : x0) - mid) < FAR6 * u;
       if (open4) {
         await q.away();
         q.side = side2;
@@ -50410,7 +50461,7 @@ var Party = class {
     if (by) waits2.push(tell2(by, async (q) => open3 = await leaves4(q, -way)));
     if (box4) waits2.push(tell2(box4, (q) => leaves4(q, way)));
     await s.all(waits2);
-    if (!by) open3 = w.exits(g, -way) && Math.abs((way > 0 ? x0 : x1) - mid) < FAR5 * u;
+    if (!by) open3 = w.exits(g, -way) && Math.abs((way > 0 ? x0 : x1) - mid) < FAR6 * u;
     await s.wait(700);
     const id4 = treats.length < ALL ? me.id : "shared", pics = [0, 1, 2].map((k) => cake(id4, k, treats[0].years)), foot = id4 === "noodle" ? 1 : 0, carts = /* @__PURE__ */ new Map(), shape2 = (hand2) => {
       const key = hand2.join();
@@ -50466,7 +50517,7 @@ var Party = class {
         };
         q.item = name;
         q.dir = way;
-        q.x = open3 ? (way > 0 ? x0 : x1) - way * (off2 + 44 * u) : clamp3(mid - way * Math.min(FAR5 * u, -back7), ...q.range());
+        q.x = open3 ? (way > 0 ? x0 : x1) - way * (off2 + 44 * u) : clamp3(mid - way * Math.min(FAR6 * u, -back7), ...q.range());
         q.gone = false;
         q.sink = 0;
         q.player.forget();
@@ -50523,7 +50574,7 @@ var Party = class {
         await q.wait(600);
         q.item = name;
         q.dir = -way;
-        const fromSide = w.exits(g, way) && Math.abs((way > 0 ? x1 : x0) - mid) < FAR5 * u;
+        const fromSide = w.exits(g, way) && Math.abs((way > 0 ? x1 : x0) - mid) < FAR6 * u;
         q.gone = false;
         q.player.forget();
         q.loop(q.pack.moves.carry.id, { item: name });
@@ -50627,7 +50678,7 @@ var Party = class {
       k.dir = -way;
       k.pushes = true;
     }
-    const from2 = T2, exit = w.exits(g, -way) && Math.abs((way > 0 ? x0 : x1) - T2) < FAR5 * u, end = exit ? (way > 0 ? x0 : x1) - way * 110 * u : T2 - way * 24 * u;
+    const from2 = T2, exit = w.exits(g, -way) && Math.abs((way > 0 ? x0 : x1) - T2) < FAR6 * u, end = exit ? (way > 0 ? x0 : x1) - way * 110 * u : T2 - way * 24 * u;
     open3 = exit;
     there = false;
     if (by) tell2(by, (p) => p.walk(clamp3(mid + way * (cart2 - off2), ...p.range()), "walk"));
@@ -50737,12 +50788,660 @@ function trimmed({ w, h, px }) {
   };
 }
 
+// player/fireworks.js
+var HUES = {
+  gold: ["#fff6c4", "#ffd45e", "#e0912c", "#7a4a1c"],
+  rose: ["#ffe0ea", "#ff7f9c", "#d43f6a", "#6e2342"],
+  mint: ["#e2fff2", "#6fe8b8", "#2fae8a", "#1b5a52"],
+  sky: ["#e4f6ff", "#6cc4ec", "#3a86d8", "#22427e"],
+  plum: ["#f3e6ff", "#c39bff", "#8a5fe0", "#44307c"],
+  lime: ["#f6ffd8", "#a8e85e", "#5fae3a", "#2f5a28"]
+};
+var DIGITS2 = [
+  ".###.#...##..###.#.###..##...#.###.",
+  "..#...##....#....#....#....#...###.",
+  ".###.#...#....#...#...#...#...#####",
+  ".###.#...#....#..##.....##...#.###.",
+  "...#...##..#.#.#..#.#####...#....#.",
+  "######....####.....#....##...#.###.",
+  ".###.#....#....####.#...##...#.###.",
+  "#####....#...#...#...#....#....#...",
+  ".###.#...##...#.###.#...##...#.###.",
+  ".###.#...##...#.####....#....#.###."
+];
+var dots2 = (text6) => [...String(text6)].flatMap(
+  (c, n) => [...DIGITS2[c]].flatMap((x, i) => x === "#" ? [[n * 6 + i % 5, Math.floor(i / 5)]] : [])
+);
+var chance = (n) => {
+  const x = Math.sin(n * 127.1 + 11.7) * 43758.5453;
+  return x - Math.floor(x);
+};
+var SHAPES = {
+  /* a ball, with a small one of another colour in it */
+  peony: () => [...ball2(30, 1, 0), ...ball2(22, 0.72, 0), ...ball2(12, 0.4, 1)],
+  ring: () => [...ball2(30, 1, 0), ...ball2(16, 0.42, 1)],
+  /* long threads that hang down */
+  willow: () => ball2(26, 1, 0).map(([x, y], i) => [x * (i % 2 ? 1 : 0.62), y * (i % 2 ? 0.8 : 0.55) - 0.2, 0]),
+  heart: () => around(36, (a2) => [
+    Math.sin(a2) ** 3 * 0.95,
+    -(13 * Math.cos(a2) - 5 * Math.cos(2 * a2) - 2 * Math.cos(3 * a2) - Math.cos(4 * a2)) / 17
+  ]),
+  star: () => around(40, (a2) => {
+    const k = a2 / (2 * Math.PI) * 10 % 2, n = Math.floor(a2 / (2 * Math.PI) * 5), at4 = (i2) => {
+      const r2 = i2 % 2 ? 0.42 : 1, b = i2 * Math.PI / 5 - Math.PI / 2;
+      return [Math.cos(b) * r2, Math.sin(b) * r2];
+    }, i = n * 2 + Math.floor(k), [p, q] = [at4(i), at4(i + 1)], e2 = k % 1;
+    return [p[0] + (q[0] - p[0]) * e2, p[1] + (q[1] - p[1]) * e2];
+  })
+};
+var around = (n, fn2, hue = 0) => Array.from({ length: n }, (_, i) => [...fn2(i / n * 2 * Math.PI), hue]);
+var ball2 = (n, r2, hue) => around(n, (a2) => [Math.cos(a2 + r2) * r2, Math.sin(a2 + r2) * r2], hue);
+var KINDS3 = Object.keys(SHAPES);
+function firework(kind2, wide5, hues, seed2 = 1) {
+  const w = wide5 | 1, drip = kind2 === "willow", h = Math.round(w * (drip ? 1.35 : 1.12)), mid = w >> 1, R6 = mid - 3, l = SHAPES[kind2]().map(([x, y, hue], i) => ({ x, y, hue: HUES[hues[hue % hues.length]], k: chance(seed2 * 71 + i) })), tail = drip ? 9 : 6;
+  return { w, h, at: (t) => draw4(w, h, l, t, { mid, R: R6, drip, tail }) };
+}
+function draw4(w, h, l, t, { mid, R: R6, drip, tail }) {
+  const px = Array(w * h).fill(null), put4 = (x, y, c) => {
+    if (x >= 0 && x < w && y >= 0 && y < h) px[y * w + x] = c;
+  };
+  for (const { x, y, hue, k } of l) {
+    const end = 0.74 + 0.26 * k;
+    if (t >= end) continue;
+    for (let i = tail; i >= 0; i--) {
+      const q = t - i * (drip ? 0.035 : 0.022);
+      if (q < 0) continue;
+      const far3 = 1 - (1 - Math.min(1, q * 1.15)) ** 3.2, fall2 = (drip ? 0.62 : 0.2) * q * q, a2 = Math.round(mid + x * R6 * far3), b = Math.round(mid + (y * far3 + fall2) * R6), old = Math.max(0, (t - 0.5) / 0.5), tone2 = Math.min(3, Math.floor((t < 0.16 ? 0 : 1) + old * 1.6 + i / (tail + 1) * 2));
+      if (t > 0.62 && chance(k * 991 + Math.floor(t * 26) * 7 + i) < (t - 0.62) * 1.7) continue;
+      put4(a2, b, hue[tone2]);
+      if (i < 2 && t < 0.86) for (const [m, n] of [[1, 0], [0, 1], [1, 1]]) put4(a2 + m, b + n, hue[Math.min(3, tone2 + (m && n ? 1 : 0))]);
+    }
+  }
+  const f = 5 - t * 60;
+  for (let y = -5; y <= 5 && f > 0; y++)
+    for (let x = -5; x <= 5; x++)
+      if (Math.abs(x) + Math.abs(y) < f || !(x * y) && Math.abs(x + y) < f * 1.4) put4(mid + x, mid + y, "#ffffff");
+  return px;
+}
+function yearInSky(year, each3 = 5) {
+  const l = dots2(year).map(([x, y], i) => ({
+    x: x * each3 + 4,
+    y: y * each3 + 4,
+    k: chance(i + 5),
+    k2: chance(i * 3 + 1),
+    n: Math.floor(x / 6)
+  })), w = 23 * each3 + 8 - each3 + 1, h = 7 * each3 + 34, mx = w / 2, my = 4 + 3 * each3, hues = ["gold", "rose", "mint", "sky"], big = each3 > 8 ? 2 : 1;
+  return {
+    w,
+    h,
+    mid: my,
+    at(t) {
+      const px = Array(w * h).fill(null), put4 = (x, y, c) => {
+        if (x >= 0 && x < w && y >= 0 && y < h) px[y * w + x] = c;
+      };
+      for (const { x, y, k, k2, n } of l) {
+        const hue = HUES[hues[n % 4]], fly2 = Math.min(1, t / 0.16), far3 = 1 - (1 - fly2) ** 3, out2 = Math.max(0, (t - 0.74 - k * 0.1) / 0.16);
+        if (out2 >= 1) continue;
+        const a2 = Math.round(mx + (x - mx) * far3), b = Math.round(my + (y - my) * far3 + out2 * out2 * 26), lit3 = Math.sin(t * 60 + k2 * 40) > 0.55, c = out2 ? hue[1 + Math.floor(out2 * 2.9)] : hue[0];
+        if (out2 > 0.3 && k2 < out2 - 0.2) continue;
+        put4(a2, b, c);
+        if (out2) continue;
+        const rim = fly2 < 1 || lit3 ? hue[0] : hue[1];
+        for (let q = -big; q <= big; q++)
+          for (let p = -big; p <= big; p++) {
+            const far4 = Math.hypot(p, q);
+            if (far4 && far4 < big + 0.45) put4(a2 + p, b + q, far4 > big - 0.1 && (big > 1 || p && q) ? hue[2] : rim);
+          }
+        if (lit3) for (const [p, q] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) put4(a2 + p * (big + 1), b + q * (big + 1), hue[2]);
+      }
+      return px;
+    }
+  };
+}
+var INK18 = "#241c30";
+var rocket = (hue) => {
+  const [h, c, d] = HUES[hue];
+  return sketch(
+    { k: INK18, h, c, d, w: "#ffffff", s: "#c08a4e", t: "#8a562f" },
+    "....k....",
+    "...khk...",
+    "..khcdk..",
+    "..khcdk..",
+    ".khcccdk.",
+    ".kkkkkkk.",
+    ".kwwwwck.",
+    ".khcccdk.",
+    ".khcccdk.",
+    ".kwwwwck.",
+    ".khcccdk.",
+    ".kkkkkkk.",
+    "....st...",
+    "....st...",
+    "....st...",
+    "....st...",
+    "....st...",
+    "....st...",
+    "....st...",
+    "....st..."
+  );
+};
+var crate = pic(34, 13, (x, y) => {
+  if (!y || y === 12 || !x || x === 33) return INK18;
+  if (y === 1) return "#e0ac6c";
+  if (y === 6) return "#6e4226";
+  if (x < 4 || x > 29) return y < 6 ? "#b27a42" : "#8a562f";
+  const a2 = Math.abs(x - 16.5), b = Math.abs(y - 6);
+  if (a2 < 5 && a2 + b * 1.6 < 5.4) return "#ffd45e";
+  return y < 6 ? "#c08a4e" : "#a06a3a";
+});
+var CLOCK2 = { w: 66, h: 96, dial: [33, 33] };
+function clock(left, text6, lit3 = null) {
+  const { w, h } = CLOCK2, [cx2, cy2] = CLOCK2.dial, px = Array(w * h).fill(null), put4 = (x, y, c) => {
+    x = Math.round(x);
+    y = Math.round(y);
+    if (x >= 0 && x < w && y >= 0 && y < h) px[y * w + x] = c;
+  }, rect = (x, y, a2, b, c) => {
+    for (let j = 0; j < b; j++) for (let i = 0; i < a2; i++) put4(x + i, y + j, c);
+  };
+  rect(26, 54, 14, 10, INK18);
+  rect(27, 54, 12, 10, "#3a3f86");
+  rect(27, 54, 3, 10, "#5a62b8");
+  rect(36, 54, 3, 10, "#2a2c62");
+  rect(20, 86, 26, 4, INK18);
+  rect(21, 86, 24, 4, "#3a3f86");
+  rect(21, 86, 5, 4, "#5a62b8");
+  rect(12, 89, 42, 7, INK18);
+  rect(13, 90, 40, 5, "#d99a2c");
+  rect(13, 90, 40, 1, "#ffe9a0");
+  rect(13, 94, 40, 1, "#8a5a1c");
+  rect(4, 62, 58, 25, INK18);
+  rect(5, 63, 56, 23, "#e8b040");
+  rect(5, 63, 56, 1, "#fff0b0");
+  rect(5, 85, 56, 1, "#9a6420");
+  rect(7, 65, 52, 19, INK18);
+  rect(8, 66, 50, 17, "#1c1838");
+  const s = String(text6), from2 = 33 - Math.round((s.length * 12 - 2) / 2), on2 = lit3 === null ? ["#ffd45e", "#e0912c"] : lit3 % 2 ? ["#ffffff", "#ffd45e"] : ["#ffd45e", "#ff7f9c"];
+  for (const [x, y] of dots2(s)) {
+    rect(from2 + x * 2, 68 + y * 2, 2, 2, on2[0]);
+    put4(from2 + x * 2 + 1, 68 + y * 2 + 1, on2[1]);
+  }
+  for (let y = -28; y <= 28; y++)
+    for (let x = -28; x <= 28; x++) {
+      const r2 = Math.hypot(x, y), side2 = (x + y) / Math.max(1, r2);
+      if (r2 > 27.4) continue;
+      put4(
+        cx2 + x,
+        cy2 + y,
+        r2 > 26.3 ? INK18 : r2 > 21.6 ? side2 < -0.7 ? "#ffe9a0" : side2 < 0.5 ? "#e8b040" : "#a86c22" : r2 > 20.6 ? INK18 : r2 > 19.4 && side2 < 0 ? "#d9cdb4" : "#fff8e6"
+      );
+    }
+  for (let i = 0; i < 12; i++) {
+    const a2 = i * Math.PI / 6, big = i % 3 === 0;
+    for (let r2 = big ? 14.6 : 16.6; r2 <= 18; r2++) {
+      put4(cx2 + Math.sin(a2) * r2, cy2 - Math.cos(a2) * r2, big ? "#3a3f86" : "#9a93b8");
+      if (big) put4(cx2 + Math.sin(a2) * r2 + (i % 6 ? 0 : 1), cy2 - Math.cos(a2) * r2 + (i % 6 ? 1 : 0), "#3a3f86");
+    }
+    const [m, n] = [Math.round(cx2 + Math.sin(a2) * 24), Math.round(cy2 - Math.cos(a2) * 24)], c = lit3 === null ? "#fff3c4" : [HUES.rose, HUES.mint, HUES.sky, HUES.plum][(i + lit3) % 4][(i + lit3) % 2];
+    rect(m - 1, n - 1, 3, 3, "#8a5a1c");
+    rect(m - 1, n - 1, 2, 2, c);
+  }
+  rect(cx2 - 4, 2, 9, 5, INK18);
+  rect(cx2 - 3, 3, 7, 4, "#e8b040");
+  rect(cx2 - 3, 3, 3, 2, "#ffe9a0");
+  rect(cx2 - 2, 0, 5, 3, INK18);
+  rect(cx2 - 1, 1, 3, 2, "#ff7f9c");
+  const hand = (turn4, long2, c, thick) => {
+    const a2 = turn4 * 2 * Math.PI;
+    for (let r2 = -2; r2 <= long2; r2 += 0.5) {
+      const x = cx2 + Math.sin(a2) * r2, y = cy2 - Math.cos(a2) * r2;
+      put4(x, y, c);
+      if (thick) put4(x + 1, y, c);
+    }
+  };
+  const t = -Math.max(0, left);
+  hand(t / 43200, 10, INK18, true);
+  hand(t / 3600, 16, "#3a3f86", true);
+  hand(Math.floor(t) / 60, 17, "#e8465a");
+  rect(cx2 - 1, cy2 - 1, 3, 3, INK18);
+  put4(cx2, cy2, "#ffd45e");
+  return { w, h, px };
+}
+var board = ({ w, px }) => ({ w, h: CLOCK2.h - 62, px: px.slice(w * 62) });
+
+// player/newyear.js
+var LEAD = 52e3;
+var LAST = 13e3;
+var QUARTER = 15 * 6e4;
+var HOUR2 = 36e5;
+var LATE2 = HOUR2;
+var LONGEST5 = 17e4;
+var AFTER = 24e3;
+var AGAIN6 = 1500;
+var READY = 27e3;
+var ALONE2 = 5e3;
+var KEY = "pixel-mascots.newyear";
+var midnight = (t = Date.now()) => {
+  const d = new Date(t);
+  return d.getMonth() === 11 && d.getDate() === 31 ? new Date(d.getFullYear() + 1, 0, 1).getTime() : 0;
+};
+var passed = (t = Date.now()) => {
+  const d = new Date(t);
+  return d.getMonth() || d.getDate() !== 1 ? 0 : new Date(d.getFullYear(), 0, 1).getTime();
+};
+var somewhere = (t = Date.now(), ahead = LEAD + 15e3) => {
+  const at4 = Math.ceil(t / QUARTER) * QUARTER, y = new Date(at4 + 14 * HOUR2).getUTCFullYear(), from2 = Date.UTC(y, 0, 1) - 14 * HOUR2;
+  return at4 - t <= ahead && at4 >= from2 && at4 <= from2 + 26 * HOUR2 ? at4 : 0;
+};
+var yearOf = (at4) => new Date(at4 + 15 * HOUR2).getUTCFullYear();
+var ROCKETS = {
+  "moby firework": [[-6, 46]],
+  "rollo fireworks": [[-5, 41]],
+  "nook stand": [[-10, 50], [-1, 54], [7, 50]]
+  // prettier-ignore
+};
+var rocketsOf = (p) => ROCKETS[`${p.pack.id} ${p.wears}`];
+var gala = (pack3, t) => festive(pack3, { season: true }, t)?.id;
+var said2 = {
+  get last() {
+    try {
+      return +localStorage.getItem(KEY) || 0;
+    } catch {
+      return 0;
+    }
+  },
+  set last(y) {
+    try {
+      localStorage.setItem(KEY, y);
+    } catch {
+    }
+  }
+};
+var NewYear = class {
+  /* hush(): you want nobody to begin anything just now */
+  constructor(world, hush = () => false) {
+    Object.assign(this, { world, hush, on: null, asked: 0, first: 0, done: 0, pause: 0 });
+  }
+  /* may a scene with friends begin now? Not just before midnight, whoever's that is: it would still be going on */
+  get soon() {
+    return !!this.on || !!somewhere(Date.now(), LEAD + 6e4);
+  }
+  /* does a room that says so really have one? */
+  get near() {
+    return !!somewhere();
+  }
+  /* nobody is to be disturbed. That you are typing doesn't count, for once */
+  get quiet() {
+    const w = this.world;
+    return w.empty || w.mode() !== "off" || this.hush() || document.hidden;
+  }
+  think() {
+    if (this.on) return;
+    const t = Date.now(), at4 = midnight(t);
+    if (at4 && at4 - t <= LEAD && at4 - t > LAST && this.done !== at4)
+      return void (this.quiet || this.world.still || now() < this.pause || this.call(at4));
+    const was = passed(t);
+    if (!was || this.quiet || said2.last >= yearOf(was) || now() - this.world.born < 6e3) return;
+    if (t - was < LATE2 && !this.world.still) this.begin(was, true);
+    else this.wish(yearOf(was));
+  }
+  /* only a word */
+  wish(year) {
+    const p = this.world.pets.find((p2) => !p2.silent && !p2.asking);
+    if (!p) return;
+    said2.last = year;
+    p.say("Happy New Year!", null, 6e3);
+  }
+  /* it is time. In a room everybody hears of it */
+  call(at4) {
+    const w = this.world, { together } = w, { room: room4 } = together, t = now();
+    if (!room4) return this.begin(at4);
+    if (t < this.asked) return;
+    this.first ||= t;
+    this.asked = t + AGAIN6;
+    const l = together.shared.pets().filter((p) => !together.resting(p));
+    if (l.length < 2 || t - this.first > ALONE2) return this.begin(at4);
+    const lead2 = l[l.length >> 1];
+    room4.start("newyear", lead2, [lead2, ...l.filter((p) => p !== lead2)]);
+  }
+  /* who comes: everybody, also those who work for a chat. Only who asks you something stays where it is */
+  cast() {
+    const w = this.world, ok2 = w.pets.filter((p) => !p.held && !p.gone && !p.dead && !p.asking && !p.leaving && p.status !== "waiting");
+    const sky4 = (s) => s.y - w.view((s.x0 + s.x1) / 2, s.y - 1).y0, grounds = [...new Set(ok2.map((p) => p.ground))].filter((s) => s && !s.hang), good = (s) => Math.min(sky4(s), 260 * w.unit) + Math.min(s.x1 - s.x0, 700) * 0.3 + ok2.filter((p) => p.key === s.key).length * 20, best2 = grounds.sort((a2, b) => good(b) - good(a2))[0], there = ok2.filter((p) => !best2 || p.key === best2.key).sort((a2, b) => a2.x - b.x), lead2 = there[there.length - 1 >> 1];
+    return lead2 ? [lead2, ...ok2.filter((p) => p !== lead2 && w.standing(p).some((s) => s.key === lead2.key))] : [];
+  }
+  /* here, and only here */
+  begin(at4, late2 = false) {
+    const w = this.world, [p, ...rest2] = this.cast();
+    if (!p) return;
+    this.done = at4;
+    this.plan = { at: at4, late: late2 };
+    p.go(async () => {
+      await p.down();
+      p.cast = p;
+      const s = p.scene = new Scene(p);
+      s.asked = true;
+      s.name = "newyear";
+      await w.together.land(s);
+      const l = rest2.filter((q) => !q.held && !q.dead).map((q) => new Guest(q, p));
+      s.guests.push(...l);
+      for (const g of l) g.pet.part = s;
+      await s._(Promise.race([this.show(s, l), s.wait(LONGEST5)]));
+      s.close();
+      if (p.scene === s) p.scene = null;
+      await p.settle();
+    }, "group");
+  }
+  /* ---- the show ---- */
+  async show(s, l) {
+    const w = this.world, t = Date.now(), { late: late2 = false, at: at4 = somewhere(t) || t + LEAD } = this.plan || {}, zero = now() + at4 - t, left = () => (zero - now()) / 1e3, here2 = late2 || midnight(t) === at4, year = yearOf(at4), { u } = s, me = s.pet, all2 = [me, ...l.map((g2) => g2.pet)], tell2 = teller(s, l);
+    this.plan = null;
+    this.on = s;
+    s.star = me;
+    s.risks.push(() => {
+      if (this.on !== s) return;
+      this.on = null;
+      this.first = this.asked = 0;
+      if (here2 && left() < 0) said2.last = year;
+      else if (left() * 1e3 > LAST) Object.assign(this, { done: 0, pause: now() + 6e3 });
+    });
+    if (here2) this.done = at4;
+    if (!late2) {
+      s.says(me, here2 ? "Almost midnight!" : "Somewhere it is almost midnight!", 3200);
+      s.each(l, (p) => p.play(p.pick("meet")));
+      await s.wait(1600);
+    }
+    const came = [];
+    if (late2 || left() > READY / 1e3 + 8) {
+      const most2 = late2 ? 15e3 : left() * 1e3 - READY;
+      await s._(Promise.race([this.arrives(s, l, all2, came, tell2), s.wait(most2)]));
+    }
+    const wide5 = s.ground.x1 - s.ground.x0, bodies = all2.reduce((n, p) => n + p.half * 2, 0), boxes2 = wide5 - bodies * 1.2 > (CLOCK2.w + 78) * u, gap = Math.min((CLOCK2.w + (boxes2 ? 82 : 6)) * u, wide5 * 0.6), free4 = Math.max(gap, bodies * 1.35 * gap / (wide5 - gap));
+    s.shade(0);
+    s.central = true;
+    await s.gather(l, free4);
+    const next = all2.filter((p) => p.x > me.x).sort((a2, b) => a2.x - b.x)[0], g = s.ground, mid = clamp3(next ? (me.x + me.half + next.x - next.half) / 2 : me.x + me.half + free4 / 2, g.x0 + 35 * u, g.x1 - 35 * u), base = () => s.ground.y + u, flat3 = base() - s.world.view(mid, base() - 20 * u).y0 < CLOCK2.h * u, face12 = (...a2) => flat3 ? board(clock(...a2)) : clock(...a2), big = s.prop(face12(left(), year - 1), mid, base(), "pxm-back");
+    s.eyes = () => mid;
+    for (const p of all2)
+      tell2(p, async (q) => {
+        q.dir = Math.sign(mid - q.x) || q.dir;
+        q.looks = () => s.open ? { x: mid, y: base() - 60 * u } : null;
+        q.loop(q.idle());
+      });
+    s.sound("creak", { x: mid, loud: 0.5 });
+    s.shot(all2, big);
+    let shown = "";
+    s.tick(() => {
+      const n = Math.ceil(left()), text6 = n > 10 ? year - 1 : n > 0 ? n : year, lit3 = n > 0 ? null : Math.floor(-left() * 3), key = `${n > 0 ? n : 0} ${lit3}`;
+      if (key !== shown) big.show(face12(n, text6, lit3).px);
+      shown = key;
+      return true;
+    });
+    const boxed3 = boxes2 && !late2 && !all2.some(rocketsOf) ? this.boxes(s, mid, base) : null;
+    await s.all([big.up(1100), boxed3?.up()]);
+    if (!late2 && left() > 15) {
+      const p = one(all2.filter((p2) => p2 !== me).concat(all2.length < 2 ? me : []));
+      s.wait((left() - 14.5) * 1e3).then(() => !p.silent && s.says(p, "Make a wish …", 2600));
+    }
+    if (!late2) await this.count(s, all2, left, tell2);
+    if (!late2) await s.wait(left() * 1e3);
+    s.shade(0.45);
+    s.sound("gong", { x: mid, loud: 0.9 });
+    s.sound("crowd", { x: mid, loud: 0.6 });
+    const tune2 = s.music("newyear", { loud: 0.45 });
+    const hush = s.mute(all2.filter((_, i) => i % 4));
+    for (const p of all2) {
+      tell2(
+        p,
+        async (q) => {
+          q.looks = null;
+          q.loop(q.pick("party"));
+        },
+        6e4
+      );
+      w.count(p, "party");
+    }
+    s.best(all2, big);
+    this.cheer(s, all2);
+    await this.sky(s, mid, base, year, boxed3, all2.filter(rocketsOf));
+    tune2.stop();
+    hush();
+    s.shade(0);
+    s.endShot();
+    for (const p of all2) tell2(p, async (q) => q.loop(q.pick("happy") || q.idle()));
+    await s.wait(900);
+    s.sound("creak", { x: mid, loud: 0.4 });
+    for (const p of all2) tell2(p, async (q) => q.loop(q.idle()));
+    await s.all([big.down(900), boxed3?.down()]);
+    await s.wait(500);
+    this.leave(came);
+    await s.all(all2.filter((p) => p.tries?.gala).map((p) => tell2(p, (q) => this.redress(q, null), 25e3)));
+  }
+  /* It goes out by the side, and comes back in something else. Nobody changes while you look */
+  async redress(p, wear) {
+    const { x } = p;
+    p.looks = null;
+    await p.exit();
+    this.wears(p, wear);
+    p.asked = true;
+    await p.wait(500 + Math.random() * 500);
+    await p.enter();
+    await p.walk(x, "run");
+    p.loop(p.idle());
+  }
+  wears(p, wear) {
+    p.tryOn(wear && [wear, p.colour]);
+    if (p.tries) p.tries.gala = true;
+  }
+  /* The visitors go home */
+  leave(came) {
+    const w = this.world;
+    for (const p of came) if (w.friends.get(p.id) === p.friend) w.farewell(p.id);
+  }
+  /* Everybody in costume, and those who aren't out come as well: one of each, as many as fit beside each other */
+  async arrives(s, l, all2, came, tell2) {
+    const w = this.world, me = s.pet, g = s.ground, wide5 = g.x1 - g.x0;
+    for (const p of w.pets)
+      if (!all2.includes(p) && !p.asking && !p.held && !p.gone && !p.dead && p.status !== "waiting" && w.standing(p).some((q) => q.key === g.key))
+        this.joins(s, l, all2, p);
+    s.risks.push(() => {
+      this.leave(came);
+      if (now() < this.pause) return;
+      for (const p of all2)
+        if (p.tries?.gala && !p.dead) setTimeout(() => !p.dead && !this.on && p.go(() => this.redress(p, null)), 1500);
+    });
+    const own4 = all2.map((p) => gala(p.pack) && p.wears !== gala(p.pack) && tell2(p, (q) => this.redress(q, gala(q.pack)), 25e3)), out2 = new Set(w.pets.map((p) => p.pack.id)), rest2 = w.packs.filter((p) => gala(p) && !out2.has(p.id)).sort((a3, b2) => !ROCKETS[`${a3.id} ${gala(a3)}`] - !ROCKETS[`${b2.id} ${gala(b2)}`] || Math.random() - 0.5), size3 = (p) => (p.pack || p).body.w * w.unit;
+    let room4 = wide5 - (CLOCK2.w + 10) * s.u - all2.reduce((n, p) => n + size3(p) * 1.15, 0);
+    const fit = rest2.filter((p) => room4 > size3(p) * 1.15 ? (room4 -= size3(p) * 1.15, true) : false);
+    const sides = [[], []], [a2, b] = [-1, 1].map((d) => all2.filter((p) => Math.sign(p.x - (g.x0 + g.x1) / 2) === d).length);
+    fit.sort(() => Math.random() - 0.5).forEach((p) => sides[+(a2 + sides[0].length > b + sides[1].length)].push(p));
+    const in_ = sides.flatMap((list7, i) => {
+      let x = i ? g.x1 : g.x0;
+      return list7.map((p) => {
+        const to = x + (i ? -1 : 1) * size3(p) * 0.6;
+        x += (i ? -1 : 1) * size3(p) * 1.15;
+        return [p, to];
+      }).reverse().map(([p, to], n) => {
+        const q = w.invite(p.id, p.id, { wear: gala(p) }, g, to);
+        if (!q) return null;
+        came.push(q);
+        this.joins(s, l, all2, q);
+        return tell2(
+          q,
+          async (q2) => {
+            q2.asked = true;
+            await q2.wait(300 + n * 1400 + i * 500);
+            await q2.enter();
+            await q2.walk(to, "run");
+            q2.dir = i ? -1 : 1;
+            q2.loop(q2.idle());
+          },
+          25e3
+        );
+      });
+    });
+    await s.all([...own4, ...in_].filter(Boolean));
+  }
+  joins(s, l, all2, p) {
+    const g = new Guest(p, s.pet);
+    p.part = s;
+    s.guests.push(g);
+    l.push(g);
+    all2.push(p);
+  }
+  /* the last ten seconds: everybody says a number, one after the other */
+  async count(s, all2, left, tell2) {
+    const row3 = [...all2].sort((a2, b) => a2.x - b.x), from2 = Math.floor(row3.length / 2);
+    await s.wait((left() - 10) * 1e3);
+    for (let n = Math.min(10, Math.ceil(left() - 0.2)); n > 0; n--) {
+      await s.wait((left() - n) * 1e3);
+      const p = row3[(from2 + n * Math.max(1, Math.round(row3.length * 0.38))) % row3.length];
+      if (!p.silent) s.says(p, `${n}!`, 800);
+      s.sound(n > 3 ? "tick" : "drum", { x: p.x, loud: n > 3 ? 0.9 : 0.7 });
+    }
+  }
+  /* they wish each other a happy new year: a few at a time, or nobody could read it */
+  cheer(s, all2) {
+    const row3 = [...all2].sort((a2, b) => a2.x - b.x), n = row3.length, some7 = n < 4 ? row3 : [row3[0], row3[n >> 1], row3[n - 1]], rest2 = row3.filter((p) => !some7.includes(p));
+    some7.forEach((p, i) => s.wait(150 + i * 260).then(() => !p.silent && s.says(p, "Happy New Year!", 3600, { loud: 0.4 })));
+    rest2.filter((_, i) => i % 2 === 0).slice(0, 3).forEach(
+      (p, i) => s.wait(6200 + i * 1500).then(() => !p.silent && s.says(p, one(["Happy New Year!", "Hooray!", "Wow!"]), 2400, { loud: 0.3 }))
+    );
+  }
+  /* A box with rockets on each side of the clock */
+  boxes(s, mid, base) {
+    const { u } = s, l = [];
+    for (const side2 of [-1, 1]) {
+      const x = mid + side2 * 54 * u;
+      for (let i = 0; i < 4; i++) {
+        const hue = ["rose", "gold", "mint", "sky", "plum"][(i + (side2 > 0 ? 2 : 0)) % 5], a2 = x + (i - 1.5) * 7 * u, b = base() - 5 * u;
+        l.push({ hue, x: a2, y: b, prop: s.prop(rocket(hue), a2, b, "pxm-back") });
+      }
+      l.push({ box: true, prop: s.prop(crate, x, base(), "pxm-back") });
+    }
+    const go = (up) => s.all(l.filter((x) => x.prop).map((x) => x.prop[up ? "up" : "down"](up ? 900 : 700)));
+    return {
+      up: () => go(true),
+      down: () => go(false),
+      /* the next one of this side goes up */
+      take(side2) {
+        const x = l.find((q) => !q.box && q.prop && Math.sign(q.x - mid) === side2) || l.find((q) => !q.box && q.prop);
+        if (!x) return null;
+        const { prop } = x;
+        x.prop = null;
+        return { ...x, prop };
+      }
+    };
+  }
+  /* ---- the sky ---- */
+  async sky(s, mid, base, year, boxes2, armed) {
+    const { u } = s, v = s.world.view(mid, base() - 60 * u), top2 = v.y0, room4 = base() - top2, high2 = Math.max(0, room4 - 105 * u), size3 = clamp3(Math.round(high2 / u * 0.75), Math.min(45, Math.max(25, Math.round(room4 / u * 0.55))), 111), each3 = clamp3(Math.floor(Math.min(high2 / u / 14, (v.x1 - v.x0) / u / 28)), 4, 12), reach3 = Math.min((v.x1 - v.x0) / 2, 400 * u), lo = Math.max(v.x0 + size3 / 2 * u, mid - reach3), hi = Math.min(v.x1 - size3 / 2 * u, mid + reach3), spot6 = (k) => {
+      const x = lerp(lo, Math.max(lo, hi), k), near6 = (CLOCK2.w / 2 + size3 / 2) * u;
+      return high2 || Math.abs(x - mid) > near6 ? x : clamp3(mid + (k < 0.5 ? -near6 : near6), lo, Math.max(lo, hi));
+    }, height = (k) => top2 + (size3 / 2 + 3) * u + Math.max(0, high2 - size3 * u) * k;
+    const plan = [
+      [0, 0.32, 0.45, "peony", ["gold", "rose"], 1],
+      [250, 0.7, 0.3, "peony", ["sky", "gold"], 1],
+      [900, 0.5, 0.1, "ring", ["rose", "gold"], 0.9],
+      [1700, 0.12, 0.6, "ring", ["mint", "rose"], 0.8],
+      [2e3, 0.88, 0.5, "ring", ["plum", "gold"], 0.85],
+      [2800, 0.44, 0.05, "willow", ["gold"], 1.1],
+      [3300, 0.7, 0.7, "peony", ["mint", "sky"], 0.7],
+      [4200, 0.24, 0.3, "heart", ["rose"], 1],
+      [4700, 0.78, 0.35, "star", ["gold"], 1],
+      [5300, 0.52, 0.2, "peony", ["plum", "mint"], 0.95],
+      [6100, 0.05, 0.7, "peony", ["lime", "gold"], 0.75],
+      [6400, 0.95, 0.6, "peony", ["rose", "sky"], 0.8],
+      [6900, 0.36, 0.2, "ring", ["sky", "plum"], 1],
+      [7300, 0.66, 0.1, "willow", ["plum"], 1.05],
+      [8e3, 0.16, 0.4, "peony", ["mint", "gold"], 0.95],
+      [8400, 0.86, 0.4, "heart", ["rose"], 0.95],
+      [8900, 0.5, 0.3, "star", ["mint"], 0.9],
+      /* and now the year, with nothing in front of it */
+      [10900, 0.5, 0, "year"],
+      [12600, 0.03, 0.8, "peony", ["rose", "gold"], 0.7],
+      [12900, 0.97, 0.8, "peony", ["mint", "gold"], 0.7],
+      [14e3, 0.12, 0.7, "ring", ["sky", "gold"], 0.75],
+      [14300, 0.88, 0.7, "ring", ["plum", "rose"], 0.75],
+      [15600, 0.2, 0.4, "willow", ["gold"], 1],
+      [15800, 0.8, 0.4, "willow", ["gold"], 1],
+      [16300, 0.5, 0.1, "peony", ["gold", "rose"], 1.15],
+      [16500, 0.32, 0.35, "peony", ["sky", "plum"], 0.9],
+      [16700, 0.68, 0.35, "peony", ["plum", "mint"], 0.9],
+      [16900, 0.08, 0.5, "peony", ["rose", "gold"], 0.9],
+      [17e3, 0.92, 0.5, "peony", ["mint", "gold"], 0.9],
+      [17300, 0.42, 0.6, "ring", ["lime", "gold"], 0.8],
+      [17400, 0.58, 0.6, "ring", ["rose", "sky"], 0.8]
+    ];
+    const shots = plan.map(async ([ms, x, y, kind2, hues, k], i) => {
+      await s.wait(ms);
+      const to = kind2 === "year" ? [
+        clamp3(mid, v.x0 + 12 * each3 * u, v.x1 - 12 * each3 * u),
+        top2 + (4 + 3.5 * each3) * u + Math.max(0, high2 - 14 * each3 * u) * 0.35
+      ] : [spot6(x), height(y)], from2 = this.muzzle(armed, to[0], u) || boxes2?.take(to[0] < mid ? -1 : 1);
+      await this.rises(s, from2, to, hues?.[0] || "gold", base);
+      const f = kind2 === "year" ? yearInSky(year, each3) : firework(kind2, Math.round(size3 * k), hues, i + 1);
+      await this.bursts(s, f, to, kind2);
+    });
+    await s.all([...shots, s.wait(AFTER - 4e3)]);
+  }
+  /* Where the next one takes off: behind one of those that somebody has on, most of the time whoever is nearest */
+  muzzle(armed, x, u) {
+    const l = armed.filter((p2) => !p2.dead && !p2.gone && !p2.held).sort((a2, b) => Math.abs(a2.x - x) - Math.abs(b.x - x)), p = Math.random() < 0.7 ? l[0] : one(l);
+    if (!p) return null;
+    const [ahead, up] = one(rocketsOf(p) || [[0, 30]]);
+    p.wobble(0.05);
+    return { x: p.x + p.dir * ahead * u, y: p.y - (up - 23) * u };
+  }
+  /* from who has it on, from its box, or from behind the edge, up to where it bursts */
+  async rises(s, from2, [x1, y1], hue, base) {
+    const { u } = s, x0 = from2 ? from2.x : x1 + (Math.random() - 0.5) * 40 * u, y0 = from2 ? from2.y : base() + 22 * u, it = from2?.prop || s.prop(rocket(hue), x0, y0, "pxm-back"), ms = clamp3((y0 - y1) / (230 * u) * 1e3, 520, 1150);
+    s.sound("whistle", { x: x1, loud: 0.32, pitch: 0.9 + Math.random() * 0.5 });
+    let trail = 0;
+    await s.carry(ms, (t) => {
+      const k = 1 - (1 - t) ** 1.7, x = lerp(x0, x1, ease(t)), y = lerp(y0, y1 + 10 * u, k), low2 = Math.max(0, y - base());
+      it.at(x, Math.min(y, base()), low2);
+      if (t - trail < 0.045 || y > base()) return;
+      trail = t;
+      s.bit(x + (Math.random() - 0.5) * 2 * u, y, {
+        color: one(HUES.gold.slice(0, 3)),
+        size: one([1, 2, 2]) * u,
+        ms: 420,
+        to: [[(Math.random() - 0.5) * 6 * u, 12 * u, 0]]
+      });
+    });
+    it.away(0);
+  }
+  bursts(s, f, [x, y], kind2) {
+    const { u } = s, c = s.prop({ w: f.w, h: f.h, px: f.at(0) }, x, y, "pxm-back"), down2 = (kind2 === "year" ? f.h - f.mid : f.h - f.w / 2) * u, ms = kind2 === "year" ? 5200 : kind2 === "willow" ? 2700 : 1900, t0 = now();
+    c.at(x, y + down2);
+    s.sound("boom", { x, loud: 0.85, pitch: 1.1 + Math.random() * 0.4 });
+    if (kind2 !== "peony") s.wait(kind2 === "year" ? 900 : 700).then(() => s.sound("crackle", { x, loud: 0.85 }));
+    let last = 0;
+    return s._(
+      new Promise((ok2) => {
+        s.tick(() => {
+          const n = Math.floor((now() - t0) / 1e3 * 20);
+          if (n === last) return true;
+          last = n;
+          const t = n * 50 / ms;
+          if (t < 1) c.show(f.at(t));
+          else {
+            c.away(0);
+            ok2();
+          }
+          return t < 1;
+        });
+      })
+    );
+  }
+};
+
 // player/games.js
-var INK18 = "#1d1420";
+var INK19 = "#1d1420";
 var art = (rows3, inks4) => ({
   w: rows3[0].length,
   h: rows3.length,
-  px: [...rows3.join("")].map((c) => c === "#" ? INK18 : inks4[c] || null)
+  px: [...rows3.join("")].map((c) => c === "#" ? INK19 : inks4[c] || null)
 });
 var SIGNS = [
   art(
@@ -50794,7 +51493,7 @@ var SIGNS = [
     { s: "#c9d2e0", S: "#8b9bb0", r: "#e0453c" }
   )
 ];
-var KEY = art([".####........", "#yyyy########", "#y##yyyyyyyy#", "#y##yy###y#y#", "#yyyy#..#y#y#", ".####...####."], {
+var KEY2 = art([".####........", "#yyyy########", "#y##yyyyyyyy#", "#y##yy###y#y#", "#yyyy#..#y#y#", ".####...####."], {
   y: "#ffc93f"
 });
 var CHILLI = art(
@@ -50847,26 +51546,26 @@ function bubble(what2) {
   for (let y = 0; y < 18; y++)
     for (let x = 0; x < w; x++) {
       const edge4 = x === 0 || x === w - 1 || y === 0 || y === 17, corner2 = (x === 0 || x === w - 1) && (y === 0 || y === 17);
-      if (!corner2) set2(x, y, edge4 ? INK18 : "#fffdf7");
+      if (!corner2) set2(x, y, edge4 ? INK19 : "#fffdf7");
     }
   [
     [8, "#fffdf7", 10],
     [9, "#fffdf7", 9]
   ].forEach(([, c]) => [8, 9, 10].forEach((x) => set2(x, 17, c)));
   for (const [x, y, c] of [
-    [7, 18, INK18],
+    [7, 18, INK19],
     [8, 18, "#fffdf7"],
     [9, 18, "#fffdf7"],
     [10, 18, "#fffdf7"],
-    [11, 18, INK18],
-    [8, 19, INK18],
+    [11, 18, INK19],
+    [8, 19, INK19],
     [9, 19, "#fffdf7"],
-    [10, 19, INK18],
-    [9, 20, INK18]
+    [10, 19, INK19],
+    [9, 20, INK19]
   ])
     set2(x, y, c);
   if (typeof what2 === "number")
-    for (let i = 0; i < what2; i++) for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1]]) set2(4 + i * 5 + x, 8 + y, INK18);
+    for (let i = 0; i < what2; i++) for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1]]) set2(4 + i * 5 + x, 8 + y, INK19);
   else what2.px.forEach((c, i) => c && set2(4 + i % what2.w, 3 + Math.floor(i / what2.w), c));
   return { w, h, px };
 }
@@ -50894,7 +51593,7 @@ var habitOf = (pack3) => {
 };
 var BUTTON = 48;
 var GAP4 = 8;
-function board(s, g, at4) {
+function board2(s, g, at4) {
   const e2 = el("div", "pxm-extra pxm-score", s.world.layer), text6 = el("span", "", e2), stop = el("button", "", e2);
   e2.setAttribute("role", "status");
   stop.textContent = "×";
@@ -50934,7 +51633,7 @@ var pic2 = ({ w, h, px }, k) => {
   });
   return c;
 };
-var brief2 = (p, id4, secs4) => p.play(id4, { rate: Math.max(1, p.pack.total(id4) / p.pack.fps(id4) / secs4) });
+var brief2 = (p, id4, secs4) => p.play(id4, { rate: Math.min(1.6, Math.max(1, p.pack.total(id4) / p.pack.fps(id4) / secs4)) });
 var hop4 = (s, p, high2 = 5) => {
   if (s.still) return;
   p.root.animate?.(
@@ -50945,8 +51644,8 @@ var hop4 = (s, p, high2 = 5) => {
 var WINS = 2;
 var WAITS = 25e3;
 async function rps(s, g) {
-  const { pet: p, world: w, u } = s, t = w.t, wide5 = 3 * BUTTON + 2 * GAP4, v = s.screen, room4 = p.half + 14 * u + wide5, side2 = p.pack.turn !== "dir" && p.x + room4 > v.x1 - 6 ? -1 : p.x + room4 > v.x1 - 6 ? -1 : 1, mid = () => clamp3(p.x + side2 * (p.half + 14 * u + wide5 / 2), v.x0 + wide5 / 2 + 6, v.x1 - wide5 / 2 - 6), foot = () => p.y - Math.max(6, (p.high - BUTTON) / 2), far3 = room4 + 12 * u, around3 = side2 > 0 ? [p.x - p.half, p.x + far3] : [p.x - far3, p.x + p.half];
-  g.kept = aside(s, ...around3);
+  const { pet: p, world: w, u } = s, t = w.t, wide5 = 3 * BUTTON + 2 * GAP4, v = s.screen, room4 = p.half + 14 * u + wide5, side2 = p.pack.turn !== "dir" && p.x + room4 > v.x1 - 6 ? -1 : p.x + room4 > v.x1 - 6 ? -1 : 1, mid = () => clamp3(p.x + side2 * (p.half + 14 * u + wide5 / 2), v.x0 + wide5 / 2 + 6, v.x1 - wide5 / 2 - 6), foot = () => p.y - Math.max(6, (p.high - BUTTON) / 2), far3 = room4 + 12 * u, around4 = side2 > 0 ? [p.x - p.half, p.x + far3] : [p.x - far3, p.x + p.half];
+  g.kept = aside(s, ...around4);
   p.dir = side2;
   p.loop(p.pick("quiet"));
   p.looks = () => ({ x: mid(), y: p.y - p.high / 2 });
@@ -50966,7 +51665,7 @@ async function rps(s, g) {
     row3.style.transform = `translate(${Math.round(mid() - wide5 / 2)}px,${Math.round(foot() - BUTTON)}px)`;
     return row3.isConnected;
   });
-  const score = [0, 0], sign3 = board(s, g, () => ({ x: mid(), y: foot() - BUTTON - 10 })), tell2 = () => sign3.set(t("game_score", { you: score[0], them: score[1], name: p.name })), k = 2 * u, shown = s.prop(bubble(0), 0, 0), { mine, yours } = p.fists ||= { mine: [], yours: [] }, show4 = (x) => {
+  const score = [0, 0], sign3 = board2(s, g, () => ({ x: mid(), y: foot() - BUTTON - 10 })), tell2 = () => sign3.set(t("game_score", { you: score[0], them: score[1], name: p.name })), k = 2 * u, shown = s.prop(bubble(0), 0, 0), { mine, yours } = p.fists ||= { mine: [], yours: [] }, show4 = (x) => {
     shown.show(bubble(x).px);
     shown.el.style.opacity = 1;
   };
@@ -51053,7 +51752,7 @@ async function snacks(s, g) {
   const v = s.screen, [l, r2] = p.range(), [lo, hi] = [Math.max(l, v.x0 + p.half), Math.min(r2, v.x1 - p.half)], wide5 = Math.min(hi - lo, FIELD * u), a2 = clamp3(p.x - wide5 / 2, lo, hi - wide5), b = a2 + wide5, floor2 = p.y;
   g.kept = aside(s, a2 - p.half, b + p.half);
   s.eyes = () => p.x;
-  const run2 = P2.moves.run || P2.moves.walk, pace2 = 190 * u, rate = clamp3(pace2 / (run2.speed * p.cell * P2.fps(run2.id)), 0.8, 3), dine = P2.games?.eats || P2.states.dine?.[0], [bx, by, at4] = P2.games?.bite || [...P2.mouth || [P2.body.w * 0.4, P2.body.h * 0.5], 7], likes = P2.foods.some((f) => f.id === "chilli"), bad4 = likes ? SOCK : w.packs.flatMap((q) => q.foods.some((f) => f.id === "chilli") ? [q.thing("chilli")] : [])[0] || CHILLI, foods = P2.foods.filter((f) => !f.reward).map((f) => P2.thing(f.id)), lip = () => ({ x: p.x + p.dir * bx * p.cell, y: p.y - by * p.cell }), drops4 = /* @__PURE__ */ new Set(), sign3 = board(s, g, () => ({ x: (a2 + b) / 2, y: floor2 - p.high - 70 * u })), tell2 = (left) => sign3.set(t("game_caught", { n: got, of: GOAL2, time: `0:${String(Math.ceil(left)).padStart(2, "0")}` })), t = w.t;
+  const run2 = P2.moves.run || P2.moves.walk, pace2 = 190 * u, rate = clamp3(pace2 / (run2.speed * p.cell * P2.fps(run2.id)), 0.8, 3), dine = P2.games?.eats || P2.states.dine?.[0], [bx, by, at4] = P2.games?.bite || [...P2.mouth || [P2.body.w * 0.4, P2.body.h * 0.5], 7], likes = P2.foods.some((f) => f.id === "chilli"), bad4 = likes ? SOCK : w.packs.flatMap((q) => q.foods.some((f) => f.id === "chilli") ? [q.thing("chilli")] : [])[0] || CHILLI, foods = P2.foods.filter((f) => !f.reward).map((f) => P2.thing(f.id)), lip = () => ({ x: p.x + p.dir * bx * p.cell, y: p.y - by * p.cell }), drops4 = /* @__PURE__ */ new Set(), sign3 = board2(s, g, () => ({ x: (a2 + b) / 2, y: floor2 - p.high - 70 * u })), tell2 = (left) => sign3.set(t("game_caught", { n: got, of: GOAL2, time: `0:${String(Math.ceil(left)).padStart(2, "0")}` })), t = w.t;
   let got = 0, last = 0, begun = 0, next = 0, where = p.x, busy = 0, hot2 = 0, n = 0;
   tell2(LASTS2);
   p.loop(p.pick("quiet"));
@@ -51066,17 +51765,17 @@ async function snacks(s, g) {
     const d = [...drops4].filter((d2) => !d2.done).sort((x, y) => y.y - x.y)[0];
     return d ? { x: d.x, y: d.y } : { x: p.x + p.dir * 60 * u, y: v.y0 };
   };
-  const drop2 = (clock, t2) => {
-    const nasty = n > 2 && Math.random() < 0.2, thing = nasty ? bad4 : one(foods), gap = lerp(1.05, 0.68, clock / LASTS2), reach3 = pace2 * gap * 0.95, x = clamp3(where + (Math.random() * 2 - 1) * reach3, a2, b);
+  const drop2 = (clock2, t2) => {
+    const nasty = n > 2 && Math.random() < 0.2, thing = nasty ? bad4 : one(foods), gap = lerp(1.05, 0.68, clock2 / LASTS2), reach3 = pace2 * gap * 0.95, x = clamp3(where + (Math.random() * 2 - 1) * reach3, a2, b);
     where = clamp3(x, a2, b);
     n++;
     next = t2 + gap * 1e3;
     const h = thing.h * u, q = s.prop(thing, x, v.y0, "pxm-falls");
-    drops4.add({ q, thing, nasty, x, y: v.y0 - h / 2, h, v: (floor2 - v.y0 + h) / lerp(2.9, 2.1, clock / LASTS2), at: 0 });
+    drops4.add({ q, thing, nasty, x, y: v.y0 - h / 2, h, v: (floor2 - v.y0 + h) / lerp(2.9, 2.1, clock2 / LASTS2), at: 0 });
   };
   const eaten = (d, t2) => {
     s.sound(d.nasty ? "slurp" : "gulp", { loud: 0.8 });
-    const inks4 = d.thing.px.filter((c) => c && c !== INK18 && !/^#[0-3]/.test(c)), m = lip();
+    const inks4 = d.thing.px.filter((c) => c && c !== INK19 && !/^#[0-3]/.test(c)), m = lip();
     for (let i = 0; i < 6; i++)
       s.bit(m.x, m.y, {
         color: one(inks4) || "#fff",
@@ -51101,10 +51800,10 @@ async function snacks(s, g) {
     new Promise((ok2) => {
       s.tick((t2) => {
         begun ||= t2;
-        const dt = Math.min(0.05, last ? (t2 - last) / 1e3 : 0), clock = (t2 - begun) / 1e3;
+        const dt = Math.min(0.05, last ? (t2 - last) / 1e3 : 0), clock2 = (t2 - begun) / 1e3;
         last = t2;
         if (p.air || p.held) return true;
-        if (clock < LASTS2 - 2.4 && t2 >= next) drop2(clock, t2);
+        if (clock2 < LASTS2 - 2.4 && t2 >= next) drop2(clock2, t2);
         const goal = clamp3(w.look?.x ?? p.x, a2, b), off2 = goal - p.x;
         if (t2 >= busy) {
           if (Math.abs(off2) > 5 * u || p.player.id === run2.id && Math.abs(off2) > u) {
@@ -51167,8 +51866,8 @@ async function snacks(s, g) {
             s.sound("step", { x: d.x, loud: 0.5 });
           }
         }
-        tell2(Math.max(0, LASTS2 - clock));
-        if (clock < LASTS2 || drops4.size) return true;
+        tell2(Math.max(0, LASTS2 - clock2));
+        if (clock2 < LASTS2 || drops4.size) return true;
         ok2();
         return false;
       });
@@ -51178,20 +51877,20 @@ async function snacks(s, g) {
   w.most(p, "caught", got);
   return got >= GOAL2;
 }
-var FAR6 = 240;
+var FAR7 = 240;
 var LOUD2 = 560;
 var TRIES2 = 3;
 var LONG3 = 5e4;
 async function sneak(s, g) {
   const { pet: p, world: w, u } = s, P2 = p.pack, t = w.t, to = w.together.stage(p, 560 * u);
   if (to.key !== p.key) await s.jump(to, clamp3(p.x, ...p.range(to)));
-  const item = lend2(P2, "your key", KEY), v = s.screen, sign3 = board(s, g, () => ({ x: p.x, y: p.y - p.high - 46 - 4 * u })), look4 = () => w.look || { x: p.x, y: p.y }, till = now() + LONG3, say2 = (text6, ms) => s.says(p, text6, ms), where = () => look4().x < p.x ? -1 : 1, side2 = () => P2.turn === "dir" ? 1 : where();
+  const item = lend2(P2, "your key", KEY2), v = s.screen, sign3 = board2(s, g, () => ({ x: p.x, y: p.y - p.high - 46 - 4 * u })), look4 = () => w.look || { x: p.x, y: p.y }, till = now() + LONG3, say2 = (text6, ms) => s.says(p, text6, ms), where = () => look4().x < p.x ? -1 : 1, side2 = () => P2.turn === "dir" ? 1 : where();
   let k = side2(), key = null, tries = TRIES2, mine = false, free4 = false;
   g.sign = sign3;
   sign3.set(t("game_has", { name: p.name }));
   g.kept = [];
   const flee = async () => {
-    const [a2, b] = p.range(), lo = Math.max(a2, v.x0 + p.half), hi = Math.max(lo, Math.min(b, v.x1 - (P2.turn === "dir" ? p.laid(item) + 8 * u : p.half))), { x } = look4(), spots2 = P2.turn === "dir" ? [x - FAR6 * u, hi] : [x - FAR6 * u, x + FAR6 * u].filter((q) => q >= lo && q <= hi), far3 = [...spots2].sort((m, n) => Math.abs(m - p.x) - Math.abs(n - p.x))[0] ?? (x - lo > hi - x ? lo : hi), at4 = clamp3(far3, lo, hi);
+    const [a2, b] = p.range(), lo = Math.max(a2, v.x0 + p.half), hi = Math.max(lo, Math.min(b, v.x1 - (P2.turn === "dir" ? p.laid(item) + 8 * u : p.half))), { x } = look4(), spots2 = P2.turn === "dir" ? [x - FAR7 * u, hi] : [x - FAR7 * u, x + FAR7 * u].filter((q) => q >= lo && q <= hi), far3 = [...spots2].sort((m, n) => Math.abs(m - p.x) - Math.abs(n - p.x))[0] ?? (x - lo > hi - x ? lo : hi), at4 = clamp3(far3, lo, hi);
     p.item = item;
     p.loop(P2.moves.carry.id, { item });
     await s.walk(at4, "carry");
@@ -51201,7 +51900,7 @@ async function sneak(s, g) {
     await s._(p.player.play(p.pick("give"), { item, dir: k, rate: 2, had: true }));
     const x1 = p.x + k * p.laid(item);
     p.loop(p.pick("quiet"));
-    key = { q: s.prop(KEY, x1, p.y, "", { of: p }), x: x1, y: p.y };
+    key = { q: s.prop(KEY2, x1, p.y, "", { of: p }), x: x1, y: p.y };
     s.sound("clink", { loud: 0.4 });
   };
   const fetch2 = async () => {
@@ -51250,7 +51949,7 @@ async function sneak(s, g) {
     } else if (free4 && Math.hypot(q.x - key.x, q.y - (key.y - 3 * u)) < 15 * u) has13();
     return true;
   });
-  const away3 = () => mine && Math.hypot(look4().x - p.x, look4().y - p.y) > FAR6 * 0.8 * u;
+  const away3 = () => mine && Math.hypot(look4().x - p.x, look4().y - p.y) > FAR7 * 0.8 * u;
   p.item = item;
   p.loop(P2.moves.carry.id, { item });
   say2("Look what I have!", 1500);
@@ -51311,7 +52010,7 @@ async function sneak(s, g) {
     guard2 = null;
     free4 = false;
     sign3.set(t("game_yours"));
-    const { x, y, q } = key, down2 = w.bottom(x) + KEY.h * u;
+    const { x, y, q } = key, down2 = w.bottom(x) + KEY2.h * u;
     key = null;
     p.dir = where();
     p.looks = null;
@@ -51321,7 +52020,7 @@ async function sneak(s, g) {
         const t0 = now();
         s.tick((t2) => {
           const at4 = y + 700 * ((t2 - t0) / 1e3) ** 2;
-          q.at(x, Math.min(at4, down2) - Math.max(0, at4 - (down2 - KEY.h * u)), Math.max(0, at4 - (down2 - KEY.h * u)));
+          q.at(x, Math.min(at4, down2) - Math.max(0, at4 - (down2 - KEY2.h * u)), Math.max(0, at4 - (down2 - KEY2.h * u)));
           if (at4 < down2) return true;
           q.away(0);
           ok2();
@@ -51463,7 +52162,7 @@ var Games = class {
 var W7 = 52;
 var H8 = 38;
 var FINE = 2;
-var INK19 = "#2a2433";
+var INK20 = "#2a2433";
 var SHADE = "#dfe4f4";
 var PUFFS4 = [[12, 13, 11], [24, 11, 11], [38, 12, 11], [42, 23, 10], [30, 27, 11], [14, 25, 11]];
 var DOTS2 = { w: 12, h: 14, puffs: [[7, 4, 3.4], [3.5, 11, 2.6]] };
@@ -51472,7 +52171,7 @@ function puffy(w, h, puffs2, fine = 1) {
   for (let j = 0; j < h * fine; j++)
     for (let i = 0; i < w * fine; i++) {
       const x = Math.floor(i / fine), y = Math.floor(j / fine);
-      px.push(inside5(x, y, -1) ? inside5(x + 1, y + 2, -1) ? "#ffffff" : SHADE : inside5(x, y, 0.3) ? INK19 : null);
+      px.push(inside5(x, y, -1) ? inside5(x + 1, y + 2, -1) ? "#ffffff" : SHADE : inside5(x, y, 0.3) ? INK20 : null);
     }
   return px;
 }
@@ -51498,7 +52197,7 @@ function grown({ w, h, px }, wide5, high2) {
   };
 }
 function drawn6(pic3, friend) {
-  const w = W7 * FINE, h = H8 * FINE, px = puffy(W7, H8, PUFFS4, FINE), white = px.map((c) => c && c !== INK19), put4 = (p, x0, y0) => p.px.forEach((c, i) => {
+  const w = W7 * FINE, h = H8 * FINE, px = puffy(W7, H8, PUFFS4, FINE), white = px.map((c) => c && c !== INK20), put4 = (p, x0, y0) => p.px.forEach((c, i) => {
     const x = x0 + i % p.w, y = y0 + Math.floor(i / p.w);
     if (c && x >= 0 && x < w && y < h && white[y * w + x]) px[y * w + x] = c;
   }), thing = friend ? grown(trim2(pic3), 32, 32) : grown(trim2(pic3), 72, 50);
@@ -51522,21 +52221,21 @@ function cloud(layer, unit, pic3, friend) {
   b.style.width = `${W7 * unit}px`;
   b.style.height = `${(H8 + DOTS2.h) * unit}px`;
   add(drawn6(pic3, friend), W7, H8);
-  const dots4 = add({ w: DOTS2.w, h: DOTS2.h, px: puffy(DOTS2.w, DOTS2.h, DOTS2.puffs) }, DOTS2.w, DOTS2.h);
+  const dots5 = add({ w: DOTS2.w, h: DOTS2.h, px: puffy(DOTS2.w, DOTS2.h, DOTS2.puffs) }, DOTS2.w, DOTS2.h);
   b.cloud = true;
   b.lead = (x) => {
-    dots4.style.visibility = x === null ? "hidden" : "";
+    dots5.style.visibility = x === null ? "hidden" : "";
     if (x !== null)
-      dots4.style.transform = `translate(${Math.round(Math.max(8 * unit, Math.min((W7 - 18) * unit, x - 2 * unit)))}px,${Math.round(H8 * unit)}px)`;
+      dots5.style.transform = `translate(${Math.round(Math.max(8 * unit, Math.min((W7 - 18) * unit, x - 2 * unit)))}px,${Math.round(H8 * unit)}px)`;
   };
   return b;
 }
 
 // player/wishes.js
 var HERE2 = 6e4;
-var LATE2 = 4e3;
+var LATE3 = 4e3;
 var pixels2 = (w, rows3, ink4) => ({ w, h: rows3.length, px: [...rows3.join("")].map((c) => ink4[c] || null) });
-var INK20 = { k: "#2a2433", w: "#ffffff", y: "#ffd34d" };
+var INK21 = { k: "#2a2433", w: "#ffffff", y: "#ffd34d" };
 var HAND = pixels2(
   12,
   [
@@ -51552,7 +52251,7 @@ var HAND = pixels2(
     "..kwwwwwk...",
     "..kkkkkkk..."
   ],
-  INK20
+  INK21
 );
 var MOON = pixels2(
   10,
@@ -51568,7 +52267,7 @@ var MOON = pixels2(
     ".kkyyyykk.",
     "...kkkk..."
   ],
-  INK20
+  INK21
 );
 var SCENES2 = [
   { id: "photo", words: "wishPhoto", all: "wishPhotoAll", two: true, pic: "photo" },
@@ -51727,13 +52426,13 @@ var Wishes = class {
     if (!w.pets.includes(p)) return this.drop();
     if (o.needs === "quiet" && hushedNow(w.settings)) return this.saw(p, "quiet");
     if (o.asked) {
-      if (t - o.asked < LATE2 || p.busy) return;
+      if (t - o.asked < LATE3 || p.busy) return;
       o.asked = 0;
     }
     const show4 = w.mode() === "off" && !w.games?.on && !w.state.waiting && this.clear(p);
     if (o.who && !w.pets.includes(o.who)) return this.drop();
     o.off = show4 && o.ok && !o.ok() ? o.off || t : 0;
-    if (o.off && t - o.off > LATE2 / 2) return this.hide();
+    if (o.off && t - o.off > LATE3 / 2) return this.hide();
     if (!show4) return this.hide();
     if (o.off && !o.el || p.bubble && p.bubble !== o.el) return;
     if (p.bubble !== o.el || !o.el) this.show();
@@ -51918,6 +52617,7 @@ var World = class {
     this.snailpost = new SnailPost(this, parcels);
     this.stories = new Stories(this, tale);
     this.party = new Party(this, birthdays);
+    this.newyear = new NewYear(this, () => !!birthdays?.hush());
     this.crew = new Crew(this);
     this.together = new Together(this);
     this.manners = new Manners(this);
@@ -52070,6 +52770,7 @@ var World = class {
         if (!this.pets.some((p) => p.friend === f)) {
           const p = new Pet(this, f.pack, f);
           this.pets.push(p);
+          if (f.called) continue;
           p.x = p.free(p.homeX());
           setTimeout(() => this.greet(p), 2600);
         }
@@ -52101,6 +52802,15 @@ var World = class {
       this.friends.set(id4, { id: id4, pack: p, of, own: visiting(p, how) });
       this.apply(this.settings);
     }
+    return this.pets.find((q) => q.id === id4) || null;
+  }
+  /* The same for a scene: it isn't seen until somebody has it come in, and there it goes to x on that surface. Everybody else takes
+     no notice */
+  invite(id4, pack3, how, surface, x) {
+    const p = this.packs.find((q) => q.id === pack3);
+    if (!p || this.empty || this.friends.has(id4) || this.pets.some((q) => q.id === id4)) return null;
+    this.friends.set(id4, { id: id4, pack: p, of: "", own: visiting(p, how), called: { surface, x, waits: true } });
+    this.apply(this.settings);
     return this.pets.find((q) => q.id === id4) || null;
   }
   /* and goes home, by the side like everybody who leaves. Without an id: all of them */
@@ -52692,6 +53402,7 @@ var World = class {
     this.safely(() => this.post.step(t));
     this.safely(() => this.snailpost.think(t));
     this.safely(() => this.party.think(t));
+    this.safely(() => this.newyear.think());
     this.safely(() => this.wishes.think(t));
     if (this.settings.tidy) this.things.old(this.settings.tidy * 6e4);
     const hidden2 = this.mode() === "hidden";
@@ -53444,16 +54155,16 @@ function createMascots({
       else s.putOn(pack3.id, thing.id);
     }
   };
-  let passed = { day: "", n: 0 };
+  let passed2 = { day: "", n: 0 };
   const tale = stories && {
     due(pet) {
       if (!s.settings.stories || pet.friend || !s.writable || stories.hush?.()) return 0;
       const day3 = dayOf(/* @__PURE__ */ new Date()), n = nextPart(s.story, day3, s.world.eggs().found);
       if (!n) return 0;
-      if (passed.day !== day3) passed = { day: day3, n: 0 };
+      if (passed2.day !== day3) passed2 = { day: day3, n: 0 };
       const others3 = s.world.pets.filter((p) => p !== pet && !p.parting && !p.friend).map((p) => p.id);
-      if (!waitsFor(s.story, pet.id, others3, passed.n)) return n;
-      passed.n++;
+      if (!waitsFor(s.story, pet.id, others3, passed2.n)) return n;
+      passed2.n++;
       return 0;
     },
     get map() {
@@ -53579,11 +54290,11 @@ var BODY2 = [
 ];
 var WAVES = ["..", "..#..", "...#.", ".#..#", "..#.#", "..#.#", "..#.#", ".#..#", "...#.", "..#..", ".."];
 var CROSS = ["", "", "", "#...#", ".#.#.", "..#..", ".#.#.", "#...#"];
-var dots2 = (rows3, x) => rows3.flatMap((r2, j) => [...r2].map((c, i) => c === "#" ? `M${x + i} ${j}h1v1h-1z` : "")).join("");
-var speaker = (on2) => dots2(BODY2, 0) + (on2 ? dots2(WAVES, 8) : dots2(CROSS, 9));
+var dots3 = (rows3, x) => rows3.flatMap((r2, j) => [...r2].map((c, i) => c === "#" ? `M${x + i} ${j}h1v1h-1z` : "")).join("");
+var speaker = (on2) => dots3(BODY2, 0) + (on2 ? dots3(WAVES, 8) : dots3(CROSS, 9));
 
 // player/snap.js
-var KEY2 = {
+var KEY3 = {
   k: "#2a1a22",
   a: "#4a4560",
   b: "#6b6588",
@@ -53621,8 +54332,8 @@ var LEGS2 = [
 ];
 var BRICK = ["kkkkkkkkkkkkkkk", "keeeeeekeeeeeek", "kdddddekdddddek", "kfffffdkfffffdk", "kkkkkkkkkkkkkkk"];
 var CLAY = { k: "#3a1c1c", e: "#e08a6a", d: "#c76a4c", f: "#a65238" };
-var CAMERA2 = sketch(KEY2, ...BODY3, ...LEGS2);
-var BOX5 = sketch(KEY2, ...BODY3);
+var CAMERA2 = sketch(KEY3, ...BODY3, ...LEGS2);
+var BOX5 = sketch(KEY3, ...BODY3);
 var ROW = sketch(CLAY, ...BRICK);
 var STONE = sketch(CLAY, ".kkk.", "keeek", "kdddk", "kkkkk");
 var SPARK2 = sketch({ w: "#ffffff", y: "#ffe168" }, "..y..", "..w..", "ywwwy", "..w..", "..y..");
@@ -54143,7 +54854,7 @@ var chain2 = (seed2, tall, gap, wide5 = 1) => {
     ]);
   return l;
 };
-var strew = (n, from2, to, seed2, skip, draw5) => {
+var strew = (n, from2, to, seed2, skip, draw6) => {
   const l = [], span = Math.max(1, Math.min(to, HIGH2 - 2) - from2);
   for (let more = 0; from2 + more * span < to; more++)
     for (let i = 0; i < across(n); i++) {
@@ -54151,7 +54862,7 @@ var strew = (n, from2, to, seed2, skip, draw5) => {
       if (y <= to) l.push([along2(hash(k * 3.7 + seed2)), y, k]);
     }
   for (const [x, y, k] of l.sort((a2, b) => a2[1] - b[1]))
-    if (!skip?.(x, y)) draw5(Math.round(x), Math.round(y), Math.min(1, (y - from2) / span), hash(k * 7.1 + seed2));
+    if (!skip?.(x, y)) draw6(Math.round(x), Math.round(y), Math.min(1, (y - from2) / span), hash(k * 7.1 + seed2));
 };
 function tufts2(p, n, from2, to, [dark3, middle3, light4], { seed: seed2 = 1, skip } = {}) {
   strew(n, from2, to, seed2, skip, (x, y, near6, k) => {
@@ -56715,7 +57426,7 @@ var shelves = (p, x, y, w, h, c, rows3) => {
     fill4(x + 3, low2, w - 6);
   });
 };
-var board2 = (p, x, y, w, c) => {
+var board3 = (p, x, y, w, c) => {
   p.rect(x + 3, y + 3, 1, 4, INK17);
   p.rect(x + w - 4, y + 3, 1, 4, INK17);
   p.wood(x, y, w, 3, c);
@@ -56850,9 +57561,9 @@ var portrait3 = (p, x, y, coat2 = "#5a4a72", hat3 = true) => {
 var MIDDLE2 = 67;
 var FIRST6 = 153;
 var NEXT2 = 108;
-var moved2 = (p, x, draw5) => {
+var moved2 = (p, x, draw6) => {
   p.ox += x;
-  draw5();
+  draw6();
   p.ox -= x;
 };
 var further = (p, id4) => {
@@ -57194,7 +57905,7 @@ var UP2 = {
       [-19, "#6f9a5c", "#f0dcc0", 8],
       [-6, "#d0a040", "#f4e6d8", 11]
     ];
-    board2(p, -52, -14, 58, "#8a5a38");
+    board3(p, -52, -14, 58, "#8a5a38");
     for (const [x, roof2, wall4, h] of l)
       p.part((t) => {
         const [a2, b, d] = tones(roof2);
@@ -57248,7 +57959,7 @@ var UP2 = {
         t.rect(3, 15, 14, 5, "#b8402f");
         catHead(t, 5, 6, c);
       });
-    board2(p, -30, -8, 64, "#8a4f36");
+    board3(p, -30, -8, 64, "#8a4f36");
     for (const [x, c] of [
       [-24, "#5f8fb0"],
       [-2, "#e8c05a"],
@@ -57566,7 +58277,7 @@ var BAYS = {
     (p) => {
       pile(p, -48, 87, 4, 3);
       arch3(p, -14, 11, 28, 36);
-      board2(p, 22, 34, 28, "#8a5a3a");
+      board3(p, 22, 34, 28, "#8a5a3a");
       jars(p, [
         [27, 34, "#7f9a90", 4],
         [36, 34, "#c4643c", 3],
@@ -58020,7 +58731,7 @@ function rollo(p) {
   p.part((t) => (t.rect(87, 53, 4, 5, "#e85f5f"), t.rect(87, 53, 1, 5, "#ff9a8a"), t.put(91, 55, "#e85f5f")));
   plant(p, 14, 82, "#c4643c", "#4f9f4a", 34, 3);
   plant(p, 31, 84, "#d8b26a", "#7fb84a", 15, 9);
-  board2(p, 5, 30, 26, "#8a5c38");
+  board3(p, 5, 30, 26, "#8a5c38");
   p.part((t) => (t.rect(9, 24, 6, 6, "#e8e0cc"), t.rect(9, 24, 1, 6, "#ffffff"), t.rect(14, 24, 1, 6, "#b8ab90")));
   for (const [x, y] of [
     [9, 21],
@@ -58552,7 +59263,7 @@ function moby(p) {
   for (const x of [8, 33]) p.rect(x, 68, 3, 15, "#c99b3e");
   p.block(19, 68, 6, 6, "#e8c05a");
   p.rect(21, 70, 2, 3, INK17);
-  board2(p, 51, 62, 32, "#6b4228");
+  board3(p, 51, 62, 32, "#6b4228");
   p.part(
     (t) => (t.rect(58, 53, 16, 5, "#cfe8f0"), t.rect(60, 51, 10, 2, "#cfe8f0"), t.rect(74, 55, 4, 2, "#cfe8f0"), t.rect(78, 55, 2, 2, "#a8713f"))
   );
@@ -58671,7 +59382,7 @@ function brick2(p) {
   p.glow(108, 80, 17, 20, "#ff7a2a", 1);
   p.block(94, 80, 29, 3, "#6a6070");
   p.glow(108, 84, 54, 34, "#ffa050", 0.42);
-  board2(p, 48, 56, 32, "#8a5a3a");
+  board3(p, 48, 56, 32, "#8a5a3a");
   for (const [x, c, s] of [
     [53, "#c4643c", 4],
     [63, "#e0a45a", 3],
@@ -58999,7 +59710,7 @@ function mop(p) {
     for (let x = 55; x < 74; x += 2) t.put(x, 83, "#f0dcb8");
   });
   p.part((t) => (t.ell(48, 71, 6, 3.4, "#f6ead2"), t.ell(47, 70, 4, 1.6, "#ffffff")));
-  board2(p, 84, 37, 46, "#8f5f3c");
+  board3(p, 84, 37, 46, "#8f5f3c");
   p.part((t) => {
     t.rect(87, 30, 7, 7, "#8fc0c8");
     t.rect(87, 30, 1, 7, "#d8f0f0");
@@ -59632,12 +60343,12 @@ var EXTRA = {
 };
 var ROOMS2 = { cobble, rollo, bruno, gus, moby, brick: brick2, nimbo, nook, dunk, mop, lump, noodle };
 var rooms = Object.fromEntries(
-  Object.entries(ROOMS2).map(([id4, draw5]) => [
+  Object.entries(ROOMS2).map(([id4, draw6]) => [
     id4,
     (more, { up, down: down2 } = {}) => {
       const p = sheet3(more, up, down2);
       p.ox += SIDE;
-      draw5(p);
+      draw6(p);
       p.ox -= SIDE;
       return p;
     }
@@ -61381,10 +62092,10 @@ var inside3 = {
     if (mod2(f, 6) < 3) p.rect(99, 53, 2, 1, "#0d1a14");
   }
 };
-for (const [id4, draw5] of Object.entries(inside3))
+for (const [id4, draw6] of Object.entries(inside3))
   live["room:" + id4] = (p, f, below) => {
     p.ox += SIDE2;
-    draw5(p, f, below);
+    draw6(p, f, below);
     p.ox -= SIDE2;
   };
 
@@ -64476,8 +65187,8 @@ var each2 = (gap, fn2) => {
   for (let k = Math.floor((L2 - 97) / gap) - 1; 97 + k * gap < R5 + gap; k++) fn2(97 + k * gap, k);
 };
 function crossing(more, { up, down: down2 } = {}) {
-  const p = sheet3(more, up, down2), FAR7 = 66, MID7 = 97;
-  sky2(p, ["#4a9ce0", "#6cb2ea", "#92c8f0", "#b8dcf4", "#dceef4"], FAR7);
+  const p = sheet3(more, up, down2), FAR8 = 66, MID7 = 97;
+  sky2(p, ["#4a9ce0", "#6cb2ea", "#92c8f0", "#b8dcf4", "#dceef4"], FAR8);
   const cl2 = [WHITE2, WHITE2, "#e2eef8", "#bcd4ea"];
   high(p, cl2);
   puff(
@@ -64500,9 +65211,9 @@ function crossing(more, { up, down: down2 } = {}) {
     cl2,
     47
   );
-  each2(9, (x, k) => crown3(p, x, FAR7 - 5 - hash(k + 2) * 3, 8, mix5("#5a9a78", "#b8dce4", 0.35), k, 0.8));
-  for (let y = FAR7; y < B2; y++) {
-    const d = y - FAR7, road = 3 + d * 2.35, kerb = road + 1 + d * 0.12, walk = kerb + 2 + d * 0.95;
+  each2(9, (x, k) => crown3(p, x, FAR8 - 5 - hash(k + 2) * 3, 8, mix5("#5a9a78", "#b8dce4", 0.35), k, 0.8));
+  for (let y = FAR8; y < B2; y++) {
+    const d = y - FAR8, road = 3 + d * 2.35, kerb = road + 1 + d * 0.12, walk = kerb + 2 + d * 0.95;
     for (let x = L2; x < R5; x++) {
       const far3 = Math.abs(x - MID7);
       p.put(
@@ -64556,7 +65267,7 @@ function crossing(more, { up, down: down2 } = {}) {
     tree(p, x, y, h, r2, "#3f8a48", { bark: "#6a4c3c", seed: k, flat: 0.86, ...h < 30 && { ink: "#2f5c48" } });
   for (const s of [-1, 1])
     for (let d = 11; d < 100 + more; d++) {
-      const x = MID7 + s * (d + 15), y = Math.round(FAR7 + 5 + d * 0.27), h = Math.round(3 + d * 0.09);
+      const x = MID7 + s * (d + 15), y = Math.round(FAR8 + 5 + d * 0.27), h = Math.round(3 + d * 0.09);
       p.rect(x, y, 1, h, d % 9 === 0 ? "#cfc6b6" : "#ebe4d6");
       p.put(x, y, WHITE2);
       p.put(x, y + 1, "#c4baa8");
@@ -64582,12 +65293,12 @@ function crossing(more, { up, down: down2 } = {}) {
   car(110, 77, 0.6, "#4a5a86");
   car(60, 87, 1.1, "#efe9dc", true);
   for (let y = 86; y < B2; y++) {
-    const d = (y - FAR7) / 31;
+    const d = (y - FAR8) / 31;
     for (let x = L2; x < R5; x++) {
       const v = (x - MID7) / d / 11.5;
-      if (y > 86 && Math.abs(x - MID7) < 1 + (y - FAR7) * 2.35 && mod2(v + 0.28, 1) < 0.56)
+      if (y > 86 && Math.abs(x - MID7) < 1 + (y - FAR8) * 2.35 && mod2(v + 0.28, 1) < 0.56)
         p.put(x, y, hash(x * 2.1 + y * 4.7) > 0.95 ? "#d8d6d0" : y > 95 ? WHITE2 : "#f4f2ec");
-      else if (y === 86 && Math.abs(x - MID7) < (y - FAR7) * 2.3 && mod2(x - MID7, 5) < 2) p.put(x, y, "#c4c4d0");
+      else if (y === 86 && Math.abs(x - MID7) < (y - FAR8) * 2.3 && mod2(x - MID7, 5) < 2) p.put(x, y, "#c4c4d0");
     }
   }
   return p;
@@ -65042,7 +65753,7 @@ function createShelf({ store, name, url, host = url && folder(url) }) {
 }
 
 // player/staged.js
-var INK21 = "#17131c";
+var INK22 = "#17131c";
 var UNDER = 1;
 var hex3 = (n) => n.toString(16).padStart(2, "0");
 var ramp2 = (f, [a2, b]) => Math.max(0, Math.min(1, (f - a2) / (b - a2)));
@@ -65077,7 +65788,7 @@ function framed(pack3, s, on2, flip) {
   for (let y = 0, i = 0; y < h; y++)
     for (let x = 0; x < w; x++, i++) {
       const q = i * 4, d = pic3.data;
-      px[i] = !x || !y || x === w - 1 || y === h - 1 ? INK21 : `#${hex3(d[q])}${hex3(d[q + 1])}${hex3(d[q + 2])}`;
+      px[i] = !x || !y || x === w - 1 || y === h - 1 ? INK22 : `#${hex3(d[q])}${hex3(d[q + 1])}${hex3(d[q + 2])}`;
     }
   kept4.set(key, p = { x0, y0, y1, w, h, px });
   if (kept4.size > KEEP2) kept4.delete(kept4.keys().next().value);
@@ -65098,15 +65809,15 @@ function behind(d, pack3, s, k, on2, flip) {
     for (let x = 0; x < W16; x++) {
       const i = y * W16 + x;
       if (y > y1 || x < x0 || x >= x0 + w) d[i] = null;
-      else if (y === y1 || x === x0 || x === x0 + w - 1) d[i] = INK21;
+      else if (y === y1 || x === x0 || x === x0 + w - 1) d[i] = INK22;
     }
 }
 function staged(pack3) {
-  const { draw: draw5, stages: stages2 } = pack3;
+  const { draw: draw6, stages: stages2 } = pack3;
   if (!stages2 || pack3.staged) return pack3;
   pack3.staged = true;
   pack3.draw = (id4, f, o = {}) => {
-    const s = stages2[id4], was = o.from?.stage, d = draw5(id4, f, pack3.loose && s ? { ...o, plain: 1 } : o);
+    const s = stages2[id4], was = o.from?.stage, d = draw6(id4, f, pack3.loose && s ? { ...o, plain: 1 } : o);
     if (o.solo || pack3.loose) return d;
     if (was && o.mix < 1 && was.id !== id4 && !s) {
       const k2 = was.k * (1 - o.mix);
@@ -65129,7 +65840,7 @@ var PIXEL_MASCOTS = {};
 var HOME = { PIXEL_MASCOTS };
 (function(globalThis2, module) {
   const W16 = 100, H16 = 80, OX = 25, OY = 30, FLOOR5 = 47, FPS = 16, LOOP12 = 48, PULL3 = 14;
-  const INK28 = "#17131c", WHITE4 = "#ffffff";
+  const INK29 = "#17131c", WHITE4 = "#ffffff";
   const ROCK3 = ["#2c2b35", "#41414c", "#5a5b67", "#777986", "#9da0ab"];
   const HOT3 = ["#5a180c", "#8a2810", "#b84216", "#dc6a26", "#ffa04a"];
   const L0 = "#c23a10", L1 = "#ff6b1c", L22 = "#ffc04d", COLD3 = "#38343f";
@@ -65200,7 +65911,7 @@ var HOME = { PIXEL_MASCOTS };
         dst[i] = t[i];
         continue;
       }
-      if (x && t[i - 1] || x < W16 - 1 && t[i + 1] || y && t[i - W16] || y < H16 - 1 && t[i + W16]) dst[i] = INK28;
+      if (x && t[i - 1] || x < W16 - 1 && t[i + 1] || y && t[i - W16] || y < H16 - 1 && t[i + W16]) dst[i] = INK29;
     }
   };
   const hex5 = (c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
@@ -65308,7 +66019,7 @@ var HOME = { PIXEL_MASCOTS };
   };
   const LID3 = { sly: [2, 2, 2, 2, 2, 2], worry: [3, 2, 2, 1, 1, 0], cross: [0, 1, 1, 2, 2, 3] };
   function eye(d, x, y, mode, lx2, ly, right, rock2) {
-    const pal = { k: INK28, w: WHITE4, b: "#b9541a", o: "#ec8a35", y: "#ffd36b" };
+    const pal = { k: INK29, w: WHITE4, b: "#b9541a", o: "#ec8a35", y: "#ffd36b" };
     if (mode === "squeeze") return art2(d, x, y + 1, right ? ["...kkk", ".kkk..", "kk....", ".kkk..", "...kkk"] : ["kkk...", "..kkk.", "....kk", "..kkk.", "kkk..."], pal);
     if (EYES2[mode]) return art2(d, x, y, EYES2[mode], pal);
     art2(d, x, y, OPEN3, pal);
@@ -65319,21 +66030,21 @@ var HOME = { PIXEL_MASCOTS };
     for (let j = 0; j < 5; j++) for (let i = 0; i < 4; i++) put4(d, x + 1 + i, y + 1 + j, pal[IRIS[j - ly]?.[i - lx2] || "w"]);
     if (mode === "half") {
       rect(d, x, y, 6, 3, rock2);
-      rect(d, x, y + 3, 6, 1, INK28);
+      rect(d, x, y + 3, 6, 1, INK29);
     }
     if (LID3[mode]) for (let i = 0; i < 6; i++) {
       const k = LID3[mode][right ? 5 - i : i];
       if (k) {
         rect(d, x + i, y, 1, k, rock2);
-        put4(d, x + i, y + k, INK28);
-        if (mode === "cross") put4(d, x + i, y + k + 1, INK28);
+        put4(d, x + i, y + k, INK29);
+        if (mode === "cross") put4(d, x + i, y + k + 1, INK29);
       }
     }
     if (mode === "soft") {
       rect(d, x, y + 6, 6, 1, rock2);
-      rect(d, x + 1, y + 5, 4, 1, INK28);
-      put4(d, x, y + 6, INK28);
-      put4(d, x + 5, y + 6, INK28);
+      rect(d, x + 1, y + 5, 4, 1, INK29);
+      put4(d, x, y + 6, INK29);
+      put4(d, x + 5, y + 6, INK29);
     }
   }
   const CANDY = "#d62f3f", ICE2 = ["#2f7fb8", "#6cc4ec", "#b9ecfb", "#ffffff"], WOOL2 = ["#174f58", "#227783", "#3a9da6"], SNOW2 = "#f7fbff", SHADE7 = "#b9cbe0";
@@ -65538,12 +66249,12 @@ var HOME = { PIXEL_MASCOTS };
     rect(d, 28, 24, 9, 4, G2[0]);
     for (const x of [18, 31]) {
       rect(d, x + look4, 25, 3, 2, WHITE4);
-      rect(d, x + 1 + look4, 25, 1, 2, INK28);
+      rect(d, x + 1 + look4, 25, 1, 2, INK29);
     }
     poly2(d, [[25, 22], [27, 22], [30, 35], [22, 35]], G2[3]);
     line5(d, [[28, 23], [30, 35], [22, 35]], G2[0]);
     rect(d, 19, 38, 14, 2, G2[3]);
-    rect(d, 19, 40, 14, 1, INK28);
+    rect(d, 19, 40, 14, 1, INK29);
     rect(d, 20, 41, 12, 2, G2[1]);
     for (const [x, y] of [[17, 31], [34, 33], [18, 45], [24, 18], [32, 44]]) put4(d, x, y, G2[0]);
   }
@@ -65724,8 +66435,8 @@ var HOME = { PIXEL_MASCOTS };
         ell(t, x, y, 3.6, 3.6, "#fff6e2");
         for (const [u, v] of [[0, -3], [3, 0], [0, 3], [-3, 0]]) put4(t, x + u, y + v, GOLD9[0]);
       });
-      line5(d, [[x, y], [x, y - 2]], INK28);
-      line5(d, [[x, y], [x - 1, y - 2]], INK28);
+      line5(d, [[x, y], [x, y - 2]], INK29);
+      line5(d, [[x, y], [x - 1, y - 2]], INK29);
       put4(d, x, y, "#d62f3f");
     } },
     meadow: { plain: 1, front(d, q) {
@@ -65741,11 +66452,11 @@ var HOME = { PIXEL_MASCOTS };
       part7(d, (t) => {
         rect(t, x - 2, y - 1, 5, 3, "#e23b32");
         rect(t, x - 1, y - 2, 3, 1, "#e23b32");
-        rect(t, x + 3, y - 1, 1, 3, INK28);
-        put4(t, x - 1, y - 1, INK28);
+        rect(t, x + 3, y - 1, 1, 3, INK29);
+        put4(t, x - 1, y - 1, INK29);
         put4(t, x + 1, y - 1, "#ffb0a8");
-        put4(t, x + 1, y + 1, INK28);
-        put4(t, x - 2, y + 1, INK28);
+        put4(t, x + 1, y + 1, INK29);
+        put4(t, x - 2, y + 1, INK29);
       });
     } },
     bunny: {
@@ -66157,7 +66868,7 @@ var HOME = { PIXEL_MASCOTS };
         rect(t, x - 4, y + 1, 9, 1, GOLD9[0]);
         line5(t, [[x + 2, y - 3], [x + 4, y - 1], [x + 4, y + 2], [x + 2, y + 4]], GOLD9[1]);
         line5(t, [[x - 3, y - 1], [x - 1, y - 3]], GOLD9[3]);
-        rect(t, x - 1, y + 2, 2, 2, INK28);
+        rect(t, x - 1, y + 2, 2, 2, INK29);
       });
     },
     /* a jester's collar: points in two colours, each with a little bell that lags behind */
@@ -66211,7 +66922,7 @@ var HOME = { PIXEL_MASCOTS };
   const dyed = (d, y0, y1, of) => {
     for (let y = y0; y <= y1; y++) for (let x = 10; x < 43; x++) {
       const i = (y + oy) * W16 + x + ox, c = d[i];
-      if (c && c !== INK28 && c.length < 8) {
+      if (c && c !== INK29 && c.length < 8) {
         const n = of(x, y, c);
         if (n) d[i] = n;
       }
@@ -66365,10 +67076,10 @@ var HOME = { PIXEL_MASCOTS };
       }
       return { id: id4, size: size3 };
     };
-    const cloth2 = (i) => hat3[i] && hat3[i] !== INK28, all2 = islands2(cloth2), seen3 = islands2((i) => cloth2(i) && !top2[i]), gone = [];
+    const cloth2 = (i) => hat3[i] && hat3[i] !== INK29, all2 = islands2(cloth2), seen3 = islands2((i) => cloth2(i) && !top2[i]), gone = [];
     for (let i = 0; i < hat3.length; i++) if (seen3.id[i] && seen3.size[seen3.id[i]] < least && seen3.size[seen3.id[i]] < 0.6 * all2.size[all2.id[i]]) gone.push(i);
     for (const i of gone) hat3[i] = null;
-    for (const i of gone) for (const j of near7(i)) if (hat3[j] === INK28 && !near7(j).some((k) => cloth2(k) && !top2[k])) hat3[j] = null;
+    for (const i of gone) for (const j of near7(i)) if (hat3[j] === INK29 && !near7(j).some((k) => cloth2(k) && !top2[k])) hat3[j] = null;
   }
   function bareTop(d, T2, R6, lava, P2, f, cover2) {
     const g = Math.max(0, Math.min(1, P2.glow)), high2 = 7 * g + 0.8 * Math.sin(f * TAU5 / 12) * g, lean3 = 1.4 * Math.sin(f * TAU5 / 16) - P2.dx * 0.2;
@@ -66389,7 +67100,7 @@ var HOME = { PIXEL_MASCOTS };
     rect(d, 13, 26 + T2, 26, 3, R6[2]);
     rect(d, 13, 26 + T2, 3, 3, R6[3]);
     rect(d, 36, 26 + T2, 3, 3, R6[1]);
-    rect(d, 25, 18 + T2, 5, 1, INK28);
+    rect(d, 25, 18 + T2, 5, 1, INK29);
     rect(d, 26, 18 + T2, 3, 1, lava);
     line5(d, [[27, 19 + T2], [28, 21 + T2], [30, 22 + T2], [30, 24 + T2]], lava);
   }
@@ -66526,16 +67237,16 @@ var HOME = { PIXEL_MASCOTS };
       for (const [x, s] of [[21, 0], [32, 1]]) {
         const [u2, v2] = g.at(x, 31), y = lerp3(v2, 43, low2);
         if (n) {
-          rect(d, u2 - 1, y, 3, 1, INK28);
-          put4(d, u2 - 2, y + 1, INK28);
-          put4(d, u2 + 2, y + 1, INK28);
+          rect(d, u2 - 1, y, 3, 1, INK29);
+          put4(d, u2 - 2, y + 1, INK29);
+          put4(d, u2 + 2, y + 1, INK29);
         } else eye(d, r2(u2) - 3, r2(y) - 3, low2 > 0.36 ? "half" : o.eye, P2.lx, P2.ly, !!s, R6[2]);
       }
       const [u, v] = g.at(27, 36);
-      if (n) rect(d, u - 1, lerp3(v + 1, 45, low2), 3, 1, INK28);
+      if (n) rect(d, u - 1, lerp3(v + 1, 45, low2), 3, 1, INK29);
       else {
         const [mx, my, m] = MOUTH4[o.mouth];
-        art2(d, r2(u) - 2 + mx, r2(v) - 1 + my, m, { k: INK28, w: WHITE4, r: L0, t: "#ff8f5a" });
+        art2(d, r2(u) - 2 + mx, r2(v) - 1 + my, m, { k: INK29, w: WHITE4, r: L0, t: "#ff8f5a" });
       }
     } else if (o.ball) boulder(d, o.ball, R6, lava, core, o.full);
     else {
@@ -66564,7 +67275,7 @@ var HOME = { PIXEL_MASCOTS };
         }
       }
       const [mx, my, m] = MOUTH4[o.mouth];
-      art2(d, 25 + tx + mx, 35 + fy + my, m, { k: INK28, w: WHITE4, r: L0, t: "#ff8f5a" });
+      art2(d, 25 + tx + mx, 35 + fy + my, m, { k: INK29, w: WHITE4, r: L0, t: "#ff8f5a" });
       for (const x of [16, 34]) {
         const b = o.blush ? 3 : 2;
         rect(d, x + tx + (x < 20 ? 1 : 3 - b), 36 + fy, b, o.blush || 1, o.blush ? "#ff8f5a" : skin ? "#ff8fa8" : lava);
@@ -66641,7 +67352,7 @@ var HOME = { PIXEL_MASCOTS };
         });
       }
       const [mx, my, m] = MOUTH4[o.mouth];
-      art2(d, 25 + tx + mx, 35 + y + my, m, { k: INK28, w: WHITE4, r: L0, t: "#ff8f5a" });
+      art2(d, 25 + tx + mx, 35 + y + my, m, { k: INK29, w: WHITE4, r: L0, t: "#ff8f5a" });
       if (d !== all2) {
         const low2 = Math.round(31 + 17 * P2.beard + oy) * W16;
         for (let i = 0; i < low2; i++) if (d[i]) all2[i] = d[i];
@@ -66823,7 +67534,7 @@ var HOME = { PIXEL_MASCOTS };
       const n = Math.ceil(z);
       for (let y = -n; y <= n; y++) for (let x = -n; x <= n; x++) {
         const i = (Math.round(Y3) + y + oy) * W16 + X4 + x + ox, c = d[i], q = Math.hypot(x, y);
-        if (!c || c === INK28 || q > z + 0.1) continue;
+        if (!c || c === INK29 || q > z + 0.1) continue;
         const b = Math.atan2(y, x) - a2 + TAU5 * 4, k = Math.floor(b / TAU5 * 6) % 6;
         if (full3 === "beach") d[i] = q < 3 * s ? "#ffffff" : ["#f0505e", "#ffffff", "#3f9be0", "#ffd34d", "#ffffff", "#46b874"][k];
         else {
@@ -66841,10 +67552,10 @@ var HOME = { PIXEL_MASCOTS };
     const w = big ? 6 : 4;
     for (const e2 of [-0.42, 0.42]) {
       const [x, y] = at4(6.5, -1.57 + e2);
-      rect(d, x - 1, y, w, 1, INK28);
-      put4(d, x - 1, y - 1, INK28);
-      put4(d, x + w - 2, y - 1, INK28);
-      if (big) rect(d, x, y + 1, w - 2, 1, INK28);
+      rect(d, x - 1, y, w, 1, INK29);
+      put4(d, x - 1, y - 1, INK29);
+      put4(d, x + w - 2, y - 1, INK29);
+      if (big) rect(d, x, y + 1, w - 2, 1, INK29);
     }
   }
   const EDGE5 = [[0, 15, 37], [0.3, 11, 41], [0.6, 11.6, 41], [0.7, 12, 40], [0.9, 16, 36], [1, 19, 28]];
@@ -66982,7 +67693,7 @@ var HOME = { PIXEL_MASCOTS };
     const lo = 26 - ROOM5[0] + 2, hi = 26 + ROOM5[1] - w - 2;
     return [Math.max(lo, Math.min(x, Math.max(lo, hi))), Math.max(y, FLOOR5 - ROOM5[2] + 2)];
   };
-  const bubble2 = (d, x0, y0, w, h, draw6, k = 1) => {
+  const bubble2 = (d, x0, y0, w, h, draw7, k = 1) => {
     const [x, y] = onPage(x0, y0, w, h + 2);
     return grow(d, k, x + 2, y + h + 2, (d2) => {
       part7(d2, (t) => {
@@ -66991,10 +67702,10 @@ var HOME = { PIXEL_MASCOTS };
         rect(t, x + 2, y + h, 3, 1, PAPER5);
         put4(t, x + 2, y + h + 1, PAPER5);
       });
-      draw6?.(x, y, d2);
+      draw7?.(x, y, d2);
     });
   };
-  const bubbleR = (d, x0, y0, w, h, draw6, k = 1) => {
+  const bubbleR = (d, x0, y0, w, h, draw7, k = 1) => {
     const [x, y] = onPage(x0, y0, w, h + 2);
     return grow(d, k, x + w - 3, y + h + 2, (d2) => {
       part7(d2, (t) => {
@@ -67003,7 +67714,7 @@ var HOME = { PIXEL_MASCOTS };
         rect(t, x + w - 5, y + h, 3, 1, PAPER5);
         put4(t, x + w - 3, y + h + 1, PAPER5);
       });
-      draw6?.(x, y, d2);
+      draw7?.(x, y, d2);
     });
   };
   const confetti = (d, f, x, y, k0, c) => {
@@ -67073,7 +67784,7 @@ var HOME = { PIXEL_MASCOTS };
   const ITEMS = {
     lavafish: (d, x, y) => {
       part7(d, (t) => art2(t, x - 3, y - 4, ["..##...", ".#####.#", "########", ".#####.#", "..##...."], { "#": L22 }));
-      put4(d, x - 1, y - 3, INK28);
+      put4(d, x - 1, y - 3, INK29);
     },
     // the one from `fishing`
     book: (d, x, y) => tome2(d, x, y, 0),
@@ -67152,9 +67863,9 @@ var HOME = { PIXEL_MASCOTS };
       put4(d, x + 3, y - 1, L1);
       put4(d, x + 2, y, L1);
       for (const i of [-2, 1]) if (awake) {
-        rect(d, x + i, y - 4, 2, 2, INK28);
+        rect(d, x + i, y - 4, 2, 2, INK29);
         put4(d, x + i, y - 4, WHITE4);
-      } else rect(d, x + i, y - 3, 2, 1, INK28);
+      } else rect(d, x + i, y - 3, 2, 1, INK29);
     }
   };
   for (const k in ITEMS) {
@@ -67207,7 +67918,7 @@ var HOME = { PIXEL_MASCOTS };
     });
     for (const b of [-1.9, -1.2]) {
       const [u, v] = at4(2.4, b + 0.3);
-      rect(d, Math.round(u), Math.round(v), 2, 1, INK28);
+      rect(d, Math.round(u), Math.round(v), 2, 1, INK29);
     }
     for (const b of [1, 2.2]) put4(d, ...at4(3, b), kind2 === "spark" ? L1 : c[1]);
   }
@@ -67232,12 +67943,12 @@ var HOME = { PIXEL_MASCOTS };
     }
     const ey = up + (h > 6 ? 4 : 3), blink = f % 41 < 2;
     for (const i of [-2, 1]) if (mood === "happy") {
-      put4(d, x + i + face12, ey, INK28);
-      put4(d, x + i + 1 + face12, ey, INK28);
-      put4(d, x + i + face12 + (i < 0 ? -1 : 2), ey + 1, INK28);
-    } else if (blink) rect(d, x + i + face12, ey + 1, 2, 1, INK28);
+      put4(d, x + i + face12, ey, INK29);
+      put4(d, x + i + 1 + face12, ey, INK29);
+      put4(d, x + i + face12 + (i < 0 ? -1 : 2), ey + 1, INK29);
+    } else if (blink) rect(d, x + i + face12, ey + 1, 2, 1, INK29);
     else {
-      rect(d, x + i + face12, ey, 2, 2, INK28);
+      rect(d, x + i + face12, ey, 2, 2, INK29);
       put4(d, x + i + face12 + (face12 > 0 ? 1 : 0), ey, WHITE4);
     }
     const lid2 = up - (kind2 === "slate" ? 2 : 5);
@@ -67263,7 +67974,7 @@ var HOME = { PIXEL_MASCOTS };
     if (job === "carry") part7(d, (t) => {
       rect(t, x - 3, lid2 - 4, 7, 4, L22);
       rect(t, x - 3, lid2 - 4, 7, 1, "#ffe9b0");
-      rect(t, x - 1, lid2 - 2, 3, 1, INK28);
+      rect(t, x - 1, lid2 - 2, 3, 1, INK29);
     });
     if (job === "hammer") {
       const s = face12 < 0 ? -1 : 1, hit = f % 8 < 3;
@@ -67776,7 +68487,7 @@ var HOME = { PIXEL_MASCOTS };
   }, bg: (d, f) => {
     const k = ease5(ramp3(f, 4, 12)) * (1 - ease5(ramp3(f, 134, 143)));
     if (k > 0.1) {
-      ell(d, -8, 47, 9 * k, 2.4 * k, INK28);
+      ell(d, -8, 47, 9 * k, 2.4 * k, INK29);
       ell(d, -8, 47, 8 * k, 1.7 * k, L1);
       if (k > 0.8) {
         rect(d, -12 + (f >> 3) % 4, 47, 3, 1, L22);
@@ -67794,7 +68505,7 @@ var HOME = { PIXEL_MASCOTS };
       } else grow(d, 1 - ease5(ramp3(f, 124, 130)) * 0.8, u, e2, (d2) => {
         const w = f % 4 < 2 ? 0 : 1;
         part7(d2, (t) => art2(t, u - 3, e2 - 1, w ? ["..##...", ".#####.#", "########", ".#####.#", "..##...."] : ["..##....", ".#####.#", "#######.", ".#####.#", "..##...."], { "#": L22 }));
-        put4(d2, u - 1, e2, INK28);
+        put4(d2, u - 1, e2, INK29);
       });
       embers2(d, f, -8, 44, 5, 14, 7, 12, 100, 106);
     }
@@ -68002,7 +68713,7 @@ var HOME = { PIXEL_MASCOTS };
       line5(t, [[x - 2, y], [x + 3, y]], "#665c50");
       if (!open4) for (const [i, j] of [[-2, -6], [2, -4], [0, -2], [3, -7]]) put4(t, x + i, y + j, "#665c50");
     });
-    if (open4 === 1) line5(d, [[x - 1, y - 9], [x + 1, y - 7], [x - 1, y - 5], [x + 1, y - 3], [x, y]], INK28);
+    if (open4 === 1) line5(d, [[x - 1, y - 9], [x + 1, y - 7], [x - 1, y - 5], [x + 1, y - 3], [x, y]], INK29);
     if (open4 > 1) {
       ell(d, x, y - 4.5, 3.6, 3.4, "#efe4ff");
       ell(d, x, y - 4.5, 2.8, 2.6, "#7a4fc0");
@@ -68054,8 +68765,8 @@ var HOME = { PIXEL_MASCOTS };
   } });
   const COAL_BITES = [46, 56, 66];
   add("eat-coal", "Eating", "Warms his coal up first", { held: 1, once: 1, len: 116, pose: (f, o = {}) => {
-    const blow = [12, 26].some((s) => f >= s && f < s + 9), draw6 = [8, 22].some((s) => f >= s && f < s + 4), k = bump2(f, 38, 45, 70, 76), bite2 = COAL_BITES.some((s) => f >= s && f < s + 4), full3 = bump2(f, 72, 86, 98, 114);
-    return taking({ ax: lerp3(45, 35, k), ay: lerp3(38, 41, k), tx: 1, lx: f < 42 ? 1.4 : 0, ly: f < 42 ? 0.5 : 0, br: draw6 ? -2 : blow ? 1 : f > 45 && f < 78 && f % 4 < 2 ? 1 : f > 85 && f < 100 ? f % 6 < 3 ? -1 : 0 : 0, eye: draw6 ? "shut" : f > 48 && f < 80 ? "happy" : f > 84 && f < 98 ? "wide" : f > 97 ? "happy" : "open", mouth: blow || draw6 ? "o" : f < 42 ? "smile" : f < 46 || bite2 ? "open" : f < 80 ? f % 4 < 2 ? "flat" : "dot" : f < 98 ? "o" : "grin", blush: f > 50 ? 2 : 0, glow: 1 + 0.9 * full3, heat: 0.45 * full3, gem: 1 + 0.7 * full3, tipy: -2 * bump2(f, 82, 88, 98, 106), hy: -2.5 * bump2(f, 82, 86, 98, 106) }, fromHat(f, o));
+    const blow = [12, 26].some((s) => f >= s && f < s + 9), draw7 = [8, 22].some((s) => f >= s && f < s + 4), k = bump2(f, 38, 45, 70, 76), bite2 = COAL_BITES.some((s) => f >= s && f < s + 4), full3 = bump2(f, 72, 86, 98, 114);
+    return taking({ ax: lerp3(45, 35, k), ay: lerp3(38, 41, k), tx: 1, lx: f < 42 ? 1.4 : 0, ly: f < 42 ? 0.5 : 0, br: draw7 ? -2 : blow ? 1 : f > 45 && f < 78 && f % 4 < 2 ? 1 : f > 85 && f < 100 ? f % 6 < 3 ? -1 : 0 : 0, eye: draw7 ? "shut" : f > 48 && f < 80 ? "happy" : f > 84 && f < 98 ? "wide" : f > 97 ? "happy" : "open", mouth: blow || draw7 ? "o" : f < 42 ? "smile" : f < 46 || bite2 ? "open" : f < 80 ? f % 4 < 2 ? "flat" : "dot" : f < 98 ? "o" : "grin", blush: f > 50 ? 2 : 0, glow: 1 + 0.9 * full3, heat: 0.45 * full3, gem: 1 + 0.7 * full3, tipy: -2 * bump2(f, 82, 88, 98, 106), hy: -2.5 * bump2(f, 82, 86, 98, 106) }, fromHat(f, o));
   }, fx: (d, f, P2) => {
     const x = P2.ax + 1, y = P2.ay + 1, n = COAL_BITES.filter((s) => f >= s).length, hot2 = 0.5 * ramp3(f, 13, 20) + 0.5 * ramp3(f, 27, 34);
     if (n < 3) left(d, (t) => coal(t, Math.round(x), Math.round(y), hot2), x, n && n * 4);
@@ -68334,7 +69045,7 @@ var HOME = { PIXEL_MASCOTS };
       ground2(d, (g) => part7(g, (t) => {
         rect(t, x - 5, y - 6, 11, 6, c);
         rect(t, x - 5, y - 6, 11, 1, mix7(c, WHITE4, 0.5));
-        for (const j of [-3, 0, 3]) rect(t, x + j, y - 3, 2, 1, INK28);
+        for (const j of [-3, 0, 3]) rect(t, x + j, y - 3, 2, 1, INK29);
       }));
     });
     smoke2(d, f, 26, 0, 2, 55, 60);
@@ -68406,7 +69117,7 @@ var HOME = { PIXEL_MASCOTS };
         line5(l, [[x + 3, y - 2], [x + 4, y - 5]], "#f0e2b0");
         rect(l, x - 3, y - 1, 5, 1, G2[2]);
       });
-      rect(t, x + s, y + 1, 2, 2, INK28);
+      rect(t, x + s, y + 1, 2, 2, INK29);
       put4(t, x + s, y + 1, WHITE4);
       put4(t, x + s * 7, y + 3, G2[0]);
     });
@@ -68438,7 +69149,7 @@ var HOME = { PIXEL_MASCOTS };
       };
       const a2 = at4(i), b = at4(i + 1), c = C3[(i + (f < 62 ? 60 - n : 0)) % 5];
       part7(d, (t) => {
-        for (const [u, v] of [[0, 0], [1, 0], [0, 1], [1, 1], [2, 1]]) line5(t, [[a2[0] + u, a2[1] + v], [b[0] + u, b[1] + v]], v ? mix7(c, INK28, 0.18) : c);
+        for (const [u, v] of [[0, 0], [1, 0], [0, 1], [1, 1], [2, 1]]) line5(t, [[a2[0] + u, a2[1] + v], [b[0] + u, b[1] + v]], v ? mix7(c, INK29, 0.18) : c);
       });
     }
   } });
@@ -68493,8 +69204,8 @@ var HOME = { PIXEL_MASCOTS };
       const t = [...d];
       for (let y = 0; y < H16; y++) for (let x = 0; x < W16; x++) {
         const u = x - by, i = y * W16 + x;
-        if (u < 0 || u >= W16 || t[i] || !d[y * W16 + u] || y > FLOOR5 + OY || (d[y * W16 + u] === INK28 ? n > 2 && (x + y) % 2 : (x + y) % 2 || x % n)) continue;
-        t[i] = d[y * W16 + u] === INK28 ? c : mix7(c, INK28, 0.45);
+        if (u < 0 || u >= W16 || t[i] || !d[y * W16 + u] || y > FLOOR5 + OY || (d[y * W16 + u] === INK29 ? n > 2 && (x + y) % 2 : (x + y) % 2 || x % n)) continue;
+        t[i] = d[y * W16 + u] === INK29 ? c : mix7(c, INK29, 0.45);
       }
       return t;
     };
@@ -68524,8 +69235,8 @@ var HOME = { PIXEL_MASCOTS };
       rect(d, 62 + Math.cos(a3) * 8, 17 + Math.sin(a3) * 8, 1, 1, i > 9 ? CANDY : i > 6 ? L1 : "#5fae4a");
     }
     const a2 = Math.PI * (1 + k);
-    line5(d, [[62, 17], [62 + Math.cos(a2) * 6, 17 + Math.sin(a2) * 6]], INK28);
-    rect(d, 61, 16, 3, 2, INK28);
+    line5(d, [[62, 17], [62 + Math.cos(a2) * 6, 17 + Math.sin(a2) * 6]], INK29);
+    rect(d, 61, 16, 3, 2, INK29);
     for (let i = 0; i < 5; i++) rect(d, 54 + i * 4, 22, 3, 4, i < k * 5 ? L1 : "#8d7358");
   } });
   const puff2 = (d, f, at4, y = 14, big = 1) => {
@@ -68618,16 +69329,16 @@ var HOME = { PIXEL_MASCOTS };
     put4(d, x - 6, y - 5, L22);
     for (const k of [-1, 1]) {
       const X4 = x + k * 5;
-      ell(d, X4, y - 22, 4.4, 4.6, INK28);
+      ell(d, X4, y - 22, 4.4, 4.6, INK29);
       ell(d, X4, y - 22, 3.4, 3.6, "#fff1b8");
       if (sorry) {
-        rect(d, X4 - 3, y - 24, 3, 4, INK28);
+        rect(d, X4 - 3, y - 24, 3, 4, INK29);
         put4(d, X4 - 3, y - 24, WHITE4);
-      } else rect(d, X4 - 2, y - 22, 2, 3, INK28);
-      for (const o of [0, 1]) line5(d, sorry ? [[X4 - k * 3, y - 29 - o], [X4 + k * 4, y - 27 - o]] : [[X4 - k * 4, y - 25 - o], [X4 + k * 4, y - 28 - o]], INK28);
+      } else rect(d, X4 - 2, y - 22, 2, 3, INK29);
+      for (const o of [0, 1]) line5(d, sorry ? [[X4 - k * 3, y - 29 - o], [X4 + k * 4, y - 27 - o]] : [[X4 - k * 4, y - 25 - o], [X4 + k * 4, y - 28 - o]], INK29);
     }
     if (roar) {
-      rect(d, x - 9, y - 15, 19, 6, INK28);
+      rect(d, x - 9, y - 15, 19, 6, INK29);
       rect(d, x - 8, y - 14, 17, 4, L0);
       rect(d, x - 5, y - 13, 11, 3, L1);
       rect(d, x - 3, y - 12, 7, 2, L22);
@@ -68770,7 +69481,7 @@ var HOME = { PIXEL_MASCOTS };
           const h = 4 * n(i);
           if (h < 0.5) continue;
           const y = 48 - (n(0) * 4 * (i > 0) + n(1) * 4 * (i > 1)) - h;
-          rect(t, 26 - 26 + i * 4, y, 53 - i * 8, 24, INK28);
+          rect(t, 26 - 26 + i * 4, y, 53 - i * 8, 24, INK29);
           rect(t, 26 - 25 + i * 4, y, 51 - i * 8, 24, "#6f6a78");
           rect(t, 26 - 25 + i * 4, y, 51 - i * 8, 1, "#b5b0bd");
         }
@@ -68798,10 +69509,10 @@ var HOME = { PIXEL_MASCOTS };
     }
   });
   const shades = (d, y) => {
-    rect(d, 13, y, 27, 1, INK28);
+    rect(d, 13, y, 27, 1, INK29);
     for (const x of [15, 27]) {
-      rect(d, x, y, 10, 5, INK28);
-      rect(d, x + 1, y + 5, 8, 1, INK28);
+      rect(d, x, y, 10, 5, INK29);
+      rect(d, x + 1, y + 5, 8, 1, INK29);
       rect(d, x + 1, y + 1, 3, 1, "#7d8fb0");
       put4(d, x + 1, y + 2, "#7d8fb0");
     }
@@ -69020,7 +69731,7 @@ var HOME = { PIXEL_MASCOTS };
         put4(d, x - 1, y - 11, WHITE4);
         if (f % 12 < 6) star(d, x + 3, y - 12, 1, WHITE4);
       }
-    } else if (open4 < 0) line5(d, [[x - 3, y - 10], [x - 1, y - 8], [x, y - 11], [x + 3, y - 8]], INK28);
+    } else if (open4 < 0) line5(d, [[x - 3, y - 10], [x - 1, y - 8], [x, y - 11], [x + 3, y - 8]], INK29);
   };
   add("steal-golden", EGG, "Lays one too. It is a stone, but look inside", {
     once: 1,
@@ -69334,7 +70045,7 @@ var HOME = { PIXEL_MASCOTS };
     const g = Math.round(P2.by), X4 = P2.dx, Y3 = P2.dy + g;
     for (let y = 39; y < 46; y++) for (let x = 11; x < 42; x++) {
       const i = (y + Y3 + oy) * W16 + x + X4 + ox, c = d[i];
-      if (c && c !== INK28 && c.length < 8) put4(d, x + X4, y + Y3, y === 39 ? "#6f93e6" : x > 33 ? "#263d86" : "#3559b5");
+      if (c && c !== INK29 && c.length < 8) put4(d, x + X4, y + Y3, y === 39 ? "#6f93e6" : x > 33 ? "#263d86" : "#3559b5");
     }
   };
   const fist = (d, x, y, P2) => part7(d, (t) => {
@@ -69406,8 +70117,8 @@ var HOME = { PIXEL_MASCOTS };
       if (f > 46) {
         const y = Math.round(y2);
         if (r2 > 2) {
-          put4(t, 55, y - 1, INK28);
-          put4(t, 58, y - 1, INK28);
+          put4(t, 55, y - 1, INK29);
+          put4(t, 58, y - 1, INK29);
         }
         rect(t, 52, y + 1, 4, 1, L1);
       }
@@ -69447,14 +70158,14 @@ var HOME = { PIXEL_MASCOTS };
         put4(d, lerp3(x, 47, k), lerp3(y, 35, k) - 12 * arc2(k), i % 2 ? WHITE4 : ICE2[2]);
       }
     }
-    const ball2 = (x, y, z) => part7(d, (t) => {
+    const ball3 = (x, y, z) => part7(d, (t) => {
       ell(t, x, y, z, z, SNOW2);
       ell(t, x + z * 0.25, y + z * 0.25, z * 0.6, z * 0.6, "#dbe8f4");
     });
-    if (f > 3 && f < 24) ball2(P2.ax + 1, P2.ay - 3, Math.min(3.4, f / 3));
+    if (f > 3 && f < 24) ball3(P2.ax + 1, P2.ay - 3, Math.min(3.4, f / 3));
     else if (f > 23 && f < 31) {
       const k = (f - 23) / 7;
-      ball2(lerp3(50, 27, k), lerp3(24, 12, k), 3.4 + 15 * k * k);
+      ball3(lerp3(50, 27, k), lerp3(24, 12, k), 3.4 + 15 * k * k);
     } else if (f > 30 && f < 66) {
       const s = ease5(ramp3(f, 40, 66)), y = 12 + 24 * s;
       for (const [u, v, z] of [[0, 0, 15], [-14, -6, 6], [13, -9, 7], [-11, 10, 7], [15, 7, 5], [2, -16, 5], [-20, 4, 3], [22, -2, 3]]) {
@@ -69479,19 +70190,19 @@ var HOME = { PIXEL_MASCOTS };
     for (let i = 1; i <= n; i++) line5(d, [at4(i - 1), at4(i)], "#2c7040");
     for (let i = 2; i <= n; i += 3) {
       const [x, y] = at4(i), c = [CANDY, L22, "#6cc4ec", "#5fd07a", "#c39bff"][(i / 3 | 0) % 5], lit4 = f > 43 && ((i / 3 | 0) + (f >> 2)) % 3;
-      rect(d, x, y + 1, 2, 3, lit4 ? c : mix7(c, INK28, 0.55));
+      rect(d, x, y + 1, 2, 3, lit4 ? c : mix7(c, INK29, 0.55));
       if (lit4) {
         put4(d, x, y + 1, WHITE4);
         if ((i / 3 | 0) % 2) {
-          put4(d, x - 2, y + 2, mix7(c, INK28, 0.3));
-          put4(d, x + 3, y + 2, mix7(c, INK28, 0.3));
+          put4(d, x - 2, y + 2, mix7(c, INK29, 0.3));
+          put4(d, x + 3, y + 2, mix7(c, INK29, 0.3));
         }
       }
     }
   } });
   add("carols", "In winter", "Sings carols with the crew", { pose: (f) => ({ tilt: wave2(f), hx: wave2(f), dx: Math.round(wave2(f)), mouth: f % 12 < 7 ? "yawn" : "dot", eye: "happy", ax: 44, ay: 34 + 2 * wave2(f, 2), br: f % 12 < 6 ? 1 : 0, ...staff(-1, f % 24 < 4 ? -2 : 0), glow: 1.4, gem: 1.5, blush: 2 }), bg: (d, f) => TEAM.forEach(([x, n], i) => kid(d, x, FLOOR5, n, f + i, { mood: "happy", hop: (f + i * 12) % 24 < 8 ? 3 * arc2((f + i * 12) % 24 / 8) : 0 })), fx: (d, f) => {
     TEAM.forEach(([x], i) => {
-      if ((f + i * 6) % 12 < 6) rect(d, x, FLOOR5 - 3, 1, 1, INK28);
+      if ((f + i * 6) % 12 < 6) rect(d, x, FLOOR5 - 3, 1, 1, INK29);
     });
     for (let i = 0; i < 5; i++) {
       const k = (f + i * 9.6) % 48;
@@ -69519,7 +70230,7 @@ var HOME = { PIXEL_MASCOTS };
       smoke2(d, f, x, y - 3, 1);
     }
   } });
-  const DUCK = ["..yyy...", ".yykyoo.", ".yyyy...", "y.yyyyy.", "yyyyyyyy", ".yyYYYy."], DUCKY = { y: "#ffd23f", Y: "#dd9f1c", k: INK28, o: "#ee7f27" };
+  const DUCK = ["..yyy...", ".yykyoo.", ".yyyy...", "y.yyyyy.", "yyyyyyyy", ".yyYYYy."], DUCKY = { y: "#ffd23f", Y: "#dd9f1c", k: INK29, o: "#ee7f27" };
   const pool = (d, f, high2) => {
     if (high2 < 0.5) return;
     for (let x = -24; x <= 74; x++) {
@@ -69574,22 +70285,22 @@ var HOME = { PIXEL_MASCOTS };
     });
     if (glad) {
       for (const u of [-6, 2]) {
-        rect(d, x + u, y + 8, 3, 1, INK28);
-        put4(d, x + u - 1, y + 9, INK28);
-        put4(d, x + u + 3, y + 9, INK28);
+        rect(d, x + u, y + 8, 3, 1, INK29);
+        put4(d, x + u - 1, y + 9, INK29);
+        put4(d, x + u + 3, y + 9, INK29);
       }
-      put4(d, x - 2, y + 12, INK28);
-      rect(d, x - 1, y + 13, 3, 1, INK28);
-      put4(d, x + 2, y + 12, INK28);
+      put4(d, x - 2, y + 12, INK29);
+      rect(d, x - 1, y + 13, 3, 1, INK29);
+      put4(d, x + 2, y + 12, INK29);
     } else {
       for (const u of [-6, 2]) {
         rect(d, x + u, y + 7, 4, 4, WHITE4);
-        rect(d, x + u, y + 8, 2, 2, INK28);
-        rect(d, x + u - (u < 0 ? 0 : 1), y + 6, 5, 1, INK28);
+        rect(d, x + u, y + 8, 2, 2, INK29);
+        rect(d, x + u - (u < 0 ? 0 : 1), y + 6, 5, 1, INK29);
       }
-      put4(d, x - 2, y + 14, INK28);
-      rect(d, x - 1, y + 13, 3, 1, INK28);
-      put4(d, x + 2, y + 14, INK28);
+      put4(d, x - 2, y + 14, INK29);
+      rect(d, x - 1, y + 13, 3, 1, INK29);
+      put4(d, x + 2, y + 14, INK29);
     }
   };
   const flower3 = (d, x, y) => {
@@ -69680,17 +70391,17 @@ var HOME = { PIXEL_MASCOTS };
       if (k < 0 || k > end) continue;
       const z = Math.min(1, (k + 1) / 5, (end - k + 1) / 4);
       bubble2(d, 50, -14, 21, 19, (x, y, d2) => {
-        if (k < 18) for (let n = 0; n <= Math.floor(k / 6); n++) rect(d2, 55 + n * 5, -5, 2, 2, INK28);
+        if (k < 18) for (let n = 0; n <= Math.floor(k / 6); n++) rect(d2, 55 + n * 5, -5, 2, 2, INK29);
         else SIGN[what2](d2, 60.5, -4.5);
       }, z);
     }
     if (f > 27 && f < 42) for (const [x, y] of [[-2, 8], [48, 12], [3, -4]]) star(d, x, y, f % 10 < 5 ? 1 : 2);
     if (f > 101) {
-      const k = ease5(ramp3(f, 102, 114)), off2 = ease5(ramp3(f, 140, 152));
+      const k = ease5(ramp3(f, 102, 114)), off2 = ease5(ramp3(f, 147, 157)), sag2 = ease5(ramp3(f, 140, 148));
       if (off2 >= 1) return;
-      const x = lerp3(60, 26, k) + 26 * off2, y = lerp3(-5, 2, k) + 45 * off2 * off2, w = lerp3(5, 23, k) * (1 - 0.45 * off2), sway2 = f > 114 && f < 140 ? wave2(f, 3) * 1.5 : 0, low2 = lerp3(y + 6, 46, k) - (off2 ? 0 : 0);
+      const x = lerp3(60, 26, k) + 26 * off2, y = lerp3(-5, 2, k) + 34 * sag2, w = lerp3(5, 23, k) * (1 - 0.45 * off2), sway2 = f > 114 && f < 140 ? wave2(f, 3) * 1.5 : 0, low2 = lerp3(y + 6, 46, k) - (off2 ? 0 : 0);
       if (off2) {
-        part7(d, (t) => poly2(t, [[x - w, 45 - 12 * (1 - off2)], [x + w, 43 - 16 * (1 - off2)], [x + w, 47], [x - w, 47]], WHITE4));
+        part7(d, (t) => poly2(t, [[x - w, 45 - 8 * (1 - off2)], [x + w, 43 - 9 * (1 - off2)], [x + w, 47], [x - w, 47]], WHITE4));
         line5(d, [[x - w + 3, 45], [x + w - 4, 44]], "#b9c4d6");
         return;
       }
@@ -69701,7 +70412,7 @@ var HOME = { PIXEL_MASCOTS };
       });
       if (k >= 1) for (const u of [-7, 6]) {
         const s = f > 128 && f < 131;
-        rect(d, x + u - 1, s ? 31 : 28, 4, s ? 1 : 6, INK28);
+        rect(d, x + u - 1, s ? 31 : 28, 4, s ? 1 : 6, INK29);
         if (!s) put4(d, x + u, 29, WHITE4);
       }
     }
@@ -69752,7 +70463,7 @@ var HOME = { PIXEL_MASCOTS };
           rect(t, x - 5, y - 1, 2, 1, "#4f9fd6");
           if (!sit) line5(t, [[x, y], [x - 2, y + (w ? -4 : 3)]], "#4f9fd6");
         });
-        put4(d, x + 3, y - 2, INK28);
+        put4(d, x + 3, y - 2, INK29);
         rect(d, x + 5, y - 2, 1, 1, "#ffb02e");
         if (sit && f > 98 && f < 112) art2(d, x + 7, y - 4 - (f - 98) / 4, [".##", ".#.", "##."], { "#": L22 });
       }
@@ -69771,7 +70482,7 @@ var HOME = { PIXEL_MASCOTS };
         rect(t, x, v + 1, 1, 2, "#6b7484");
       }
     });
-    if (broke) line5(d, [[18, y - bend3 - 5], [21, y - bend3 - 2], [19, y - bend3], [23, y - bend3 + 2]], INK28);
+    if (broke) line5(d, [[18, y - bend3 - 5], [21, y - bend3 - 2], [19, y - bend3], [23, y - bend3 + 2]], INK29);
   };
   const FOUND = (f) => bump2(f, 114, 121, 147, 154), diamond = (d, f) => {
     const k = FOUND(f), u = Math.round(lerp3(-17, 0, k)), v = Math.round(lerp3(-3, 0, k)), q = (l) => l.map(([x, y]) => [x + u, y + v]);
@@ -70142,7 +70853,7 @@ var HOME = { PIXEL_MASCOTS };
     const all2 = phase === "loop" && a2.post ? a2.post(d, g, P2) : d, e2 = P2.sunk > 0.4 ? peeping(all2, P2) : all2;
     return o.dark ? e2.map((c) => c && (c.length > 7 ? null : "#1b1420")) : e2;
   }
-  const around3 = (P2, o) => {
+  const around4 = (P2, o) => {
     const { id: id4, g, f, phase, it, k } = P2._, a2 = A[id4], under5 = layer(), over9 = layer();
     ox = OX;
     oy = OY;
@@ -70152,7 +70863,7 @@ var HOME = { PIXEL_MASCOTS };
     if (phase === "loop") a2.fx?.(over9, g, P2, o, f);
     return [under5, over9];
   };
-  const draw5 = (id4, f, o) => render(poseAt(id4, f, o), o);
+  const draw6 = (id4, f, o) => render(poseAt(id4, f, o), o);
   const paint2 = (canvas, d) => {
     const x = canvas.getContext("2d"), img = x.createImageData(W16, H16);
     for (let i = 0; i < d.length; i++) if (d[i]) {
@@ -70190,7 +70901,7 @@ var HOME = { PIXEL_MASCOTS };
       this.end?.(false);
       this.from = this.pose;
       const p = this.pose?._, was = A[this.id], joined2 = JOIN[this.id]?.includes(id4);
-      if (p && p.left > 5 && id4 !== this.id && !joined2) this.rest = { l: around3(this.pose, { ...this.opts, ...this.o }), n: 5 };
+      if (p && p.left > 5 && id4 !== this.id && !joined2) this.rest = { l: around4(this.pose, { ...this.opts, ...this.o }), n: 5 };
       const next = poseAt(id4, 0, { ...this.opts, ...o }), worn5 = (q) => [q.hat, q.rod, q.moai, q.beard].join();
       if (this.pose && worn5(this.pose) !== worn5(next)) this.smoke = 0;
       this.blend = this.pose ? 5 : 0;
@@ -70262,7 +70973,7 @@ var HOME = { PIXEL_MASCOTS };
       cancelAnimationFrame(this.raf);
     }
   }
-  if (typeof module !== "undefined") module.exports = { OUTFITS, CREW, kid, fpsOf, A, ANIMS, ITEMS, FINDS: FINDS2, W: W16, H: H16, OX, OY, FPS, total, draw: draw5, layer };
+  if (typeof module !== "undefined") module.exports = { OUTFITS, CREW, kid, fpsOf, A, ANIMS, ITEMS, FINDS: FINDS2, W: W16, H: H16, OX, OY, FPS, total, draw: draw6, layer };
   const one3 = (l) => l[Math.random() * l.length | 0];
   const FIRE3 = [L0, L1, L22, "#ffe9b0"], PARTY = [L1, L22, "#5fd0c0", "#c39bff", "#ff8fa3"];
   const JOKES3 = ["Why did the magma leave the volcano? It needed to vent.", "I would tell you a joke about sediment, but it takes ages to settle.", "What does a rock call its best friend? A boulder brother.", "My favourite music? Rock. My second favourite? Slower rock.", "I am not lazy. I am igneously resting."];
@@ -70480,7 +71191,7 @@ var HOME = { PIXEL_MASCOTS };
     const d = render(P2, opts);
     if (k < 1) {
       if (last.left > 5 && last.id !== id4 && !opts.joined) {
-        was.rest ??= around3(was.P, was.o);
+        was.rest ??= around4(was.P, was.o);
         pieces3(d, was.rest[0], 1 - k, true);
         pieces3(d, was.rest[1], 1 - k);
       }
@@ -71173,9 +71884,9 @@ var HOME = { PIXEL_MASCOTS };
 (function(globalThis2, module) {
   ((root) => {
     const W16 = 68, H16 = 52, LOOP12 = 48, FPS = 12;
-    const INK28 = "#1d1638", CREAM3 = "#fbf5ea", PINK2 = "#ff8fb1", GOLD9 = "#ffc94d";
+    const INK29 = "#1d1638", CREAM3 = "#fbf5ea", PINK2 = "#ff8fb1", GOLD9 = "#ffc94d";
     const VIO = "#a970ff", IND = "#6366f1", TEAL2 = "#33d6c6";
-    const KINDS10 = ["#a78bfa", "#22d3ee", "#34d399", "#fbbf24", "#f472b6"];
+    const KINDS11 = ["#a78bfa", "#22d3ee", "#34d399", "#fbbf24", "#f472b6"];
     const layer = () => new Array(W16 * H16).fill(null);
     const get2 = (l, x, y) => x < 0 || y < 0 || x >= W16 || y >= H16 ? null : l[y * W16 + x];
     const put4 = (l, x, y, c) => {
@@ -71249,20 +71960,20 @@ var HOME = { PIXEL_MASCOTS };
         if (Math.abs(x - cx2) < w - 2 && !get2(d, x, 46)) put4(d, x, 46, "#00000055");
       }
     };
-    function eyes(d, xl, xr, y, mode, look5 = 0, ink4 = INK28) {
+    function eyes(d, xl, xr, y, mode, look5 = 0, ink4 = INK29) {
       for (const x of [xl, xr]) {
         if (mode === "open") {
           rect(d, x + look5, y, 2, 4, ink4);
           put4(d, x + look5, y, "#fff");
         } else if (mode === "angry") {
-          rect(a, cx - 2 + Math.round(lx), cy, 3, 3, INK28);
+          rect(a, cx - 2 + Math.round(lx), cy, 3, 3, INK29);
           put4(a, cx - 2 + Math.round(lx), cy, "#fff");
           for (let j = -5; j < 4; j++) for (let i = -5; i <= 5; i++) {
             const m = -1.9 - i * 0.55;
-            if (get2(e, cx + i, cy + j) && j < m) put4(a, cx + i, cy + j, j > m - 1.1 ? INK28 : mix7(col, "#2a1f66", 0.12));
+            if (get2(e, cx + i, cy + j) && j < m) put4(a, cx + i, cy + j, j > m - 1.1 ? INK29 : mix7(col, "#2a1f66", 0.12));
           }
         } else if (mode === "mask" || mode === "maskR") {
-          for (let j = -5; j <= 5; j++) for (let i = -5; i <= 5; i++) if (Math.hypot(i, j) <= r + 0.3) put4(a, cx + i, cy + j, Math.hypot(i + 0.5, j + 0.4) > r - 1.3 || j < -1 - (mode === "maskR" ? -i : i) * 0.5 ? INK28 : "#ffffff");
+          for (let j = -5; j <= 5; j++) for (let i = -5; i <= 5; i++) if (Math.hypot(i, j) <= r + 0.3) put4(a, cx + i, cy + j, Math.hypot(i + 0.5, j + 0.4) > r - 1.3 || j < -1 - (mode === "maskR" ? -i : i) * 0.5 ? INK29 : "#ffffff");
         } else if (mode === "wide") {
           rect(d, x - 1, y - 1, 4, 5, "#fff");
           rect(d, x + look5, y, 2, 3, ink4);
@@ -71324,7 +72035,7 @@ var HOME = { PIXEL_MASCOTS };
         const a2 = i * 2.4, v = 9 + i * 7 % 8, t = k / 24;
         const x = cx2 + Math.cos(a2) * v * Math.sqrt(t) * 1.5, y = cy2 - 8 * Math.sqrt(t) + Math.sin(a2) * v * 0.7 * Math.sqrt(t) + 20 * t * t;
         if (t < 0.92) {
-          for (let j = 0; j <= i % 2; j++) if (!get2(d, Math.round(x) + j, Math.round(y))) put4(d, x + j, y, KINDS10[i % 5]);
+          for (let j = 0; j <= i % 2; j++) if (!get2(d, Math.round(x) + j, Math.round(y))) put4(d, x + j, y, KINDS11[i % 5]);
         }
       }
     };
@@ -71368,8 +72079,8 @@ var HOME = { PIXEL_MASCOTS };
       for (let n = 1; n < 6; n++) rect(d, X4 + n * 4 - 1, 45, 1, 3 - n / 3, "#8a6420");
       l = layer();
       for (let n = 0; n < 6; n++) {
-        rect(l, X4 + n * 4, 40, 3, 4, hit && n === on2 ? "#ffffff" : KINDS10[n % 5]);
-        rect(l, X4 + n * 4, 40, 3, 1, mix7(KINDS10[n % 5], "#ffffff", 0.6));
+        rect(l, X4 + n * 4, 40, 3, 4, hit && n === on2 ? "#ffffff" : KINDS11[n % 5]);
+        rect(l, X4 + n * 4, 40, 3, 1, mix7(KINDS11[n % 5], "#ffffff", 0.6));
         rect(l, X4 + n * 4 + 3, 40, n < 5 ? 1 : 0, 4, "#1d1638");
       }
       stamp2(d, l, { shade: false });
@@ -71393,7 +72104,7 @@ var HOME = { PIXEL_MASCOTS };
       const b = f % 24, i = STRUCK.findLastIndex((n) => b >= n);
       return [i, (b - STRUCK[i]) / (STRUCK[i + 1] - STRUCK[i])];
     };
-    const kind2 = (i) => KINDS10[(Math.floor(i) % 5 + 5) % 5];
+    const kind2 = (i) => KINDS11[(Math.floor(i) % 5 + 5) % 5];
     const arc2 = (p) => Math.sin(Math.PI * Math.max(0, Math.min(1, p)));
     const ramp3 = (f, a2, b) => Math.max(0, Math.min(1, (f - a2) / (b - a2)));
     const hash3 = (x, y) => {
@@ -71425,9 +72136,9 @@ var HOME = { PIXEL_MASCOTS };
     };
     let BACK3 = false;
     const glyph = (rows3) => BACK3 ? rows3.map((r2) => [...r2].reverse().join("")) : rows3;
-    const word5 = (d, a2, b, draw6) => {
+    const word5 = (d, a2, b, draw7) => {
       const l = layer();
-      draw6(l);
+      draw7(l);
       l.forEach((c, i) => {
         if (c) put4(d, BACK3 ? a2 + b - i % W16 : i % W16, Math.floor(i / W16), c);
       });
@@ -71454,10 +72165,10 @@ var HOME = { PIXEL_MASCOTS };
       return Math.max(lo, Math.min(x, Math.max(lo, hi))) - x;
     };
     const lower = (y) => ROOM5 ? Math.max(y, FLOOR5 - ROOM5[2] + 2) - y : 0;
-    const shifted3 = (d, dx, dy, draw6) => {
-      if (!dx && !dy) return draw6(d);
+    const shifted3 = (d, dx, dy, draw7) => {
+      if (!dx && !dy) return draw7(d);
       const l = layer();
-      draw6(l);
+      draw7(l);
       slide(d, l, dx, dy);
     };
     const balloon2 = (d0, k, x, y, w, h, c, inside5, ax = 0.8, ay = 1) => shifted3(d0, aside3(x, w), lower(y), (d) => {
@@ -71488,32 +72199,32 @@ var HOME = { PIXEL_MASCOTS };
       cy2 = Math.round(cy2);
       if (mode === "open" || mode === "half") {
         const q = (v) => Math.max(-2, Math.min(2, Math.round(v * 1.6))), x = cx2 - 1 + q(lx2), y = cy2 - 1 + q(ly);
-        rect(a2, x, y, 3, 3, INK28);
+        rect(a2, x, y, 3, 3, INK29);
         put4(a2, x, y, "#fff");
         if (mode === "half") {
           for (let j = -4; j < 0; j++) for (let i = -4; i <= 4; i++) if (get2(e2, cx2 + i, cy2 + j)) put4(a2, cx2 + i, cy2 + j, mix7(col2, "#2a1f66", j === -1 ? 0.5 : 0.1));
         }
       } else if (mode === "angry") {
-        rect(a2, cx2 - 2 + Math.round(lx2), cy2, 3, 3, INK28);
+        rect(a2, cx2 - 2 + Math.round(lx2), cy2, 3, 3, INK29);
         put4(a2, cx2 - 2 + Math.round(lx2), cy2, "#fff");
         for (let j = -5; j < 4; j++) for (let i = -5; i <= 5; i++) {
           const m = -1.9 - i * 0.55;
-          if (get2(e2, cx2 + i, cy2 + j) && j < m) put4(a2, cx2 + i, cy2 + j, j > m - 1.1 ? INK28 : mix7(col2, "#2a1f66", 0.12));
+          if (get2(e2, cx2 + i, cy2 + j) && j < m) put4(a2, cx2 + i, cy2 + j, j > m - 1.1 ? INK29 : mix7(col2, "#2a1f66", 0.12));
         }
       } else if (mode === "mask" || mode === "maskR") {
-        for (let j = -5; j <= 5; j++) for (let i = -5; i <= 5; i++) if (Math.hypot(i, j) <= r2 + 0.3) put4(a2, cx2 + i, cy2 + j, Math.hypot(i + 0.5, j + 0.4) > r2 - 1.3 || j < -1 - (mode === "maskR" ? -i : i) * 0.5 ? INK28 : "#ffffff");
+        for (let j = -5; j <= 5; j++) for (let i = -5; i <= 5; i++) if (Math.hypot(i, j) <= r2 + 0.3) put4(a2, cx2 + i, cy2 + j, Math.hypot(i + 0.5, j + 0.4) > r2 - 1.3 || j < -1 - (mode === "maskR" ? -i : i) * 0.5 ? INK29 : "#ffffff");
       } else if (mode === "wide") {
-        rect(a2, cx2 - 1 + Math.round(lx2), cy2 - 1, 2, 3, INK28);
+        rect(a2, cx2 - 1 + Math.round(lx2), cy2 - 1, 2, 3, INK29);
         put4(a2, cx2 - 1 + Math.round(lx2), cy2 - 1, "#fff");
-      } else if (mode === "happy") for (const [i, j] of [[-3, 1], [-2, 0], [-1, -1], [0, -1], [1, -1], [2, 0], [3, 1]]) put4(a2, cx2 + i, cy2 + j, INK28);
+      } else if (mode === "happy") for (const [i, j] of [[-3, 1], [-2, 0], [-1, -1], [0, -1], [1, -1], [2, 0], [3, 1]]) put4(a2, cx2 + i, cy2 + j, INK29);
       else if (mode === "cross") for (let i = -2; i <= 2; i++) {
-        put4(a2, cx2 + i, cy2 + i, INK28);
-        put4(a2, cx2 + i, cy2 - i, INK28);
+        put4(a2, cx2 + i, cy2 + i, INK29);
+        put4(a2, cx2 + i, cy2 - i, INK29);
       }
       else if (mode === "love") {
         for (const [i, j] of [[-2, -1], [-1, -2], [0, -1], [1, -2], [2, -1], [-2, 0], [-1, 0], [0, 0], [1, 0], [2, 0], [-1, 1], [0, 1], [1, 1], [0, 2], [-1, -1], [1, -1]]) put4(a2, cx2 + i, cy2 + j, "#ff4f86");
-      } else if (mode === "shut") rect(a2, cx2 - 3, cy2 + 1, 7, 1, INK28);
-      else for (const [i, j] of [[-3, 0], [-2, 1], [-1, 2], [0, 2], [1, 2], [2, 1], [3, 0]]) put4(a2, cx2 + i, cy2 + j, INK28);
+      } else if (mode === "shut") rect(a2, cx2 - 3, cy2 + 1, 7, 1, INK29);
+      else for (const [i, j] of [[-3, 0], [-2, 1], [-1, 2], [0, 2], [1, 2], [2, 1], [3, 0]]) put4(a2, cx2 + i, cy2 + j, INK29);
     }
     const disc3 = (l, x, y, w) => {
       const r2 = w / 2;
@@ -71662,19 +72373,19 @@ var HOME = { PIXEL_MASCOTS };
       SUIT?.face?.(a2, h, hx, hy, 7.6);
       eye(a2, hx, hy - 1, look4(P2.eye), P2.lx, P2.ly, SUIT?.skin ? GREEN2 : fill4(hx, hy - 1));
       if (hushed(P2.mouth)) ;
-      else if (P2.mouth === "smile") rect(a2, Math.round(hx - 7), Math.round(hy + 4), 9, 1, INK28);
+      else if (P2.mouth === "smile") rect(a2, Math.round(hx - 7), Math.round(hy + 4), 9, 1, INK29);
       else {
         if (P2.mouth === "lick") {
           const j = layer();
           poly2(j, [[hx - 9, hy + 7], [hx - 7, hy + 10.5], [hx, hy + 10], [hx + 3, hy + 3], [hx - 4, hy + 2]], 1);
           stamp2(a2, paint2(j));
-          rect(a2, Math.round(hx - 9), Math.round(hy + 3), 9, 5, INK28);
+          rect(a2, Math.round(hx - 9), Math.round(hy + 3), 9, 5, INK29);
           rect(a2, Math.round(hx - 7), Math.round(hy + 4), 6, 3, "#ff6b8f");
         } else if (P2.mouth === "yawn") {
           const j = layer();
           ell(j, hx - 3, hy + 6.5, 5.6, 3.2, 1);
           stamp2(a2, paint2(j));
-          rect(a2, Math.round(hx - 7), Math.round(hy + 3), 8, 4, INK28);
+          rect(a2, Math.round(hx - 7), Math.round(hy + 3), 8, 4, INK29);
           rect(a2, Math.round(hx - 5), Math.round(hy + 5), 5, 2, "#e8507a");
         } else mouth2(a2, hx - 4, hy + 4, P2.mouth);
       }
@@ -71689,10 +72400,10 @@ var HOME = { PIXEL_MASCOTS };
     function mouth2(a2, x, y, m) {
       x = Math.round(x);
       y = Math.round(y);
-      const p = (i, j, c = INK28) => put4(a2, x + i, y + j, c);
+      const p = (i, j, c = INK29) => put4(a2, x + i, y + j, c);
       if (m === "none") return;
       if (m === "grit") {
-        rect(a2, x - 3, y - 1, 7, 3, INK28);
+        rect(a2, x - 3, y - 1, 7, 3, INK29);
         for (let i = -2; i < 3; i += 1) if (i % 2 === 0) rect(a2, x + i, y, 1, 1, "#fff");
         else rect(a2, x + i, y, 1, 1, "#cfd3ea");
         return;
@@ -71706,10 +72417,10 @@ var HOME = { PIXEL_MASCOTS };
         for (let i = -2; i < 3; i++) p(i, 0);
         p(3, 1);
       } else if (m === "open") {
-        rect(a2, x - 2, y - 1, 4, 3, INK28);
+        rect(a2, x - 2, y - 1, 4, 3, INK29);
         rect(a2, x - 1, y, 2, 1, "#e8507a");
       } else if (m === "yawn") {
-        rect(a2, x - 3, y - 1, 6, 5, INK28);
+        rect(a2, x - 3, y - 1, 6, 5, INK29);
         rect(a2, x - 2, y + 1, 4, 2, "#e8507a");
       } else if (m === "grin") {
         for (let i = -3; i < 5; i++) p(i, -1);
@@ -71788,11 +72499,11 @@ var HOME = { PIXEL_MASCOTS };
         eye(a2, hx + s * gap, hy - 3, e2 === "mask" && s > 0 ? "maskR" : e2, P2.l2 && s > 0 ? P2.l2[0] : P2.lx, P2.l2 && s > 0 ? P2.l2[1] : P2.ly, SUIT?.skin ? GREEN2 : fill4(hx + s * 9, hy - 3), 4.4);
       }
       if (!SUIT?.mask) {
-        put4(a2, hx - 2, hy, mix7(fill4(hx, hy), INK28, 0.5));
-        put4(a2, hx + 2, hy, mix7(fill4(hx, hy), INK28, 0.5));
+        put4(a2, hx - 2, hy, mix7(fill4(hx, hy), INK29, 0.5));
+        put4(a2, hx + 2, hy, mix7(fill4(hx, hy), INK29, 0.5));
       }
       if (hushed(P2.mouth)) ;
-      else if (P2.mouth === "smile" || P2.mouth === "grin") rect(a2, hx - 2, hy + 4, 5, 1, INK28);
+      else if (P2.mouth === "smile" || P2.mouth === "grin") rect(a2, hx - 2, hy + 4, 5, 1, INK29);
       else mouth2(a2, hx, hy + 4, P2.mouth);
       if (!SUIT?.mask) for (const s of [-1, 1]) rect(a2, hx + s * 6 - (s < 0 ? 1 : 0), Math.round(hy + 3), 2, 1, PINK2);
       specs(a2, o, [[hx - gap, hy - 3], [hx + gap, hy - 3]]);
@@ -71883,8 +72594,8 @@ var HOME = { PIXEL_MASCOTS };
     const grape = (d, x, y) => {
       x = Math.round(x);
       y = Math.round(y);
-      rect(d, x - 2, y - 1, 5, 3, INK28);
-      rect(d, x - 1, y - 2, 3, 5, INK28);
+      rect(d, x - 2, y - 1, 5, 3, INK29);
+      rect(d, x - 1, y - 2, 3, 5, INK29);
       rect(d, x - 1, y - 1, 3, 3, "#9b5cf0");
       put4(d, x + 1, y + 1, "#6d35c4");
       put4(d, x - 1, y - 1, "#e2ccff");
@@ -71939,7 +72650,7 @@ var HOME = { PIXEL_MASCOTS };
         ell(l, x - 2, y - 4, 4.6, 3, "#22d3ee");
         poly2(l, [[x + 6, y - 7 + w], [x + 1, y - 4], [x + 6, y + w]], "#22d3ee");
         stamp2(d, l);
-        put4(d, x - 5, y - 5, INK28);
+        put4(d, x - 5, y - 5, INK29);
       },
       chilli: (d, x, y) => {
         const l = layer();
@@ -72116,11 +72827,11 @@ var HOME = { PIXEL_MASCOTS };
       rect(b, 1 + dx, 36, 17, 2, "#4a4386");
       stamp2(d, b, { shade: false });
       rect(d, 4 + dx, 39, 11, 2, "#e8374a");
-      rect(d, 4 + dx, 36, 11, 1, INK28);
+      rect(d, 4 + dx, 36, 11, 1, INK29);
     };
     const WANDP = (d, f) => {
       const [x, y] = WAND(f), l = layer();
-      line5(l, x + 2, y + 1, x - 5, y - 6, INK28, 2);
+      line5(l, x + 2, y + 1, x - 5, y - 6, INK29, 2);
       stamp2(d, l, { shade: false });
       rect(d, x - 6, y - 7, 2, 2, "#fff");
       if (f > 8 && f < 40) for (let i = 0; i < 4; i++) {
@@ -72157,7 +72868,7 @@ var HOME = { PIXEL_MASCOTS };
     };
     const STACK = (d, f, P2, o) => {
       const b = BLK(f), away4 = 34 * ramp3(1 - (o.t ?? 1), 0, 0.7) ** 1.6, l = layer(), one4 = (x, y, i) => {
-        block(l, x, y, 10, 6, KINDS10[[4, 1, 3][i]]);
+        block(l, x, y, 10, 6, KINDS11[[4, 1, 3][i]]);
         rect(l, Math.round(x) + 2, Math.round(y) + 2, 6, 1, "#ffffff");
       };
       for (let i = 0; i < b.n; i++) one4(2 - (b.push || 0) + away4, 41 - i * 7, i);
@@ -72412,9 +73123,9 @@ var HOME = { PIXEL_MASCOTS };
       // working
       "work-catch": { group: "work", name: "Catching picks", pose: (f) => {
         const n = Math.floor(f / 12), p = 14 + (f % 12 - 6) * 12, o = [1, 3, 4, 2];
-        return { lx: -1.2, ly: f % 12 < 4 ? 1 : 0, tap: f % 6 < 3 ? 1 : 0, mouth: f % 12 > 3 && f % 12 < 9 ? "open" : "smile", fill: (x) => KINDS10[o[(n + (x < p ? 0 : 3)) % 4]] };
+        return { lx: -1.2, ly: f % 12 < 4 ? 1 : 0, tap: f % 6 < 3 ? 1 : 0, mouth: f % 12 > 3 && f % 12 < 9 ? "open" : "smile", fill: (x) => KINDS11[o[(n + (x < p ? 0 : 3)) % 4]] };
       }, prop: (d, f, P2) => {
-        const k = f % 12, c = KINDS10[[1, 3, 4, 2][Math.floor(f / 12)]], m = [P2.head[0] - 7, P2.head[1] + 4], up = [49, 42, 36, 32, 30, 30, 31][k];
+        const k = f % 12, c = KINDS11[[1, 3, 4, 2][Math.floor(f / 12)]], m = [P2.head[0] - 7, P2.head[1] + 4], up = [49, 42, 36, 32, 30, 30, 31][k];
         const r2 = k < 5 ? 0 : k < 7 ? (k - 4) / 2 : Math.max(0, 1 - (k - 6) / 3), e2 = [m[0] + (6 - m[0]) * r2, m[1] + (32 - m[1]) * r2];
         if (r2 > 0) {
           line5(d, m[0], m[1], e2[0], e2[1], "#ff6b8f");
@@ -72455,7 +73166,7 @@ var HOME = { PIXEL_MASCOTS };
         const [x, y] = PEN(f), l = layer();
         line5(l, x + 1, y - 1, x + 5, y - 7, GOLD9, 2);
         stamp2(d, l, { shade: false });
-        rect(d, x, y - 1, 2, 2, INK28);
+        rect(d, x, y - 1, 2, 2, INK29);
         rect(d, x + 5, y - 8, 2, 2, "#ff8fb1");
       }] },
       // searching
@@ -72568,7 +73279,7 @@ var HOME = { PIXEL_MASCOTS };
       // needs you
       "wait-hop": { group: "wait", name: 'Hops with a "!"', pop: 8, pose: (f) => ({ dy: f < 24 ? -4 * hop5(f) : 0, lx: 0, ly: -1, curl: 0.3 * wave2(f, 2) }), prop: (d, f, P2, o) => {
         const t = o.t ?? 1, y = 3 - Math.round(f < 24 ? 2 * hop5(f) : 0);
-        balloon2(d, t, 5, y, 12, 12, GOLD9, (l) => mark3(l, 10, y + 3, "!", INK28));
+        balloon2(d, t, 5, y, 12, 12, GOLD9, (l) => mark3(l, 10, y + 3, "!", INK29));
         if (t > 0.4) {
           const l = layer();
           poly2(l, [[12, y + 11], [17, y + 10], [18, y + 16]], GOLD9);
@@ -72729,8 +73440,8 @@ var HOME = { PIXEL_MASCOTS };
         rect(d, 55, 40, 1, 7, "#a93458");
         rect(d, 63, 40, 1, 7, "#a93458");
         rect(d, 58, 42, 3, 3, GOLD9);
-        rect(d, 53, 47, 2, 1, INK28);
-        rect(d, 64, 47, 2, 1, INK28);
+        rect(d, 53, 47, 2, 1, INK29);
+        rect(d, 64, 47, 2, 1, INK29);
         if (f % 8 > 3) put4(d, 66, 46, "#8f8bb8");
       } },
       // ideas of mine
@@ -72761,7 +73472,7 @@ var HOME = { PIXEL_MASCOTS };
           ell(q, 6, y + 5, 3, 4.6, "#22d3ee");
           poly2(q, [[3, y + 13], [6, y + 8], [10, y + 13]], "#22d3ee");
           wet(d, q);
-          if (y < 42) put4(d, 5 + w, y + 3, INK28);
+          if (y < 42) put4(d, 5 + w, y + 3, INK29);
         }
         if (f > 13 && f < 22) for (const i of [-1, 1]) put4(d, 6 + i * (f - 12) * 0.6, 44 - arc2((f - 13) / 9) * 7, "#c9f1ff");
       } },
@@ -72913,11 +73624,11 @@ var HOME = { PIXEL_MASCOTS };
         b(8, 40 - 4.4 * g(10, 20), 4.4 * g(10, 20));
         b(8, 33 - 3.4 * g(20, 28), 3.4 * g(20, 28));
         if (f > 29) {
-          put4(d, 7, 29, INK28);
-          put4(d, 10, 29, INK28);
+          put4(d, 7, 29, INK29);
+          put4(d, 10, 29, INK29);
           rect(d, 8, 30, 4, 1, "#ff8a3c");
-          put4(d, 8, 35, INK28);
-          put4(d, 8, 38, INK28);
+          put4(d, 8, 35, INK29);
+          put4(d, 8, 38, INK29);
         }
         if (f > 33) {
           const q = ramp3(f, 34, 40);
@@ -72930,11 +73641,11 @@ var HOME = { PIXEL_MASCOTS };
           littleHat(d, Math.round(34 + 8 * u), Math.round(42 - 22 * u));
         }
       } },
-      dice: { group: "extra", stash: 1, name: "Rolls the dice", about: "You press Reroll or Try again", once: 1, pose: (f) => ({ lx: -1, ly: f < 20 ? 1 : 0, eye: f > 32 ? "happy" : "open", arm: f < 8 ? 0.3 + f * 0.1 : void 0, fill: (x) => f > 28 && x < 14 + (f - 28) * 7 && !(f > 38 && x < 14 + (f - 38) * 7) ? KINDS10[1] : GREEN2 }), prop: (d, f, P2, o) => {
+      dice: { group: "extra", stash: 1, name: "Rolls the dice", about: "You press Reroll or Try again", once: 1, pose: (f) => ({ lx: -1, ly: f < 20 ? 1 : 0, eye: f > 32 ? "happy" : "open", arm: f < 8 ? 0.3 + f * 0.1 : void 0, fill: (x) => f > 28 && x < 14 + (f - 28) * 7 && !(f > 38 && x < 14 + (f - 38) * 7) ? KINDS11[1] : GREEN2 }), prop: (d, f, P2, o) => {
         const p = Math.min(1, f / 26), h = fresh(o), [x, y] = lerp4([18 - 12 * p, 40 - 14 * Math.abs(Math.sin(Math.PI * p * 2)) * (1 - p * 0.6)], [11, 29], h), n = !h && f < 26 ? Math.floor(f / 3) % 4 : 3;
         block(d, x - 3, y, 8, 8, PAPER5);
         const q = [[[3, 3]], [[1, 1], [5, 5]], [[1, 1], [3, 3], [5, 5]], [[1, 1], [5, 1], [3, 3], [1, 5], [5, 5]]][n];
-        for (const [i, j] of q) rect(d, Math.round(x - 3) + i, Math.round(y) + j, 2, 2, n === 3 ? VIO : INK28);
+        for (const [i, j] of q) rect(d, Math.round(x - 3) + i, Math.round(y) + j, 2, 2, n === 3 ? VIO : INK29);
       } },
       hold: { group: "part", name: "Holds something", stash: 1, pose: () => ({ lx: -1, ly: 0.4, paw: [10, 36] }), prop: (d, f, P2, o) => o.bites ? food(d, 12, 36, o.item, o.bites, f) : ITEMS[o.item || "gift"](d, 12, 36, f) },
       fright: { group: "part", once: 1, name: "Gets a fright", pose: (f) => f < 14 ? { eye: "wide", mouth: "open", dy: -11 * arc2(f / 14), uncurl: 0.9, paddle: true, fill: () => mix7(GREEN2, "#ffffff", 0.45) } : f < 34 ? { eye: "wide", mouth: "open", dx: f % 4 < 2 ? 1 : -1, uncurl: 0.5, lx: -1, fill: () => mix7(GREEN2, "#ffffff", 0.45 * (1 - ramp3(f, 18, 34))) } : { eye: "half", mouth: "flat", lx: -1 }, prop: (d, f) => {
@@ -73114,7 +73825,7 @@ var HOME = { PIXEL_MASCOTS };
       witch: { s: (a2, x, y, w) => witch(a2, [[-3, -8], [0, -14], [4, -19], [10, -22], [15, -20 + w], [14, -17 + w], [10, -17], [9, -12], [10, -6]], [-9, -8, 16, -5], x, y), f: (a2, x, y, w) => witch(a2, [[-6, -8], [-4, -14], [-1, -20], [4, -23], [9, -21 + w], [8, -18 + w], [4, -18], [5, -13], [6, -8]], [-13, -7, 13, -7], x, y) },
       wreath: { s: (a2, x, y) => wreath(a2, [x - 4, y - 9, x + 10, y - 6]), f: (a2, x, y) => wreath(a2, [x - 7, y - 9, x + 7, y - 9]) },
       // these four belong to costumes
-      rocket: { s: (a2, x, y, w, f) => rocket(a2, x + 3, y - 6, f), f: (a2, x, y, w, f) => rocket(a2, x, y - 6, f) },
+      rocket: { s: (a2, x, y, w, f) => rocket2(a2, x + 3, y - 6, f), f: (a2, x, y, w, f) => rocket2(a2, x, y - 6, f) },
       shell: { s: (a2, x, y) => shell3(a2, x + 3, y - 4, 0.14), f: (a2, x, y) => shell3(a2, x, y - 5, 0) },
       acorn: { s: (a2, x, y) => acorn(a2, x + 3, y - 5, 0.14), f: (a2, x, y) => acorn(a2, x, y - 5, 0) },
       antlers: { s: (a2, x, y, w, f) => antlers(a2, [[x + 1, y - 6, -1], [x + 6, y - 5, 1]], f), f: (a2, x, y, w, f) => antlers(a2, [[x - 4, y - 6, -1], [x + 4, y - 6, 1]], f) },
@@ -73182,9 +73893,9 @@ var HOME = { PIXEL_MASCOTS };
         else delete NECKS2[id4];
       }
     };
-    function neckOn(a2, draw6, x, y, P2, f) {
+    function neckOn(a2, draw7, x, y, P2, f) {
       const l = layer();
-      draw6(l, Math.round(x), Math.round(y), f, P2.hang2 || P2.hang);
+      draw7(l, Math.round(x), Math.round(y), f, P2.hang2 || P2.hang);
       l.forEach((c, i) => {
         if (c && i < FLOOR5 * W16) a2[i] = c;
       });
@@ -73490,7 +74201,7 @@ var HOME = { PIXEL_MASCOTS };
       });
       for (const [, , x, y] of list7) rect(a2, Math.round(x), Math.min(Math.round(y), FLOOR5 - 3), 1, 1, "#fff3a8");
     }
-    function rocket(a2, x, y, f) {
+    function rocket2(a2, x, y, f) {
       x = Math.round(x);
       const u = Math.floor(f / 3) % 2, fire2 = layer();
       poly2(fire2, [[x - 2, y - 2], [x + 2, y - 2], [x + 1, y + 1 + u], [x - 1, y + 1 + u]], "#ff9a3c");
@@ -73568,7 +74279,7 @@ var HOME = { PIXEL_MASCOTS };
           const l = layer();
           for (let j = -5; j <= 5; j++) for (let i = -6; i <= 6; i++) if (Math.abs(i) + Math.max(0, j) <= 7 && j < 5 && j > -5) {
             if (j === -4 || Math.abs(i) === 6 || Math.abs(i) + Math.max(0, j) === 7 || j === 4) put4(l, x + i, y + j, "#ff7a59");
-            else put4(a2, x + i, y + j, mix7(get2(a2, x + i, y + j) || INK28, "#2b1f5c", 0.68));
+            else put4(a2, x + i, y + j, mix7(get2(a2, x + i, y + j) || INK29, "#2b1f5c", 0.68));
           }
           stamp2(a2, l, { shade: false, ink: false });
           line5(a2, x - 3, y, x - 1, y - 2, "#b9b2e6");
@@ -73594,14 +74305,14 @@ var HOME = { PIXEL_MASCOTS };
         }
       }
     }
-    const flower3 = (x, y, dots4, c, m) => {
-      for (const [i, j] of dots4) {
+    const flower3 = (x, y, dots5, c, m) => {
+      for (const [i, j] of dots5) {
         const u = x - i, v = y - j;
         if (!u && !v) return m;
         if (Math.abs(u) + Math.abs(v) === 1) return c;
       }
     };
-    const near6 = (x, y, dots4, r2 = 1.6) => dots4.some(([i, j]) => Math.hypot(x - i, y - j) <= r2);
+    const near6 = (x, y, dots5, r2 = 1.6) => dots5.some(([i, j]) => Math.hypot(x - i, y - j) <= r2);
     const SUITS = {
       /* the jester: purple with gold diamonds, his own head and tail, and a bell on the tip of it */
       court: {
@@ -74014,7 +74725,7 @@ var HOME = { PIXEL_MASCOTS };
       stash: 1,
       loose: 1,
       pose: (f) => {
-        const { n, g, key, out: out2 } = LICKS2(f), c = KINDS10[key], was = KINDS10[PLAYS3[(n + 5) % 6]];
+        const { n, g, key, out: out2 } = LICKS2(f), c = KINDS11[key], was = KINDS11[PLAYS3[(n + 5) % 6]];
         return { hx: 2 - (key < 2 ? 1 : 0), hy: 2, lx: -1, ly: 1, mouth: out2 ? "open" : "smile", eye: "open", curl: 0.25 * wave2(f, 3), fill: (x, y) => Math.hypot(x - 20, y - 34) < (g + 1) * 7 ? c : was };
       },
       prop: (d, f, P2, o) => {
@@ -74022,7 +74733,7 @@ var HOME = { PIXEL_MASCOTS };
         flat3(d, 0, 45, 22, 3, "#4a4080");
         KEYX.forEach((x, i) => {
           const p = on2 && i === key && g > 0 && g < 4 ? 1 : 0;
-          flat3(d, x - 1, 42 + p, 3, 3, p ? "#ffffff" : KINDS10[i]);
+          flat3(d, x - 1, 42 + p, 3, 3, p ? "#ffffff" : KINDS11[i]);
         });
       },
       after: (d, f, P2, o) => {
@@ -74035,7 +74746,7 @@ var HOME = { PIXEL_MASCOTS };
         put4(d, Math.round(u) - 1, Math.round(v) - 1, "#ffc2d2");
       }
     };
-    function draw5(id4, frame5, o = {}) {
+    function draw6(id4, frame5, o = {}) {
       const own4 = GREEN2, fed = FED, was = UP3, back7 = BACK3, room4 = ROOM5, suit = SUIT;
       if (o.suit === "postie") o = { ...o, suit: "", hat: "postcap", neck: "satchel" };
       SUIT = o.suit && !o.tint && !SPIDER.has(id4) && SUITS[o.suit] || null;
@@ -74064,7 +74775,7 @@ var HOME = { PIXEL_MASCOTS };
     };
     function paintRollo(id4, frame5, o) {
       if (A[id4].flip) {
-        const u = draw5(A[id4].flip, frame5, { ...o, shadow: false, up: true }), z = layer();
+        const u = draw6(A[id4].flip, frame5, { ...o, shadow: false, up: true }), z = layer();
         z.P = u.P;
         z.src = { ...u.src, id: id4 };
         for (let y = 3; y < H16; y++) for (let x = 0; x < W16; x++) z[y * W16 + x] = u[(54 - y) * W16 + x];
@@ -74289,12 +75000,12 @@ var HOME = { PIXEL_MASCOTS };
       }
       if (P2.glasses && !(SUIT?.specs || o.face)) {
         const l = layer();
-        for (let i = 0; i < 40; i++) put4(l, hx + Math.cos(TAU5 * i / 40) * 5.2, hy - 1 + Math.sin(TAU5 * i / 40) * 5.2, P2.shades ? INK28 : GOLD9);
+        for (let i = 0; i < 40; i++) put4(l, hx + Math.cos(TAU5 * i / 40) * 5.2, hy - 1 + Math.sin(TAU5 * i / 40) * 5.2, P2.shades ? INK29 : GOLD9);
         if (P2.shades) {
-          ell(l, hx, hy - 1, 5, 4, INK28);
+          ell(l, hx, hy - 1, 5, 4, INK29);
           rect(l, Math.round(hx - 3), Math.round(hy - 3), 3, 1, "#7d74c9");
         }
-        line5(l, hx + 5, hy - 2, hx + 9, hy - 3, P2.shades ? INK28 : GOLD9);
+        line5(l, hx + 5, hy - 2, hx + 9, hy - 3, P2.shades ? INK29 : GOLD9);
         line5(l, hx - 7, hy - 1, hx - 5, hy - 1, GOLD9);
         l.forEach((c, i) => {
           if (c) wear[i] = c;
@@ -74561,7 +75272,7 @@ var HOME = { PIXEL_MASCOTS };
         ell(q, 6, 33, 3, 4.6, "#22d3ee");
         poly2(q, [[3 + w, 41], [6, 36], [9 + w, 41]], "#22d3ee");
         wet(d, q);
-        put4(d, 6, 31, INK28);
+        put4(d, 6, 31, INK29);
         if (f % 16 < 9) put4(d, 5, 42 + f % 16 / 3, "#7fdcff");
       } },
       "fish-robbed": { scene: pond3, group: "part", name: "Somebody took his fish", once: 1, stash: "held", pose: (f) => {
@@ -74641,12 +75352,12 @@ var HOME = { PIXEL_MASCOTS };
       const inside5 = (x, y) => ((x - cx2) / 8) ** 2 + ((y - cy2) / 16.4) ** 2 <= 1;
       for (let y = 0; y < H16; y++) for (let x = 0; x < 22; x++) if (inside5(x, y)) put4(l, x, y, y - x < 14 ? "#4a6fb0" : "#3a5c96");
       SEEN3 = { fill: skin, lx: -1.2, ly: 0, eye: f % 48 === 30 ? "shut" : "open", mouth: "flat", blush: false };
-      const him = draw5("reflection", 0, { ...o, t: 1, from: void 0, mix: void 0, item: void 0, shadow: false, flip: !o.flip }), q = layer();
+      const him = draw6("reflection", 0, { ...o, t: 1, from: void 0, mix: void 0, item: void 0, shadow: false, flip: !o.flip }), q = layer();
       for (let y = 0; y < H16; y++) for (let x = 0; x < W16; x++) if (him[y * W16 + x] && 34 - x >= 0) q[y * W16 + 34 - x] = him[y * W16 + x];
       if (cool && !o.face) {
         const [u, v] = him.P.head, x = 34 - u;
-        rect(q, x - 6, v - 3, 11, 1, INK28);
-        ell(q, x, v - 0.5, 4.2, 3, INK28);
+        rect(q, x - 6, v - 3, 11, 1, INK29);
+        ell(q, x, v - 0.5, 4.2, 3, INK29);
         rect(q, x - 2, v - 2, 2, 1, "#7d74c9");
       }
       q.forEach((c, i) => {
@@ -74709,7 +75420,7 @@ var HOME = { PIXEL_MASCOTS };
       } },
       "egg-juggle": { group: "egg", once: 1, len: 132, name: "Five at once", about: "Only in his jester suit", pose: (f) => {
         const up = ease5(ramp3(f, 2, 8)) * (1 - ease5(ramp3(f, 109, 117))), eat = f > 84 && f < 118, n = JUGGLED(f);
-        return { front: true, armL: up * (1.5 + 0.35 * wave2(f, 8)), armR: up * (1.5 + 0.35 * wave2(f, 8, 0.5)), lx: eat ? 0 : 1.6 * wave2(f, 4), ly: f > 6 && f < 116 ? -1.4 : 0, eye: f > 118 && f < 126 ? "happy" : "open", mouth: eat ? "open" : f > 117 && f < 122 ? "dot" : "grin", br: eat && (f - 86) % 6 < 2 ? 1 : 0, blush: false, fill: () => n < 0 ? GREEN2 : KINDS10[n] };
+        return { front: true, armL: up * (1.5 + 0.35 * wave2(f, 8)), armR: up * (1.5 + 0.35 * wave2(f, 8, 0.5)), lx: eat ? 0 : 1.6 * wave2(f, 4), ly: f > 6 && f < 116 ? -1.4 : 0, eye: f > 118 && f < 126 ? "happy" : "open", mouth: eat ? "open" : f > 117 && f < 122 ? "dot" : "grin", br: eat && (f - 86) % 6 < 2 ? 1 : 0, blush: false, fill: () => n < 0 ? GREEN2 : KINDS11[n] };
       }, prop: (d, f) => {
         for (let i = 0; i < 5; i++) {
           const s = 6 + i * 5, e2 = 84 + i * 6;
@@ -74726,7 +75437,7 @@ var HOME = { PIXEL_MASCOTS };
             y = b + (31 - b) * u * u - 3 * arc2(u);
           } else [x, y] = BALLWAY(t);
           const l = layer();
-          ell(l, x, y, 2.6, 2.6, KINDS10[i]);
+          ell(l, x, y, 2.6, 2.6, KINDS11[i]);
           stamp2(d, l);
           put4(d, x - 1, y - 1, "#ffffff");
         }
@@ -74866,17 +75577,17 @@ var HOME = { PIXEL_MASCOTS };
       }
       const e2 = Math.min(at5(1), at5(3)), right = (o.look ?? (o.flip ? 1 : -1)) > 0 ? 1 : 0;
       if (k < 0.12 || o.eye === "shut") {
-        rect(d, e2, y - 4, 3, 1, INK28);
+        rect(d, e2, y - 4, 3, 1, INK29);
         return;
       }
       if (o.eye === "happy") {
-        put4(d, e2, y - 3, INK28);
-        put4(d, e2 + 1, y - 4, INK28);
-        put4(d, e2 + 2, y - 3, INK28);
+        put4(d, e2, y - 3, INK29);
+        put4(d, e2 + 1, y - 4, INK29);
+        put4(d, e2 + 2, y - 3, INK29);
         return;
       }
       rect(d, e2, y - 5, 3, 3, "#ffffff");
-      rect(d, e2 + right, y - (o.down ? 4 : 5), 2, 2, INK28);
+      rect(d, e2 + right, y - (o.down ? 4 : 5), 2, 2, INK29);
       put4(d, e2 + right, y - (o.down ? 4 : 5), "#ffffff");
     };
     const TINTS2 = ["#22d3ee", "#fbbf24", "#f472b6"];
@@ -75102,17 +75813,17 @@ var HOME = { PIXEL_MASCOTS };
         rect(d, 13, 7 - t, 1, 7, "#ff8fb1");
         for (const x of [3, 11]) {
           ell(d, x + 2, 19, 2.6, 2.6, "#e8374a");
-          rect(d, x + 1, 19, 2, 2, INK28);
+          rect(d, x + 1, 19, 2, 2, INK29);
           put4(d, x + 1, 19, "#fff");
         }
         for (const o of [0, 1]) {
-          line5(d, 2, 15 + o, 7, 17 + o, INK28);
-          line5(d, 16, 15 + o, 11, 17 + o, INK28);
+          line5(d, 2, 15 + o, 7, 17 + o, INK29);
+          line5(d, 16, 15 + o, 11, 17 + o, INK29);
         }
         rect(d, 8, 21, 3, 1, "#ff8fb1");
         put4(d, 9, 22, "#ff8fb1");
-        rect(d, 3, 24, 13, 5, INK28);
-        rect(d, 4, 23, 11, 1, INK28);
+        rect(d, 3, 24, 13, 5, INK29);
+        rect(d, 4, 23, 11, 1, INK29);
         for (let i = 0; i < 6; i++) {
           rect(d, 4 + i * 2, 24, 1, 2, "#fff");
           rect(d, 5 + i * 2, 27, 1, 2, "#fff");
@@ -75151,9 +75862,9 @@ var HOME = { PIXEL_MASCOTS };
         stamp2(d, h);
         for (const x of [4, 10]) {
           rect(d, x, 8, 3, 3, "#fff");
-          put4(d, x + 1, 9, INK28);
+          put4(d, x + 1, 9, INK29);
         }
-        rect(d, 3, 13, 10, 1, INK28);
+        rect(d, 3, 13, 10, 1, INK29);
         if (f % 8 < 5) {
           rect(d, 6, 14, 1, 4, "#ff4f6d");
           put4(d, 5, 18, "#ff4f6d");
@@ -75197,7 +75908,7 @@ var HOME = { PIXEL_MASCOTS };
         ell(l, 34, 38, 7.6, 9.6, "#fff6e2");
         stamp2(d, l);
         for (const [x, y, r2] of [[30, 35, 2], [37, 40, 2.4], [35, 32, 1.4], [30, 43, 1.4]]) ell(d, x, y, r2, r2, o.tone || "#22d3ee");
-        if (o.crack) for (const [i, j] of [[27, 37], [28, 36], [29, 37], [30, 38], [31, 37], [32, 36], [33, 37], [34, 38], [35, 37], [36, 36], [37, 37], [38, 38], [39, 37], [40, 36], [41, 37]].slice(0, o.crack * 5)) put4(d, i, j, INK28);
+        if (o.crack) for (const [i, j] of [[27, 37], [28, 36], [29, 37], [30, 38], [31, 37], [32, 36], [33, 37], [34, 38], [35, 37], [36, 36], [37, 37], [38, 38], [39, 37], [40, 36], [41, 37]].slice(0, o.crack * 5)) put4(d, i, j, INK29);
       } },
       "egg-yarn": { group: "part", raw: 1, name: "Runaway yarn", pose: () => ({ air: true }), prop: (d) => {
         const l = layer();
@@ -75258,7 +75969,7 @@ var HOME = { PIXEL_MASCOTS };
           const l = layer();
           ell(l, x, 25, 5, 6, "#b7f35a");
           stamp2(d, l);
-          rect(d, x - 2, 24, 4, 3, INK28);
+          rect(d, x - 2, 24, 4, 3, INK29);
           put4(d, x - 2, 24, "#fff");
           line5(d, x, 18, x + (x < 34 ? -1 : 1), 14, "#7fb83a");
           rect(d, x - 1 + (x < 34 ? -1 : 1), 13, 2, 2, "#b7f35a");
@@ -75328,7 +76039,7 @@ var HOME = { PIXEL_MASCOTS };
         const b = layer();
         rect(b, 33, 43, 3, 3, GOLD9);
         stamp2(d, b, { shade: false });
-        put4(d, 34, 45, INK28);
+        put4(d, 34, 45, INK29);
       } },
       "egg-bubble": { group: "egg", name: "In a soap bubble", about: "Up to the roof, then pop", pose: (f) => ({ air: true, paddle: f % 24 < 12, eye: "wide", mouth: "open", lx: 0, ly: -1, hy: -1, dy: -3, dx: -3, curl: 0.5 }), prop: (d, f) => {
         const s = 0.5 * wave2(f, 2);
@@ -75350,10 +76061,10 @@ var HOME = { PIXEL_MASCOTS };
         }
         stamp2(d, l);
         for (const x of [27, 37]) {
-          rect(d, x, 24 + y, 4, 5, INK28);
+          rect(d, x, 24 + y, 4, 5, INK29);
           rect(d, x, 24 + y, 2, 2, "#22d3ee");
         }
-        rect(d, 32, 32 + y, 4, 3, INK28);
+        rect(d, 32, 32 + y, 4, 3, INK29);
       } },
       "egg-magic": { group: "egg", stash: 1, name: "Out of the hat", about: "He does not know how either", pose: (f) => ({ lx: -1, ly: f < 24 ? 0.6 : 1, hx: 3, eye: f > 38 ? "happy" : "open", paw: WAND(f), mouth: "flat" }), parts: [HATBOX, WANDP] },
       "egg-hat": { group: "egg", stash: 1, name: "That was not a rabbit", about: "Something else lives in the hat", pose: (f) => {
@@ -75377,7 +76088,7 @@ var HOME = { PIXEL_MASCOTS };
         }
       }, (d, f, P2) => {
         const q = f < 20 ? f : 0, l = layer(), [x, y] = f < 20 ? WAND(f) : [16 + (P2.dx || 0), 26 + (P2.dy || 0)];
-        line5(l, x + 2, y + 1, x - 5 + (f >= 20 ? 6 : 0), y - 6 - (f >= 20 ? 2 : 0), INK28, 2);
+        line5(l, x + 2, y + 1, x - 5 + (f >= 20 ? 6 : 0), y - 6 - (f >= 20 ? 2 : 0), INK29, 2);
         stamp2(d, l, { shade: false });
         rect(d, x - 6 + (f >= 20 ? 6 : 0), y - 7 - (f >= 20 ? 2 : 0), 2, 2, "#fff");
       }], after: (d, f, P2) => {
@@ -75462,7 +76173,7 @@ var HOME = { PIXEL_MASCOTS };
         });
         stamp2(d, l);
         ell(d, 33, 23, 3.4, 3.4, PAPER5);
-        rect(d, 31, 22, 3, 3, INK28);
+        rect(d, 31, 22, 3, 3, INK29);
         put4(d, 31, 22, "#fff");
         if (bare4()) for (const [x, y] of [[41, 27], [38, 34], [43, 33]]) rect(d, x, y, 2, 2, mix7(GREEN2, "#2a1f66", 0.26));
       } },
@@ -75478,7 +76189,7 @@ var HOME = { PIXEL_MASCOTS };
           for (let i = 0; i < 12; i++) put4(d, 28 + i, 32 + Math.floor(i / 2) % 2, "#ffe1d0");
         } else for (const x of [27, 37]) {
           rect(d, x, 21, 5, 6, "#fff");
-          rect(d, x, 23, 3, 3, INK28);
+          rect(d, x, 23, 3, 3, INK29);
         }
       } },
       "egg-runner": { group: "egg", name: "No internet", about: "He passes the time", pose: (f) => {
@@ -75548,7 +76259,7 @@ var HOME = { PIXEL_MASCOTS };
           ell(l, x, 34, 5.3, 5.3 * open3, "#fff8e8");
           stamp2(d, l);
           const px = o.lx !== void 0 ? o.lx : 1.6 * wave2(f), py = o.lx !== void 0 ? o.ly : 0;
-          rect(d, Math.round(x - 1 + px * 1.4), Math.round(33 + py), 3, open3 < 1 ? 1 : 3, INK28);
+          rect(d, Math.round(x - 1 + px * 1.4), Math.round(33 + py), 3, open3 < 1 ? 1 : 3, INK29);
         }
       } }
     });
@@ -75610,7 +76321,7 @@ var HOME = { PIXEL_MASCOTS };
       anims: Object.fromEntries(Object.entries(A).map(([k, a2]) => [k, { name: a2.name, group: a2.group, once: !!a2.once, about: a2.about, reward: a2.reward }])),
       draw: (id4, frame5, opts = {}) => {
         const n = lengthOf(id4), q = at4(id4, (Math.floor(frame5) % n + n) % n, 1, opts.cut);
-        return draw5(id4, q.f, { ...opts, t: q.t });
+        return draw6(id4, q.f, { ...opts, t: q.t });
       },
       total: (id4) => lengthOf(id4),
       loop: loopOf,
@@ -75858,7 +76569,7 @@ var HOME = { PIXEL_MASCOTS };
       const a2 = on2.x1 + 24 * u, b = on2.x0 - 36 * u, T2 = (a2 - b) / (1.75 * u * 12 * 2.3) * 1e3, cut3 = [on2.x0, on2.x1];
       let mid = a2;
       const at4 = (t) => ({ x: mid = lerp3(a2, b, t), y: y - (t < 0.16 ? 40 * arch4(t / 0.16) : 0), cut: cut3 });
-      const ball2 = s.actor("egg-yarn", T2, (t) => ({ ...at4(t), turn: (b - a2) * t / (23 * u), cut: void 0, fade: Math.min(1, t * 14, (1 - t) * 14) })), kid = s.actor("walk", T2, (t) => {
+      const ball3 = s.actor("egg-yarn", T2, (t) => ({ ...at4(t), turn: (b - a2) * t / (23 * u), cut: void 0, fade: Math.min(1, t * 14, (1 - t) * 14) })), kid = s.actor("walk", T2, (t) => {
         const q = at4(t);
         return { x: q.x, y: q.y - 23 * u - DOWN6 * z - 3 * Math.abs(Math.sin(t * 40)), fade: Math.min(1, t * 14, (1 - t) * 14) };
       }, { tint: TINTS[rnd14(5) | 0] }, 0.5);
@@ -75868,7 +76579,7 @@ var HOME = { PIXEL_MASCOTS };
       await s.wait(400);
       await s.walk(on2.x0, "flee");
       await s.duck();
-      await s.all([ball2, kid]);
+      await s.all([ball3, kid]);
       await s.wait(500);
       s.set("peek");
       await s.rise();
@@ -75958,10 +76669,10 @@ var HOME = { PIXEL_MASCOTS };
       const p = s.pet, u = s.u, on2 = s.ground;
       await s.walk((on2.x0 + on2.x1) / 2);
       s.shade(0.42);
-      const x = p.x, y = Math.max(s.screen.y0, on2.y - 105 * u), T2 = 9e3, ball2 = s.actor("egg-disco", T2, (t) => ({ x, y: y - 50 * u + 60 * u * Math.min(1, t * 9, (1 - t) * 9), fade: Math.min(1, t * 20, (1 - t) * 20) }));
+      const x = p.x, y = Math.max(s.screen.y0, on2.y - 105 * u), T2 = 9e3, ball3 = s.actor("egg-disco", T2, (t) => ({ x, y: y - 50 * u + 60 * u * Math.min(1, t * 9, (1 - t) * 9), fade: Math.min(1, t * 20, (1 - t) * 20) }));
       s.every(90, () => {
         const a2 = rnd14(FROM3);
-        s.bit(x, y + 12 * u, { color: one3(KINDS9), size: 7, to: [[Math.cos(a2) * 420, Math.sin(a2) * 420, 0.1]], ms: 2200 });
+        s.bit(x, y + 12 * u, { color: one3(KINDS10), size: 7, to: [[Math.cos(a2) * 420, Math.sin(a2) * 420, 0.1]], ms: 2200 });
       });
       [-120, -76, 76, 120].forEach((d, i) => {
         const l = s.little({ look: i, x: p.x + d, watch: () => p.x });
@@ -75973,7 +76684,7 @@ var HOME = { PIXEL_MASCOTS };
       });
       await loopFor(s, "groove", 2);
       await s.play("done-flip");
-      await ball2;
+      await ball3;
     },
     /* two of them take a paper plane */
     plane: async (s) => {
@@ -76149,16 +76860,16 @@ var HOME = { PIXEL_MASCOTS };
       const p = s.pet, u = s.u, on2 = s.ground;
       await s.walk(on2.x1 - 40);
       p.dir = -1;
-      const a2 = p.x, b = on2.x0 + 50, D2 = a2 - b, y = on2.y - 17 * u, dots4 = [], T2 = Math.max(5200, D2 * 9), h = 0.52, pos = (t) => t < h ? a2 - D2 * t / h : b + D2 * (t - h) / (1 - h), hit = /* @__PURE__ */ new Set();
+      const a2 = p.x, b = on2.x0 + 50, D2 = a2 - b, y = on2.y - 17 * u, dots5 = [], T2 = Math.max(5200, D2 * 9), h = 0.52, pos = (t) => t < h ? a2 - D2 * t / h : b + D2 * (t - h) / (1 - h), hit = /* @__PURE__ */ new Set();
       s.set("ball");
       await s.wait(560);
       s.hide();
-      for (let x = a2 - 60; x > b + 20; x -= 34) dots4.push([x, s.box(x - 3, y + 4 * u, 6, 6, "background:#ffe1d0")]);
-      dots4.push([b + 6, s.box(b - 8, y + 4 * u - 5, 16, 16, "background:#ffe1d0;border-radius:8px")]);
+      for (let x = a2 - 60; x > b + 20; x -= 34) dots5.push([x, s.box(x - 3, y + 4 * u, 6, 6, "background:#ffe1d0")]);
+      dots5.push([b + 6, s.box(b - 8, y + 4 * u - 5, 16, 16, "background:#ffe1d0;border-radius:8px")]);
       await s.all([s.actor("egg-chomp", T2, (t) => {
         const x = pos(t);
         if (t < h + 0.02) {
-          for (const q of dots4) if (q[1] && q[0] > x - 6 * u) {
+          for (const q of dots5) if (q[1] && q[0] > x - 6 * u) {
             q[1].away(0);
             q[1] = null;
           }
@@ -76206,7 +76917,7 @@ var HOME = { PIXEL_MASCOTS };
     /* ---- what the things do ---- */
     radio: async (s, x) => {
       const p = s.pet, u = s.u, r2 = s.prop(p.pack.thing("radio"), x, p.y), on2 = { air: true };
-      s.every(420, () => on2.air && s.bit(x + rnd14(8 * u) - 4 * u, p.y - 14 * u, { text: one3(["♪", "♫"]), color: one3(KINDS9), size: 16, to: [[rnd14(30) - 15, -34, 1], [rnd14(50) - 25, -64, 0]], ms: 1500 }));
+      s.every(420, () => on2.air && s.bit(x + rnd14(8 * u) - 4 * u, p.y - 14 * u, { text: one3(["♪", "♫"]), color: one3(KINDS10), size: 16, to: [[rnd14(30) - 15, -34, 1], [rnd14(50) - 25, -64, 0]], ms: 1500 }));
       await s.play("groove", { cycles: 2 });
       on2.air = false;
       r2.away(0);
@@ -76339,7 +77050,7 @@ var HOME = { PIXEL_MASCOTS };
     s.set("lick-out");
     spot6 = p.y - 60 * u;
     const { w, h, under: under4 } = LICK, lick = s.prop({ w, h, px: Array(w * h).fill(null) }, p.x, p.y, "", { of: p });
-    const draw5 = () => {
+    const draw6 = () => {
       if (out2 < 0) {
         lick.away(0);
         return false;
@@ -76351,8 +77062,8 @@ var HOME = { PIXEL_MASCOTS };
       lick.el.style.transform += p.dir > 0 ? " scaleX(-1)" : "";
       return true;
     };
-    draw5();
-    s.steps.add(draw5);
+    draw6();
+    s.steps.add(draw6);
     const sticks2 = s.carry(110, (t) => {
       out2 = t;
     }).then(() => {
@@ -76387,7 +77098,7 @@ var HOME = { PIXEL_MASCOTS };
     await s.beside("landing", side2, hold2);
     await s.play("egg-ew");
   };
-  const R6 = PIXEL_MASCOTS.rollo, OWN5 = { ...R6 }, GREEN_ONE = "#7ed957", KINDS9 = ["#a78bfa", "#22d3ee", "#34d399", "#fbbf24", "#f472b6"], one3 = (l) => l[Math.random() * l.length | 0], lerp3 = (a2, b, t) => a2 + (b - a2) * t, clamp4 = (n, a2, b) => Math.max(a2, Math.min(b, n));
+  const R6 = PIXEL_MASCOTS.rollo, OWN5 = { ...R6 }, GREEN_ONE = "#7ed957", KINDS10 = ["#a78bfa", "#22d3ee", "#34d399", "#fbbf24", "#f472b6"], one3 = (l) => l[Math.random() * l.length | 0], lerp3 = (a2, b, t) => a2 + (b - a2) * t, clamp4 = (n, a2, b) => Math.max(a2, Math.min(b, n));
   const COLOURS7 = { teal: "#33d6c6", amber: "#fbbf24", pink: "#f472b6", violet: "#a78bfa", coral: "#fb7a5b", blue: "#5b9dff", gold: "#ffd24a" };
   const tinted = (c, fn2) => {
     OWN5.setColour(c || GREEN_ONE);
@@ -77015,7 +77726,7 @@ var HOME = { PIXEL_MASCOTS };
 (function(globalThis2, module) {
   ((root) => {
     const W16 = 104, H16 = 80, OX = 16, OY = 20, FLOOR5 = 55, FPS = 16, LOOP12 = 48;
-    const INK28 = "#17131f", WHITE4 = "#ffffff", PAPER5 = "#fbf5ea";
+    const INK29 = "#17131f", WHITE4 = "#ffffff", PAPER5 = "#fbf5ea";
     const layer = () => new Array(W16 * H16).fill(null);
     let M2 = [1, 0, 0, 1, 0, 0];
     const at4 = (x, y) => [M2[0] * x + M2[2] * y + M2[4], M2[1] * x + M2[3] * y + M2[5]];
@@ -77174,7 +77885,7 @@ var HOME = { PIXEL_MASCOTS };
       if (o.tidy !== false) tidy2(s, a2, b, c, e2);
       const g = (x, y) => x < 0 || y < 0 || x >= W16 || y >= H16 ? null : s[y * W16 + x], [dk, base, hi] = ramp4.length > 2 ? ramp4 : ramp4.length > 1 ? [ramp4[0], ramp4[1], ramp4[1]] : [ramp4[0], ramp4[0], ramp4[0]], n = o.n ?? 1, q = Math.ceil(n * 0.7), h = Math.max(1, n - 1);
       for (let y = b; y <= e2; y++) for (let x = a2; x <= c; x++) if (g(x, y)) d[y * W16 + x] = s[y * W16 + x] !== 1 ? s[y * W16 + x] : !g(x, y + n) || !g(x + h, y) || !g(x + q, y + q) ? dk : !g(x, y - 1) || !g(x - 1, y - 1) ? hi : base;
-      else if (o.ink !== null && (g(x - 1, y) || g(x + 1, y) || g(x, y - 1) || g(x, y + 1))) d[y * W16 + x] = o.ink || INK28;
+      else if (o.ink !== null && (g(x - 1, y) || g(x + 1, y) || g(x, y - 1) || g(x, y + 1))) d[y * W16 + x] = o.ink || INK29;
       return s;
     }
     const inked = (d, x, y, rows3, pal, flip2) => part7(d, (l) => art2(l, x, y, rows3, pal, flip2), [WHITE4], { tidy: false });
@@ -77224,7 +77935,7 @@ var HOME = { PIXEL_MASCOTS };
       let edge4 = 0, ink4 = 0, n = 0;
       for (let i = W16; i < W16 * H16 - W16; i++) if (t[i] && side2(t, i)) {
         edge4++;
-        if (t[i] === INK28) ink4++;
+        if (t[i] === INK29) ink4++;
       }
       for (let v = 0; v < H16; v++) for (let u = 0; u < W16; u++) {
         const p = Math.round(cx2 + (u - cx2) / k), q = Math.round(cy2 + (v - cy2) / k), c = p >= 0 && q >= 0 && p < W16 && q < H16 && t[q * W16 + p];
@@ -77236,7 +77947,7 @@ var HOME = { PIXEL_MASCOTS };
       if (ink4 > edge4 * 0.6) {
         if (n < 14) return;
         const o = s.slice();
-        for (let i = W16; i < W16 * H16 - W16; i++) if (!s[i] && [i - 1, i + 1, i - W16, i + W16].some((j) => s[j] && s[j] !== INK28)) o[i] = INK28;
+        for (let i = W16; i < W16 * H16 - W16; i++) if (!s[i] && [i - 1, i + 1, i - W16, i + W16].some((j) => s[j] && s[j] !== INK29)) o[i] = INK29;
         for (let i = 0; i < o.length; i++) s[i] = o[i];
       }
       s.forEach((c, i) => {
@@ -77356,7 +78067,7 @@ var HOME = { PIXEL_MASCOTS };
       const lo = 38 - ROOM5[0] + 2, hi = 38 + ROOM5[1] - w - 2;
       return [Math.max(lo, Math.min(x, Math.max(lo, hi))), Math.max(y, FLOOR5 - ROOM5[2] + 2)];
     };
-    const bubble2 = (d, x0, y0, w, h, draw6, k = 1, tail2 = 1) => {
+    const bubble2 = (d, x0, y0, w, h, draw7, k = 1, tail2 = 1) => {
       const [x, y] = onPage(x0, y0, w, h + 2);
       return grow(d, k, tail2 > 0 ? x + w - 3 : x + 3, y + h + 2, (d2) => still3(() => {
         part7(d2, (t) => {
@@ -77365,7 +78076,7 @@ var HOME = { PIXEL_MASCOTS };
           rect(t, tail2 > 0 ? x + w - 6 : x + 3, y + h, 3, 1, PAPER5);
           put4(t, tail2 > 0 ? x + w - 4 : x + 3, y + h + 1, PAPER5);
         }, [PAPER5], { tidy: false });
-        if (k >= 1) draw6?.(x, y, d2);
+        if (k >= 1) draw7?.(x, y, d2);
       }));
     };
     const LETTERS2 = { H: ["#.#", "#.#", "###", "#.#", "#.#"], O: ["###", "#.#", "#.#", "#.#", "###"], N: ["#..#", "##.#", "#.##", "#..#", "#..#"], K: ["#.#", "#.#", "##.", "#.#", "#.#"], "!": ["#", "#", "#", ".", "#"], "?": ["##.", "..#", ".#.", "...", ".#."], Z: ["###", "..#", ".#.", "#..", "###"], F: ["###", "#..", "##.", "#..", "#.."], I: ["#", "#", "#", "#", "#"], E: ["###", "#..", "##.", "#..", "###"], ".": [".", ".", ".", ".", "#"], Y: ["#.#", "#.#", ".#.", ".#.", ".#."], B: ["##.", "#.#", "##.", "#.#", "##."], A: [".#.", "#.#", "###", "#.#", "#.#"], G: [".##", "#..", "#.#", "#.#", ".##"], " ": [".."] };
@@ -77380,7 +78091,7 @@ var HOME = { PIXEL_MASCOTS };
         LOOK = was;
       }
     };
-    const word5 = (d, x, y, t, c = INK28) => {
+    const word5 = (d, x, y, t, c = INK29) => {
       for (const k of MIRROR ? [...t].reverse() : t) {
         still3(() => art2(d, x, y, LETTERS2[k], { "#": c }, MIRROR));
         x += LETTERS2[k][0].length + 1;
@@ -77419,7 +78130,7 @@ var HOME = { PIXEL_MASCOTS };
       melon: (d, x, y, k = 3) => {
         part7(d, (l) => poly2(l, [[x - 7, y - 7], [x + 8, y - 7], [x + 5, y - 2], [x + 2, y + 0.9], [x - 2, y + 0.9], [x - 5, y - 2]]), ["#2c7a4b", "#46b06a", "#46b06a"]);
         poly2(d, [[x - 5, y - 7], [x + 6, y - 7], [x + 3, y - 2], [x + 1, y - 0.9], [x - 1, y - 0.9], [x - 3, y - 2]], "#ff5f6d");
-        for (const [i, j] of [[-2, -5], [1, -4], [3, -6], [0, -2]]) put4(d, x + i, y + j, INK28);
+        for (const [i, j] of [[-2, -5], [1, -4], [3, -6], [0, -2]]) put4(d, x + i, y + j, INK29);
       },
       yuzu: (d, x, y) => {
         part7(d, (l) => ell(l, x, y - 3, 3.4, 3.2), ["#d9821e", "#ffb02e", "#ffd98a"]);
@@ -77439,7 +78150,7 @@ var HOME = { PIXEL_MASCOTS };
           ell(l, x, y - 2, 4, 2.2);
           poly2(l, [[x + 3, y - 2], [x + 7, y - 5], [x + 7, y + 1]]);
         }, BLUE4, { tidy: false });
-        put4(d, x - 2, y - 2, INK28);
+        put4(d, x - 2, y - 2, INK29);
       },
       gift: (d, x, y) => {
         part7(d, (l) => rect(l, x - 5, y - 8, 11, 9), REDS2, { tidy: false });
@@ -77509,7 +78220,7 @@ var HOME = { PIXEL_MASCOTS };
       };
       if (k < 0.04) {
         part7(d, (l) => rect(l, x2, y2 - h + 1, w, h), C3, { tidy: false });
-        rect(d, x2 - 1, y2 - h + 1, 1, h, INK28);
+        rect(d, x2 - 1, y2 - h + 1, 1, h, INK29);
         rect(d, x2 + Math.round(w * 0.35), y2 - (h >> 1), Math.round(w * 0.4), 1, GOLD9[1]);
         return;
       }
@@ -77545,7 +78256,7 @@ var HOME = { PIXEL_MASCOTS };
       const lim = (v) => Math.round(lerp4(a2, b + 1, left)) - [0, 1, 2, 1, 0][v % 5];
       for (let i = 0; i < t.length; i++) {
         const u = i % W16, v = i / W16 | 0, l = lim(v);
-        if (t[i] && u <= l) d[i] = u === l ? INK28 : t[i];
+        if (t[i] && u <= l) d[i] = u === l ? INK29 : t[i];
       }
     };
     const ID3 = "bruno", NAME3 = "Bruno", SHADE7 = 38, WIDE9 = 22, PULL3 = 36;
@@ -77572,7 +78283,7 @@ var HOME = { PIXEL_MASCOTS };
       const t = layer();
       fn2(t);
       shape2.forEach((c, i) => {
-        if (c && t[i] && d[i] && d[i] !== INK28) d[i] = t[i] === 1 ? col2 : t[i];
+        if (c && t[i] && d[i] && d[i] !== INK29) d[i] = t[i] === 1 ? col2 : t[i];
       });
     };
     const flutter = (d, o, far3) => {
@@ -77685,7 +78396,7 @@ var HOME = { PIXEL_MASCOTS };
         top(d, X4, front4) {
           for (const [a2, b, c] of front4 ? [[21, 13, 1], [32, 40, 1]] : [[19, 11, 1], [24, 17, 0]]) {
             const p = [[X4(a2), 23], [X4((a2 * 2 + b) / 3), 16], [X4(b), 13]];
-            for (let i = 1; i < 3; i++) line5(d, ...p[i - 1], ...p[i], INK28);
+            for (let i = 1; i < 3; i++) line5(d, ...p[i - 1], ...p[i], INK29);
             part7(d, (l) => ell(l, X4(b), 12.4, 1.7, 1.7), ["#c2561a", "#ff9a2e", "#ffd06a"], { tidy: false });
           }
         }
@@ -77723,7 +78434,7 @@ var HOME = { PIXEL_MASCOTS };
             const low2 = (v) => P2.rot || P2.dy ? v : Math.min(v, 51.6 - P2.by);
             part7(d, (l) => blob(l, [[38, 31 + q], [47, 29.6 + q], [55, 33 + q], [54, low2(41)], [47, low2(49)], [40, low2(42)]]), ["#d8efb8", "#f6ffe0", "#ffffff"], { tidy: false, ink: "#2f7a3c" });
             blob(d, [[40, 33 + q], [47, 31.8 + q], [53, 34.4 + q], [52, low2(40)], [47, low2(46.6)], [41.6, low2(41)]], "#f0505e");
-            for (const [x, y] of [[43, 35], [47, 34], [50, 37], [45, 39], [48, 42]]) rect(d, x, low2(y + q * 0.5), 1, 2, INK28);
+            for (const [x, y] of [[43, 35], [47, 34], [50, 37], [45, 39], [48, 42]]) rect(d, x, low2(y + q * 0.5), 1, 2, INK29);
           });
         },
         cap: 1,
@@ -77731,7 +78442,7 @@ var HOME = { PIXEL_MASCOTS };
           const c = front4 ? 26.5 : 27;
           part7(d, (l) => blob(l, [[c - 11, 25], [c - 9, 20.6], [c - 1, 18], [c + 7, 19.4], [c + 10.6, 24], [c + 4, 23.4], [c - 4, 24]].map(([x, y]) => [X4(x), y])), ["#2f7a3c", "#6cc458", "#b8ec8a"], { n: 1 });
           for (const x of [-6, 0, 6]) line5(d, X4(c + x), 20, X4(c + x * 1.2), 23, "#2f7a3c", 2);
-          for (const [a2, b, u, v] of [[0, 18, 1, 14], [1, 14, 4, 12.6]]) line5(d, X4(c + a2), b, X4(c + u), v, INK28, 3);
+          for (const [a2, b, u, v] of [[0, 18, 1, 14], [1, 14, 4, 12.6]]) line5(d, X4(c + a2), b, X4(c + u), v, INK29, 3);
           for (const [a2, b, u, v] of [[0, 18, 1, 14], [1, 14, 4, 12.6]]) line5(d, X4(c + a2) + 1, b, X4(c + u) + 1, v, "#8fbf4a");
         }
       },
@@ -77779,11 +78490,11 @@ var HOME = { PIXEL_MASCOTS };
         snout(d, X4, front4) {
           const [x, y] = front4 ? [26.5, 32] : [11, 30.4];
           if (front4) {
-            rect(d, 22, 33, 1, 1, INK28);
+            rect(d, 22, 33, 1, 1, INK29);
           }
           part7(d, (l) => ell(l, X4(x), y, 3.1, 3), ["#b3182c", "#ff3b46", "#ffb0a8"], { tidy: false });
           put4(d, X4(x) - 1, y - 1, WHITE4);
-          if (!front4) rect(d, X4(16), 31, 1, 2, INK28);
+          if (!front4) rect(d, X4(16), 31, 1, 2, INK29);
         },
         top(d, X4, front4) {
           const u = FLAT;
@@ -77926,7 +78637,7 @@ var HOME = { PIXEL_MASCOTS };
       melon: [["...g..", "..gg.."], { g: "#2f8a45" }],
       hedgehog: [["...k..", ".bbbb.", "bdbdbb", "dbdbdb"], { k: "#5b3a29", b: "#94643a", d: "#5b3a29" }],
       gift: [["rr.rr", "rrRrr", "r.R.r"], { r: "#ffd34d", R: "#c98a1b" }],
-      butterfly: [["o...o", ".k.k.", ".k.k."], { o: "#ff9a2e", k: INK28 }],
+      butterfly: [["o...o", ".k.k.", ".k.k."], { o: "#ff9a2e", k: INK29 }],
       horns: [["r....r", "rr..rr"], { r: REDS2[1] }],
       rose: [[".rr..", "rdrr.", "rrdrg", ".rrg."], { r: REDS2[1], d: REDS2[0], g: "#46b06a" }],
       basket: [["..pp..", ".pppp.", "wywywy", "pppppp", ".bbbb."], { p: "#ff8fab", w: WHITE4, y: "#ffe08a", b: "#5fb8e8" }],
@@ -77939,11 +78650,11 @@ var HOME = { PIXEL_MASCOTS };
       tophat: [[".kkkk.", ".kkkk.", ".rrrr.", "kkkkkk"], { k: HATTER[1], r: REDS2[1] }],
       cowboy: [["..bb.b..", "..bbbb..", "b.rrrr.b", ".bbbbbb."], { b: "#a8693e", r: REDS2[1] }],
       crown: [["y.y.y", "yyyyy", "yryby"], { y: GOLD9[1], r: "#e8505b", b: "#4aa3e8" }],
-      frog: [["ww..ww", "wk..wk", "gggggg", "gggggg"], { w: WHITE4, k: INK28, g: FROG[0][1] }],
+      frog: [["ww..ww", "wk..wk", "gggggg", "gggggg"], { w: WHITE4, k: INK29, g: FROG[0][1] }],
       party: [["..w..", "..p..", ".yyy.", "ppppp"], { w: WHITE4, p: "#5fb8e8", y: GOLD9[1] }]
     };
     const birdie = (to, x, y, ramp4, o = {}) => still3(() => inFrame(x, y, o.a || 0, 0, -4, () => {
-      const d = layer(), rim = mix7(ramp4[0], INK28, 0.4);
+      const d = layer(), rim = mix7(ramp4[0], INK29, 0.4);
       const s = (o.f ?? 1) < 0 ? -1 : 1, X4 = (i) => s > 0 ? i : 2 - i, p = (l) => l.map(([i, j]) => [X4(i), j]), w = clamp4(o.flap || 0, 0, 1.2), e2 = o.eye || "open", ex = s > 0 ? -3 : 3, b = clamp4(o.open || 0);
       const ghost = wears(o).includes("mummy"), horn = wears(o).includes("goldbow") && b < 0.3 && e2 !== "shut";
       if (ghost) ramp4 = SHEET2;
@@ -77967,28 +78678,28 @@ var HOME = { PIXEL_MASCOTS };
       if (wears(o).includes("iron")) {
         part7(d, (l) => rect(l, Math.min(X4(-5), X4(-1)), -8, 5, 4), [GOLD9[1]], { ink: null });
         rect(d, ex, -7, 2, e2 === "shut" || e2 === "happy" ? 1 : 2, "#dffaff");
-      } else if (e2 === "shut") rect(d, ex, -6, 2, 1, INK28);
+      } else if (e2 === "shut") rect(d, ex, -6, 2, 1, INK29);
       else if (e2 === "happy") {
-        rect(d, ex - 1, -6, 1, 1, INK28);
-        rect(d, ex, -7, 2, 1, INK28);
-        rect(d, ex + 2, -6, 1, 1, INK28);
+        rect(d, ex - 1, -6, 1, 1, INK29);
+        rect(d, ex, -7, 2, 1, INK29);
+        rect(d, ex + 2, -6, 1, 1, INK29);
       } else if (e2 === "mad") {
-        rect(d, ex, -6, 2, 2, INK28);
-        line5(d, ex - 1 + (s < 0 ? 3 : 0), -7, ex + 2 - (s < 0 ? 3 : 0), -9, INK28);
+        rect(d, ex, -6, 2, 2, INK29);
+        line5(d, ex - 1 + (s < 0 ? 3 : 0), -7, ex + 2 - (s < 0 ? 3 : 0), -9, INK29);
       } else if (e2 === "x") {
-        for (const [i, j] of [[-1, -8], [1, -8], [0, -7], [-1, -6], [1, -6]]) put4(d, ex + i, j, INK28);
+        for (const [i, j] of [[-1, -8], [1, -8], [0, -7], [-1, -6], [1, -6]]) put4(d, ex + i, j, INK29);
       } else {
         const [u, v] = at4(ex + 0.5, -6.5);
         still3(() => {
           const p2 = Math.round(u - 0.5), q = Math.round(v - 0.5);
           if (e2 === "wide") part7(d, (l) => ell(l, p2 + 0.5, q + 0.5, 2.1, 2.1), [WHITE4], { tidy: false });
-          rect(d, p2, q, 2, 2, INK28);
+          rect(d, p2, q, 2, 2, INK29);
           if (e2 !== "wide") put4(d, p2, q, WHITE4);
         });
       }
       if (o.shades) {
-        line5(d, X4(-6), -8, X4(4), -8, INK28);
-        rect(d, Math.min(X4(-5), X4(-1)), -8, 5, 3, INK28);
+        line5(d, X4(-6), -8, X4(4), -8, INK29);
+        rect(d, Math.min(X4(-5), X4(-1)), -8, 5, 3, INK29);
       }
       part7(d, (l) => open3 ? wing2(l, 3.6, -4.8, 6.6, 3.6) : blob(l, p([[1, -6], [6, -5.6], [5, -2.4], [1, -2.6]])), [ramp4[0], mix7(ramp4[0], ramp4[1], 0.6)], { n: 1, ink: rim });
       if (horn) {
@@ -78005,7 +78716,7 @@ var HOME = { PIXEL_MASCOTS };
       const m = MINI[wears(o).includes("frog") ? "frog" : hatOf2(o) || (wears(o).includes("deer") ? "santa" : wears(o).includes("court") ? "crown" : wears(o).includes("sheep") ? "winter" : wears(o).find((k) => SUITS[k]))];
       if (m) inked(d, X4(-4) - (s < 0 ? m[0][0].length - 1 : 0), -9 - m[0].length + (e2 === "wide" ? 0 : 1), m[0], m[1], s < 0);
       d.forEach((c, i) => {
-        if (c) to[i] = c === rim && [1, -1, W16, -W16].some((k) => !d[i + k]) ? INK28 : c;
+        if (c) to[i] = c === rim && [1, -1, W16, -W16].some((k) => !d[i + k]) ? INK29 : c;
       });
     }));
     const foot = (d, P2, x, w, u, v, ramp4, dk, iron) => {
@@ -78077,7 +78788,7 @@ var HOME = { PIXEL_MASCOTS };
               const [x, y, c] = [42.6, 37.6, "#dfeaff"];
               part7(d, (l) => {
                 for (let i = 0; i < 5; i++) ell(l, x + Math.cos(i * TAU5 / 5 - 1.57) * 2.2, y + Math.sin(i * TAU5 / 5 - 1.57) * 2.2, 1.5, 1.5);
-              }, [mix7(c, INK28, 0.2), c, mix7(c, WHITE4, 0.4)], { tidy: false });
+              }, [mix7(c, INK29, 0.2), c, mix7(c, WHITE4, 0.4)], { tidy: false });
               rect(d, x - 0.5, y - 0.5, 2, 2, "#ffc94d");
             }
           });
@@ -78146,20 +78857,20 @@ var HOME = { PIXEL_MASCOTS };
       const t = layer();
       fn2(t);
       shape2.forEach((c, i) => {
-        if (c && t[i] && d[i] && d[i] !== INK28) d[i] = LINEN[0][0];
+        if (c && t[i] && d[i] && d[i] !== INK29) d[i] = LINEN[0][0];
       });
     };
     const ring2 = (d, P2, q) => {
       const low2 = (v) => P2.rot || P2.dy ? v : Math.min(v, 54.4 - P2.by), S3 = [[39, 21.4 + q], [43, 18.6 + q], [48, 19.4 + q], [51.4, 24 + q], [53, 33], [52.4, 43], [49, low2(51)], [43.4, low2(54.4)], [38, low2(52.6)], [36.6, 44], [38.4, 34], [37.6, 26 + q]], s = part7(d, (l) => blob(l, S3), RUBBER, { n: 2 }), t = layer();
       for (const y of [23, 33, 43]) blob(t, [[33, y + q * 0.5 + 3], [44, y + q * 0.5 + 0.4], [57, y + q * 0.5 - 2.6], [57, y + 2.4], [44, y + 5.4], [33, y + 8]]);
       s.forEach((c, i) => {
-        if (c && t[i] && d[i] !== INK28) d[i] = d[i] === RUBBER[0] ? "#c9cbe6" : WHITE4;
+        if (c && t[i] && d[i] !== INK29) d[i] = d[i] === RUBBER[0] ? "#c9cbe6" : WHITE4;
       });
       const shade2 = layer(), shine4 = layer();
       for (const [[a2, b], [c, e2]] of [[[50.6, 24 + q], [52, 33]], [[52, 33], [51.4, 43]], [[51.4, 43], [48, low2(50.4)]]]) line5(shade2, a2, b, c, e2, 1, 2.4);
       line5(shine4, 42.4, 24 + q, 43.6, 33, 1, 1.6);
       s.forEach((c, i) => {
-        if (!c || d[i] === INK28) return;
+        if (!c || d[i] === INK29) return;
         if (shade2[i]) d[i] = t[i] ? "#c9cbe6" : RUBBER[0];
         else if (shine4[i] && !t[i]) d[i] = RUBBER[2];
       });
@@ -78193,7 +78904,7 @@ var HOME = { PIXEL_MASCOTS };
         const m = layer();
         fn2(m);
         m.forEach((k, i) => {
-          if (k && s[i] && s[i] !== INK28) d[i] = k;
+          if (k && s[i] && s[i] !== INK29) d[i] = k;
         });
       };
       const end = part7(d, (l) => blob(l, [[36.6, 42], [43.6, 41], [46.6 - v, low2(47)], [46 - v, low2(52.4)], [38.4 - v, low2(52.4)], [37.6, 47]]), c, { n: 2 });
@@ -78222,7 +78933,7 @@ var HOME = { PIXEL_MASCOTS };
         else delete LENT[id4];
       },
       colour: (id4, c) => {
-        if (c) COLOURS7[id4] = [c, [mix7(c[0], INK28, 0.2), mix7(c[1], c[0], 0.55)], [mix7(c[0], INK28, 0.45), mix7(c[0], INK28, 0.25), c[0]], COLOURS7.brown[3]];
+        if (c) COLOURS7[id4] = [c, [mix7(c[0], INK29, 0.2), mix7(c[1], c[0], 0.55)], [mix7(c[0], INK29, 0.45), mix7(c[0], INK29, 0.25), c[0]], COLOURS7.brown[3]];
         else delete COLOURS7[id4];
       }
     };
@@ -78290,7 +79001,7 @@ var HOME = { PIXEL_MASCOTS };
         const T2 = ["#5b3a29", "#94643a", "#c99a5c"], twig2 = (c, l) => {
           for (const [a2, b, u, v] of l) line5(d, X4(a2), b, X4(u), v, c);
         };
-        twig2(INK28, [[17, 17, 13, 13.6], [16, 19, 11.6, 18], [37, 15, 41, 11.6], [37, 18, 42, 17]]);
+        twig2(INK29, [[17, 17, 13, 13.6], [16, 19, 11.6, 18], [37, 15, 41, 11.6], [37, 18, 42, 17]]);
         part7(d, (l) => blob(l, [[14.4, 16.4], [19, 17.8], [26, 17.6], [33, 16.6], [38.6, 14.6], [38, 20], [34, 23.6], [26, 25], [19, 24.4], [15.4, 21]].map(([x, y]) => [X4(x), y])), T2, { n: 2 });
         twig2(T2[2], [[16, 18, 21, 20], [20, 19, 27, 21], [26, 19, 32, 22], [31, 18, 37, 20], [18, 22, 24, 21], [28, 23, 35, 19]]);
         twig2(T2[0], [[17, 20, 22, 23], [23, 19, 25, 23], [29, 18, 27, 23], [34, 17, 30, 22], [33, 22, 37, 17]]);
@@ -78402,8 +79113,8 @@ var HOME = { PIXEL_MASCOTS };
           part7(d, (l) => blob(l, [[16, 27], [26.5, 26], [37, 27], [36.6, 31.6], [26.5, 32], [16.4, 31.6]]), F, { ink: LINEN[0][0] });
         }
         part7(d, (l) => blob(l, [[19, 30.6], [26.5, 28.4], [34, 30.6], [35, 36], [31, 39.4], [26.5, 40], [22, 39.4], [18, 36]]), MZ, { ink: null });
-        rect(d, 22, 32, 2, 2, INK28);
-        rect(d, 29, 32, 2, 2, INK28);
+        rect(d, 22, 32, 2, 2, INK29);
+        rect(d, 29, 32, 2, 2, INK29);
         suitOf(o)?.snout?.(d, X4, 1);
         if (b > 0.1) {
           const y = 41 + b * 4;
@@ -78415,8 +79126,8 @@ var HOME = { PIXEL_MASCOTS };
             rect(d, 27, 40, 1, 1, "#c9cbe6");
           }
         } else {
-          rect(d, 26, 35, 1, 3, INK28);
-          rect(d, 22 + Math.round(P2.chew), 38, 9, 1, INK28);
+          rect(d, 26, 35, 1, 3, INK29);
+          rect(d, 22 + Math.round(P2.chew), 38, 9, 1, INK29);
         }
         for (const [x, k] of [[17, 1], [31, -1]]) eye(d, x, 28, e2, lx2 * s, ly, 1, skin, 4);
         if (iron) visor(d, e2, b, P2);
@@ -78440,8 +79151,8 @@ var HOME = { PIXEL_MASCOTS };
         part7(d, (l) => blob(l, T2([[10, 29], [14, 26], [18, 28], [19, 34], [16, 40 - (b > 0.1 ? 2 : 0)], [11, 40 - (b > 0.1 ? 2 : 0)], [9, 35]])), MZ, { ink: null });
         if (suitOf(o)?.snout) suitOf(o).snout(d, X4);
         else {
-          R6(11, 30, 2, 2, INK28);
-          R6(16, 30, 2, 2, INK28);
+          R6(11, 30, 2, 2, INK29);
+          R6(16, 30, 2, 2, INK29);
         }
         if (b > 0.1) {
           part7(d, (l) => poly2(l, T2([[11, 39], [24.6, 39], [21, 40 + b * 2.4], [13.4, 40 + b * 4]])), ["#5c1f2e"], { tidy: false });
@@ -78453,7 +79164,7 @@ var HOME = { PIXEL_MASCOTS };
         } else {
           o.held?.(d);
           const c = Math.round(P2.chew);
-          R6(10 + c, 38 + (c > 0 ? 1 : 0), 12, 1, INK28);
+          R6(10 + c, 38 + (c > 0 ? 1 : 0), 12, 1, INK29);
           if (P2.cheek) {
             ell(d, X4(24.5), 40, 2.8, 2.2, B3[0]);
             ell(d, X4(24), 39.4, 2.6, 2, B3[1]);
@@ -78496,10 +79207,10 @@ var HOME = { PIXEL_MASCOTS };
       for (const [x, y] of eyes) {
         part7(d, (l) => ell(l, X4(x), y + ear * 0.5, 3.6, 3.6), FROG[0], { tidy: false });
         const u = X4(x), n = e2 === "shut" || e2 === "happy";
-        if (n) rect(d, u - 1, y, 4, 1, INK28);
+        if (n) rect(d, u - 1, y, 4, 1, INK29);
         else {
           ell(d, u, y, 2.2, 2.2, WHITE4);
-          rect(d, u - (front4 ? 0 : X4(0) ? 0 : 1), y, 2, 2, INK28);
+          rect(d, u - (front4 ? 0 : X4(0) ? 0 : 1), y, 2, 2, INK29);
         }
       }
     };
@@ -78533,7 +79244,7 @@ var HOME = { PIXEL_MASCOTS };
       if (w > 20) {
         for (const x of [a2, a2 + 13]) part7(d, (l) => poly2(l, [[x, y], [x + 10, y], [x + 8, y + 5], [x + 2, y + 5]]), ["#23253a", "#3a3e5c", "#9fd4ff"], { tidy: false });
       } else part7(d, (l) => poly2(l, [[a2 + 2, y], [a2 + 13, y], [a2 + 11, y + 5], [a2 + 4, y + 5]]), ["#23253a", "#3a3e5c", "#9fd4ff"], { tidy: false });
-      line5(d, a2, y, a2 + w, y, INK28);
+      line5(d, a2, y, a2 + w, y, INK29);
     });
     let LEVEL = null;
     function eye(d, x, y, e2, lx2, ly, s, skin, w, X4 = (a2) => a2) {
@@ -78553,35 +79264,35 @@ var HOME = { PIXEL_MASCOTS };
       const R6 = (a2, b, n, h, c) => rect(d, s > 0 ? X4(a2) : X4(a2) - n + 1, b, n, h, c), m = w > 5 ? 0 : -1;
       if (e2 === "calm") {
         R6(x, y - 2, w, 2, skin);
-        R6(x - 1, y, w + 1, 1, INK28);
-        R6(x + lx2, y + 1, w - 2, 2, INK28);
+        R6(x - 1, y, w + 1, 1, INK29);
+        R6(x + lx2, y + 1, w - 2, 2, INK29);
         R6(x + lx2, y + 1, 2, 1, WHITE4);
       } else if (e2 === "half") {
         R6(x, y - 1, w, 2, skin);
-        R6(x - 1, y + 1, w + 1, 1, INK28);
-        R6(x + lx2, y + 2, w - 2, 1, INK28);
+        R6(x - 1, y + 1, w + 1, 1, INK29);
+        R6(x + lx2, y + 2, w - 2, 1, INK29);
       } else if (e2 === "open") {
-        R6(x + lx2, y - 2 + ly, 4, 5, INK28);
+        R6(x + lx2, y - 2 + ly, 4, 5, INK29);
         R6(x + lx2, y - 2 + ly, 2, 2, WHITE4);
       } else if (e2 === "wide") {
         part7(d, (l) => ell(l, X4(x + 2), y, 3.6, 3.6), [WHITE4], { tidy: false });
-        R6(x + 1 + lx2, y - 1 + ly, 2, 3, INK28);
+        R6(x + 1 + lx2, y - 1 + ly, 2, 3, INK29);
       } else if (e2 === "shut") {
-        R6(x - 1, y + 1, w + 1, 1, INK28);
+        R6(x - 1, y + 1, w + 1, 1, INK29);
         R6(x, y - 1, w - 1, 1, skin);
       } else if (e2 === "happy") {
-        R6(x - 1, y + 1, 1, 1, INK28);
-        R6(x, y, 1, 1, INK28);
-        R6(x + 1, y - 1, w - 3 + m + 1, 1, INK28);
-        R6(x + w - 2, y, 1, 1, INK28);
-        R6(x + w - 1, y + 1, 1, 1, INK28);
+        R6(x - 1, y + 1, 1, 1, INK29);
+        R6(x, y, 1, 1, INK29);
+        R6(x + 1, y - 1, w - 3 + m + 1, 1, INK29);
+        R6(x + w - 2, y, 1, 1, INK29);
+        R6(x + w - 1, y + 1, 1, 1, INK29);
       } else if (e2 === "mad") {
-        for (let i = 0; i < 6; i++) R6(x - 1 + i, y + 1 - (i >> 1), 1, 1, INK28);
-        R6(x + 1, y + 2, 3, 2, INK28);
+        for (let i = 0; i < 6; i++) R6(x - 1 + i, y + 1 - (i >> 1), 1, 1, INK29);
+        R6(x + 1, y + 2, 3, 2, INK29);
       } else if (e2 === "sad") {
-        for (let i = 0; i < 6; i++) R6(x - 1 + i, y - 2 + (i >> 1), 1, 1, INK28);
-        R6(x, y + 1, 3, 2, INK28);
-      } else if (e2 === "x") for (const [i, j] of [[0, -1], [3, -1], [1, 0], [2, 0], [1, 1], [2, 1], [0, 2], [3, 2]]) R6(x + i, y + j, 1, 1, INK28);
+        for (let i = 0; i < 6; i++) R6(x - 1 + i, y - 2 + (i >> 1), 1, 1, INK29);
+        R6(x, y + 1, 3, 2, INK29);
+      } else if (e2 === "x") for (const [i, j] of [[0, -1], [3, -1], [1, 0], [2, 0], [1, 1], [2, 1], [0, 2], [3, 2]]) R6(x + i, y + j, 1, 1, INK29);
     }
     const TOPS = {}, topOf2 = (id4) => TOPS[id4] ??= (() => {
       const l = layer();
@@ -78720,11 +79431,11 @@ var HOME = { PIXEL_MASCOTS };
       if (o.open) rows3[6] = "mrroooossoooooos";
       const t = y - (o.lie ? 8 : 10) - s;
       if (!o.lie) for (const [i, k2] of [[4, s], [12, 1 - s]]) part7(d, (l) => rect(l, x + i + (o.walk ? k2 : 0), y - 1, 3, 2), [N5[1]], { tidy: false });
-      inked(d, x, t, rows3, { n: N5[1], o: B3[1], s: B3[0], h: B3[2], m: MZ[1], k: INK28, r: "#5c1f2e" });
+      inked(d, x, t, rows3, { n: N5[1], o: B3[1], s: B3[0], h: B3[2], m: MZ[1], k: INK29, r: "#5c1f2e" });
       o.gear?.(d, x + 5, t);
     });
     const frog = (d, x, y, puff2) => {
-      inked(d, x - 6, y - 7, ["..gg...gg...", ".gwkg.gwkg..", ".ghhgghhgg..", "ghgggggggggg", "gkkkkkkkgggs", ".ccccccgggss", "..ccccgggss.", ".gg.gg..ggs."], { g: GREEN2[1], h: GREEN2[2], s: GREEN2[0], w: WHITE4, k: INK28, c: "#cdf5c9" });
+      inked(d, x - 6, y - 7, ["..gg...gg...", ".gwkg.gwkg..", ".ghhgghhgg..", "ghgggggggggg", "gkkkkkkkgggs", ".ccccccgggss", "..ccccgggss.", ".gg.gg..ggs."], { g: GREEN2[1], h: GREEN2[2], s: GREEN2[0], w: WHITE4, k: INK29, c: "#cdf5c9" });
       if (puff2) part7(d, (l) => ell(l, x - 3, y - 1, 3.4, 2.6), ["#9fd9a0", "#cdf5c9", "#efffec"], { tidy: false });
     };
     const mirrored2 = (d, x, on2, fn2) => {
@@ -78776,7 +79487,7 @@ var HOME = { PIXEL_MASCOTS };
       const [x, y] = birdAt(P2, P2.o || {}), a2 = P2.ba * DEG, bx = Math.round(x - 9 * Math.cos(a2) - 1.6 * Math.sin(a2)), by = Math.round(y - 4 - 9 * Math.sin(a2) - 1.6 * Math.cos(a2));
       inked(d, bx - 14, by - 2, PIPE[0], PIPE[1]);
       const [dark3, light4] = [ramp4[0], mix7(ramp4[0], ramp4[1], 0.6)], up = i > 1 ? 1 : 0;
-      for (const [u, v, w, h, c] of [[-3, 3, 9, 3, INK28], [-6, 1 - up, 4, 4 + up, INK28], [-2, 4, 8, 1, dark3], [-5, 2 - up, 2, 2 + up, light4]]) rect(d, bx + u, by + v, w, h, c);
+      for (const [u, v, w, h, c] of [[-3, 3, 9, 3, INK29], [-6, 1 - up, 4, 4 + up, INK29], [-2, 4, 8, 1, dark3], [-5, 2 - up, 2, 2 + up, light4]]) rect(d, bx + u, by + v, w, h, c);
     };
     add("trumpet", "With the others", "The bird plays along", { len: 128, keep: 1, pose: (f) => {
       const b = f % 32, i = b < 12 ? 0 : b < 20 ? 1 : 2, k = f > 119 ? 1 : (b - [0, 12, 20][i]) / [12, 8, 12][i];
@@ -78806,10 +79517,10 @@ var HOME = { PIXEL_MASCOTS };
       const s = wave2(f, 2);
       return { lean: 5 * s, f1y: Math.min(0, -5 * s), f3y: 0, f2y: Math.min(0, 4 * s), by: 0, hy: -s, ba: 16 * s, flap: Math.max(0, 0.9 * Math.abs(s)), eye: "calm" };
     } });
-    const dots4 = (d, f, x = 48, y = -4) => bubble2(d, x, y, 17, 9, (x2, y2) => {
+    const dots5 = (d, f, x = 48, y = -4) => bubble2(d, x, y, 17, 9, (x2, y2) => {
       for (let i = 0; i < 3; i++) rect(d, x2 + 3 + i * 4, y2 + 4 - ((f - i * 4 + 48) % 24 < 6 ? 2 : 0), 2, 2, "#5b55a0");
     }, 1, 0);
-    add("think", "Thinking", "Has a thought", { pose: (f) => ({ ...breathe2(f), ha: 5, lx: 1, ly: -1, bf: -1, eye: f > 28 && f < 31 ? "shut" : "open" }), fx: (d, f) => dots4(d, f) });
+    add("think", "Thinking", "Has a thought", { pose: (f) => ({ ...breathe2(f), ha: 5, lx: 1, ly: -1, bf: -1, eye: f > 28 && f < 31 ? "shut" : "open" }), fx: (d, f) => dots5(d, f) });
     add("ponder", "Thinking", "Heads to one side", { len: 96, pose: (f) => {
       const s = flip(f, 24, 8);
       return { ...breathe2(f), ha: 7 * s, ba: 20 * s, eye: "calm", lx: s };
@@ -78872,7 +79583,7 @@ var HOME = { PIXEL_MASCOTS };
     ITEMS.scroll = (d, x, y) => part7(d, (l) => rect(l, x - 4, y - 4, 9, 5), ["#b9ac84", "#e8dfc0", WHITE4], { tidy: false });
     const pencil2 = (d, x, y) => {
       line5(d, x - 3, y + 4, x + 3, y - 6, "#ffb02e", 2);
-      raw(d, x - 3, y + 4, INK28);
+      raw(d, x - 3, y + 4, INK29);
       raw(d, x + 3, y - 7, "#ff9db0");
     };
     const EAR = (P2) => spot6(P2, 37, 24), byEar = (P2, o) => {
@@ -79054,8 +79765,8 @@ var HOME = { PIXEL_MASCOTS };
       } }
     });
     add("dance", "Done", "Dances, by his standards", { pose: (f) => {
-      const s = wave2(f, 4);
-      return { lean: 4 * s, f1y: Math.min(0, 4 * s), f4y: Math.min(0, 4 * s), f2y: Math.min(0, -4 * s), f3y: Math.min(0, -4 * s), ha: -5 * s, ba: 18 * s, up: 2 * Math.abs(s), flap: 0.4 * Math.abs(s), eye: "happy", beye: "happy" };
+      const s = wave2(f, 4), u = Math.abs(s), c = wave2(f, 2);
+      return { dx: 2.4 * c, lean: 7 * s, by: 2 * (1 - u) * (1 - u), f1y: Math.min(0, 7 * s), f4y: Math.min(0, 7 * s), f2y: Math.min(0, -6 * s), f3y: Math.min(0, -6 * s), ha: -9 * s, hx: -1.5 * c, ear: Math.round(s), ba: 26 * s, up: 7 * u, flap: 0.9 * u, bf: c > 0 ? 1 : -1, eye: "happy", beye: "happy" };
     }, fx: (d, f) => {
       notes(d, f, 0, 26, 1);
       notes(d, f + 24, 68, 22, 1);
@@ -79169,7 +79880,7 @@ var HOME = { PIXEL_MASCOTS };
     }, fx: (d, f, P2, o) => {
       if (f > 26 && f < 90) {
         const y = 26 + P2.dy, C3 = (COLOURS7[o.colour] || Object.values(COLOURS7)[0])[0][1];
-        if (!suitOf(o)) for (let j = 0; j < 4; j++) rect(d, SCRUFF - (j >> 1), y - 4 + j, 1 + (j >> 1) * 2, 1, j ? C3 : INK28);
+        if (!suitOf(o)) for (let j = 0; j < 4; j++) rect(d, SCRUFF - (j >> 1), y - 4 + j, 1 + (j >> 1) * 2, 1, j ? C3 : INK29);
       }
       if (f > 40 && f < 90) sweat(d, f, SCRUFF + 6, 10 + P2.dy);
       dust2(d, f - 91, 38, 22);
@@ -79220,7 +79931,7 @@ var HOME = { PIXEL_MASCOTS };
     const GULPS = [24, 52, 80], PIPS = [10, 38, 66], ONNOSE = [[9, 25], [13, 23], [17, 21]];
     const pip = (d, x, y, o) => {
       const own5 = !o?.item || o.item === "melon";
-      rect(d, x, y, 2, 2, own5 ? INK28 : "#c98a4b");
+      rect(d, x, y, 2, 2, own5 ? INK29 : "#c98a4b");
       put4(d, x, y, own5 ? "#a8a2c4" : "#ffe0a0");
     };
     meal("eat", "Eats a slice of melon", "melon", 124, { pose: (f) => {
@@ -79254,7 +79965,7 @@ var HOME = { PIXEL_MASCOTS };
         const y0 = top2 + OY;
         for (let i = 0; i < t.length; i++) {
           const v = i / W16 | 0;
-          if (t[i] && v >= y0) d[i] = v === y0 && COB(f) ? INK28 : t[i];
+          if (t[i] && v >= y0) d[i] = v === y0 && COB(f) ? INK29 : t[i];
         }
       }
       if (f > 12 && f < 60) {
@@ -79340,11 +80051,11 @@ var HOME = { PIXEL_MASCOTS };
         part7(d, (l) => rect(l, lerp4(6, x - 9, k), lerp4(46, y - 6, k) - 16 * arc2(k), 3, 2), ["#b8541a", "#ff8f2e", "#ffc06a"], { tidy: false });
       }
     } });
-    const DANGO = [["#d9708c", "#ffa9bd", "#ffd9e2"], ["#c9c2b4", "#fff8ea", "#ffffff"], ["#6f9e52", "#a6d07e", "#d2ecb4"]], ball2 = (d, x, y, i) => part7(d, (l) => ell(l, x, y, 2.9, 2.7), DANGO[i]);
+    const DANGO = [["#d9708c", "#ffa9bd", "#ffd9e2"], ["#c9c2b4", "#fff8ea", "#ffffff"], ["#6f9e52", "#a6d07e", "#d2ecb4"]], ball3 = (d, x, y, i) => part7(d, (l) => ell(l, x, y, 2.9, 2.7), DANGO[i]);
     const dango = (d, x, y, from2 = 0, to = 3) => {
       part7(d, (l) => rect(l, x - 9, y - 1, 19, 2), ["#5f7f78", "#8fb5a8", "#c4ded2"], { tidy: false });
       rect(d, x - 10, y - (from2 < to ? 5 : 2), 21, 1, "#c98a4b");
-      for (let i = from2; i < to; i++) ball2(d, x - 6 + i * 6, y - 5, i);
+      for (let i = from2; i < to; i++) ball3(d, x - 6 + i * 6, y - 5, i);
     };
     ITEMS.dango = (d, x, y) => dango(d, x, y);
     ITEMS.skewer = (d, x, y) => dango(d, x, y, 3);
@@ -79357,7 +80068,7 @@ var HOME = { PIXEL_MASCOTS };
       const [x, y] = birdAt(P2, P2.o || {});
       if (f >= TAKES4 && f < 42) {
         const k = go(f, TAKES4, TAKES4 + 4);
-        ball2(d, lerp4(-3, x - 10 * P2.bf, k), lerp4(50, y - 5, k), 0);
+        ball3(d, lerp4(-3, x - 10 * P2.bf, k), lerp4(50, y - 5, k), 0);
       }
       if (f >= WHITE_ONE && f < SNAPS + 5) {
         const [u, v] = tip3(P2), k = f < SNAPS ? 1 : 1 - (f - SNAPS) / 5, m = 2.4 * (1 - 0.6 * ramp3(f, WHITE_ONE, SNAPS - 2));
@@ -79378,10 +80089,10 @@ var HOME = { PIXEL_MASCOTS };
       }, ["#c79a1e", "#ffe05a", "#fff3b0"], { tidy: false });
       part7(d, (l) => rect(l, x - 3, y - 4 + (eats && f % 6 < 3 ? 1 : 0), 4, 4), ["#c79a1e", "#ffe05a", "#fff3b0"], { tidy: false });
       const e2 = y - 3 + (eats && f % 6 < 3 ? 1 : 0);
-      put4(d, x - 2, e2, INK28);
-      put4(d, x, e2, INK28);
-      put4(d, x - 2, e2 - 3, INK28);
-      put4(d, x + 1, e2 - 3, INK28);
+      put4(d, x - 2, e2, INK29);
+      put4(d, x, e2, INK29);
+      put4(d, x - 2, e2 - 3, INK29);
+      put4(d, x + 1, e2 - 3, INK29);
     };
     const leafOver = (d, x, y) => {
       part7(d, (l) => blob(l, [[x - 8, y - 2], [x - 4, y - 4], [x + 2, y - 3], [x + 4, y - 1], [x, y + 0.9], [x - 6, y + 0.9]]), SALAD, { tidy: false });
@@ -79441,8 +80152,8 @@ var HOME = { PIXEL_MASCOTS };
       bubble2(d, 46, -10, 21, 13, (x, y) => ITEMS.melon(d, x + 10, y + 10), k, 0);
     } });
     add("tummy", "Hungry", "His tummy rumbles", { len: 64, pose: (f) => {
-      const r2 = f > 8 && f < 34, s = r2 ? Math.sin(f * 2.4) : 0;
-      return { sq: s > 0 ? 1 : 0, dx: r2 ? Math.round(s * 0.8) : 0, up: r2 ? 3 * Math.abs(s) : 0, flap: r2 ? 0.5 : 0, beye: r2 ? "wide" : "open", bf: f > 36 && f < 56 ? -1 : 1, ba: f > 36 && f < 56 ? 22 : 0, eye: r2 ? "open" : "calm", lx: 1, ly: 1 };
+      const r2 = bump2(f, 6, 10, 30, 35), s = Math.sin(f * 2.4), look4 = go(f, 34, 42) * (1 - go(f, 54, 62));
+      return { sq: r2 > 0.3 && s > 0 ? 2 : 0, dx: Math.round(r2 * s * 1.2), lean: 2 * r2 * Math.sin(f * 1.2) - 3 * look4, hy: -2 * r2 + 7 * look4, hx: 2 * r2 + look4, ha: 6 * r2 - 16 * look4, ear: r2 > 0.3 && s > 0 ? 1 : look4 > 0.5 ? -1 : 0, up: 5 * r2 * Math.abs(s), flap: 0.8 * r2, beye: r2 > 0.3 ? "wide" : "open", bo: r2 > 0.3 && s > 0 ? 1 : 0, bf: look4 > 0.4 ? -1 : 1, ba: 22 * look4, eye: r2 > 0.3 ? "open" : look4 > 0.5 ? "half" : "calm", lx: 1, ly: 1 };
     }, fx: (d, f) => {
       for (const s of [8, 16, 24]) {
         const k = f - s;
@@ -79470,12 +80181,12 @@ var HOME = { PIXEL_MASCOTS };
     } });
     ITEMS.dish = (d, x, y) => {
       part7(d, (l) => poly2(l, [[x - 8, y - 5], [x + 8, y - 5], [x + 5, y + 0.9], [x - 5, y + 0.9]]), REDS2, { tidy: false });
-      rect(d, x - 6, y - 5, 13, 1, INK28);
+      rect(d, x - 6, y - 5, 13, 1, INK29);
     };
     add("bowl", "Hungry", "Presents his empty bowl", { len: 64, item: "dish", at: [0, 55], high: 8, bg: (d, f) => {
       const k = [6, 16, 26].map((s) => f >= s && f < s + 7 ? arc2((f - s) / 7) : 0).reduce((a2, b) => a2 + b);
       part7(d, (l) => poly2(l, [[-8, 50 - k * 3], [8, 50 - k * 3], [5, 55.9 - k * 3], [-5, 55.9 - k * 3]]), REDS2, { tidy: false });
-      rect(d, -6, 50 - k * 3, 13, 1, INK28);
+      rect(d, -6, 50 - k * 3, 13, 1, INK29);
     }, pose: (f) => {
       const k = [6, 16, 26].map((s) => f >= s - 3 && f < s + 5 ? arc2((f - s + 3) / 8) : 0).reduce((a2, b) => a2 + b), l = bump2(f, 36, 42, 54, 62);
       return { hx: -2, hy: 6 + 3 * k - 5 * l, ha: -4, face: 1 - l, eye: l > 0.5 ? "open" : "calm", beye: "open", ba: -12 * (1 - l) };
@@ -79651,8 +80362,8 @@ var HOME = { PIXEL_MASCOTS };
       for (let i = 0; i < n; i++) rect(d, x - w + 2, y - h + 2 + i * 2, i === n - 1 ? w - 1 : w * 2 - 3, 1, tune2 ? "#cfc7e6" : "#8f8bb8");
       if (tune2) {
         for (const [u, v] of [[-3, 4], [0, 8], [3, 5], [-2, 13], [3, 12]]) if (Math.abs(u) < w - 1 && v < h) {
-          rect(d, x + u, y - h + v - 2, 1, 3, INK28);
-          rect(d, x + u - 1, y - h + v, 2, 1, INK28);
+          rect(d, x + u, y - h + v - 2, 1, 3, INK29);
+          rect(d, x + u - 1, y - h + v, 2, 1, INK29);
         }
       }
     };
@@ -79743,7 +80454,7 @@ var HOME = { PIXEL_MASCOTS };
         const s = (k < 5 ? 0.45 + 0.15 * k : 1.05 + 0.05 * Math.sin(k / 2 + i)) * (1 - ease5(ramp3(k, 22 + i * 3, 38 + i * 3))), w = 1 + ramp3(k, 10, 45) * 0.35;
         return [x + u * w * Math.min(1, 0.4 + k / 6), y - up * (1 + i % 3 * 0.12) + v * Math.min(1, 0.4 + k / 6), r2 * s];
       }).filter((p) => p[2] > 0.8);
-      for (const [u, v, r2] of puffs2) ell(d, u, v, r2 + 1, r2 + 1, INK28);
+      for (const [u, v, r2] of puffs2) ell(d, u, v, r2 + 1, r2 + 1, INK29);
       for (const [c, q, o, on2] of [["#4a4654", 1, 0, 1], ["#676273", 0.72, 1.6, 1], ["#dc3a1a", 1, 0, hot2 > 0.7], ["#ff7a1f", 0.82, 0.6, hot2 > 0.35], ["#ffc94d", 0.6 * Math.min(1, hot2 + 0.2), 0, hot2 > 0.15], ["#fff2c0", 0.42 * hot2, 0, hot2 > 0.4]]) if (on2) {
         for (const [u, v, r2] of c === "#fff2c0" ? puffs2.slice(-1) : puffs2) if (r2 * q > 0.8) ell(d, u - o, v - o, r2 * q, r2 * q, c);
       }
@@ -79818,7 +80529,7 @@ var HOME = { PIXEL_MASCOTS };
         part7(l, (m) => poly2(m, [[-14, y - 7], [-7, y - 4], [3, y - 1], [83, y - 1], [83, y + 2], [2, y + 2], [-9, y - 1]]), W32, { tidy: false });
         line5(l, 0, y + 6, 80, y + 6, WHITE4, 1);
         for (const x of [30, 48, 66]) {
-          ell(l, x, y + 4, 2.6, 2.6, INK28);
+          ell(l, x, y + 4, 2.6, 2.6, INK29);
           ell(l, x, y + 4, 1.5, 1.5, "#ffe08a");
         }
       }, 57);
@@ -79970,7 +80681,7 @@ var HOME = { PIXEL_MASCOTS };
           word5(t, x - 7, y - 33, "BANG!", "#d62f3f");
           t.forEach((c, i) => {
             const q = i % W16;
-            if (c && q >= e2 - z - 1) d[i] = q === e2 - z - 1 ? INK28 : c;
+            if (c && q >= e2 - z - 1) d[i] = q === e2 - z - 1 ? INK29 : c;
           });
         }
       }
@@ -80063,7 +80774,7 @@ var HOME = { PIXEL_MASCOTS };
     } });
     A.faint.post = (d) => {
       for (let y = FLOOR5 + OY + 2; y < H16; y++) for (let x = 0; x < W16; x++) if (d[y * W16 + x]?.length === 7) d[y * W16 + x] = null;
-      for (let i = (FLOOR5 + OY + 1) * W16; i < (FLOOR5 + OY + 2) * W16; i++) if (d[i]?.length === 7) d[i] = INK28;
+      for (let i = (FLOOR5 + OY + 1) * W16; i < (FLOOR5 + OY + 2) * W16; i++) if (d[i]?.length === 7) d[i] = INK29;
       return d;
     };
     const birdSeat = (o) => {
@@ -80246,7 +80957,7 @@ var HOME = { PIXEL_MASCOTS };
       if (WHOLE3[id4]) return WHOLE3[id4];
       const l = layer(), m = /* @__PURE__ */ new Map();
       still3(() => figure(l, { ...poseAt("idle", 0, o), nobird: 1 }, { ...o, f: 0 }));
-      for (const c of new Set(l)) if (c && c.length === 7 && c !== INK28 && !GOLD9.includes(c) && !his.includes(c)) {
+      for (const c of new Set(l)) if (c && c.length === 7 && c !== INK29 && !GOLD9.includes(c) && !his.includes(c)) {
         const v = 0.3 * parseInt(c.slice(1, 3), 16) + 0.59 * parseInt(c.slice(3, 5), 16) + 0.11 * parseInt(c.slice(5, 7), 16);
         m.set(c, v < 70 ? 3 : v < 135 ? 0 : v < 225 ? 1 : 2);
       }
@@ -80380,7 +81091,7 @@ var HOME = { PIXEL_MASCOTS };
     } });
     const frameOf = (d, x0, y0, x1, y1, k, sky4) => grow(d, k, (x0 + x1) / 2, y1, (l) => {
       part7(l, (m) => rect(m, x0, y0, x1 - x0, y1 - y0), GOLD9, { tidy: false, n: 2 });
-      for (let y = y0 + 4; y < y1 - 4; y++) for (let x = x0 + 4; x < x1 - 4; x++) raw(l, x, y, x === x0 + 4 || y === y0 + 4 ? INK28 : sky4(x, y));
+      for (let y = y0 + 4; y < y1 - 4; y++) for (let x = x0 + 4; x < x1 - 4; x++) raw(l, x, y, x === x0 + 4 || y === y0 + 4 ? INK29 : sky4(x, y));
     });
     const veil = (k) => (d, X4) => {
       const [u, v] = at4(X4(28), 18);
@@ -80508,7 +81219,7 @@ var HOME = { PIXEL_MASCOTS };
         part7(l, (m) => ell(m, x, 51.6, 5.8, 5.6), BLACK, { n: 2 });
         ell(l, x, 51.6, 2.6, 2.6, "#c3c6d4");
         const a2 = -f * 0.9;
-        rect(l, x + Math.cos(a2) * 1.6, 51.6 + Math.sin(a2) * 1.6, 1, 1, INK28);
+        rect(l, x + Math.cos(a2) * 1.6, 51.6 + Math.sin(a2) * 1.6, 1, 1, INK29);
       }
     });
     const driving = (f, k) => ({ by: 3 * k, f1y: -9 * k, f2y: -9 * k, f3y: -9 * k, f4y: -9 * k, shades: Math.max(0, k), birdshades: k > 0.9, eye: "calm", ear: k > 0.8 ? -1 - (f % 6 < 3 ? 1 : 0) : 0, hy: k * (f % 12 < 6 ? 0 : 1) });
@@ -80626,7 +81337,7 @@ var HOME = { PIXEL_MASCOTS };
         for (let i = 0; i < t.length; i++) if (t[i]) {
           const x = i % W16 - OX, y = (i / W16 | 0) - OY;
           const b2 = y > cy2 ? (y - cy2) / 3.4 : Math.atan2(cy2 - y, x - cx2) * 3.6 + 40;
-          l[i] = t[i] !== INK28 && Math.floor(b2) % 2 ? "#3568b8" : t[i];
+          l[i] = t[i] !== INK29 && Math.floor(b2) % 2 ? "#3568b8" : t[i];
         }
         const [a2, b] = [X4(20), 18];
         part7(l, (m) => rect(m, a2 - 1, b - 3, 2, 4), GOLD9, { tidy: false });
@@ -80706,7 +81417,7 @@ var HOME = { PIXEL_MASCOTS };
         bigRock(d, x + z, y, (x + z + 4) / 5, 11);
         const c = ramp3(f, 112, 130);
         if (c > 0) CRACKS2.forEach(([a2, b], i) => {
-          if (c > i / 5) line5(d, x + a2[0], y + a2[1], x + b[0], y + b[1], INK28);
+          if (c > i / 5) line5(d, x + a2[0], y + a2[1], x + b[0], y + b[1], INK29);
         });
       } else if (k > 0.05) for (let i = 0; i < 8; i++) {
         const n = f - 132, u = x + 2 + (i - 3.5) * (2.2 + Math.min(n, 9) * 0.28), v = Math.min(54.5, y - 7 + i % 3 * 6 + n * n * 0.22), r2 = (2 + i * 7 % 3) * k;
@@ -80725,7 +81436,7 @@ var HOME = { PIXEL_MASCOTS };
       part7(d, (l) => blob(l, [[m(35), 40], [m(50), 43], [m(65), 40], [m(64), 49], [m(57), 53.6], [m(43), 53.6], [m(36), 49]]), CLOTH2, { n: 2 });
       for (const x of [41, 46, 51, 56]) line5(d, m(x), 46, m(x + 2), 46, "#bfe0ff");
       part7(d, (l) => ell(l, 50.5, top2, 2.6, 2.6), GOLD9, { tidy: false });
-      rect(d, 50, top2, 1, 1, INK28);
+      rect(d, 50, top2, 1, 1, INK29);
     };
     add("steal-spider", EGG, "Too heavy for the thread", { len: 160, once: 1, keep: 1, pose: (f, o) => {
       const u = go(f, 20, 44) * (1 - go(f, 62, 112)), s = Math.sin(f / 7), k = bump2(f, 16, 26, 112, 124), sn = f - 124;
@@ -80866,9 +81577,9 @@ var HOME = { PIXEL_MASCOTS };
       song: (d, x, y) => {
         ITEMS.note(d, x, y);
         rect(d, x - 2, y - 7, 5, 6, PAPER5);
-        rect(d, x + 1, y - 7, 1, 5, INK28);
-        rect(d, x - 1, y - 3, 2, 2, INK28);
-        rect(d, x + 2, y - 6, 1, 1, INK28);
+        rect(d, x + 1, y - 7, 1, 5, INK29);
+        rect(d, x - 1, y - 3, 2, 2, INK29);
+        rect(d, x + 2, y - 6, 1, 1, INK29);
       },
       book: (d, x, y) => book2(d, x - 6, y + 1, 0, 0),
       lily: (d, x, y) => {
@@ -80885,9 +81596,9 @@ var HOME = { PIXEL_MASCOTS };
       for (let y = 1; y < H16 - 1; y++) for (let x = 1; x < W16 - 1; x++) {
         const i = y * W16 + x;
         if (!gap(i)) continue;
-        if (shut(i)) d[i] = INK28;
+        if (shut(i)) d[i] = INK29;
         else for (const k of [1, W16]) if (gap(i + k) && i + k + W16 < d.length && shut(i, i + k) && shut(i + k, i)) {
-          d[i] = d[i + k] = INK28;
+          d[i] = d[i + k] = INK29;
           break;
         }
       }
@@ -81092,7 +81803,7 @@ var HOME = { PIXEL_MASCOTS };
       const all2 = now2 && q.post && !o.nopost ? q.post(d, g, P2, o) : d;
       return P2.sunk > 0.4 ? peeping(all2, P2, q.edge && now2 ? (l) => q.edge(l, g, P2, o) : null) : all2;
     }
-    const around3 = (P2, o) => {
+    const around4 = (P2, o) => {
       const { id: id4, g, phase, it, part: q } = P2._, a2 = A[id4], under4 = layer(), over9 = layer();
       if (phase === "loop") {
         q.bg?.(under4, g, P2, o);
@@ -81106,7 +81817,7 @@ var HOME = { PIXEL_MASCOTS };
       }
       return [under4, over9];
     };
-    const draw5 = (id4, f, o) => render(poseAt(id4, f, o), o);
+    const draw6 = (id4, f, o) => render(poseAt(id4, f, o), o);
     const paint2 = (canvas, d) => {
       const x = canvas.getContext("2d"), img = x.createImageData(W16, H16);
       for (let i = 0; i < d.length; i++) if (d[i]) {
@@ -81144,7 +81855,7 @@ var HOME = { PIXEL_MASCOTS };
         this.end?.(false);
         this.from = this.pose;
         const p = this.pose?._;
-        if (p && p.left > 5 && id4 !== this.id) this.rest = { l: around3(this.pose, { ...this.opts, ...this.o }), n: 5 };
+        if (p && p.left > 5 && id4 !== this.id) this.rest = { l: around4(this.pose, { ...this.opts, ...this.o }), n: 5 };
         this.blend = this.pose ? 6 : 0;
         this.id = id4;
         this.o = { cycles: 1, ...o };
@@ -81236,7 +81947,7 @@ var HOME = { PIXEL_MASCOTS };
         }
         const last = was?.P?._.id, d = render(P2, k < 1 && last !== id4 && !(HANDED.includes(last) && HANDED.includes(id4)) ? { ...o, coming: k } : o);
         if (k < 1 && was.P._.left > 5 && was.P._.id !== id4) {
-          was.rest ??= around3(was.P, was.o);
+          was.rest ??= around4(was.P, was.o);
           pieces3(d, was.rest[0], 1 - k, true);
           pieces3(d, was.rest[1], 1 - k);
         }
@@ -81310,7 +82021,7 @@ var HOME = { PIXEL_MASCOTS };
       }
     };
     const infoOf = () => Object.fromEntries(ANIMS.map((k) => [k, { name: A[k].name, group: A[k].group, once: !!A[k].once, ...A[k].reward && { reward: A[k].reward } }])), introOf = inLen, outroOf = outLen;
-    const kit3 = { as, turned: inFrame, REST: REST7, INK: INK28, WHITE: WHITE4, PAPER: PAPER5, layer, part: part7, inked, ell, rect, line: line5, blob, poly: poly2, still: still3, lerp: lerp4, ease: ease5, clamp: clamp4, wave: wave2, ITEMS, frame: frame4, crop, picture: picture8, task, infoOf, introOf, outroOf, ...EXTRA2 };
+    const kit3 = { as, turned: inFrame, REST: REST7, INK: INK29, WHITE: WHITE4, PAPER: PAPER5, layer, part: part7, inked, ell, rect, line: line5, blob, poly: poly2, still: still3, lerp: lerp4, ease: ease5, clamp: clamp4, wave: wave2, ITEMS, frame: frame4, crop, picture: picture8, task, infoOf, introOf, outroOf, ...EXTRA2 };
     const things2 = (id4, f, o = {}) => {
       const P2 = poseAt(id4, f, o), { g, phase, it, part: q } = P2._, a2 = A[id4], alone3 = (fn2) => {
         const l = layer();
@@ -81324,7 +82035,7 @@ var HOME = { PIXEL_MASCOTS };
       const a2 = A[id4], S3 = a2.item ? PULL3 : 0, I = S3 + (a2.intro?.len || 0), E2 = I + a2.len;
       return [S3, I, E2, E2 + (a2.outro?.len || 0)];
     };
-    const api = { id: ID3, name: NAME3, OUTFITS, SLOTS: SLOTS2, COLOURS: COLOURS7, CREW: [], fpsOf, A, ANIMS, ITEMS, W: W16, H: H16, OX, OY, FPS, FLOOR: FLOOR5, PULL: PULL3, total, draw: draw5, things: things2, seams, layer, paint: paint2, Mascot, kit: kit3, tailor };
+    const api = { id: ID3, name: NAME3, OUTFITS, SLOTS: SLOTS2, COLOURS: COLOURS7, CREW: [], fpsOf, A, ANIMS, ITEMS, W: W16, H: H16, OX, OY, FPS, FLOOR: FLOOR5, PULL: PULL3, total, draw: draw6, things: things2, seams, layer, paint: paint2, Mascot, kit: kit3, tailor };
     if (typeof module !== "undefined") module.exports = api;
     else (root.PIXEL_MASCOTS ??= {})[ID3] = api;
   })(typeof globalThis2 !== "undefined" ? globalThis2 : this);
@@ -82070,7 +82781,7 @@ var HOME = { PIXEL_MASCOTS };
 (function(globalThis2, module) {
   ((root) => {
     const W16 = 104, H16 = 80, OX = 16, OY = 20, FLOOR5 = 55, FPS = 16, LOOP12 = 48;
-    const INK28 = "#17131f", WHITE4 = "#ffffff", PAPER5 = "#fbf5ea";
+    const INK29 = "#17131f", WHITE4 = "#ffffff", PAPER5 = "#fbf5ea";
     const layer = () => new Array(W16 * H16).fill(null);
     let M2 = [1, 0, 0, 1, 0, 0];
     const at4 = (x, y) => [M2[0] * x + M2[2] * y + M2[4], M2[1] * x + M2[3] * y + M2[5]];
@@ -82229,7 +82940,7 @@ var HOME = { PIXEL_MASCOTS };
       if (o.tidy !== false) tidy2(s, a2, b, c, e2);
       const g = (x, y) => x < 0 || y < 0 || x >= W16 || y >= H16 ? null : s[y * W16 + x], [dk, base, hi] = ramp4.length > 2 ? ramp4 : ramp4.length > 1 ? [ramp4[0], ramp4[1], ramp4[1]] : [ramp4[0], ramp4[0], ramp4[0]], n = o.n ?? 1, q = Math.ceil(n * 0.7), h = Math.max(1, n - 1);
       for (let y = b; y <= e2; y++) for (let x = a2; x <= c; x++) if (g(x, y)) d[y * W16 + x] = s[y * W16 + x] !== 1 ? s[y * W16 + x] : !g(x, y + n) || !g(x + h, y) || !g(x + q, y + q) ? dk : !g(x, y - 1) || !g(x - 1, y - 1) ? hi : base;
-      else if (o.ink !== null && (g(x - 1, y) || g(x + 1, y) || g(x, y - 1) || g(x, y + 1))) d[y * W16 + x] = o.ink || INK28;
+      else if (o.ink !== null && (g(x - 1, y) || g(x + 1, y) || g(x, y - 1) || g(x, y + 1))) d[y * W16 + x] = o.ink || INK29;
       return s;
     }
     const inked = (d, x, y, rows3, pal, flip2) => part7(d, (l) => art2(l, x, y, rows3, pal, flip2), [WHITE4], { tidy: false });
@@ -82279,7 +82990,7 @@ var HOME = { PIXEL_MASCOTS };
       let edge5 = 0, ink4 = 0, n = 0;
       for (let i = W16; i < W16 * H16 - W16; i++) if (t[i] && side2(t, i)) {
         edge5++;
-        if (t[i] === INK28) ink4++;
+        if (t[i] === INK29) ink4++;
       }
       for (let v = 0; v < H16; v++) for (let u = 0; u < W16; u++) {
         const p = Math.round(cx2 + (u - cx2) / k), q = Math.round(cy2 + (v - cy2) / k), c = p >= 0 && q >= 0 && p < W16 && q < H16 && t[q * W16 + p];
@@ -82291,7 +83002,7 @@ var HOME = { PIXEL_MASCOTS };
       if (ink4 > edge5 * 0.6) {
         if (n < 14) return;
         const o = s.slice();
-        for (let i = W16; i < W16 * H16 - W16; i++) if (!s[i] && [i - 1, i + 1, i - W16, i + W16].some((j) => s[j] && s[j] !== INK28)) o[i] = INK28;
+        for (let i = W16; i < W16 * H16 - W16; i++) if (!s[i] && [i - 1, i + 1, i - W16, i + W16].some((j) => s[j] && s[j] !== INK29)) o[i] = INK29;
         for (let i = 0; i < o.length; i++) s[i] = o[i];
       }
       s.forEach((c, i) => {
@@ -82411,7 +83122,7 @@ var HOME = { PIXEL_MASCOTS };
       const lo = 38 - ROOM5[0] + 2, hi = 38 + ROOM5[1] - w - 2;
       return [Math.max(lo, Math.min(x, Math.max(lo, hi))), Math.max(y, FLOOR5 - ROOM5[2] + 2)];
     };
-    const bubble2 = (d, x0, y0, w, h, draw6, k = 1, tail = 1) => {
+    const bubble2 = (d, x0, y0, w, h, draw7, k = 1, tail = 1) => {
       const [x, y] = onPage(x0, y0, w, h + 2);
       return grow(d, k, tail > 0 ? x + w - 3 : x + 3, y + h + 2, (d2) => still3(() => {
         part7(d2, (t) => {
@@ -82420,7 +83131,7 @@ var HOME = { PIXEL_MASCOTS };
           rect(t, tail > 0 ? x + w - 6 : x + 3, y + h, 3, 1, PAPER5);
           put4(t, tail > 0 ? x + w - 4 : x + 3, y + h + 1, PAPER5);
         }, [PAPER5], { tidy: false });
-        if (k >= 1) draw6?.(x, y, d2);
+        if (k >= 1) draw7?.(x, y, d2);
       }));
     };
     const LETTERS2 = { H: ["#.#", "#.#", "###", "#.#", "#.#"], O: ["###", "#.#", "#.#", "#.#", "###"], N: ["#..#", "##.#", "#.##", "#..#", "#..#"], K: ["#.#", "#.#", "##.", "#.#", "#.#"], "!": ["#", "#", "#", ".", "#"], "?": ["##.", "..#", ".#.", "...", ".#."], Z: ["###", "..#", ".#.", "#..", "###"], F: ["###", "#..", "##.", "#..", "#.."], I: ["#", "#", "#", "#", "#"], E: ["###", "#..", "##.", "#..", "###"], ".": [".", ".", ".", ".", "#"], Y: ["#.#", "#.#", ".#.", ".#.", ".#."], B: ["##.", "#.#", "##.", "#.#", "##."], A: [".#.", "#.#", "###", "#.#", "#.#"], G: [".##", "#..", "#.#", "#.#", ".##"], " ": [".."] };
@@ -82435,7 +83146,7 @@ var HOME = { PIXEL_MASCOTS };
         LOOK = was;
       }
     };
-    const word5 = (d, x, y, t, c = INK28) => {
+    const word5 = (d, x, y, t, c = INK29) => {
       for (const k of MIRROR ? [...t].reverse() : t) {
         still3(() => art2(d, x, y, LETTERS2[k], { "#": c }, MIRROR));
         x += LETTERS2[k][0].length + 1;
@@ -82474,7 +83185,7 @@ var HOME = { PIXEL_MASCOTS };
       melon: (d, x, y, k = 3) => {
         part7(d, (l) => poly2(l, [[x - 7, y - 7], [x + 8, y - 7], [x + 5, y - 2], [x + 2, y + 0.9], [x - 2, y + 0.9], [x - 5, y - 2]]), ["#2c7a4b", "#46b06a", "#46b06a"]);
         poly2(d, [[x - 5, y - 7], [x + 6, y - 7], [x + 3, y - 2], [x + 1, y - 0.9], [x - 1, y - 0.9], [x - 3, y - 2]], "#ff5f6d");
-        for (const [i, j] of [[-2, -5], [1, -4], [3, -6], [0, -2]]) put4(d, x + i, y + j, INK28);
+        for (const [i, j] of [[-2, -5], [1, -4], [3, -6], [0, -2]]) put4(d, x + i, y + j, INK29);
       },
       yuzu: (d, x, y) => {
         part7(d, (l) => ell(l, x, y - 3, 3.4, 3.2), ["#d9821e", "#ffb02e", "#ffd98a"]);
@@ -82494,7 +83205,7 @@ var HOME = { PIXEL_MASCOTS };
           ell(l, x, y - 2, 4, 2.2);
           poly2(l, [[x + 3, y - 2], [x + 7, y - 5], [x + 7, y + 1]]);
         }, BLUE4, { tidy: false });
-        put4(d, x - 2, y - 2, INK28);
+        put4(d, x - 2, y - 2, INK29);
       },
       gift: (d, x, y) => {
         part7(d, (l) => rect(l, x - 5, y - 8, 11, 9), REDS2, { tidy: false });
@@ -82564,7 +83275,7 @@ var HOME = { PIXEL_MASCOTS };
       };
       if (k < 0.04) {
         part7(d, (l) => rect(l, x2, y2 - h + 1, w, h), C3, { tidy: false });
-        rect(d, x2 - 1, y2 - h + 1, 1, h, INK28);
+        rect(d, x2 - 1, y2 - h + 1, 1, h, INK29);
         rect(d, x2 + Math.round(w * 0.35), y2 - (h >> 1), Math.round(w * 0.4), 1, GOLD9[1]);
         return;
       }
@@ -82600,7 +83311,7 @@ var HOME = { PIXEL_MASCOTS };
       const lim = (v) => Math.round(lerp4(a2, b + 1, left)) - [0, 1, 2, 1, 0][v % 5];
       for (let i = 0; i < t.length; i++) {
         const u = i % W16, v = i / W16 | 0, l = lim(v);
-        if (t[i] && u <= l) d[i] = u === l ? INK28 : t[i];
+        if (t[i] && u <= l) d[i] = u === l ? INK29 : t[i];
       }
     };
     const ID3 = "gus", NAME3 = "Gus", SHADE7 = 38, WIDE9 = 15, PULL3 = 30;
@@ -82692,7 +83403,7 @@ var HOME = { PIXEL_MASCOTS };
     };
     const SCARF = ["#5a3fa8", "#8b62e0", "#b496f5"];
     const HATS2 = {
-      santa: [[".....hhrrrr......", "...hhrrrrrrrr....", "..hrrrrrrrrrrrs..", "..hrrrrrrrsrrrrs.", ".hrrrrrrrrsksrrs.", ".rrrrrrrrrsskrrs.", "wwwwwwwwwwwwkrrs.", "wwwwwwwwwwwwkrrs.", "vwwwwwwwwwwvkwwww", "............kwwww", ".............vwv."], 5, { h: REDS2[2], r: REDS2[1], s: REDS2[0], w: WHITE4, v: FUR2[0], k: INK28 }, 3],
+      santa: [[".....hhrrrr......", "...hhrrrrrrrr....", "..hrrrrrrrrrrrs..", "..hrrrrrrrsrrrrs.", ".hrrrrrrrrsksrrs.", ".rrrrrrrrrsskrrs.", "wwwwwwwwwwwwkrrs.", "wwwwwwwwwwwwkrrs.", "vwwwwwwwwwwvkwwww", "............kwwww", ".............vwv."], 5, { h: REDS2[2], r: REDS2[1], s: REDS2[0], w: WHITE4, v: FUR2[0], k: INK29 }, 3],
       tophat: [["..hkkkkkkkkq..", "..hkkkkkkkkq..", "..hkkkkkkkkq..", "...hkkkkkkkq..", "...hkkkkkkkq..", "...hkkkkkkkq..", "...rrrrrrrss..", "...rrrrrrrss..", "kk.hkkkkkkkqkk", ".hhkkkkkkkkkk."], 6, { k: "#34324f", h: "#6b688f", q: "#211f33", r: REDS2[1], s: REDS2[0] }, 1],
       straw: [["......lssss.....", ".....lssssss.p..", "....lssdssssppp.", "....lsssssdpphpp", "....rrrrrrrrppp.", "....rrrrrrrrgpg.", ".llssssssssssgs.", "lssdsssdsssdssss", "ddssssssssssssdd", "..dddddddddddd.."], 7, { l: "#ffeaa8", s: "#f0c869", d: "#c08f3a", r: "#3f7fd0", p: "#e8434f", h: "#2b2230", g: "#4fae58" }, 1],
       sailor: [["...wwwwwwww.......", ".wwwwwwwwwwww.....", ".wwwwwwwwwwwv.....", ".vvwwwwwwwwvv.rr..", "..bbbybbbbbb.rrrr.", "..bbyyybbbbbrrr...", "..bbbybbbbbbrrrrr.", "..bbbbbbbbbbb.rrrr", "..........bb...rr."], 6, { w: WHITE4, v: "#c3cce6", b: "#2f4a9c", y: GOLD9[1], r: REDS2[1] }, 2],
@@ -82794,7 +83505,7 @@ var HOME = { PIXEL_MASCOTS };
         else delete LENT[id4];
       },
       colour: (id4, c, eye2) => {
-        if (c) COLOURS7[id4] = [c, [mix7(c[0], INK28, 0.12), mix7(c[1], c[0], 0.45), mix7(c[2], c[1], 0.5)], mix7(c[0], INK28, 0.35), COLOURS7.white[3], eye2];
+        if (c) COLOURS7[id4] = [c, [mix7(c[0], INK29, 0.12), mix7(c[1], c[0], 0.45), mix7(c[2], c[1], 0.5)], mix7(c[0], INK29, 0.35), COLOURS7.white[3], eye2];
         else delete COLOURS7[id4];
       }
     };
@@ -82883,7 +83594,7 @@ var HOME = { PIXEL_MASCOTS };
         ride(d, P2, o) {
           if (P2.rider) return;
           const h = Math.floor((o.f || 0) / 12) % 4 === 1 ? 1 : 0;
-          inked(d, 44, 31 - Math.round(2 * go(P2.wing, 0.16, 0.4)) - h, ["..yyy..", ".yykyy.", "ooyyyyy", ".yyyyyd", ".dyyyd."], { y: "#ffd95e", k: INK28, o: "#f0703a", d: "#e0a02c" });
+          inked(d, 44, 31 - Math.round(2 * go(P2.wing, 0.16, 0.4)) - h, ["..yyy..", ".yykyy.", "ooyyyyy", ".yyyyyd", ".dyyyd."], { y: "#ffd95e", k: INK29, o: "#f0703a", d: "#e0a02c" });
         }
       },
       flamingo: {
@@ -82983,7 +83694,7 @@ var HOME = { PIXEL_MASCOTS };
             s.forEach((c, i) => {
               if (c) lowest[i % W16] = i;
             });
-            for (const i of Object.values(lowest)) for (const q of [1, 2]) if (s[i - q * W16] && d[i - q * W16] !== INK28) d[i - q * W16] = GOLD9[q === 1 ? 0 : 1];
+            for (const i of Object.values(lowest)) for (const q of [1, 2]) if (s[i - q * W16] && d[i - q * W16] !== INK29) d[i - q * W16] = GOLD9[q === 1 ? 0 : 1];
             for (const [x, y] of [[27.6, 44], [54, 43.6]]) {
               const [a2, b] = L8(x, y);
               art2(d, Math.round(a2) - 2, Math.round(b) - 2, [".###.", "#.#.#", "#####", "#.#.#", ".###."].map((r2, j) => ["..#..", ".###.", "#####", ".###.", "..#.."][j]), { "#": GOLD9[1] });
@@ -83016,7 +83727,7 @@ var HOME = { PIXEL_MASCOTS };
       const now2 = d.slice();
       for (let i = W16; i < d.length; i++) if (now2[i] !== was[i]) {
         if (top2[i] > 1) d[i] = was[i];
-        else if (top2[i - 1] > 1 || top2[i + 1] > 1 || top2[i - W16] > 1 || top2[i + W16] > 1) d[i] = INK28;
+        else if (top2[i - 1] > 1 || top2[i + 1] > 1 || top2[i - W16] > 1 || top2[i + W16] > 1) d[i] = INK29;
       }
     };
     const GLASS = 27;
@@ -83059,7 +83770,7 @@ var HOME = { PIXEL_MASCOTS };
           }
         }, tones3, { n: 1, tidy: false }), was = d.slice();
         whose2.forEach((i, j) => {
-          if (!i || !all2[j] || was[j] === INK28) return;
+          if (!i || !all2[j] || was[j] === INK29) return;
           const far3 = Math.hypot(j % W16 - OX - u, (j / W16 | 0) - OY - v) - length[i - 1];
           if ((tip4 || far3 > -4) && [1, W16, -W16].some((m) => whose2[j + m] && whose2[j + m] < i)) {
             d[j] = "#9fb0dc";
@@ -83078,7 +83789,7 @@ var HOME = { PIXEL_MASCOTS };
       s.forEach((on2, i) => {
         if (on2) hem[i % W16] = i;
       });
-      for (const i of Object.values(hem)) for (const q of [1, 2]) if (s[i - q * W16] && d[i - q * W16] !== INK28) d[i - q * W16] = GOLD9[q - 1];
+      for (const i of Object.values(hem)) for (const q of [1, 2]) if (s[i - q * W16] && d[i - q * W16] !== INK29) d[i - q * W16] = GOLD9[q - 1];
       for (const x of [31, 39, 47]) line5(d, x + v * 0.4, low2(47), x + v, low2(48.6), ROBE[0]);
     };
     HATS2.angel = [[".........hhhh..", ".....hhhhyyyyo.", "..hhhy.....yyo.", ".hyy.......yyo.", ".yyo.....yyyo..", ".yyoyyyyyyoo...", "..yyyooo....R..", ".Rr........rR..", ".Rr........rR..", ".rrr......rrr..", "..rrr....rrr..."], 6, { y: GOLD9[1], h: GOLD9[2], o: GOLD9[0], r: "#c4283a", R: "#ff7a6a" }, 1];
@@ -83120,7 +83831,7 @@ var HOME = { PIXEL_MASCOTS };
         o.behind?.(d);
         if (on2.includes("vampire")) throat2(P2, (P3) => collar(d, P3));
         const bee = on2.includes("bee");
-        if (bee) body2(() => part7(d, (l) => poly2(l, [[53, 34 + P2.tail], [60, 35.4 + P2.tail], [53, 39 + P2.tail]]), [INK28], { tidy: false }));
+        if (bee) body2(() => part7(d, (l) => poly2(l, [[53, 34 + P2.tail], [60, 35.4 + P2.tail], [53, 39 + P2.tail]]), [INK29], { tidy: false }));
         const shape2 = part7(d, (l) => {
           body2(() => blob(l, [[23, 42 + P2.sq], [30, 40.6 + P2.sq], [38, 38.4 + P2.sq], [46, 37.8 + P2.sq], [55 + (P2.tail ? -1 : 0), 34 + P2.tail], [54, 41.6], [48, 47.6], [38, 50], [28, 49.4], [22.6, 46]]));
           curve(l, neck(P2), 10, 6.6);
@@ -83177,7 +83888,7 @@ var HOME = { PIXEL_MASCOTS };
           if (top2) {
             for (let i = 0; i < top2.length; i++) if (shape2[i]) {
               if (top2[i] > 1) d[i] = bare5[i];
-              else if (!top2[i] && (top2[i - 1] > 1 || top2[i - W16] > 1)) d[i] = INK28;
+              else if (!top2[i] && (top2[i - 1] > 1 || top2[i - W16] > 1)) d[i] = INK29;
             }
           }
         } else if (suit?.wings) body2(() => suit.wings(d, Math.abs(w) < 0.12 ? 0 : w, 34, 42 + P2.sq));
@@ -83230,7 +83941,7 @@ var HOME = { PIXEL_MASCOTS };
           const h = headOn(P2), was = d.slice();
           for (let i = W16; i < d.length; i++) if (shape2[i]) {
             if (h[i] > 1) d[i] = under4[i];
-            else if (was[i] !== under4[i] && (h[i - 1] > 1 || h[i + 1] > 1 || h[i - W16] > 1 || h[i + W16] > 1)) d[i] = INK28;
+            else if (was[i] !== under4[i] && (h[i - 1] > 1 || h[i + 1] > 1 || h[i - W16] > 1 || h[i + W16] > 1)) d[i] = INK29;
           }
         }
         if (!(P2.tuck > 0.6) || suit?.sheet || on2.includes("vampire")) head3(d, P2, o, ORANGE2);
@@ -83319,7 +84030,7 @@ var HOME = { PIXEL_MASCOTS };
         part7(d, (l) => blob(l, [[nx - 5.6, ny - 3.4], [nx + 5, ny - 4.6], [nx + 7, ny - 1], [nx, ny + 0.6], [nx - 6.6, ny]]), NAVY, { n: 1 });
         const by = P2.rot || P2.dy ? ny + 6 : Math.min(ny + 6, 51.6);
         part7(d, (l) => ell(l, nx - 0.6, by - 1, 3.6, 2.7), GOLD9, { tidy: false });
-        art2(d, nx - 2.6, by - 2, ["#.#.#", "#####", ".#.#."], { "#": INK28 });
+        art2(d, nx - 2.6, by - 2, ["#.#.#", "#####", ".#.#."], { "#": INK29 });
         return;
       }
       const w = clamp4(P2.wing), v = P2.vx * -1.2, u = P2.vy * -0.8, end = 58 + v + 4 * w;
@@ -83343,8 +84054,8 @@ var HOME = { PIXEL_MASCOTS };
       part7(d, (l) => ell(l, X4(-0.6), y + 1.4, 2.6, 2.6), C3, { tidy: false });
     }
     const beakOn = (d, b, C3) => {
-      const [u, v] = at4(24, 28), n = Math.round(b * 2), pal = { a: C3[2], b: C3[1], c: C3[0], r: "#c24e60" }, draw6 = () => art2(d, u - 2, v - 1, [".aa..", "aabbb", "abbbb", ...n ? ["crrrc", ...n > 1 ? ["crrrc"] : [], "bbbbb"] : ["ccccc"], ".bbb."], pal);
-      if (M2[0] > 0.8) still3(draw6);
+      const [u, v] = at4(24, 28), n = Math.round(b * 2), pal = { a: C3[2], b: C3[1], c: C3[0], r: "#c24e60" }, draw7 = () => art2(d, u - 2, v - 1, [".aa..", "aabbb", "abbbb", ...n ? ["crrrc", ...n > 1 ? ["crrrc"] : [], "bbbbb"] : ["ccccc"], ".bbb."], pal);
+      if (M2[0] > 0.8) still3(draw7);
       else draw22(d, C3, n);
     };
     const draw22 = (d, C3, n) => {
@@ -83363,7 +84074,7 @@ var HOME = { PIXEL_MASCOTS };
       part7(d, (l) => rect(l, 44, 41, 4, 4), ["#ff9db0"], { ink: "#c2607a", tidy: false });
     });
     const specs = (d, X4, y = 25) => {
-      line5(d, X4(18), y, X4(28), y, INK28);
+      line5(d, X4(18), y, X4(28), y, INK29);
       part7(d, (l) => poly2(l, [[X4(19), y], [X4(25), y], [X4(24), y + 3.4], [X4(20), y + 3.4]]), ["#23253a", "#3a3e5c", "#9fd4ff"], { tidy: false });
     };
     function head3(d, P2, o, ORANGE2) {
@@ -83398,8 +84109,8 @@ var HOME = { PIXEL_MASCOTS };
             if (c && (d[i] !== c || inBeak2[i] === c)) holds2[i] = null;
           });
         }
-        const C3 = suit ? suit.c[4] || (suit.c[0] ? INK28 : (COLOURS7[o.colour] || COLOURS7.white)[4]) : (COLOURS7[o.colour] || COLOURS7.white)[4];
-        if (suit?.holes) for (const x of side2 ? [X4(23.1)] : [21.4, 27.6]) ell(d, x, side2 ? 26.2 : 26.4, side2 ? 3.3 : 2.7, side2 ? 3.4 : 2.9, INK28);
+        const C3 = suit ? suit.c[4] || (suit.c[0] ? INK29 : (COLOURS7[o.colour] || COLOURS7.white)[4]) : (COLOURS7[o.colour] || COLOURS7.white)[4];
+        if (suit?.holes) for (const x of side2 ? [X4(23.1)] : [21.4, 27.6]) ell(d, x, side2 ? 26.2 : 26.4, side2 ? 3.3 : 2.7, side2 ? 3.4 : 2.9, INK29);
         if (wears(o).includes("bat") && !P2.nohat) ;
         else if (side2 && suit?.holes && (e2 === "calm" || e2 === "half" || e2 === "shut")) {
           const [u, v] = at4(X4(23.1), 26.2).map(Math.round), lx2 = clamp4(Math.round(P2.lx), -1, 1), s = Math.sign(fc);
@@ -83438,7 +84149,7 @@ var HOME = { PIXEL_MASCOTS };
       }));
     }
     let LEVEL = null;
-    function eyeAt(d, x, y, e2, P2, m, C3 = INK28) {
+    function eyeAt(d, x, y, e2, P2, m, C3 = INK29) {
       if (M2 !== LEVEL && M2[0] > 0.8) {
         const [u, v] = at4(x, y);
         return still3(() => {
@@ -83456,7 +84167,7 @@ var HOME = { PIXEL_MASCOTS };
       }, ly = clamp4(Math.round(P2.ly), -1, 1), pupil = (v) => p([0, v], [1, v], [0, v + 1], [1, v + 1]);
       if (e2 === "wide") {
         part7(d, (l) => ell(l, x + 0.5 * m, y + 0.4, 2.2, 2.5), [WHITE4], { tidy: false });
-        for (const j of [0, 1]) put4(d, x + m, y + j + Math.round(ly * 0.6), INK28);
+        for (const j of [0, 1]) put4(d, x + m, y + j + Math.round(ly * 0.6), INK29);
       } else if (e2 === "shut") p([0, 1], [1, 1], [2, 1]);
       else if (e2 === "happy") p([0, 1], [1, 0], [2, 1]);
       else if (e2 === "x") p([0, -1], [2, -1], [1, 0], [0, 1], [2, 1]);
@@ -83471,7 +84182,7 @@ var HOME = { PIXEL_MASCOTS };
         p([0, ly + 2], [1, ly + 2]);
       } else pupil(0);
     }
-    function eye(d, x, y, e2, P2, s, f, C3 = INK28) {
+    function eye(d, x, y, e2, P2, s, f, C3 = INK29) {
       if (M2 !== LEVEL && M2[0] > 0.8) {
         const [u, v] = at4(x + 0.5, y);
         return still3(() => {
@@ -83495,7 +84206,7 @@ var HOME = { PIXEL_MASCOTS };
         rect(d, px + lx2, y - 1 + ly, 2, 3, C3);
       } else if (e2 === "wide") {
         part7(d, (l) => ell(l, x, y + 0.4, 2.5, 2.5), [WHITE4], { tidy: false });
-        rect(d, px + lx2, y + ly * 0.6, 2, 2, INK28);
+        rect(d, px + lx2, y + ly * 0.6, 2, 2, INK29);
       } else if (e2 === "shut") L8(-1, 1, 2, 1);
       else if (e2 === "happy") {
         L8(-1, 1, 0, 0);
@@ -83564,12 +84275,12 @@ var HOME = { PIXEL_MASCOTS };
         for (const [a2, b, c, e2, k] of WOVEN) t(a2, y + b, c, y + e2, TWIG[k]);
       });
       l.forEach((c, i) => {
-        if (c) d[i] = w[i] && c !== INK28 ? w[i] : c;
+        if (c) d[i] = w[i] && c !== INK29 ? w[i] : c;
       });
       if (high2 > 6) both2(d, x, (t) => {
-        t(19, y, 22, y - 3, INK28);
+        t(19, y, 22, y - 3, INK29);
         t(20, y, 23, y - 3, TWIG[3]);
-        t(21, y, 24, y - 3, INK28);
+        t(21, y, 24, y - 3, INK29);
         t(20, y + 5, 22, y + 6, TWIG[2]);
         t(12, y - 1, 15, y - 2, TWIG[4]);
       });
@@ -83620,7 +84331,7 @@ var HOME = { PIXEL_MASCOTS };
       f(l, x);
       l.forEach((c, i) => {
         const q = Math.abs(i % W16 - OX - x - 0.5);
-        if (c && q <= n) d[i] = q > n - 1 ? INK28 : c;
+        if (c && q <= n) d[i] = q > n - 1 ? INK29 : c;
       });
     };
     const inBill = (d, P2, id4, k = 1, down2 = 4) => {
@@ -83705,7 +84416,7 @@ var HOME = { PIXEL_MASCOTS };
         }
         rect(d, x - 5, y - 7 - b + h, 2, 1, "#f78f35");
         if (o.open) rect(d, x - 5, y - 5 - b + h, 2, 1, "#d2601f");
-        put4(d, x - 2, y - 8 - b + h, INK28);
+        put4(d, x - 2, y - 8 - b + h, INK29);
         o.gear?.(d, x - 1, y - 10 - b + h);
       });
     };
@@ -83852,7 +84563,7 @@ var HOME = { PIXEL_MASCOTS };
       l.forEach((c, i) => {
         if (!c) return;
         const q = Math.hypot(i % W16 - OX - x, (i / W16 | 0) - OY - y);
-        if (q <= r2) d[i] = q > r2 - 1 ? INK28 : c;
+        if (q <= r2) d[i] = q > r2 - 1 ? INK29 : c;
       });
     };
     const SWEEPS = [27, 41, 64];
@@ -83876,7 +84587,7 @@ var HOME = { PIXEL_MASCOTS };
         }
       }
     });
-    const dots4 = (d, f, P2, k = 1) => bubble2(d, 1 + P2.hx, 4, 17, 9, (x, y) => {
+    const dots5 = (d, f, P2, k = 1) => bubble2(d, 1 + P2.hx, 4, 17, 9, (x, y) => {
       for (let i = 0; i < 3; i++) rect(d, x + 3 + i * 4, y + 4 - ((f - i * 4 + 48) % 24 < 6 ? 2 : 0), 2, 2, "#5b55a0");
     }, k);
     const WISH2 = ["bread", "shoe"];
@@ -83885,7 +84596,7 @@ var HOME = { PIXEL_MASCOTS };
       return { ...breathe2(f), ha: 12 - 14 * k, hy: -1 + 3 * k, hx: -2 * k, ly: -1, lx: -1, face: 1 - 0.55 * bump2(f, 62, 66, 76, 80), eye: f % 48 > 28 && f % 48 < 31 && f < 48 ? "shut" : k > 0.4 ? "half" : "open", tail: k > 0.9 ? Math.sin(f * 1.3) : 0 };
     }, fx: (d, f, P2) => {
       const k = bump2(f, 44, 48, 90, 95);
-      if (k < 0.1) dots4(d, f, P2);
+      if (k < 0.1) dots5(d, f, P2);
       else bubble2(d, 1 - 1 * k, 4 - 5 * k, 17, 9 + Math.round(5 * k), (x, y) => k > 0.8 && ITEMS[WISH2[P2.o.cycles % 2 ? 0 : 1]](d, x + 8, y + 11));
     } });
     add("pace", "Thinking", "Paces up and down", { len: 96, pose: (f) => {
@@ -84038,7 +84749,7 @@ var HOME = { PIXEL_MASCOTS };
     const FOUND = ["sock", "key", "fish", "shoe"];
     const pit = (d, k) => {
       if (k > 0.1) {
-        ell(d, 10, 56, 8 * k, 1.6 * k, INK28);
+        ell(d, 10, 56, 8 * k, 1.6 * k, INK29);
         ell(d, 10, 56, 6 * k, 0.9 * k, "#4a3323");
       }
     }, soil = (d, k) => {
@@ -84179,7 +84890,7 @@ var HOME = { PIXEL_MASCOTS };
     ITEMS.popper = (d, x, y, k = 1) => {
       part7(d, (l) => poly2(l, [[x - 2, y + 0.9], [x + 2, y + 0.9], [x + 4, y - 9], [x - 4, y - 9]]), ["#a83a72", "#e85fa0", "#ffb0d4"], { tidy: false });
       line5(d, x - 3, y - 5, x + 3, y - 7, GOLD9[1]);
-      rect(d, x - 4, y - 10, 9, 1, k ? GOLD9[2] : INK28);
+      rect(d, x - 4, y - 10, 9, 1, k ? GOLD9[2] : INK29);
     };
     const cord2 = (d, x, y) => {
       line5(d, 9, 54, x, y, WHITE4);
@@ -84505,7 +85216,7 @@ var HOME = { PIXEL_MASCOTS };
       const c = y - 7 * flat3;
       part7(d, (l) => ell(l, x, c, 8, 7.4 * flat3), ["#b9783a", "#e6b06a", "#f8d9a2"]);
       ell(d, x, c - 0.6, 6.7, 6 * flat3, "#ff8fb0");
-      part7(d, (l) => ell(l, x, c, 2.6, 2.6 * flat3), [INK28, INK28, INK28], { tidy: false });
+      part7(d, (l) => ell(l, x, c, 2.6, 2.6 * flat3), [INK29, INK29, INK29], { tidy: false });
       for (const [i, j, k] of [[-5, -2, "#5bb8ff"], [-2, -5, "#ffd84d"], [4, -4, WHITE4], [5, 1, "#5de08a"], [-4, 3, WHITE4], [1, 4, "#5bb8ff"]]) put4(d, x + i, c + j * flat3, k);
     };
     ITEMS.donut = (d, x, y) => bun(d, x, y);
@@ -84634,12 +85345,12 @@ var HOME = { PIXEL_MASCOTS };
     } });
     ITEMS.bowl = (d, x, y) => {
       part7(d, (l) => poly2(l, [[x - 7, y - 5], [x + 8, y - 5], [x + 5, y + 0.9], [x - 4, y + 0.9]]), REDS2, { tidy: false });
-      rect(d, x - 5, y - 5, 12, 1, INK28);
+      rect(d, x - 5, y - 5, 12, 1, INK29);
     };
     add("beg", "Hungry", "Bangs his empty bowl", { len: 48, item: "bowl", at: [7, 55], bg: (d, f) => {
       const k = [4, 12, 20].map((s) => f >= s && f < s + 6 ? arc2((f - s) / 6) : 0).reduce((a2, b) => a2 + b);
       part7(d, (l) => poly2(l, [[0, 50 - k * 5], [15, 50 - k * 5], [12, 55.9 - k * 5], [3, 55.9 - k * 5]]), REDS2, { tidy: false });
-      rect(d, 2, 50 - k * 5, 12, 1, INK28);
+      rect(d, 2, 50 - k * 5, 12, 1, INK29);
     }, pose: (f) => {
       const k = [4, 12, 20].map((s) => f >= s - 3 && f < s + 4 ? arc2((f - s + 3) / 7) : 0).reduce((a2, b) => a2 + b);
       const l = bump2(f, 26, 31, 40, 46);
@@ -84794,8 +85505,8 @@ var HOME = { PIXEL_MASCOTS };
       for (let i = 0; i < n; i++) rect(d, x - w + 2, y - h + 2 + i * 2, i === n - 1 ? w - 1 : w * 2 - 3, 1, tune2 ? "#cfc7e6" : "#8f8bb8");
       if (tune2) {
         for (const [u, v] of [[-3, 4], [0, 8], [3, 5], [-2, 13], [3, 12]]) if (Math.abs(u) < w - 1 && v < h) {
-          rect(d, x + u, y - h + v - 2, 1, 3, INK28);
-          rect(d, x + u - 1, y - h + v, 2, 1, INK28);
+          rect(d, x + u, y - h + v - 2, 1, 3, INK29);
+          rect(d, x + u - 1, y - h + v, 2, 1, INK29);
         }
       }
     };
@@ -84840,7 +85551,7 @@ var HOME = { PIXEL_MASCOTS };
     }, bg: (d, f) => {
       const k = go(f, 4, 34) * (1 - go(f, 60, 72));
       if (k > 0) {
-        ell(d, 14, 56, 9 * k, 1.7, INK28);
+        ell(d, 14, 56, 9 * k, 1.7, INK29);
         ell(d, 14, 56, 7 * k, 1, "#4a3323");
       }
     }, fx: (d, f) => {
@@ -84892,18 +85603,18 @@ var HOME = { PIXEL_MASCOTS };
       const n = drapes(o) ? 9 : 0;
       if (f > 46 && f < 80) twinkle2(d, f, [[56 + n, 44, 0], [68 + n, 46, 16], [62 + n, 38, 32]]);
     } });
-    const crate = (d, x, y, w = 0) => {
+    const crate2 = (d, x, y, w = 0) => {
       part7(d, (l) => poly2(l, [[x - 19, y - 26], [x + 19 + w, y - 26], [x + 19 + w, y], [x - 19, y]]), ["#9a6b3c", "#c89458", "#e3b77c"], { tidy: false });
       rect(d, x - 19, y - 15, 38 + w, 1, "#9a6b3c");
       rect(d, x - 4, y - 26, 8, 6, "#e8d9b0");
-      rect(d, x - 13, y - 19, 9, 2, INK28);
+      rect(d, x - 13, y - 19, 9, 2, INK29);
     };
     add("crate", EGG, "Just a box", { len: 112, once: 1, keep: 1, pose: (f) => {
       const s = f > 34 && f < 76, a2 = s ? step3(f, 0.9, 12, 2) : {}, h = go(f, 13, 18) * (1 - go(f, 93, 99));
       return { ...a2, by: 5 * h, hy: 17 * h, hx: 8 * h, ly: f < 13 ? -1 : 0, eye: f > 4 && f < 16 ? "wide" : f > 98 ? "calm" : "open" };
     }, fx: (d, f, P2, o) => {
       const y = f < 22 ? lerp4(-22, 57, ramp3(f, 6, 19) ** 2) : f > 90 ? lerp4(57, -22, ramp3(f, 90, 108) ** 1.6) : 57, j = f > 34 && f < 76 ? f % 6 < 3 ? -3 : -2 : 0;
-      if (y > -22) crate(d, 37, y + j, o?.outfit === "court" ? 3 : 0);
+      if (y > -22) crate2(d, 37, y + j, o?.outfit === "court" ? 3 : 0);
       if (f > 28 && f < 90) {
         const l = f > 78 && f < 88 ? 1 : 0;
         rect(d, 25 + l * 3, y + j - 19, 2, 2, WHITE4);
@@ -84974,13 +85685,13 @@ var HOME = { PIXEL_MASCOTS };
         rect(l, x + 3, y - 7, 3, 3);
       }, ["#c9607a", "#ff9db0", "#ffc6d0"], { tidy: false });
       part7(d, (l) => ell(l, x, y + 1, 2.6, 1.8), ["#c9607a", "#ff7d98", "#ff9db0"], { tidy: false, ink: "#a8455f" });
-      rect(d, x - 1, y + 1, 1, 1, INK28);
-      rect(d, x + 1, y + 1, 1, 1, INK28);
+      rect(d, x - 1, y + 1, 1, 1, INK29);
+      rect(d, x + 1, y + 1, 1, 1, INK29);
       for (const s of [-4, 3]) {
         if (gone) {
           rect(d, x + s - 1, y - 3, 3, 3, WHITE4);
-          rect(d, x + s, y - 2, 1, 1, INK28);
-        } else rect(d, x + s, y - 2, 2, 1, INK28);
+          rect(d, x + s, y - 2, 1, 1, INK29);
+        } else rect(d, x + s, y - 2, 2, 1, INK29);
       }
     };
     add("sling", EGG, "Launched at the pigs", { len: 112, once: 1, keep: 1, pose: (f) => {
@@ -85119,7 +85830,7 @@ var HOME = { PIXEL_MASCOTS };
         if (c > 0.1) {
           grow(l, c, -9, 32, (m) => {
             part7(m, (q) => rect(q, -8, 32, 6, 2), OBK, { tidy: false });
-            rect(m, -9, 30, 2, 2, INK28);
+            rect(m, -9, 30, 2, 2, INK29);
           });
         }
       });
@@ -85137,7 +85848,7 @@ var HOME = { PIXEL_MASCOTS };
     } });
     A.faint.post = (d) => {
       for (let y = FLOOR5 + OY + 2; y < H16; y++) for (let x = 0; x < W16; x++) if (d[y * W16 + x]?.length === 7) d[y * W16 + x] = null;
-      for (let i = (FLOOR5 + OY + 1) * W16; i < (FLOOR5 + OY + 2) * W16; i++) if (d[i]?.length === 7) d[i] = INK28;
+      for (let i = (FLOOR5 + OY + 1) * W16; i < (FLOOR5 + OY + 2) * W16; i++) if (d[i]?.length === 7) d[i] = INK29;
       return d;
     };
     A.topple.post = (d, f) => f > 2 && f < 73 ? A.faint.post(d) : d;
@@ -85397,7 +86108,7 @@ var HOME = { PIXEL_MASCOTS };
         ell(l, x, y - 1, 2.4, 1.6);
         rect(l, x + 2, y - 2, 2, 3);
       }, GOLD9, { tidy: false });
-      put4(d, x - 1, y - 1, INK28);
+      put4(d, x - 1, y - 1, INK29);
     };
     ITEMS.lavafish = (d, x, y) => {
       part7(d, (l) => {
@@ -85405,7 +86116,7 @@ var HOME = { PIXEL_MASCOTS };
         poly2(l, [[x + 3, y - 2], [x + 7, y - 5], [x + 7, y + 1]]);
       }, ["#d8431a", "#ff8a2a", "#ffd45e"], { tidy: false });
       rect(d, x, y - 2, 2, 1, "#ffe9a0");
-      put4(d, x - 2, y - 2, INK28);
+      put4(d, x - 2, y - 2, INK29);
     };
     add("chase", "With the others", "Goes after someone", { len: 48, speed: 2.6, pose: (f) => ({ ...step3(f, 2.2, 8, 5), dy: f % 4 < 2 ? -1 : 0, hx: -9 + 2 * wave2(f, 4), hy: 13 + wave2(f, 4), ha: -4, lean: -9, wing: 0.75 + 0.2 * wave2(f, 6), far: 0.8 + 0.2 * wave2(f, 6), beak: honks(f, 8, 32), eye: "mad" }), fx: (d, f, P2) => {
       if (honks(f, 8, 32)) lines(d, P2, f);
@@ -85458,7 +86169,7 @@ var HOME = { PIXEL_MASCOTS };
         if (c !== WHITE4 || seen3.has(i)) return;
         const patch = [i];
         seen3.add(i);
-        for (const p of patch) for (const n of [p - 1, p + 1, p - W16, p + W16]) if (d[n] && d[n] !== INK28 && !seen3.has(n)) {
+        for (const p of patch) for (const n of [p - 1, p + 1, p - W16, p + W16]) if (d[n] && d[n] !== INK29 && !seen3.has(n)) {
           seen3.add(n);
           patch.push(n);
         }
@@ -85469,7 +86180,7 @@ var HOME = { PIXEL_MASCOTS };
     const heated = (d, k, y0, o) => {
       const eye2 = eyeWhite(d), suit = SUITS[wears(o || {}).find((k2) => SUITS[k2])], his = [...COLOURS7[o?.colour] || COLOURS7.white, ...suit?.c || [], ...wears(o || {}).includes("bee") ? [GOLD9, ["#1c1a2c", "#2f2b45", "#4d4868"]] : []].flat();
       return d.map((c, i) => {
-        if (!c || k <= 0 || c === INK28 || !his.includes(c) || eye2.has(i)) return c;
+        if (!c || k <= 0 || c === INK29 || !his.includes(c) || eye2.has(i)) return c;
         const y = Math.floor(i / W16) - OY, t = clamp4((y - y0) / 5) * k;
         return t > 0.1 ? mix7(c, "#ff4a1f", 0.62 * Math.round(t * 3) / 3) : c;
       });
@@ -85565,7 +86276,7 @@ var HOME = { PIXEL_MASCOTS };
       shout3(d, 36, 4, "HONK", Math.min(ramp3(f, 60, 64), 1 - ramp3(f, 80, 85)), "#ff8a7a");
       says8(d, -10, 30, "NOO!", Math.min(ramp3(f, 88, 92), 1 - ramp3(f, 112, 116)));
     } });
-    const LAD = { r: "#d62f3f", q: "#a01f30", h: "#e0a83a", s: "#f7cfa4", p: "#ee9a86", k: INK28, b: "#5b9bec", c: "#3f78c4", t: "#7a5138", o: "#3a2a22", w: WHITE4 };
+    const LAD = { r: "#d62f3f", q: "#a01f30", h: "#e0a83a", s: "#f7cfa4", p: "#ee9a86", k: INK29, b: "#5b9bec", c: "#3f78c4", t: "#7a5138", o: "#3a2a22", w: WHITE4 };
     const LAD_TOP = ["....rr......", "...rrrr.....", "..rrrrrqq...", ".wwwwwwww...", ".hhhhhhhh...", ".hssssshh...", ".skssksh....", ".psssssp....", "..sssss....."];
     const KID = { walk: [[...LAD_TOP, "..bbbbbc....", ".sbbbbbcs...", ".sbbbbbcs...", "...tttt.....", "...tt.tt....", "...oo.oo...."], [...LAD_TOP, "..bbbbbc....", ".sbbbbbcs...", "..sbbbcs....", "...tttt.....", "..tt..tt....", "..oo...oo..."]], ride: [...LAD_TOP, ".bbbbbbc....", "sbbbbbbc....", "s.bbbbbc....", "..tttttt....", "..tt.ttt...."] };
     add("nils", EGG, "A boy on his back", { len: 176, once: 1, keep: 1, pose: (f) => {
@@ -85645,7 +86356,7 @@ var HOME = { PIXEL_MASCOTS };
       if (k > 0) for (let q = 0; q < H16; q++) for (let p = 0; p < W16; p++) {
         const u = p - OX, v = q - OY;
         if (t[q * W16 + p] && hole5(u, v, k)) t[q * W16 + p] = null;
-        else if (t[q * W16 + p] && hole5(u, v, k + 0.16)) t[q * W16 + p] = hole5(u, v, k + 0.06) ? INK28 : "#e3b98a";
+        else if (t[q * W16 + p] && hole5(u, v, k + 0.16)) t[q * W16 + p] = hole5(u, v, k + 0.06) ? INK29 : "#e3b98a";
       }
       const o = d.slice();
       const cut3 = layer(), rise2 = Math.round((1 - g) * h);
@@ -85771,7 +86482,7 @@ var HOME = { PIXEL_MASCOTS };
         if (k > 0.5) for (let i = 1; i < 4; i++) p.push([x + w - i * w / 2 + w / 4, t + h - 1.6], [x + w - i * w / 2, t + h]);
         blob(l, p);
       }, c, { n: 2 });
-      rect(d, x, t - 3, 1, 3, INK28);
+      rect(d, x, t - 3, 1, 3, INK29);
     };
     const drizzle = (d, f, k, gap) => {
       if (k <= 0) return;
@@ -85849,7 +86560,7 @@ var HOME = { PIXEL_MASCOTS };
       shout3(d, -14, 20, "BEEP", Math.min(ramp3(f, 58, 61), 1 - ramp3(f, 68, 72)), "#8fd6ff");
       says8(d, 34, 8, "NO!", Math.min(ramp3(f, 66, 69), 1 - ramp3(f, 82, 87)), -1);
     } });
-    const PLANE = [["..rrrrrrrrrr..........", "..rrrrrrrrrr.www......", "....d....d..wwwww.....", "....d....d..kwkkw..rr.", "....d....d..ssss...rr.", "...yyyyyyyyyyyyyyyyrr.", ".kyyyyyyyyyyyyyyyyyyr.", ".kyyyyyyyyyyyyyyydd...", "...dddddddddddd.......", "..rrrrrrrrrr..........", ".....d..d.............", "....kkk.kkk..........."], { d: "#b8791e", y: "#ffd04f", r: "#d64a3a", w: "#8a5a3b", s: "#f7cfa4", k: INK28 }];
+    const PLANE = [["..rrrrrrrrrr..........", "..rrrrrrrrrr.www......", "....d....d..wwwww.....", "....d....d..kwkkw..rr.", "....d....d..ssss...rr.", "...yyyyyyyyyyyyyyyyrr.", ".kyyyyyyyyyyyyyyyyyyr.", ".kyyyyyyyyyyyyyyydd...", "...dddddddddddd.......", "..rrrrrrrrrr..........", ".....d..d.............", "....kkk.kkk..........."], { d: "#b8791e", y: "#ffd04f", r: "#d64a3a", w: "#8a5a3b", s: "#f7cfa4", k: INK29 }];
     const plane = (d, x, y, f, turned4) => {
       inked(d, x - 11, y - 6, PLANE[0], PLANE[1], turned4);
       const u = Math.round(turned4 ? x + 10 : x - 11), n = f % 4 < 2 ? 4 : 2;
@@ -85908,7 +86619,7 @@ var HOME = { PIXEL_MASCOTS };
     const inPicture = (d, x0, y0, x1, y1, k, sky4, frame5 = GOLD9) => {
       grow(d, k, (x0 + x1) / 2, y1, (l) => {
         part7(l, (m) => rect(m, x0, y0, x1 - x0, y1 - y0), frame5, { tidy: false, n: 2 });
-        for (let y = y0 + 4; y < y1 - 4; y++) for (let x = x0 + 4; x < x1 - 4; x++) raw(l, x, y, x === x0 + 4 || y === y0 + 4 ? INK28 : sky4(x, y));
+        for (let y = y0 + 4; y < y1 - 4; y++) for (let x = x0 + 4; x < x1 - 4; x++) raw(l, x, y, x === x0 + 4 || y === y0 + 4 ? INK29 : sky4(x, y));
       });
     };
     const DUSKY = ["#d8432a", "#f0702c", "#ffa23f", "#ffc861"];
@@ -85935,7 +86646,7 @@ var HOME = { PIXEL_MASCOTS };
       }
     };
     const QUINTAIN = (d, a2, sway2 = 0) => {
-      const X4 = 0, Y3 = 17, c = 10 * Math.cos(a2), z = Math.sin(a2), board3 = () => {
+      const X4 = 0, Y3 = 17, c = 10 * Math.cos(a2), z = Math.sin(a2), board4 = () => {
         const u = X4 + c, w = Math.max(1.4, 6 * Math.abs(z) + 2.4);
         line5(d, u, Y3 + 1, u, Y3 + 6, WOOD5[0], 1);
         part7(d, (l) => ell(l, u, Y3 + 12, w, 6.4), ["#8a1424", "#d62f3f", "#f0616a"], { tidy: false });
@@ -85950,14 +86661,14 @@ var HOME = { PIXEL_MASCOTS };
         rect(d, u - 2, Y3 + 7, 4, 1, "#7a4d24");
       };
       const arm = () => part7(d, (l) => line5(l, X4 - c, Y3, X4 + c, Y3, 1, 3), WOOD5, { tidy: false }), back8 = z < 0;
-      (back8 ? board3 : sack)();
+      (back8 ? board4 : sack)();
       part7(d, (l) => {
         rect(l, X4 - 1, Y3 - 4, 3, 43);
         rect(l, X4 - 7, 54, 15, 3);
       }, WOOD5, { tidy: false });
       arm();
       rect(d, X4 - 1, Y3 - 1, 3, 2, GOLD9[1]);
-      (back8 ? sack : board3)();
+      (back8 ? sack : board4)();
     };
     add("joust", EGG, "The other end of it", { len: 152, once: 1, keep: 1, pose: (f) => {
       const hit = f >= 70, w = f < 54 ? 27 * go(f, 22, 40) : f < 70 ? lerp4(27, 24, ramp3(f, 54, 70) ** 1.5) : f < 80 ? lerp4(24, 1, ramp3(f, 70, 80)) : lerp4(1, 16, go(f, 80, 90)) - 16 * go(f, 128, 146), st = bump2(f, 2, 9, 12, 22) + bump2(f, 128, 134, 138, 146), run2 = f > 54 && f < 79, back8 = f > 22 && f < 40 || f > 128 && f < 146, a2 = f > 40 && f < 54 ? bump2(f, 40, 43, 50, 54) : 0, o = bump2(f, 79, 82, 88, 96), zz2 = f > 90 && f < 124;
@@ -86083,7 +86794,7 @@ var HOME = { PIXEL_MASCOTS };
     };
     const rock2 = (d, x) => {
       part7(d, (l) => blob(l, [[x - 13, 56], [x - 11, 48], [x - 5, 44], [x + 5, 44], [x + 11, 49], [x + 13, 56]]), STONE5, { n: 3 });
-      rect(d, x - 2, 45, 5, 1, INK28);
+      rect(d, x - 2, 45, 5, 1, INK29);
     };
     add("steal-sword", EGG, "One tug", { len: 136, once: 1, keep: 1, pose: (f) => {
       const a2 = bump2(f, 12, 20, 95, 103), u = bump2(f, 27, 32, 81, 90), l = bump2(f, 48, 54, 66, 72), z = bump2(f, 100, 104, 122, 128);
@@ -86180,8 +86891,8 @@ var HOME = { PIXEL_MASCOTS };
       if (f < 88) {
         goblet(l, j, 43);
         if (f > 74) {
-          line5(l, -2 + j, 30, 1 + j, 34, INK28);
-          line5(l, 1 + j, 34, -1 + j, 36, INK28);
+          line5(l, -2 + j, 30, 1 + j, 34, INK29);
+          line5(l, 1 + j, 34, -1 + j, 36, INK29);
         }
       } else part7(l, (m) => {
         rect(m, 0, 39, 2, 3);
@@ -86248,7 +86959,7 @@ var HOME = { PIXEL_MASCOTS };
       bg: (d, f) => {
         const k = bump2(f, 5, 9, 40, 47);
         if (k > 0.1) {
-          ell(d, 15, 56, 7 * k, 1.6 * k, INK28);
+          ell(d, 15, 56, 7 * k, 1.6 * k, INK29);
           ell(d, 15, 56, 5.4 * k, 0.9 * k, "#4a3323");
         }
       },
@@ -86300,9 +87011,9 @@ var HOME = { PIXEL_MASCOTS };
       for (let y = 1; y < H16 - 1; y++) for (let x = 1; x < W16 - 1; x++) {
         const i = y * W16 + x;
         if (!gap(i)) continue;
-        if (shut(i)) d[i] = INK28;
+        if (shut(i)) d[i] = INK29;
         else for (const k of [1, W16]) if (gap(i + k) && i + k + W16 < d.length && shut(i, i + k) && shut(i + k, i)) {
-          d[i] = d[i + k] = INK28;
+          d[i] = d[i + k] = INK29;
           break;
         }
       }
@@ -86335,7 +87046,7 @@ var HOME = { PIXEL_MASCOTS };
         ell(d, u, Y3 + 9.5, 1, 1, "#e6e8f2");
       }
       rect(d, X4 + 10, Y3 + 6, 5, 4, "#ffe9a0");
-      rect(d, X4 + 10, Y3 + 7, 5, 2, INK28);
+      rect(d, X4 + 10, Y3 + 7, 5, 2, INK29);
       for (const i of [0, 3]) rect(d, X4 + 10 + i + (on2 ? Math.floor(f / 4) % 2 : 0), Y3 + 7 + (on2 ? Math.floor(f / 8) % 2 : 0), 1, 1, "#ffffff");
       for (const i of [0, 2, 4]) rect(d, X4 + 10 + i, Y3 + 12, 1, 1, on2 && i === 2 ? "#8fe05a" : "#4d0f1b");
     };
@@ -86508,7 +87219,7 @@ var HOME = { PIXEL_MASCOTS };
       const all2 = now2 && q.post && !o.nopost ? q.post(d, g, P2, o) : d;
       return P2.sunk > 0.4 ? peeping(all2, P2, q.edge && now2 ? (l) => q.edge(l, g, P2, o) : null) : all2;
     }
-    const around3 = (P2, o) => {
+    const around4 = (P2, o) => {
       const { id: id4, g, phase, it, part: q } = P2._, a2 = A[id4], under4 = layer(), over9 = layer();
       [TURN3, GROWN, AWAY] = it?.slid || [1, 1, 0];
       if (phase === "loop") {
@@ -86523,7 +87234,7 @@ var HOME = { PIXEL_MASCOTS };
       }
       return [under4, over9];
     };
-    const draw5 = (id4, f, o) => render(poseAt(id4, f, o), o);
+    const draw6 = (id4, f, o) => render(poseAt(id4, f, o), o);
     const paint2 = (canvas, d) => {
       const x = canvas.getContext("2d"), img = x.createImageData(W16, H16);
       for (let i = 0; i < d.length; i++) if (d[i]) {
@@ -86561,7 +87272,7 @@ var HOME = { PIXEL_MASCOTS };
         this.end?.(false);
         this.from = this.pose;
         const p = this.pose?._;
-        if (p && p.left > 5 && id4 !== this.id) this.rest = { l: around3(this.pose, { ...this.opts, ...this.o }), n: 5 };
+        if (p && p.left > 5 && id4 !== this.id) this.rest = { l: around4(this.pose, { ...this.opts, ...this.o }), n: 5 };
         this.blend = this.pose ? 6 : 0;
         this.id = id4;
         this.o = { cycles: 1, ...o };
@@ -86653,7 +87364,7 @@ var HOME = { PIXEL_MASCOTS };
         }
         const last = was?.P?._.id, d = render(P2, k < 1 && last !== id4 && !(HANDED.includes(last) && HANDED.includes(id4)) ? { ...o, coming: k } : o);
         if (k < 1 && was.P._.left > 5 && was.P._.id !== id4) {
-          was.rest ??= around3(was.P, was.o);
+          was.rest ??= around4(was.P, was.o);
           pieces3(d, was.rest[0], 1 - k, true);
           pieces3(d, was.rest[1], 1 - k);
         }
@@ -86730,7 +87441,7 @@ var HOME = { PIXEL_MASCOTS };
       }
     };
     const infoOf = () => Object.fromEntries(ANIMS.map((k) => [k, { name: A[k].name, group: A[k].group, once: !!A[k].once, ...A[k].reward && { reward: A[k].reward } }])), introOf = inLen, outroOf = outLen;
-    const kit3 = { as, turned: inFrame, REST: REST7, INK: INK28, WHITE: WHITE4, PAPER: PAPER5, layer, part: part7, inked, ell, rect, line: line5, blob, poly: poly2, still: still3, lerp: lerp4, ease: ease5, clamp: clamp4, wave: wave2, ITEMS, frame: frame4, crop, picture: picture8, task, infoOf, introOf, outroOf, ...EXTRA2 };
+    const kit3 = { as, turned: inFrame, REST: REST7, INK: INK29, WHITE: WHITE4, PAPER: PAPER5, layer, part: part7, inked, ell, rect, line: line5, blob, poly: poly2, still: still3, lerp: lerp4, ease: ease5, clamp: clamp4, wave: wave2, ITEMS, frame: frame4, crop, picture: picture8, task, infoOf, introOf, outroOf, ...EXTRA2 };
     const things2 = (id4, f, o = {}) => {
       const P2 = poseAt(id4, f, o), { g, phase, it, part: q } = P2._, a2 = A[id4], alone3 = (fn2) => {
         const l = layer();
@@ -86745,7 +87456,7 @@ var HOME = { PIXEL_MASCOTS };
       const a2 = A[id4], S3 = a2.item ? PULL3 : 0, I = S3 + (a2.intro?.len || 0), E2 = I + a2.len;
       return [S3, I, E2, E2 + (a2.outro?.len || 0)];
     };
-    const api = { id: ID3, name: NAME3, OUTFITS, SLOTS: SLOTS2, COLOURS: COLOURS7, CREW: [], fpsOf, A, ANIMS, ITEMS, W: W16, H: H16, OX, OY, FPS, FLOOR: FLOOR5, PULL: PULL3, total, draw: draw5, things: things2, seams, layer, paint: paint2, Mascot, kit: kit3, tailor };
+    const api = { id: ID3, name: NAME3, OUTFITS, SLOTS: SLOTS2, COLOURS: COLOURS7, CREW: [], fpsOf, A, ANIMS, ITEMS, W: W16, H: H16, OX, OY, FPS, FLOOR: FLOOR5, PULL: PULL3, total, draw: draw6, things: things2, seams, layer, paint: paint2, Mascot, kit: kit3, tailor };
     if (typeof module !== "undefined") module.exports = api;
     else (root.PIXEL_MASCOTS ??= {})[ID3] = api;
   })(typeof globalThis2 !== "undefined" ? globalThis2 : this);
@@ -87736,7 +88447,7 @@ var HOME = { PIXEL_MASCOTS };
 (function(globalThis2, module) {
   ((root) => {
     const W16 = 104, H16 = 80, OX = 16, OY = 20, FLOOR5 = 55, FPS = 16, LOOP12 = 48;
-    const INK28 = "#17131f", WHITE4 = "#ffffff", PAPER5 = "#fbf5ea";
+    const INK29 = "#17131f", WHITE4 = "#ffffff", PAPER5 = "#fbf5ea";
     const layer = () => new Array(W16 * H16).fill(null);
     let M2 = [1, 0, 0, 1, 0, 0];
     const at4 = (x, y) => [M2[0] * x + M2[2] * y + M2[4], M2[1] * x + M2[3] * y + M2[5]];
@@ -87895,7 +88606,7 @@ var HOME = { PIXEL_MASCOTS };
       if (o.tidy !== false) tidy2(s, a2, b, c, e2);
       const g = (x, y) => x < 0 || y < 0 || x >= W16 || y >= H16 ? null : s[y * W16 + x], [dk, base, hi] = ramp4.length > 2 ? ramp4 : ramp4.length > 1 ? [ramp4[0], ramp4[1], ramp4[1]] : [ramp4[0], ramp4[0], ramp4[0]], n = o.n ?? 1, q = Math.ceil(n * 0.7), h = Math.max(1, n - 1);
       for (let y = b; y <= e2; y++) for (let x = a2; x <= c; x++) if (g(x, y)) d[y * W16 + x] = s[y * W16 + x] !== 1 ? s[y * W16 + x] : !g(x, y + n) || !g(x + h, y) || !g(x + q, y + q) ? dk : !g(x, y - 1) || !g(x - 1, y - 1) ? hi : base;
-      else if (o.ink !== null && (g(x - 1, y) || g(x + 1, y) || g(x, y - 1) || g(x, y + 1))) d[y * W16 + x] = o.ink || INK28;
+      else if (o.ink !== null && (g(x - 1, y) || g(x + 1, y) || g(x, y - 1) || g(x, y + 1))) d[y * W16 + x] = o.ink || INK29;
       return s;
     }
     const inked = (d, x, y, rows3, pal, flip2) => part7(d, (l) => art2(l, x, y, rows3, pal, flip2), [WHITE4], { tidy: false });
@@ -87945,7 +88656,7 @@ var HOME = { PIXEL_MASCOTS };
       let edge4 = 0, ink4 = 0, n = 0;
       for (let i = W16; i < W16 * H16 - W16; i++) if (t[i] && side2(t, i)) {
         edge4++;
-        if (t[i] === INK28) ink4++;
+        if (t[i] === INK29) ink4++;
       }
       for (let v = 0; v < H16; v++) for (let u = 0; u < W16; u++) {
         const p = Math.round(cx2 + (u - cx2) / k), q = Math.round(cy2 + (v - cy2) / k), c = p >= 0 && q >= 0 && p < W16 && q < H16 && t[q * W16 + p];
@@ -87957,7 +88668,7 @@ var HOME = { PIXEL_MASCOTS };
       if (ink4 > edge4 * 0.6) {
         if (n < 14) return;
         const o = s.slice();
-        for (let i = W16; i < W16 * H16 - W16; i++) if (!s[i] && [i - 1, i + 1, i - W16, i + W16].some((j) => s[j] && s[j] !== INK28)) o[i] = INK28;
+        for (let i = W16; i < W16 * H16 - W16; i++) if (!s[i] && [i - 1, i + 1, i - W16, i + W16].some((j) => s[j] && s[j] !== INK29)) o[i] = INK29;
         for (let i = 0; i < o.length; i++) s[i] = o[i];
       }
       s.forEach((c, i) => {
@@ -88077,7 +88788,7 @@ var HOME = { PIXEL_MASCOTS };
       const lo = 38 - ROOM5[0] + 2, hi = 38 + ROOM5[1] - w - 2;
       return [Math.max(lo, Math.min(x, Math.max(lo, hi))), Math.max(y, FLOOR5 - ROOM5[2] + 2)];
     };
-    const bubble2 = (d, x0, y0, w, h, draw6, k = 1, tail = 1) => {
+    const bubble2 = (d, x0, y0, w, h, draw7, k = 1, tail = 1) => {
       const [x, y] = onPage(x0, y0, w, h + 2);
       return grow(d, k, tail > 0 ? x + w - 3 : x + 3, y + h + 2, (d2) => still3(() => {
         part7(d2, (t) => {
@@ -88086,7 +88797,7 @@ var HOME = { PIXEL_MASCOTS };
           rect(t, tail > 0 ? x + w - 6 : x + 3, y + h, 3, 1, PAPER5);
           put4(t, tail > 0 ? x + w - 4 : x + 3, y + h + 1, PAPER5);
         }, [PAPER5], { tidy: false });
-        if (k >= 1) draw6?.(x, y, d2);
+        if (k >= 1) draw7?.(x, y, d2);
       }));
     };
     const LETTERS2 = { H: ["#.#", "#.#", "###", "#.#", "#.#"], O: ["###", "#.#", "#.#", "#.#", "###"], N: ["#..#", "##.#", "#.##", "#..#", "#..#"], K: ["#.#", "#.#", "##.", "#.#", "#.#"], "!": ["#", "#", "#", ".", "#"], "?": ["##.", "..#", ".#.", "...", ".#."], Z: ["###", "..#", ".#.", "#..", "###"], F: ["###", "#..", "##.", "#..", "#.."], I: ["#", "#", "#", "#", "#"], E: ["###", "#..", "##.", "#..", "###"], ".": [".", ".", ".", ".", "#"], Y: ["#.#", "#.#", ".#.", ".#.", ".#."], B: ["##.", "#.#", "##.", "#.#", "##."], A: [".#.", "#.#", "###", "#.#", "#.#"], G: [".##", "#..", "#.#", "#.#", ".##"], " ": [".."] };
@@ -88101,7 +88812,7 @@ var HOME = { PIXEL_MASCOTS };
         LOOK = was;
       }
     };
-    const word5 = (d, x, y, t, c = INK28) => {
+    const word5 = (d, x, y, t, c = INK29) => {
       for (const k of MIRROR ? [...t].reverse() : t) {
         still3(() => art2(d, x, y, LETTERS2[k], { "#": c }, MIRROR));
         x += LETTERS2[k][0].length + 1;
@@ -88140,7 +88851,7 @@ var HOME = { PIXEL_MASCOTS };
       melon: (d, x, y, k = 3) => {
         part7(d, (l) => poly2(l, [[x - 7, y - 7], [x + 8, y - 7], [x + 5, y - 2], [x + 2, y + 0.9], [x - 2, y + 0.9], [x - 5, y - 2]]), ["#2c7a4b", "#46b06a", "#46b06a"]);
         poly2(d, [[x - 5, y - 7], [x + 6, y - 7], [x + 3, y - 2], [x + 1, y - 0.9], [x - 1, y - 0.9], [x - 3, y - 2]], "#ff5f6d");
-        for (const [i, j] of [[-2, -5], [1, -4], [3, -6], [0, -2]]) put4(d, x + i, y + j, INK28);
+        for (const [i, j] of [[-2, -5], [1, -4], [3, -6], [0, -2]]) put4(d, x + i, y + j, INK29);
       },
       yuzu: (d, x, y) => {
         part7(d, (l) => ell(l, x, y - 3, 3.4, 3.2), ["#d9821e", "#ffb02e", "#ffd98a"]);
@@ -88160,7 +88871,7 @@ var HOME = { PIXEL_MASCOTS };
           ell(l, x, y - 2, 4, 2.2);
           poly2(l, [[x + 3, y - 2], [x + 7, y - 5], [x + 7, y + 1]]);
         }, BLUE4, { tidy: false });
-        put4(d, x - 2, y - 2, INK28);
+        put4(d, x - 2, y - 2, INK29);
       },
       gift: (d, x, y) => {
         part7(d, (l) => rect(l, x - 5, y - 8, 11, 9), REDS2, { tidy: false });
@@ -88230,7 +88941,7 @@ var HOME = { PIXEL_MASCOTS };
       };
       if (k < 0.04) {
         part7(d, (l) => rect(l, x2, y2 - h + 1, w, h), C3, { tidy: false });
-        rect(d, x2 - 1, y2 - h + 1, 1, h, INK28);
+        rect(d, x2 - 1, y2 - h + 1, 1, h, INK29);
         rect(d, x2 + Math.round(w * 0.35), y2 - (h >> 1), Math.round(w * 0.4), 1, GOLD9[1]);
         return;
       }
@@ -88266,7 +88977,7 @@ var HOME = { PIXEL_MASCOTS };
       const lim = (v) => Math.round(lerp4(a2, b + 1, left)) - [0, 1, 2, 1, 0][v % 5];
       for (let i = 0; i < t.length; i++) {
         const u = i % W16, v = i / W16 | 0, l = lim(v);
-        if (t[i] && u <= l) d[i] = u === l ? INK28 : t[i];
+        if (t[i] && u <= l) d[i] = u === l ? INK29 : t[i];
       }
     };
     const ID3 = "moby", NAME3 = "Moby", SHADE7 = 38, WIDE9 = 20, PULL3 = 24;
@@ -88294,7 +89005,7 @@ var HOME = { PIXEL_MASCOTS };
         else delete LENT[id4];
       },
       colour: (id4, c, eye2) => {
-        if (c) COLOURS7[id4] = [c, [mix7(c[2], WHITE4, 0.55), "#ffffff"], [mix7(c[0], INK28, 0.15), mix7(c[1], c[0], 0.5)], c[2], eye2];
+        if (c) COLOURS7[id4] = [c, [mix7(c[2], WHITE4, 0.55), "#ffffff"], [mix7(c[0], INK29, 0.15), mix7(c[1], c[0], 0.5)], c[2], eye2];
         else delete COLOURS7[id4];
       }
     };
@@ -88302,7 +89013,7 @@ var HOME = { PIXEL_MASCOTS };
       const { x, y, strap } = p.back;
       if (strap) {
         const l = layer(), q = [[x - 1, 24], [x + 1, y], [x - 1, 54]].map(([a2, b]) => B3(P2, a2, b));
-        [[4.8, INK28], [3.2, strap]].forEach(([w, c]) => q.slice(1).forEach((b, i) => line5(l, ...q[i], ...b, c, w)));
+        [[4.8, INK29], [3.2, strap]].forEach(([w, c]) => q.slice(1).forEach((b, i) => line5(l, ...q[i], ...b, c, w)));
         l.forEach((c, i) => {
           if (c && d[i]) d[i] = c;
         });
@@ -88393,7 +89104,7 @@ var HOME = { PIXEL_MASCOTS };
       const m = layer();
       fn2(m);
       m.forEach((c, i) => {
-        if (c && s[i] && s[i] !== INK28) d[i] = c;
+        if (c && s[i] && s[i] !== INK29) d[i] = c;
       });
     };
     const stack = (w, h, l) => {
@@ -88405,7 +89116,7 @@ var HOME = { PIXEL_MASCOTS };
     };
     const plot2 = (w, h, fn2) => Array.from({ length: h }, (_, j) => Array.from({ length: w }, (_2, i) => fn2(i, j) || ".").join(""));
     const oval = (i, j, x, y, a2, b) => ((i - x) / a2) ** 2 + ((j - y) / b) ** 2 <= 1;
-    const rocket = () => plot2(15, 23, (i, j) => {
+    const rocket2 = () => plot2(15, 23, (i, j) => {
       const x = i - 7, w = j < 8 ? 4.6 * Math.sqrt((j + 0.6) / 8) : j < 19 ? 4.6 : 3.4, a2 = Math.abs(x);
       if (j > 20) return a2 < 3 - (j - 21) * 1.4 ? a2 < 1 ? "y" : "o" : 0;
       if (a2 <= w) return j < 7 ? x < -1 && j > 2 ? "h" : x > 1.6 ? "s" : "r" : oval(i, j, 7, 11, 2.4, 2.4) ? oval(i, j, 6.4, 10.4, 1, 1) ? "w" : "c" : j === 15 || j === 17 ? x > 2 ? "n" : "b" : j > 18 ? "n" : x > 2 ? "v" : "w";
@@ -88535,17 +89246,17 @@ var HOME = { PIXEL_MASCOTS };
     };
     const HATS2 = {
       /* one for every season */
-      rocket: [rocket(), { r: "#e8465a", h: "#ff9aa6", s: "#a82a3c", w: WHITE4, v: "#c9cbe6", b: "#4a58d6", n: "#2f3a9e", y: "#fff0a8", o: "#ff9a3d", c: "#6cc4ec" }, 7],
+      rocket: [rocket2(), { r: "#e8465a", h: "#ff9aa6", s: "#a82a3c", w: WHITE4, v: "#c9cbe6", b: "#4a58d6", n: "#2f3a9e", y: "#fff0a8", o: "#ff9a3d", c: "#6cc4ec" }, 7],
       tulip: [tulip(), { r: "#ff6b8a", h: "#ffb3c4", s: "#c93f63", q: "#e8527a", g: "#37a85c", l: "#5fd07f", d: "#2c8a4b" }, 9],
       bunny: [bunny(), { w: WHITE4, v: "#cfd3ea", p: "#ff9dbd" }, 11, 2],
       sunhat: [sunhat(), { s: "#f2cf82", h: "#fff0bd", d: "#d3a655", r: "#2fa8a0", q: "#1f7d78", p: "#ff5d7d", f: "#ff9db0", y: "#ffd34d", w: WHITE4, t: "#8a5a33" }, 14, 4],
       umbrella: [umbrella(), { r: "#d1473a", o: "#f0913a", h: "#ffc98a", s: "#a83228", q: "#c96c22", k: "#5a3a26" }, 13],
       witch: [witch(), { p: "#5b3a94", h: "#8a68cc", q: "#3b2468", o: "#f0813a", s: "#c05a20", y: "#ffd34d", k: "#3b2468" }, 14, 4],
-      chick: [[".....yy.....", "...hyyyyy...", "..hyyyyyyo..", "..ykyyykyo..", "..yybbbyyo..", "..yyybyyyo..", "w.yyyyyyyo.v", "wwywwyywwyvv", "wwwwwwwwwwvv", "wppwwbbwwavv", ".wwwwwwwwvv.", "..wwwwwvvv.."], { y: "#ffd84d", h: "#fff1a8", o: "#e0a02c", k: INK28, b: "#ff8b3d", w: WHITE4, v: "#cfd3ea", p: "#ff9dc0", a: "#8fdc95" }],
-      island: [stack(29, 24, [[2, 0, ["....ggg...ggg....", "..gghhgg.gghhgg..", ".ghhgggggggggghg.", "gghg.ddghhgdd.ghg", "ggd..gghggggg..dd", "gd..gghdbkbdhgg.d", "g...ghd.kbbkdhg..", "....gd...tn..gd..", "....g....tn...d..", ".........tn......", "........ttn......", "........tn.......", "........tn.......", ".......ttn.......", ".......tn........", ".......tn........", "......ttn........", "......tnn........", "......tnn........", ".....ttnnn......."]], [17, 10, ["....p....", "..ppwpp..", ".ppwwwpp.", "ppwwwwwpp", "p.w.x.w.p", "....x....", "....x....", "....x....", "....x....", "....x....", "....x....", "....x...."]], [0, 13, ["oo...oo", "oo...oo", ".o...o.", "ooooooo", "owkowko", "oooooqq", ".o.o.o."]]]), { g: "#35b065", h: "#8be39a", d: "#1f7d4c", b: "#8a5a3b", t: "#c08a55", n: "#8a5a3b", p: "#ff5d7d", w: WHITE4, x: "#e8e2d0", o: "#ff7a45", q: "#c9502a", k: INK28 }, 12],
-      toadstool: [bigToadstool(), { r: "#e23b45", h: "#ff8a86", s: "#a82236", w: WHITE4, v: "#d9d5e6", c: "#fff0cf", d: "#d9b98a", y: "#d99a5a", o: "#a5673a", b: "#a8d87a", k: INK28 }, 17, 8],
+      chick: [[".....yy.....", "...hyyyyy...", "..hyyyyyyo..", "..ykyyykyo..", "..yybbbyyo..", "..yyybyyyo..", "w.yyyyyyyo.v", "wwywwyywwyvv", "wwwwwwwwwwvv", "wppwwbbwwavv", ".wwwwwwwwvv.", "..wwwwwvvv.."], { y: "#ffd84d", h: "#fff1a8", o: "#e0a02c", k: INK29, b: "#ff8b3d", w: WHITE4, v: "#cfd3ea", p: "#ff9dc0", a: "#8fdc95" }],
+      island: [stack(29, 24, [[2, 0, ["....ggg...ggg....", "..gghhgg.gghhgg..", ".ghhgggggggggghg.", "gghg.ddghhgdd.ghg", "ggd..gghggggg..dd", "gd..gghdbkbdhgg.d", "g...ghd.kbbkdhg..", "....gd...tn..gd..", "....g....tn...d..", ".........tn......", "........ttn......", "........tn.......", "........tn.......", ".......ttn.......", ".......tn........", ".......tn........", "......ttn........", "......tnn........", "......tnn........", ".....ttnnn......."]], [17, 10, ["....p....", "..ppwpp..", ".ppwwwpp.", "ppwwwwwpp", "p.w.x.w.p", "....x....", "....x....", "....x....", "....x....", "....x....", "....x....", "....x...."]], [0, 13, ["oo...oo", "oo...oo", ".o...o.", "ooooooo", "owkowko", "oooooqq", ".o.o.o."]]]), { g: "#35b065", h: "#8be39a", d: "#1f7d4c", b: "#8a5a3b", t: "#c08a55", n: "#8a5a3b", p: "#ff5d7d", w: WHITE4, x: "#e8e2d0", o: "#ff7a45", q: "#c9502a", k: INK29 }, 12],
+      toadstool: [bigToadstool(), { r: "#e23b45", h: "#ff8a86", s: "#a82236", w: WHITE4, v: "#d9d5e6", c: "#fff0cf", d: "#d9b98a", y: "#d99a5a", o: "#a5673a", b: "#a8d87a", k: INK29 }, 17, 8],
       tophat: [["...hkkkkkkkkkkkq...", "...hkkkkkkkkkkkq...", "...hkkkkkkkkkkqq...", "...hkkkkkkkkkkqqwww", "...hkkkkkkkkkkqwwrw", "...hkkkkkkkkkkwwrrr", "....hkkkkkkkkkwwwrw", "....hkkkkkkkkkwrwww", "....hkkkkkkkkkqwww.", "....rrrrrrrrrrrwws.", "....rrrrrrrrrrrsss.", "....rrrrrrrrrrrsss.", "kk..hkkkkkkkkkqq.kk", "hkkkkkkkkkkkkkkkkkq", ".hhkkkkkkkkkkkkkqq.", "....qqqqqqqqqqq...."], { k: "#34324f", h: "#6b688f", q: "#211f33", r: REDS2[1], s: REDS2[0], w: WHITE4 }, 9, 5],
-      octopus: [[".......pppppp.........", ".....pphhpppppp.......", "....pphhppppppppq.....", "...ppphpppppppppqq....", "...pppppppppppppqq....", "...ppwwwppppwwwpqq....", "...pwwwwwppwwwwwqq....", "...pwwkkwppwwkkwqq....", "...ppwkkpppwwkkqqq....", "....ppppprrpppppq.....", ".....ppppppppppqq...pq", "..pppppppppppppppqqppq", ".pppoppppoppppoppppqq.", "pp.ppoppppopppqoppq...", "p..pp..ppq..ppq..ppq..", "...po..po...oq....pq..", "...p...pp....pq..pq..."], { p: "#b45ad6", h: "#eac0fa", q: "#7f35a0", o: "#f0b8e8", w: WHITE4, k: INK28, r: "#7a2f98" }, 10, 2],
+      octopus: [[".......pppppp.........", ".....pphhpppppp.......", "....pphhppppppppq.....", "...ppphpppppppppqq....", "...pppppppppppppqq....", "...ppwwwppppwwwpqq....", "...pwwwwwppwwwwwqq....", "...pwwkkwppwwkkwqq....", "...ppwkkpppwwkkqqq....", "....ppppprrpppppq.....", ".....ppppppppppqq...pq", "..pppppppppppppppqqppq", ".pppoppppoppppoppppqq.", "pp.ppoppppopppqoppq...", "p..pp..ppq..ppq..ppq..", "...po..po...oq....pq..", "...p...pp....pq..pq..."], { p: "#b45ad6", h: "#eac0fa", q: "#7f35a0", o: "#f0b8e8", w: WHITE4, k: INK29, r: "#7a2f98" }, 10, 2],
       viking: [bigViking(), { g: "#9aa3b8", d: "#6d7690", h: "#dfe5f2", y: GOLD9[1], o: GOLD9[0], l: "#fff0b0", k: "#7a4a12", w: "#fff6df", v: "#d8c39a", c: "#ffffff" }, 19, 5],
       santa: [bigSanta(), { r: REDS2[1], s: REDS2[0], h: "#f7707c", w: WHITE4, v: "#c3cce6" }, 13, 5],
       sailor: [["......wwwwwwwwww.........", "...wwwwwwwwwwwwwwww......", ".wwwwwwwwwwwwwwwwwwv.....", "wwwwwwwwwwwwwwwwwwwvv....", "wwwwwwwwwwwwwwwwwwwvv....", ".vwwwwwwwwwwwwwwwvvv.....", "...bbbbbbbyybbbbbbrrr.rr.", "...bbbbbybyybybbbbrrrrrrr", "...bbbbbyyyyyybbbbrr.rrrr", "...bbbbbbyyyybbbb..rr..rr", ".wwwwwwwwwwwwwwwwv..rr...", "wwwwwwwwwwwwwwwwwvv..r...", "..vvvvvvvvvvvvvv........."], { w: WHITE4, v: "#c3cce6", b: "#2b3a8c", y: "#ffd34d", r: "#e8465a" }, 10, 5],
@@ -88650,16 +89361,16 @@ var HOME = { PIXEL_MASCOTS };
       for (let i = 0; i < W16 * H16; i++) if (skull[i]) d[i] = !skull[i + W16] || !skull[i + 1] ? BONE2 : BONE;
       const [n, m] = R6(0, 43.6);
       only3(d, skull, (l) => {
-        rect(l, n - 1.5, m, 1, 2, INK28);
-        rect(l, n + 1.5, m, 1, 2, INK28);
+        rect(l, n - 1.5, m, 1, 2, INK29);
+        rect(l, n + 1.5, m, 1, 2, INK29);
       });
       if (P2.mouth < 0.12) for (let a2 = -28; a2 <= 28; a2 += 8) {
         const [x, y] = R6(a2, 46.8);
-        only3(d, skull, (l) => rect(l, x, y, 1, 3, INK28));
+        only3(d, skull, (l) => rect(l, x, y, 1, 3, INK29));
       }
       if (P2.mouth < 0.12) for (let a2 = -32; a2 <= 32; a2 += 2) {
         const [x, y] = R6(a2, 47.8);
-        only3(d, skull, (l) => rect(l, x, y, 1, 1, INK28));
+        only3(d, skull, (l) => rect(l, x, y, 1, 1, INK29));
       }
     }
     const paw = (d, P2, [sx, sy, tx, ty], side2 = 1) => {
@@ -88735,7 +89446,7 @@ var HOME = { PIXEL_MASCOTS };
         }
       });
       const [u, v] = at4(...B3(P2, 48, 20)).map(Math.round);
-      still3(() => inked(d, u + Math.round(5 * Math.sin(f / 11)), v - 7 + Math.round(3 * Math.sin(f / 5.5)), Math.floor(f / 2) % 2 ? [".ww..", ".wwv.", "ykyky", "ykyky"] : [".....", "vwwv.", "ykyky", "ykyky"], { y: "#ffd34d", k: INK28, w: "#ffffff", v: "#cfe8ff" }));
+      still3(() => inked(d, u + Math.round(5 * Math.sin(f / 11)), v - 7 + Math.round(3 * Math.sin(f / 5.5)), Math.floor(f / 2) % 2 ? [".ww..", ".wwv.", "ykyky", "ykyky"] : [".....", "vwwv.", "ykyky", "ykyky"], { y: "#ffd34d", k: INK29, w: "#ffffff", v: "#cfe8ff" }));
     }
     const SUB = [["#d18f1c", "#ffc93c", "#ffe78f"], ["#a82a3c", "#e0465a"], ["#a86f14", "#dfa52a"], "#ffc93c"];
     const plug = (l) => {
@@ -88783,11 +89494,11 @@ var HOME = { PIXEL_MASCOTS };
       P2.dx = Math.round(P2.dx);
       P2.dy = Math.round(P2.dy);
       const f = o.f || 0;
-      const on2 = P2.big ? ["giant"] : wears(o), own5 = COLOURS7[o.colour] || COLOURS7.blue, [SKIN4, [BS, BB], FAR7, SPOT, EYE4 = INK28] = SUITS[on2.find((k) => SUITS[k])] || own5, sub = on2.includes("sub"), big = on2.includes("giant"), hat3 = P2.nohat || big ? null : hatOf2(o);
+      const on2 = P2.big ? ["giant"] : wears(o), own5 = COLOURS7[o.colour] || COLOURS7.blue, [SKIN4, [BS, BB], FAR8, SPOT, EYE4 = INK29] = SUITS[on2.find((k) => SUITS[k])] || own5, sub = on2.includes("sub"), big = on2.includes("giant"), hat3 = P2.nohat || big ? null : hatOf2(o);
       o.behind?.(d);
       const theirs2 = /* @__PURE__ */ new Set();
       d.forEach((c, i) => {
-        if (c === INK28) theirs2.add(i);
+        if (c === INK29) theirs2.add(i);
       });
       if (sub) inAll(P2, () => {
         const [x, y] = B3(P2, 31, 30);
@@ -88809,10 +89520,10 @@ var HOME = { PIXEL_MASCOTS };
       inAll(P2, () => {
         const e2 = P2.eye || "calm";
         if (on2.includes("cupid")) wing2(d, P2, f, 1);
-        const fins = flippers(P2), court2 = on2.includes("court"), DIM = [mix7(COAT[0], INK28, 0.3), COAT[0]];
+        const fins = flippers(P2), court2 = on2.includes("court"), DIM = [mix7(COAT[0], INK29, 0.3), COAT[0]];
         if (!fins.shown) {
-          const far3 = fin(d, P2, ...fins.far, court2 ? DIM : FAR7, 5.6);
-          if (court2) sleeve(d, P2, far3, fins.far, DIM, FAR7);
+          const far3 = fin(d, P2, ...fins.far, court2 ? DIM : FAR8, 5.6);
+          if (court2) sleeve(d, P2, far3, fins.far, DIM, FAR8);
         }
         const tail = (l) => curve(l, [B3(P2, 47, 45), swing(P2, 58, 50.5), swing(P2, 65, 46), swing(P2, 66, 34)], 17 * (1 - P2.sq * 0.6), 4.6);
         const fq = (x, y) => {
@@ -88856,9 +89567,9 @@ var HOME = { PIXEL_MASCOTS };
         const onTail = (l) => {
           fl(l);
           if (P2.tail < 0) tail(l);
-        }, recolour = (draw6, ramp4, not, too) => {
+        }, recolour = (draw7, ramp4, not, too) => {
           const a2 = layer(), b2 = layer();
-          draw6(a2);
+          draw7(a2);
           if (not) not(b2);
           too?.(b2);
           for (let i = 0; i < d.length; i++) if (a2[i] && !b2[i]) {
@@ -88961,7 +89672,7 @@ var HOME = { PIXEL_MASCOTS };
             poly2(l, p, c);
           };
           if (b > 0.12) {
-            only3(d, s, (l) => shape2(1, l, INK28));
+            only3(d, s, (l) => shape2(1, l, INK29));
             only3(mouth2, s, (l) => shape2(0, l, "#7b2340"));
             mouth2.forEach((c, i) => {
               if (c) d[i] = c;
@@ -88973,7 +89684,7 @@ var HOME = { PIXEL_MASCOTS };
           } else if (P2.smile || b > 0.02) only3(d, s, (l) => {
             for (let a2 = -wide5; a2 <= wide5; a2 += 2) {
               const [x, y] = lip(a2, P2.smile && Math.abs(a2) > wide5 - 5 ? 46.2 : 47.2);
-              rect(l, x, y, 1, 1, INK28);
+              rect(l, x, y, 1, 1, INK29);
             }
           });
         }
@@ -88984,7 +89695,7 @@ var HOME = { PIXEL_MASCOTS };
           for (let i = 0; i < t.length; i++) if (t[i] && (mouth2[i] || o.lip || lips(i, s[i]))) {
             d[i] = t[i];
             inMouth2.push(i, t[i]);
-            if (t[i] === INK28) theirs2.add(i);
+            if (t[i] === INK29) theirs2.add(i);
           }
         }
         if (sub) {
@@ -89010,11 +89721,11 @@ var HOME = { PIXEL_MASCOTS };
         }
         if (big && !["wide", "happy", "x", "shut", "love"].includes(e2)) for (const a2 of eyeAt(P2)) {
           const [x, y, z] = turned4(P2, a2, eyeY(P2));
-          if (z > 0.12) only3(d, s, (l) => line5(l, x - 3 * z, y - (a2 > 0 ? 3 : 4), x + 3 * z, y - (a2 > 0 ? 4 : 3), INK28, 1));
+          if (z > 0.12) only3(d, s, (l) => line5(l, x - 3 * z, y - (a2 > 0 ? 3 : 4), x + 3 * z, y - (a2 > 0 ? 4 : 3), INK29, 1));
         }
         if (P2.shades) {
           const n = P2.shades, y = B3(P2, 30, 39)[1] - 9 * (1 - n), l = eyeAt(P2).map((a2) => turned4(P2, a2, 41)), [p, q2] = [l[0][0], l[1][0]];
-          rect(d, Math.min(p, q2) - 3, y, Math.abs(p - q2) + 7, 1, INK28);
+          rect(d, Math.min(p, q2) - 3, y, Math.abs(p - q2) + 7, 1, INK29);
           for (const [x, , z] of l) if (z > 0) part7(d, (m) => poly2(m, [[x - 3, y], [x + 4, y], [x + 3, y + 4.4], [x - 2, y + 4.4]]), ["#23253a", "#3a3e5c", "#9fd4ff"], { tidy: false });
         }
         if (on2.includes("snorkel")) {
@@ -89078,7 +89789,7 @@ var HOME = { PIXEL_MASCOTS };
             const R6 = e2 === "wide" ? 5.4 : 4.8, [u, v] = B3(P2, 47, 46), w = Math.max(0.7, z), mx = lerp4(x, u, 0.5) + 2, my = Math.max(y, v) + 3;
             line5(d, x + 3, y + 3.6, mx, my, GOLD9[1], 1);
             line5(d, mx, my, u, v, GOLD9[1], 1);
-            for (const [r2, c] of [[R6 + 0.9, INK28], [R6, 0]]) for (let i = 0; i < 48; i++) {
+            for (const [r2, c] of [[R6 + 0.9, INK29], [R6, 0]]) for (let i = 0; i < 48; i++) {
               const a2 = i * TAU5 / 48;
               rect(d, Math.round(x) + Math.cos(a2) * r2 * w, Math.round(y) + 0.4 + Math.sin(a2) * r2, 1, 1, c || (a2 > 3 && a2 < 5 ? GOLD9[2] : GOLD9[1]));
             }
@@ -89091,7 +89802,7 @@ var HOME = { PIXEL_MASCOTS };
           line5(shine4, ...swing(P2, 57.8, 40), ...swing(P2, 58.6, 46), 1, 1.4);
           const tyre = part7(d, (l) => blob(l, q2(shape2)), ["#c3c8e4", "#f4f6ff", "#ffffff"], { tidy: false });
           tyre.forEach((c, i) => {
-            if (c && d[i] !== INK28) d[i] = band2[i] ? dark3[i] ? REDS2[0] : shine4[i] ? REDS2[2] : REDS2[1] : dark3[i] ? "#c3c8e4" : WHITE4;
+            if (c && d[i] !== INK29) d[i] = band2[i] ? dark3[i] ? REDS2[0] : shine4[i] ? REDS2[2] : REDS2[1] : dark3[i] ? "#c3c8e4" : WHITE4;
           });
         }
         if (on2.includes("flowers")) {
@@ -89174,7 +89885,7 @@ var HOME = { PIXEL_MASCOTS };
         }
         o.over?.(d, P2);
       });
-      for (let i = 0; i < d.length; i++) if (d[i] === INK28 && !theirs2.has(i)) d[i] = NAVY;
+      for (let i = 0; i < d.length; i++) if (d[i] === INK29 && !theirs2.has(i)) d[i] = NAVY;
     }
     const HEM = [[54, 12], [54, 36], [57.6, 39], [61, 42.6], [62.6, 46.4], [62.2, 50], [59.6, 53.6], [55.6, 57], [54, 62]];
     const COLLAR = (a2) => 45.4 - 5.4 * clamp4((Math.abs(a2) - 34) / 50), OPEN3 = (y) => lerp4(30, 13, clamp4((y - 45) / 11)), SLEEVE = [COAT[1], COAT[2], mix7(COAT[2], WHITE4, 0.35)];
@@ -89193,10 +89904,10 @@ var HOME = { PIXEL_MASCOTS };
       cloth2(0)(all2);
       cloth2(3)(low2);
       off2(no2);
-      for (let i = 0; i < d.length; i++) if (all2[i] && s[i] && s[i] !== INK28 && !no2[i]) d[i] = !all2[i - W16] ? GOLD9[1] : !low2[i] ? COAT[2] : !s[i + 1] || !s[i + W16] || !s[i + 2 * W16] || s[i + 1] === INK28 || s[i + W16] === INK28 ? COAT[0] : COAT[1];
-      const end = (i, n) => [n, -n, n * W16, -n * W16].some((k) => no2[i + k] && s[i + k] && s[i + k] !== INK28), worn4 = (i) => all2[i] && s[i] && s[i] !== INK28 && !no2[i], him = d.slice();
+      for (let i = 0; i < d.length; i++) if (all2[i] && s[i] && s[i] !== INK29 && !no2[i]) d[i] = !all2[i - W16] ? GOLD9[1] : !low2[i] ? COAT[2] : !s[i + 1] || !s[i + W16] || !s[i + 2 * W16] || s[i + 1] === INK29 || s[i + W16] === INK29 ? COAT[0] : COAT[1];
+      const end = (i, n) => [n, -n, n * W16, -n * W16].some((k) => no2[i + k] && s[i + k] && s[i + k] !== INK29), worn4 = (i) => all2[i] && s[i] && s[i] !== INK29 && !no2[i], him = d.slice();
       for (let i = 0; i < d.length; i++) if (worn4(i)) d[i] = end(i, 1) ? COAT[0] : end(i, 2) ? GOLD9[0] : end(i, 3) ? GOLD9[1] : d[i];
-      else if (no2[i] && s[i] && s[i] !== INK28 && [1, -1, 2, -2, W16, -W16].some((k) => worn4(i + k))) d[i] = SHADE8(him[i]);
+      else if (no2[i] && s[i] && s[i] !== INK29 && [1, -1, 2, -2, W16, -W16].some((k) => worn4(i + k))) d[i] = SHADE8(him[i]);
       if (away3 > 0.5) {
         for (const m of [1, -1]) if (Math.cos((m * 24 - F) * DEG) > 0.06) only4(d, s, (l) => {
           const p = [46, 49, 52, 56].map((y) => R6(m * OPEN3(y), y));
@@ -89231,7 +89942,7 @@ var HOME = { PIXEL_MASCOTS };
       if (z < -0.3) return;
       const [x, y0] = B3(P2, u, 40), [a2, b] = B3(P2, lerp4(36.4, u, 0.5), 27), y = onFloor(P2) ? Math.min(y0, 43) : y0;
       only3(d, s, (l) => {
-        line5(l, a2 - 1, b, x - 3, y, INK28, 5);
+        line5(l, a2 - 1, b, x - 3, y, INK29, 5);
         line5(l, a2, b, x - 2, y, POST.r, 3);
       });
       satchel(d, x, y, 14, 10, -(P2.vx || 0) * 0.3);
@@ -89240,7 +89951,7 @@ var HOME = { PIXEL_MASCOTS };
     function mask(d, P2, dir, EYE4, bare4) {
       const l = eyeAt(P2).map((a3) => turned4(P2, a3, eyeY(P2) + 1.2)), xs = l.filter((p) => p[2] > 0).map((p) => p[0]), a2 = Math.min(...xs) - 4 - (xs.length < 2 && dir > 0 ? 3 : 0), b = Math.max(...xs) + 4 + (xs.length < 2 && dir < 0 ? 3 : 0), y = l[0][1], t = B3(P2, 50, 34);
       if (P2.face > 0.3) {
-        line5(d, b, y - 1, t[0], t[1] + 2, INK28, 1);
+        line5(d, b, y - 1, t[0], t[1] + 2, INK29, 1);
         line5(d, b, y, t[0], t[1] + 3, REDS2[1], 1);
       }
       const e2 = d.slice();
@@ -89249,7 +89960,7 @@ var HOME = { PIXEL_MASCOTS };
       const st = Math.abs(P2.rot) < 0.02 ? 1 : 0.5;
       for (let v = Math.round(y - 3); v <= y + 3; v += st) for (let u = Math.round(a2) + 1; u < Math.round(b); u += st) {
         const [p, q] = at4(u, v).map(Math.round), i = (q + OY) * W16 + p + OX;
-        if (e2[i] !== bare4[i] && (e2[i] === INK28 || e2[i] === WHITE4 || e2[i] === EYEGLOW)) d[i] = EYE4 === INK28 || P2.eye === "wide" ? e2[i] : INK28;
+        if (e2[i] !== bare4[i] && (e2[i] === INK29 || e2[i] === WHITE4 || e2[i] === EYEGLOW)) d[i] = EYE4 === INK29 || P2.eye === "wide" ? e2[i] : INK29;
         else d[i] = Math.round(u + v) % 9 < 2 ? "#e6f7ff" : "#a9dcf7";
       }
       const s = P2.face < 0.3 ? b + 2 : b + 1;
@@ -89264,25 +89975,25 @@ var HOME = { PIXEL_MASCOTS };
       const lx2 = clamp4(Math.round(P2.lx), -1, 1), ly = clamp4(Math.round(P2.ly), -1, 1), w = z < 0.45 ? 2 : 3, p = (l) => {
         for (const [i, j] of l) put4(d, x + (s > 0 ? i : 2 - i), y + j, C3);
       };
-      const ball2 = (dx, dy, h) => {
+      const ball3 = (dx, dy, h) => {
         rect(d, x + dx, y - 1 + dy, w, h, C3);
-        if (C3 === INK28) rect(d, x + dx, y - 1 + dy, 1, 1, WHITE4);
+        if (C3 === INK29) rect(d, x + dx, y - 1 + dy, 1, 1, WHITE4);
       };
-      if (e2 === "calm") ball2(lx2, ly, 4);
-      else if (e2 === "open") ball2(lx2, ly - 1, 5);
+      if (e2 === "calm") ball3(lx2, ly, 4);
+      else if (e2 === "open") ball3(lx2, ly - 1, 5);
       else if (e2 === "wide") {
         part7(d, (l) => ell(l, x + 1, y + 0.3, snug ? 2.3 : 3.1, snug ? 2.5 : 3.4), [WHITE4], { tidy: false });
-        rect(d, x + lx2 + (w > 2 ? 0 : 0), y - 1 + ly, 2, 3, INK28);
+        rect(d, x + lx2 + (w > 2 ? 0 : 0), y - 1 + ly, 2, 3, INK29);
       } else if (e2 === "shut") p([[-1, 0], [0, 1], [1, 1], [2, 1], [3, 0]]);
       else if (e2 === "happy") p([[-1, 1], [0, 0], [1, -1], [2, 0], [3, 1]]);
       else if (e2 === "half") {
         rect(d, x + lx2, y, w, 2, C3);
         rect(d, x - 1, y - 1, 5, 1, C3);
       } else if (e2 === "mad") {
-        ball2(0, 0, 3);
+        ball3(0, 0, 3);
         p([[-2, -4], [-1, -3], [0, -3], [1, -2]].map(([i, j]) => [3 - i - 1, j]));
       } else if (e2 === "sad") {
-        ball2(0, 0, 3);
+        ball3(0, 0, 3);
         p([[-1, -4], [0, -3], [1, -3], [2, -2]].map(([i, j]) => [i, j]).map(([i, j]) => [i + 1, j]));
       } else if (e2 === "x") p([[-1, -2], [3, -2], [0, -1], [2, -1], [1, 0], [0, 1], [2, 1], [-1, 2], [3, 2]]);
     }
@@ -89316,7 +90027,7 @@ var HOME = { PIXEL_MASCOTS };
       shrimp: (d, x, y) => {
         part7(d, (l) => curve(l, [[x - 3, y - 1], [x - 5, y - 8], [x + 4, y - 9], [x + 4, y - 3]], 3.2, 4.6), ["#d9603f", "#ff8f6b", "#ffc2a0"], { tidy: false });
         line5(d, x + 4, y - 7, x + 1, y - 11, "#d9603f");
-        put4(d, x + 4, y - 4, INK28);
+        put4(d, x + 4, y - 4, INK29);
         for (const [i, j] of [[-3, -5], [-1, -7], [1, -7]]) put4(d, x + i, y + j, "#d9603f");
       },
       krill: (d, x, y) => {
@@ -89366,15 +90077,15 @@ var HOME = { PIXEL_MASCOTS };
           ell(l, x - 2, y - 7, 2.8, 2.8);
         }, GOLD9);
         rect(d, x - 7, y - 7, 3, 1, "#f0703a");
-        put4(d, x - 3, y - 8, INK28);
+        put4(d, x - 3, y - 8, INK29);
       },
       starfish: (d, x, y) => {
         part7(d, (l) => poly2(l, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => {
           const a2 = -Math.PI / 2 + i * Math.PI / 5, r2 = i % 2 ? 2.6 : 6.4;
           return [x + 0.5 + Math.cos(a2) * r2, y - 4.4 + Math.sin(a2) * r2];
         })), ["#d9702b", "#ff9d4d", "#ffd09a"]);
-        put4(d, x - 1, y - 5, INK28);
-        put4(d, x + 2, y - 5, INK28);
+        put4(d, x - 1, y - 5, INK29);
+        put4(d, x + 2, y - 5, INK29);
       },
       clam: (d, x, y, k = 0.2) => {
         part7(d, (l) => blob(l, [[x - 7, y - 4], [x, y - 3], [x + 7, y - 4], [x + 4, y + 0.9], [x - 4, y + 0.9]]), ["#8b62e0", "#b496f5", "#dccfff"], { tidy: false });
@@ -89393,7 +90104,7 @@ var HOME = { PIXEL_MASCOTS };
       }, GREY, { tidy: false }),
       pen: (d, x, y) => {
         part7(d, (l) => line5(l, x - 5, y, x + 1, y - 6, 1, 3), BLUE4, { tidy: false });
-        rect(d, x - 6, y, 2, 2, INK28);
+        rect(d, x - 6, y, 2, 2, INK29);
       },
       book: (d, x, y) => book2(d, x - 6, y + 1, 0),
       bowl: (d, x, y) => {
@@ -89449,7 +90160,7 @@ var HOME = { PIXEL_MASCOTS };
     LETTERS2.U = ["#.#", "#.#", "#.#", "#.#", "###"];
     LETTERS2.S = ["###", "#..", "###", "..#", "###"];
     LETTERS2.P = ["###", "#.#", "###", "#..", "#.."];
-    const BABIES = [[["#3546c4", "#4f6bff", "#8ea4ff"], "#f7f9ff", INK28], [["#1d2030", "#33384c", "#5a6180"], WHITE4, WHITE4], [["#6b7aa6", "#9fb0d9", "#d6e0f7"], "#eef3ff", INK28], [["#b3bfd6", "#eaf0fa", "#ffffff"], WHITE4, INK28], [["#c95574", "#f58ba0", "#ffc0c9"], "#fff4ef", INK28]];
+    const BABIES = [[["#3546c4", "#4f6bff", "#8ea4ff"], "#f7f9ff", INK29], [["#1d2030", "#33384c", "#5a6180"], WHITE4, WHITE4], [["#6b7aa6", "#9fb0d9", "#d6e0f7"], "#eef3ff", INK29], [["#b3bfd6", "#eaf0fa", "#ffffff"], WHITE4, INK29], [["#c95574", "#f58ba0", "#ffc0c9"], "#fff4ef", INK29]];
     const climb = (d, x, half2, fn2, rate = 1.25) => {
       const at5 = clamp4(x, half2 - OX + 1, W16 - OX - half2 - 2), down2 = Math.round(Math.abs(x - at5) * rate);
       if (!down2) return fn2(d, x);
@@ -89469,7 +90180,7 @@ var HOME = { PIXEL_MASCOTS };
     };
     const baby = (d, x, y, f = 0, o = {}) => climb(d, x, 9, (l, a2) => calf(l, a2, y, f, o));
     const calf = (d, x, y, f = 0, o = {}) => {
-      const me = COLOURS7[LOOK.colour], n = (o.kind || 0) % 5, [c, belly, ey] = me && !n ? [me[0], me[1][1], me[4] || INK28] : BABIES[[0, "orca", 0, "beluga", "coral"][n] === LOOK.colour ? 0 : n], s = f % 8 < 4 ? 1 : 0, u = o.up || 0, h = o.walk ? s : 0, t = (o.walk ? s : f % 24 < 12 ? 0 : 1) + (o.open ? 1 : 0);
+      const me = COLOURS7[LOOK.colour], n = (o.kind || 0) % 5, [c, belly, ey] = me && !n ? [me[0], me[1][1], me[4] || INK29] : BABIES[[0, "orca", 0, "beluga", "coral"][n] === LOOK.colour ? 0 : n], s = f % 8 < 4 ? 1 : 0, u = o.up || 0, h = o.walk ? s : 0, t = (o.walk ? s : f % 24 < 12 ? 0 : 1) + (o.open ? 1 : 0);
       x = Math.round(x);
       y = Math.round(y) - u;
       still3(() => {
@@ -89487,7 +90198,7 @@ var HOME = { PIXEL_MASCOTS };
         }, c, { tidy: false });
         for (let v = y - 2; v <= y; v++) for (let q = x - 6; q < x + 2; q++) if (p[(v + OY) * W16 + q + OX]) raw(d, q, v, belly);
         if (o.kind % 5 === 2) {
-          line5(d, x - 7, y - 4 - h, x - 12, y - 7 - h, INK28);
+          line5(d, x - 7, y - 4 - h, x - 12, y - 7 - h, INK29);
           line5(d, x - 7, y - 5 - h, x - 12, y - 8 - h, PAPER5);
         }
         if (o.kind % 5 === 1) rect(d, x - 1, y - 6 - h, 2, 1, WHITE4);
@@ -89677,8 +90388,8 @@ var HOME = { PIXEL_MASCOTS };
         rect(l, x - 7, y - 6 - (up ? 2 : 0), 3, 3);
         rect(l, x + 6, y - 6 - (up ? 2 : 0), 3, 3);
       }, REDS2, { tidy: false });
-      put4(d, x - 1, y - 6, INK28);
-      put4(d, x + 2, y - 6, INK28);
+      put4(d, x - 1, y - 6, INK29);
+      put4(d, x + 2, y - 6, INK29);
     };
     add("crab", "Small moments", "Lets a crab go first", { len: 128, once: 1, pose: (f) => {
       const n = f > 58 && f < 70;
@@ -89730,7 +90441,7 @@ var HOME = { PIXEL_MASCOTS };
         ground2(d, (l) => sheetOf(l, lerp4(-9, 45, t), keys2(t, [0, 66], [0.3, 32], [0.62, 46], [1, 49]), t * 7 + (f > 24 ? 1 : 0)), 57);
       }
     } });
-    const dots4 = (d, f, P2, k = 1) => bubble2(d, 0, 6, 17, 9, (x, y) => {
+    const dots5 = (d, f, P2, k = 1) => bubble2(d, 0, 6, 17, 9, (x, y) => {
       for (let i = 0; i < 3; i++) rect(d, x + 3 + i * 4, y + 4 - ((f - i * 4 + 48) % 24 < 6 ? 2 : 0), 2, 2, "#5b55a0");
     }, k);
     add("think", "Thinking", "Has a deep thought", { len: 96, pose: (f) => ({ ...breathe2(f), lean: 5, ly: -1, lx: -1, eye: f % 48 > 28 && f % 48 < 31 ? "shut" : "open" }), fx: (d, f) => bubble2(d, -4, 0, 25, 15, (x, y) => {
@@ -89959,8 +90670,8 @@ var HOME = { PIXEL_MASCOTS };
       confetti(d, f, 64, 6, 24);
     } });
     add("dance", "Done", "Wobble dance", { len: 48, pose: (f) => {
-      const s = wave2(f, 4), u = wave2(f, 2);
-      return { lean: 5 + 5 * u, sq: 0.045 * s, tail: -10 - 16 * u, n1x: 4 * u, n1y: -7 - 6 * s, n2x: -4, n2y: -7 + 6 * s, face: 0.4 + 0.35 * wave2(f, 1), eye: "happy", smile: 1 };
+      const s = wave2(f, 4), u = wave2(f, 2), h = Math.abs(s);
+      return { dx: 2.5 * u, dy: 0, lean: 7 + 8 * u, sq: 0.07 * (1 - h) - 0.03 * h, tail: -14 - 28 * u, fluke: 14 * wave2(f, 2, -0.12), n1x: 5 * u, n1y: -8 - 9 * s, n2x: -5, n2y: -8 + 9 * s, face: 0.4 + 0.5 * wave2(f, 1), eye: "happy", smile: 1 };
     }, fx: (d, f) => notes(d, f, 8, 30, 3) });
     add("proud", "Done", "A fountain of confetti", { len: 64, pose: (f) => {
       const k = bump2(f, 6, 12, 44, 54);
@@ -90444,8 +91155,8 @@ var HOME = { PIXEL_MASCOTS };
       for (let i = 0; i < n; i++) rect(d, x - w + 2, y - h + 2 + i * 2, i === n - 1 ? w - 1 : w * 2 - 3, 1, tune2 ? "#cfc7e6" : "#8f8bb8");
       if (tune2) {
         for (const [u, v] of [[-3, 4], [0, 8], [3, 5], [-2, 13], [3, 12]]) if (Math.abs(u) < w - 1 && v < h) {
-          rect(d, x + u, y - h + v - 2, 1, 3, INK28);
-          rect(d, x + u - 1, y - h + v, 2, 1, INK28);
+          rect(d, x + u, y - h + v - 2, 1, 3, INK29);
+          rect(d, x + u - 1, y - h + v, 2, 1, INK29);
         }
       }
     };
@@ -90598,8 +91309,8 @@ var HOME = { PIXEL_MASCOTS };
       const s = layer();
       if (f > 40 && f < 60) {
         const a2 = Math.sin(f) > 0 ? 1 : 0;
-        rect(s, Math.max(sx, -1) + 9, 38 - lift, 2, 3, INK28);
-        rect(s, Math.max(sx, -1) + 9 - a2 * 2, 37 - lift - a2, 3, 1, INK28);
+        rect(s, Math.max(sx, -1) + 9, 38 - lift, 2, 3, INK29);
+        rect(s, Math.max(sx, -1) + 9 - a2 * 2, 37 - lift - a2, 3, 1, INK29);
       }
       for (let i = 0; i < d.length; i++) {
         if (t[i] && (d[i] === void 0 || true) && !(d[i] === FOAM2 || d[i] === SEA4[1] || d[i] === SEA4[0])) d[i] = t[i];
@@ -90622,7 +91333,7 @@ var HOME = { PIXEL_MASCOTS };
       }
       if (f > 34 && f < 50) splash2(d, f - 34, 6, 16, 10);
     } });
-    const LODGER = [[".....rr.....", "...rrrrr....", "..rrrrrrr...", ".wwwwwwwww..", "..sssssss...", ".sskskssss..", ".ssssssss...", ".ssspssss...", ".bbbbbbbbb..", ".bbmmbbbbb..", "..bbbbbbbb..", "..bbbbbbbn..", ".nnbbbbbnnn.", ".nnnbbbnnnn."], { r: "#d13a48", w: WHITE4, s: "#f7cfa4", p: "#ee9a86", b: "#dfe3f0", n: "#3f78c4", k: INK28, m: "#dfe3f0" }];
+    const LODGER = [[".....rr.....", "...rrrrr....", "..rrrrrrr...", ".wwwwwwwww..", "..sssssss...", ".sskskssss..", ".ssssssss...", ".ssspssss...", ".bbbbbbbbb..", ".bbmmbbbbb..", "..bbbbbbbb..", "..bbbbbbbn..", ".nnbbbbbnnn.", ".nnnbbbnnnn."], { r: "#d13a48", w: WHITE4, s: "#f7cfa4", p: "#ee9a86", b: "#dfe3f0", n: "#3f78c4", k: INK29, m: "#dfe3f0" }];
     add("jonah", EGG, "Somebody lives in there", { len: 128, once: 1, keep: 1, pose: (f) => {
       const k = bump2(f, 6, 18, 100, 114);
       return { mouth: 1.6 * k, lean: 3 * k, face: 1, eye: f > 30 && f < 90 ? "half" : k > 0.3 ? "shut" : "calm", tail: 5 * wave2(f, 1) };
@@ -90694,7 +91405,7 @@ var HOME = { PIXEL_MASCOTS };
     const BIRD3 = [[".......cc..", "......cac..", ".bbb..caa..", "bbkbb.caa..", "ybbbbbbaabb", ".wbbbbbbbb.", "..wwbbbb...", "....y.y...."], [".bbb.......", "bbkbb......", "ybbbbbbbbbb", ".wbbcaabbb.", "..wwcaab...", "....yca....", ".....cy...."]];
     const bird2 = (d, x, y, f, [a2, b, c]) => {
       const u = f % 6 < 3;
-      inked(d, x - 5, y - (u ? 5 : 3), BIRD3[u ? 0 : 1], { a: a2, b, c, w: WHITE4, y: GOLD9[1], k: INK28 });
+      inked(d, x - 5, y - (u ? 5 : 3), BIRD3[u ? 0 : 1], { a: a2, b, c, w: WHITE4, y: GOLD9[1], k: INK29 });
     };
     add("birds", EGG, "Over capacity", { len: 144, once: 1, keep: 1, pose: (f) => {
       const k = go(f, 34, 56) * (1 - go(f, 104, 122));
@@ -90770,7 +91481,7 @@ var HOME = { PIXEL_MASCOTS };
             ell(l, 0, -1, 2.4, 1.6);
             rect(l, 2, -2, 2, 3);
           }, GOLD9, { tidy: false });
-          put4(d, -1, -1, INK28);
+          put4(d, -1, -1, INK29);
         });
       }
       if (!o?.dry) splash2(d, f - 62, -4, 10, 8);
@@ -90870,8 +91581,8 @@ var HOME = { PIXEL_MASCOTS };
         }
       }, T2, { tidy: false });
       if (c === 0) {
-        rect(d, x + 2, y - 3, 1, 3, INK28);
-        rect(d, x + 6, y - 3, 1, 3, INK28);
+        rect(d, x + 2, y - 3, 1, 3, INK29);
+        rect(d, x + 6, y - 3, 1, 3, INK29);
       }
       if (c === 1) {
         rect(d, x, y, w, 1, "#d9b8e6");
@@ -90925,9 +91636,9 @@ var HOME = { PIXEL_MASCOTS };
         ell(l, 0, 0, 5, 3.6);
       }, ["#23399e", "#3f63f2", "#86a4ff"], { tidy: false });
       part7(d, (l) => poly2(l, [[-4 * m, 0], [-9 * m, -3 - t], [-9 * m, 4 + t]]), GOLD9, { tidy: false });
-      box4(d, -2, 0, 4, 1, INK28);
+      box4(d, -2, 0, 4, 1, INK29);
       box4(d, 2, -2, 2, 2, WHITE4);
-      box4(d, 3, -1, 1, 1, INK28);
+      box4(d, 3, -1, 1, 1, INK29);
       if (o.open) ell(d, 5 * m, 1.4, 1.2 + o.open, 1 + o.open, "#7b2340");
     });
     add("fluent", EGG, "Somebody speaks whale", { len: 160, once: 1, keep: 1, pose: (f) => {
@@ -90995,7 +91706,7 @@ var HOME = { PIXEL_MASCOTS };
       if (k > 0.5) {
         part7(d, (l) => rect(l, 75, 54 - h, 12, 10), BLUE4, { tidy: false });
         rect(d, 77, 56 - h, 8, 5, WHITE4);
-        rect(d, 78, 57 - h, 6, 1, INK28);
+        rect(d, 78, 57 - h, 6, 1, INK29);
         rect(d, 78, 61 - h, 2, 1, WHITE4);
         rect(d, 82, 61 - h, 2, 1, WHITE4);
       }
@@ -91159,10 +91870,10 @@ var HOME = { PIXEL_MASCOTS };
       for (const [u, v] of [[-7, 1], [-5, -4], [5, -4], [7, 1], [1, -5]]) curve(t, [[ix + 3, iy - 11 - 4 * up], [ix + 3 + u * 0.4, iy - 12 - 4 * up + v * 0.8], [ix + 3 + u * 0.8, iy - 11 - 4 * up + v * 0.8], [ix + 3 + u, iy - 9 - 4 * up + v]], 2.2, 1.2, u < 0 ? "#2f8840" : "#55b955");
       if (up > 0.5) {
         const s = f > 110 && f < 114;
-        for (const m of [-1, 1]) if (s) rect(t, ix + 6 * m - 1, iy + 3, 3, 1, INK28);
+        for (const m of [-1, 1]) if (s) rect(t, ix + 6 * m - 1, iy + 3, 3, 1, INK29);
         else {
           rect(t, ix + 6 * m - 1, iy + 1, 3, 4, WHITE4);
-          rect(t, ix + 6 * m, iy + 2, 2, 2, INK28);
+          rect(t, ix + 6 * m, iy + 2, 2, 2, INK29);
         }
       }
       for (let x = X4 - 20; x < X4 + 20; x++) {
@@ -91260,7 +91971,7 @@ var HOME = { PIXEL_MASCOTS };
       return { dy: -15 * on2 * (1 - go(f, 86, 118)) - 8 * h + 27 * sunk2 + (f > 38 && f < 84 ? Math.round(wave2(f, 1)) : 0), rot: 0.12 * k - 0.28 * t * (1 - go(f, 118, 134)), ...pose2(WIDEUP, k), lean: 0, tail: 12 * k + 6 * wave2(f, 2) * k, eye: f > 52 && f < 84 ? "shut" : f > 86 && f < 118 ? "wide" : f > 118 && f < 150 ? "half" : "calm", smile: f > 50 && f < 86, noshadow: 1 };
     }, bg: (d, f) => {
       const x = 0, h = 34 * (1 - go(f, 6, 26)), t = go(f, 84, 124), y = 30 * go(f, 96, 134);
-      if (f < 134 && f > 5) ground2(d, (d2) => inFrame(52, 50, -0.32 * t, x, y + h, () => {
+      if (f < 134 && f > 5) ground2(d, (d2) => inFrame(52, 50 + y + h, -0.32 * t, x, 0, () => {
         part7(d2, (l) => poly2(l, [[-54, -11], [-44, -8], [33, -8], [31, 14], [-34, 14]]), ["#23273c", "#3a4060", "#5d6690"], { tidy: false });
         rect(d2, -45, -5, 77, 1, REDS2[1]);
         rect(d2, -44, -4, 76, 1, REDS2[1]);
@@ -91318,7 +92029,7 @@ var HOME = { PIXEL_MASCOTS };
       }
     } });
     const cracks = (d, k, x) => {
-      if (k > 0.05) for (const [a2, l] of [[-1, [[4, 1], [13, 2], [19, 1], [29, 3]]], [1, [[5, 1], [12, 2], [20, 1], [28, 3]]], [-1, [[2, 1], [7, 4]]], [1, [[8, 2], [14, 4]]]]) for (let i = 1; i < l.length && i <= k * 3.2; i++) line5(d, x + a2 * l[i - 1][0], FLOOR5 + l[i - 1][1], x + a2 * l[i][0], FLOOR5 + l[i][1], INK28, 1);
+      if (k > 0.05) for (const [a2, l] of [[-1, [[4, 1], [13, 2], [19, 1], [29, 3]]], [1, [[5, 1], [12, 2], [20, 1], [28, 3]]], [-1, [[2, 1], [7, 4]]], [1, [[8, 2], [14, 4]]]]) for (let i = 1; i < l.length && i <= k * 3.2; i++) line5(d, x + a2 * l[i - 1][0], FLOOR5 + l[i - 1][1], x + a2 * l[i][0], FLOOR5 + l[i][1], INK29, 1);
     };
     const rubble = (d, k, x) => {
       if (k > 0 && k < 14) for (let i = 0; i < 8; i++) {
@@ -91377,7 +92088,7 @@ var HOME = { PIXEL_MASCOTS };
         }, SNOW2));
         if (c > 0.1) {
           grow(l, c, -8, 47, (m) => {
-            rect(m, -10, 46, 2, 2, INK28);
+            rect(m, -10, 46, 2, 2, INK29);
             line5(m, -12, 50, -6, 50, "#7d9cc8");
           });
           if (f > 82 && f < 104) for (let j = 0; j < 5; j++) raw(l, -4 + j % 2, 39 - j, j % 2 ? "#8fd6ff" : WHITE4);
@@ -91465,7 +92176,7 @@ var HOME = { PIXEL_MASCOTS };
     for (const k of ["itch", "faint", "roll", "party", "jump", "leap", "balloon", "flee", "land", "down", "getup"]) {
       const was = A[k].post;
       A[k].post = (d, f, P2, o) => {
-        for (let i = (FLOOR5 + OY + 1) * W16; i < d.length; i++) if (d[i]?.length === 7 && d[i] !== DUSTY) d[i] = i < (FLOOR5 + OY + 2) * W16 ? INK28 : null;
+        for (let i = (FLOOR5 + OY + 1) * W16; i < d.length; i++) if (d[i]?.length === 7 && d[i] !== DUSTY) d[i] = i < (FLOOR5 + OY + 2) * W16 ? INK29 : null;
         return was ? was(d, f, P2, o) : d;
       };
     }
@@ -91486,9 +92197,9 @@ var HOME = { PIXEL_MASCOTS };
       for (let y = 1; y < H16 - 1; y++) for (let x = 1; x < W16 - 1; x++) {
         const i = y * W16 + x;
         if (!gap(i)) continue;
-        if (shut(i)) d[i] = INK28;
+        if (shut(i)) d[i] = INK29;
         else for (const k of [1, W16]) if (gap(i + k) && i + k + W16 < d.length && shut(i, i + k) && shut(i + k, i)) {
-          d[i] = d[i + k] = INK28;
+          d[i] = d[i + k] = INK29;
           break;
         }
       }
@@ -91510,7 +92221,7 @@ var HOME = { PIXEL_MASCOTS };
       }
       part7(d, (l) => rect(l, X4, Y3, 15, 10), ["#c98a1b", "#ffc94d", "#ffe9a0"], { tidy: false });
       ell(d, X4 + 4.5, Y3 + 5, 3.4, 3.4, "#8a5a1b");
-      ell(d, X4 + 4.5, Y3 + 5, 2.7, 2.7, INK28);
+      ell(d, X4 + 4.5, Y3 + 5, 2.7, 2.7, INK29);
       ell(d, X4 + 4.5, Y3 + 5, 1.4 + z * 0.8, 1.4 + z * 0.8, "#8a8c9c");
       rect(d, X4 + 9, Y3 + 2, 5, 3, "#8a5a1b");
       rect(d, X4 + 9, Y3 + 2, 5, 2, "#fbf5ea");
@@ -91682,7 +92393,7 @@ var HOME = { PIXEL_MASCOTS };
       const all2 = now2 && q.post && !o.nopost ? q.post(d, g, P2, o) : d;
       return P2.sunk > 0.4 ? peeping(all2, P2, q.edge && now2 ? (l) => q.edge(l, g, P2, o) : null) : all2;
     }
-    const around3 = (P2, o) => {
+    const around4 = (P2, o) => {
       const { id: id4, g, phase, it, part: q } = P2._, a2 = A[id4], under4 = layer(), over9 = layer();
       if (phase === "loop") {
         q.bg?.(under4, g, P2, o);
@@ -91696,7 +92407,7 @@ var HOME = { PIXEL_MASCOTS };
       }
       return [under4, over9];
     };
-    const draw5 = (id4, f, o) => render(poseAt(id4, f, o), o);
+    const draw6 = (id4, f, o) => render(poseAt(id4, f, o), o);
     const paint2 = (canvas, d) => {
       const x = canvas.getContext("2d"), img = x.createImageData(W16, H16);
       for (let i = 0; i < d.length; i++) if (d[i]) {
@@ -91734,7 +92445,7 @@ var HOME = { PIXEL_MASCOTS };
         this.end?.(false);
         this.from = this.pose;
         const p = this.pose?._;
-        if (p && p.left > 5 && id4 !== this.id) this.rest = { l: around3(this.pose, { ...this.opts, ...this.o }), n: 5 };
+        if (p && p.left > 5 && id4 !== this.id) this.rest = { l: around4(this.pose, { ...this.opts, ...this.o }), n: 5 };
         this.blend = this.pose ? 6 : 0;
         this.id = id4;
         this.o = { cycles: 1, ...o };
@@ -91826,7 +92537,7 @@ var HOME = { PIXEL_MASCOTS };
         }
         const last = was?.P?._.id, d = render(P2, k < 1 && last !== id4 && !(HANDED.includes(last) && HANDED.includes(id4)) ? { ...o, coming: k } : o);
         if (k < 1 && was.P._.left > 5 && was.P._.id !== id4) {
-          was.rest ??= around3(was.P, was.o);
+          was.rest ??= around4(was.P, was.o);
           pieces3(d, was.rest[0], 1 - k, true);
           pieces3(d, was.rest[1], 1 - k);
         }
@@ -91900,7 +92611,7 @@ var HOME = { PIXEL_MASCOTS };
       }
     };
     const infoOf = () => Object.fromEntries(ANIMS.map((k) => [k, { name: A[k].name, group: A[k].group, once: !!A[k].once, ...A[k].reward && { reward: A[k].reward } }])), introOf = inLen, outroOf = outLen;
-    const kit3 = { as, turned: inFrame, REST: REST7, INK: INK28, WHITE: WHITE4, PAPER: PAPER5, layer, part: part7, inked, ell, rect, line: line5, blob, poly: poly2, still: still3, lerp: lerp4, ease: ease5, clamp: clamp4, wave: wave2, ITEMS, frame: frame4, crop, picture: picture8, task, infoOf, introOf, outroOf, ...EXTRA2 };
+    const kit3 = { as, turned: inFrame, REST: REST7, INK: INK29, WHITE: WHITE4, PAPER: PAPER5, layer, part: part7, inked, ell, rect, line: line5, blob, poly: poly2, still: still3, lerp: lerp4, ease: ease5, clamp: clamp4, wave: wave2, ITEMS, frame: frame4, crop, picture: picture8, task, infoOf, introOf, outroOf, ...EXTRA2 };
     const things2 = (id4, f, o = {}) => {
       const P2 = poseAt(id4, f, o), { g, phase, it, part: q } = P2._, a2 = A[id4], alone3 = (fn2) => {
         const l = layer();
@@ -91914,7 +92625,7 @@ var HOME = { PIXEL_MASCOTS };
       const a2 = A[id4], S3 = a2.item ? PULL3 : 0, I = S3 + (a2.intro?.len || 0), E2 = I + a2.len;
       return [S3, I, E2, E2 + (a2.outro?.len || 0)];
     };
-    const api = { id: ID3, name: NAME3, OUTFITS, SLOTS: SLOTS2, COLOURS: COLOURS7, CREW: [], fpsOf, A, ANIMS, ITEMS, W: W16, H: H16, OX, OY, FPS, FLOOR: FLOOR5, PULL: PULL3, total, draw: draw5, things: things2, seams, layer, paint: paint2, Mascot, kit: kit3, tailor };
+    const api = { id: ID3, name: NAME3, OUTFITS, SLOTS: SLOTS2, COLOURS: COLOURS7, CREW: [], fpsOf, A, ANIMS, ITEMS, W: W16, H: H16, OX, OY, FPS, FLOOR: FLOOR5, PULL: PULL3, total, draw: draw6, things: things2, seams, layer, paint: paint2, Mascot, kit: kit3, tailor };
     if (typeof module !== "undefined") module.exports = api;
     else (root.PIXEL_MASCOTS ??= {})[ID3] = api;
   })(typeof globalThis2 !== "undefined" ? globalThis2 : this);
@@ -92418,7 +93129,7 @@ var HOME = { PIXEL_MASCOTS };
       ],
       { w: k.TRI, env: k.DOWN, g }
     );
-    const FAR7 = [0.24, 0.18];
+    const FAR8 = [0.24, 0.18];
     const meal = { 13: "gulp", 26: "munch", 38: "munch" };
     const takes2 = { 5: "gulp", 9: "pop" };
     PIXEL_MASCOTS.moby.sounds = {
@@ -92466,7 +93177,7 @@ var HOME = { PIXEL_MASCOTS };
               [1, 147]
             ])
           ],
-          { echo: FAR7 }
+          { echo: FAR8 }
         ),
         call: (k) => k.mix(
           [
@@ -92479,7 +93190,7 @@ var HOME = { PIXEL_MASCOTS };
               [1, 440]
             ])
           ],
-          { echo: FAR7 }
+          { echo: FAR8 }
         ),
         happy: (k) => k.mix(
           [
@@ -92519,7 +93230,7 @@ var HOME = { PIXEL_MASCOTS };
             ],
             { vib: [6, 0.5] }
           ),
-          { loud: 0.8, echo: FAR7 }
+          { loud: 0.8, echo: FAR8 }
         ),
         yawn: (k) => k.mix(
           sing(k, 0, 1.1, [
@@ -92972,20 +93683,20 @@ var HOME = { PIXEL_MASCOTS };
     };
     function eye(l, x, y, e2, P2, s, C3, WHITEISH, SKIN4) {
       const lx2 = clamp4(Math.round(P2.lx), -1, 1), ly = clamp4(Math.round(P2.ly), -1, 1), X4 = Math.round(x) - 2, Y3 = Math.round(y) - 4, bx = (a2, b, w, h, c = C3) => box4(l, X4 + a2, Y3 + b, w, h, c);
-      const ball2 = (t, h) => {
+      const ball3 = (t, h) => {
         bx(0, t, 4, h);
         bx(lx2 > 0 ? 2 : 0, t + (ly > 0 && h > 5 ? 2 : h > 3 ? 1 : 0), 2, h > 4 ? 2 : 1, WHITEISH);
       };
       if (e2 === "calm") {
-        ball2(1, 7);
+        ball3(1, 7);
         bx(-1, 1, 6, 1);
-      } else if (e2 === "open") ball2(ly < 0 ? 0 : 1, 7);
+      } else if (e2 === "open") ball3(ly < 0 ? 0 : 1, 7);
       else if (e2 === "wide") {
         bx(-1, -1, 6, 10);
         bx(0, 0, 4, 8, "#ffffff");
         bx(lx2 > 0 ? 2 : lx2 < 0 ? 0 : 1, 3 + ly * 2, 2, 3);
       } else if (e2 === "half") {
-        ball2(4, 4);
+        ball3(4, 4);
         bx(-1, 3, 6, 1);
       } else if (e2 === "shut") bx(-1, 5, 6, 1);
       else if (e2 === "happy") {
@@ -92994,7 +93705,7 @@ var HOME = { PIXEL_MASCOTS };
         bx(1, 2, 2, 1);
         bx(3, 4, 2, 2);
       } else if (e2 === "mad" || e2 === "sad") {
-        ball2(3, 5);
+        ball3(3, 5);
         for (let i = 0; i < 6; i++) bx(-1 + i, 1 + Math.round((s < 0 === (e2 === "mad") ? i : 5 - i) * 0.5), 1, 1);
       } else if (e2 === "x") for (let i = 0; i < 5; i++) {
         bx(i, 2 + i, 1, 1);
@@ -93010,7 +93721,7 @@ var HOME = { PIXEL_MASCOTS };
       return [[-w, -1], [w, 1]].map(([o, s]) => [...B3(P2, m + o * (1 - 0.12 * Math.abs(P2.face)) - k * P2.face, 33 - (P2.eyesUp || 0)), s]);
     };
     const W16 = 136, H16 = 92, OX = 32, OY = 32, FLOOR5 = 55, FPS = 16, LOOP12 = 48;
-    const INK28 = "#17131f", WHITE4 = "#ffffff", PAPER5 = "#fbf5ea";
+    const INK29 = "#17131f", WHITE4 = "#ffffff", PAPER5 = "#fbf5ea";
     const layer = () => new Array(W16 * H16).fill(null);
     let M2 = [1, 0, 0, 1, 0, 0];
     const at4 = (x, y) => [M2[0] * x + M2[2] * y + M2[4], M2[1] * x + M2[3] * y + M2[5]];
@@ -93227,7 +93938,7 @@ var HOME = { PIXEL_MASCOTS };
       if (o.tidy !== false) tidy2(s, a2, b, c, e2);
       const g = (x, y) => x < 0 || y < 0 || x >= W16 || y >= H16 ? null : s[y * W16 + x], [dk, base, hi] = ramp4.length > 2 ? ramp4 : ramp4.length > 1 ? [ramp4[0], ramp4[1], ramp4[1]] : [ramp4[0], ramp4[0], ramp4[0]], n = o.n ?? 1, q = Math.ceil(n * 0.7), h = Math.max(1, n - 1);
       for (let y = b; y <= e2; y++) for (let x = a2; x <= c; x++) if (g(x, y)) d[y * W16 + x] = s[y * W16 + x] !== 1 ? s[y * W16 + x] : !g(x, y + n) || !g(x + h, y) || !g(x + q, y + q) ? dk : !g(x, y - 1) || !g(x - 1, y - 1) ? hi : base;
-      else if (o.ink !== null && (g(x - 1, y) || g(x + 1, y) || g(x, y - 1) || g(x, y + 1))) d[y * W16 + x] = o.ink || INK28;
+      else if (o.ink !== null && (g(x - 1, y) || g(x + 1, y) || g(x, y - 1) || g(x, y + 1))) d[y * W16 + x] = o.ink || INK29;
       return s;
     }
     const inked = (d, x, y, rows3, pal, flip2) => part7(d, (l) => art2(l, x, y, rows3, pal, flip2), [WHITE4], { tidy: false });
@@ -93269,7 +93980,7 @@ var HOME = { PIXEL_MASCOTS };
       let edge5 = 0, ink4 = 0, n = 0;
       for (let i = W16; i < W16 * H16 - W16; i++) if (t[i] && side2(t, i)) {
         edge5++;
-        if (t[i] === INK28) ink4++;
+        if (t[i] === INK29) ink4++;
       }
       for (let v = 0; v < H16; v++) for (let u = 0; u < W16; u++) {
         const p = Math.round(cx2 + (u - cx2) / k), q = Math.round(cy2 + (v - cy2) / k), c = p >= 0 && q >= 0 && p < W16 && q < H16 && t[q * W16 + p];
@@ -93281,7 +93992,7 @@ var HOME = { PIXEL_MASCOTS };
       if (ink4 > edge5 * 0.6) {
         if (n < 14) return;
         const o = s.slice();
-        for (let i = W16; i < W16 * H16 - W16; i++) if (!s[i] && [i - 1, i + 1, i - W16, i + W16].some((j) => s[j] && s[j] !== INK28)) o[i] = INK28;
+        for (let i = W16; i < W16 * H16 - W16; i++) if (!s[i] && [i - 1, i + 1, i - W16, i + W16].some((j) => s[j] && s[j] !== INK29)) o[i] = INK29;
         for (let i = 0; i < o.length; i++) s[i] = o[i];
       }
       s.forEach((c, i) => {
@@ -93403,7 +94114,7 @@ var HOME = { PIXEL_MASCOTS };
       const lo = 36 - ROOM5[0] + 2, hi = 36 + ROOM5[1] - w - 2;
       return [UX(Math.max(lo, Math.min(PX2(x + a2) - a2, Math.max(lo, hi))) + a2) - a2, UY(Math.max(PY3(y + b) - b, FLOOR5 - ROOM5[2] + 2, TOP9 - OY) + b) - b];
     };
-    const bubble2 = (d, x0, y0, w, h, draw6, k = 1, tail = 1) => {
+    const bubble2 = (d, x0, y0, w, h, draw7, k = 1, tail = 1) => {
       const [x, y] = onPage(x0, y0, w, h + 2, tail > 0 ? w - 3 : 3, h + 2);
       return whole9(...(([p, q]) => [p, q])([tail > 0 ? x + w - 3 : x + 3, y + h + 2]), () => grow(d, k, tail > 0 ? x + w - 3 : x + 3, y + h + 2, (d2) => still3(() => {
         part7(d2, (t) => {
@@ -93412,7 +94123,7 @@ var HOME = { PIXEL_MASCOTS };
           rect(t, tail > 0 ? x + w - 6 : x + 3, y + h, 3, 1, PAPER5);
           put4(t, tail > 0 ? x + w - 4 : x + 3, y + h + 1, PAPER5);
         }, [PAPER5], { tidy: false });
-        if (k >= 1) draw6?.(x, y, d2);
+        if (k >= 1) draw7?.(x, y, d2);
       })));
     };
     const LETTERS2 = { H: ["#.#", "#.#", "###", "#.#", "#.#"], O: ["###", "#.#", "#.#", "#.#", "###"], N: ["#..#", "##.#", "#.##", "#..#", "#..#"], K: ["#.#", "#.#", "##.", "#.#", "#.#"], "!": ["#", "#", "#", ".", "#"], "?": ["##.", "..#", ".#.", "...", ".#."], Z: ["###", "..#", ".#.", "#..", "###"], F: ["###", "#..", "##.", "#..", "#.."], I: ["#", "#", "#", "#", "#"], E: ["###", "#..", "##.", "#..", "###"], ".": [".", ".", ".", ".", "#"], Y: ["#.#", "#.#", ".#.", ".#.", ".#."], B: ["##.", "#.#", "##.", "#.#", "##."], A: [".#.", "#.#", "###", "#.#", "#.#"], G: [".##", "#..", "#.#", "#.#", ".##"], " ": [".."] };
@@ -93427,7 +94138,7 @@ var HOME = { PIXEL_MASCOTS };
         LOOK = was;
       }
     };
-    const word5 = (d, x, y, t, c = INK28) => {
+    const word5 = (d, x, y, t, c = INK29) => {
       if (SC !== 1) return whole9(x, y, () => word5(d, x, y, t, c));
       for (const k of MIRROR ? [...t].reverse() : t) {
         still3(() => art2(d, x, y, LETTERS2[k], { "#": c }, MIRROR));
@@ -93468,7 +94179,7 @@ var HOME = { PIXEL_MASCOTS };
       melon: (d, x, y, k = 3) => {
         part7(d, (l) => poly2(l, [[x - 7, y - 7], [x + 8, y - 7], [x + 5, y - 2], [x + 2, y + 0.9], [x - 2, y + 0.9], [x - 5, y - 2]]), ["#2c7a4b", "#46b06a", "#46b06a"]);
         poly2(d, [[x - 5, y - 7], [x + 6, y - 7], [x + 3, y - 2], [x + 1, y - 0.9], [x - 1, y - 0.9], [x - 3, y - 2]], "#ff5f6d");
-        for (const [i, j] of [[-2, -5], [1, -4], [3, -6], [0, -2]]) put4(d, x + i, y + j, INK28);
+        for (const [i, j] of [[-2, -5], [1, -4], [3, -6], [0, -2]]) put4(d, x + i, y + j, INK29);
       },
       yuzu: (d, x, y) => {
         part7(d, (l) => ell(l, x, y - 3, 3.4, 3.2), ["#d9821e", "#ffb02e", "#ffd98a"]);
@@ -93488,7 +94199,7 @@ var HOME = { PIXEL_MASCOTS };
           ell(l, x, y - 2, 4, 2.2);
           poly2(l, [[x + 3, y - 2], [x + 7, y - 5], [x + 7, y + 1]]);
         }, BLUE4, { tidy: false });
-        put4(d, x - 2, y - 2, INK28);
+        put4(d, x - 2, y - 2, INK29);
       },
       gift: (d, x, y) => {
         part7(d, (l) => rect(l, x - 5, y - 8, 11, 9), REDS2, { tidy: false });
@@ -93558,7 +94269,7 @@ var HOME = { PIXEL_MASCOTS };
       };
       if (k < 0.04) {
         part7(d, (l) => rect(l, x2, y2 - h + 1, w, h), C3, { tidy: false });
-        rect(d, x2 - 1, y2 - h + 1, 1, h, INK28);
+        rect(d, x2 - 1, y2 - h + 1, 1, h, INK29);
         rect(d, x2 + Math.round(w * 0.35), y2 - (h >> 1), Math.round(w * 0.4), 1, GOLD9[1]);
         return;
       }
@@ -93594,7 +94305,7 @@ var HOME = { PIXEL_MASCOTS };
       const lim = (v) => Math.round(lerp4(a2, b + 1, left)) - [0, 1, 2, 1, 0][v % 5];
       for (let i = 0; i < t.length; i++) {
         const u = i % W16, v = i / W16 | 0, l = lim(v);
-        if (t[i] && u <= l) d[i] = u === l ? INK28 : t[i];
+        if (t[i] && u <= l) d[i] = u === l ? INK29 : t[i];
       }
     };
     const rect = (l, x, y, w, h, c = 1) => tilted(w, h) ? leaning(l, x, y, w, h, c) : Math.abs(M2[1]) > 0.3 && h > 1 && w === 1 ? line5(l, x, y, x, y + h - 1, c) : Math.abs(M2[1]) > 0.3 && h > 1 ? poly2(l, [[x - 0.5, y - 0.5], [x + w - 0.5, y - 0.5], [x + w - 0.5, y + h - 0.5], [x - 0.5, y + h - 0.5]], c) : rect0(l, x, y, w, h, c);
@@ -93644,7 +94355,7 @@ var HOME = { PIXEL_MASCOTS };
         if (oval(n, u, 0, top2, 1.6, 1.6)) return x > c ? "o" : "h";
         if (u < top2 && n <= (top2 - u) * 0.66) return x > 10 || n > 1 && x > c ? "o" : "y";
         return u < 11 && a2 < m - 1 ? x > 5 ? "s" : "r" : 0;
-      }), { y: "#ffd045", h: "#fff0ae", o: "#d08f1e", c: "#ff5d73", b: "#4aa3e8", w: WHITE4, v: "#c9cbe6", k: INK28, r: REDS2[1], s: REDS2[0] }, ROUND2, DEEP7, 0, 1]),
+      }), { y: "#ffd045", h: "#fff0ae", o: "#d08f1e", c: "#ff5d73", b: "#4aa3e8", w: WHITE4, v: "#c9cbe6", k: INK29, r: REDS2[1], s: REDS2[0] }, ROUND2, DEEP7, 0, 1]),
       party: kept5(() => [domed(10, 22, 0, (x, u, y) => {
         const a2 = Math.abs(x);
         if (u < 3) return x > 5 ? "o" : "y";
@@ -93673,11 +94384,11 @@ var HOME = { PIXEL_MASCOTS };
     const WORN2 = {
       bowtie: { front: ({ d, on: on2, low: low2 }) => {
         const [x, y] = on2(CX2, 44.6 + low2);
-        whole9(x, y, () => inked(d, Math.round(x) - 7, Math.round(y) - 3, [".hr.........rr.", "hrrrr.....rrrrs", "hrrrrrkrkrrrrrs", "rrrssrkhkrssrrs", "rrrrrrkrkrrrrrs", "rrrrs.....rrrss", ".rs.........ss."], { r: REDS2[1], h: REDS2[2], s: REDS2[0], k: INK28 }));
+        whole9(x, y, () => inked(d, Math.round(x) - 7, Math.round(y) - 3, [".hr.........rr.", "hrrrr.....rrrrs", "hrrrrrkrkrrrrrs", "rrrssrkhkrssrrs", "rrrrrrkrkrrrrrs", "rrrrs.....rrrss", ".rs.........ss."], { r: REDS2[1], h: REDS2[2], s: REDS2[0], k: INK29 }));
       } },
       /* a thick knitted one: it goes round him, a little wider than he is, with a knot at the side and a fringed end */
       scarf: { over: (X4) => {
-        const { d, P: P2, on: on2 } = X4, y0 = CLAY2 ? 39 : 38.6, tall = CLAY2 ? 6.6 : 7.4, C3 = SCARF, L8 = [mix7(C3[3], INK28, 0.25), C3[3], mix7(C3[3], WHITE4, 0.5)], w = CLAY2 ? 21 : 23.6, sag = (t) => 2.2 * arc2(t);
+        const { d, P: P2, on: on2 } = X4, y0 = CLAY2 ? 39 : 38.6, tall = CLAY2 ? 6.6 : 7.4, C3 = SCARF, L8 = [mix7(C3[3], INK29, 0.25), C3[3], mix7(C3[3], WHITE4, 0.5)], w = CLAY2 ? 21 : 23.6, sag = (t) => 2.2 * arc2(t);
         const s = part7(d, (l) => {
           const p = [];
           for (let i = 0; i <= 8; i++) p.push(on2(CX2 - w + w * i / 4, y0 + sag(i / 8) + (i % 8 ? 0 : 1)));
@@ -93707,7 +94418,7 @@ var HOME = { PIXEL_MASCOTS };
       } },
       /* big enough for the widest eyes he makes */
       shades: { over: (X4) => {
-        const { d, P: P2 } = X4, l = EYES2(P2).map(([x, y, s]) => [x, y - (CLAY2 ? 11 : 13) * P2.clear, s]), top2 = 5 - !CLAY2, h = CLAY2 ? 10 : 8, C3 = CLAY2 ? ["#15151f", "#262838", "#6f86b8"] : ["#c2375a", "#ff6f91", "#ffb0c0"], ink4 = CLAY2 ? INK28 : "#f4f7ff", [[a2, b], [c, e2]] = l;
+        const { d, P: P2 } = X4, l = EYES2(P2).map(([x, y, s]) => [x, y - (CLAY2 ? 11 : 13) * P2.clear, s]), top2 = 5 - !CLAY2, h = CLAY2 ? 10 : 8, C3 = CLAY2 ? ["#15151f", "#262838", "#6f86b8"] : ["#c2375a", "#ff6f91", "#ffb0c0"], ink4 = CLAY2 ? INK29 : "#f4f7ff", [[a2, b], [c, e2]] = l;
         line5(d, a2, b - 4 / SIZE, c, e2 - 4 / SIZE, ink4, 2);
         if (CLAY2) for (const [[x, y], m] of [[l[0], -1], [l[1], 1]]) only3(d, X4.s, (t) => whole9(x, y, () => box4(t, Math.round(x) + (m < 0 ? -14 : 4), Math.round(y) - 4, 10, 2, ink4)));
         for (const [x, y] of l) whole9(x, y, () => {
@@ -93769,7 +94480,7 @@ var HOME = { PIXEL_MASCOTS };
         if (p) WORN2[id4] = { front: ({ d, on: on2, only: only4, low: low2 }) => {
           if (p.cord) [1, -1].forEach((m, i) => {
             const [t, e2] = p.cord.at, q = (l) => l.map(([x, y2]) => on2(CX2 + x * m, y2)), y = 47 - p.h + low2;
-            only4((l) => poly2(l, q([[t + 2.6, 19], [t - 2.6, 19], [e2 - 2.2, y + 3], [e2 + 2.2, y + 3]]), INK28));
+            only4((l) => poly2(l, q([[t + 2.6, 19], [t - 2.6, 19], [e2 - 2.2, y + 3], [e2 + 2.2, y + 3]]), INK29));
             only4((l) => poly2(l, q([[t + 1.6, 19], [t - 1.6, 19], [e2 - 1.2, y + 3], [e2 + 1.2, y + 3]]), p.cord.colours[i]));
           });
           if (p.cord) {
@@ -93792,7 +94503,7 @@ var HOME = { PIXEL_MASCOTS };
       const k = ease5(X4.P.shield || 0), [a2, b] = X4.on(48, 27), [u, v] = palm2(X4.P, 0), x = lerp4(a2, u + 1, k), y = lerp4(b, v - 1, k) - 12 * arc2(k);
       whole9(x, y, () => {
         const p = Math.round(x), q = Math.round(y), w = Math.max(0.25, Math.abs(Math.cos(k * TAU5)));
-        for (const [r2, c] of [[12.4, INK28], [11.4, "#d13a48"], [9, "#f3f4fb"], [6.8, "#d13a48"], [4.8, "#2f5cb4"]]) ell(X4.d, p, q, r2 * w, r2, c);
+        for (const [r2, c] of [[12.4, INK29], [11.4, "#d13a48"], [9, "#f3f4fb"], [6.8, "#d13a48"], [4.8, "#2f5cb4"]]) ell(X4.d, p, q, r2 * w, r2, c);
         if (w > 0.8) {
           star5(X4.d, p, q, WHITE4);
           for (let i = 0; i < 9; i++) {
@@ -93804,13 +94515,13 @@ var HOME = { PIXEL_MASCOTS };
     };
     Object.assign(HATS2, {
       /* pieces drawn pixel for pixel at their final size */
-      duck: kept5(() => [["....yyyy.........", "...yyyyyy........", "..hykyyyyy.......", "oooywyyyyy.......", ".ooyyyyyyy....y..", "...yyyyyy....yy..", "..hyyyyyyyyyyyy..", ".hyyyyyyyyyyyyyy.", ".hyyysssyyyyyyyy.", ".yyyyyssssyyyyys.", "..yyyyyyyyyyyys..", "...sssssssssss..."], { y: "#ffd43d", h: "#fff1a0", s: "#dd9f22", o: "#ff8b3d", k: INK28, w: WHITE4 }, 8, 1, 0, 1]),
+      duck: kept5(() => [["....yyyy.........", "...yyyyyy........", "..hykyyyyy.......", "oooywyyyyy.......", ".ooyyyyyyy....y..", "...yyyyyy....yy..", "..hyyyyyyyyyyyy..", ".hyyyyyyyyyyyyyy.", ".hyyysssyyyyyyyy.", ".yyyyyssssyyyyys.", "..yyyyyyyyyyyys..", "...sssssssssss..."], { y: "#ffd43d", h: "#fff1a0", s: "#dd9f22", o: "#ff8b3d", k: INK29, w: WHITE4 }, 8, 1, 0, 1]),
       tungsten: kept5(() => [["..hhhhhhhhhhhhh", ".hhhhhhhhhhhhhd", "hhhhhhhhhhhhhdd", "gggggggggggggdd", "gwwggggggggggdd", "gwgggggggggggdd", "gggkgggkgggggdd", "gggkgkgkgggggdd", "gggkkgkkgggggdd", "gggkgggkgggggdd", "gggggggggggggdd", "gggggggggggggd.", "ggggggggggggg.."], { h: "#b9bfd0", g: "#7d8398", d: "#4b5064", w: "#e6eaf6", k: "#33374a" }, 7, 1, 0, 1]),
-      nest: (f) => [stack(19, 14, [[2, 0, f % 60 < 5 ? ["....bbbbb......", "...bbbbbbb.....", "..bbbbbbbbb....", "oobkkkbbbbb....", ".oorrrbbbbbb..b", "..rrrrrbbbbbbbb", "..rrrrrbddddbb.", "..rrrrrrbbbbb..", "..wrrrrrbbbb...", "...wwrrrbbb...."] : ["....bbbbb......", "...bbbbbbb.....", "..bbwkbbbbb....", "oobbkkbbbbb....", ".oorrrbbbbbb..b", "..rrrrrbbbbbbbb", "..rrrrrbddddbb.", "..rrrrrrbbbbb..", "..wrrrrrbbbb...", "...wwrrrbbb...."]], [0, 9, [".hhhhhhhhhhhhhhnnn.", "hhnhhhnhhhnhhhnhnnn", "nnnnnnnnnnnnnnnnnNN", ".nnNNNnnnnNNNnnnNN.", "...nnnnnnnnnnNNN..."]]]), { b: "#94694f", d: "#6b4838", r: "#ff7a3d", o: "#ffc62e", R: "#d6455a", k: INK28, w: WHITE4, y: "#ffd84d", n: "#c08d4c", h: "#e6bd7a", N: "#8f6636" }, 9, 2, 0, 1],
+      nest: (f) => [stack(19, 14, [[2, 0, f % 60 < 5 ? ["....bbbbb......", "...bbbbbbb.....", "..bbbbbbbbb....", "oobkkkbbbbb....", ".oorrrbbbbbb..b", "..rrrrrbbbbbbbb", "..rrrrrbddddbb.", "..rrrrrrbbbbb..", "..wrrrrrbbbb...", "...wwrrrbbb...."] : ["....bbbbb......", "...bbbbbbb.....", "..bbwkbbbbb....", "oobbkkbbbbb....", ".oorrrbbbbbb..b", "..rrrrrbbbbbbbb", "..rrrrrbddddbb.", "..rrrrrrbbbbb..", "..wrrrrrbbbb...", "...wwrrrbbb...."]], [0, 9, [".hhhhhhhhhhhhhhnnn.", "hhnhhhnhhhnhhhnhnnn", "nnnnnnnnnnnnnnnnnNN", ".nnNNNnnnnNNNnnnNN.", "...nnnnnnnnnnNNN..."]]]), { b: "#94694f", d: "#6b4838", r: "#ff7a3d", o: "#ffc62e", R: "#d6455a", k: INK29, w: WHITE4, y: "#ffd84d", n: "#c08d4c", h: "#e6bd7a", N: "#8f6636" }, 9, 2, 0, 1],
       chocbunny: kept5(() => [["..cc.........", ".chcc...c.c..", ".chcc..cdcdc.", ".chcc..chcc..", ".chcc..chcc..", "..chc..chc...", "..chccchhc...", "..ccccccccc..", ".chkccckcccd.", ".chkccckcccd.", ".cccccccccdd.", ".ccccddccccd.", "..cccccccdd..", ".rrrryyrrrrr.", "..rrryyrrrr..", ".chccccccccd.", ".chccccccccd.", "chcccccccccdd"], { c: "#8a4f2c", h: "#c07a48", d: "#5f321a", k: "#2a1408", r: "#ff5d8a", y: "#ffd84d" }, 6, 2, 0, 1]),
       squirrel: (f) => {
         const t = f % 72 < 8 ? 1 : 0;
-        return [["..........rrrrr..", "..r.r....rrhhrrr.", "..rrrr..rrhhhhrrr", ".rrrrrr.rrhhrhhrr", ".rrkrrr..rr.rrhrr", "krrrrrr.....rrhrr", ".wwrrrr....rrhrr.", t ? "..wrrrrr..rrhrr.." : ".aaarrrr..rrhrr..", t ? ".aaawrrrrrrhrr..." : "aaaawrrrrrrhrr...", t ? "aaaawwrrrrrrr...." : ".bbrrwrrrrrrr....", t ? ".bbrrwrrrrrr....." : ".bbwwrrrrrrr.....", "..bwwrrrrrrr.....", "..rrrrrrrrr......"], { r: "#c9602a", h: "#ff9a5a", w: "#ffe3c0", k: INK28, a: "#6d4630", b: "#d9a05a" }, 7, 1, 0, 1];
+        return [["..........rrrrr..", "..r.r....rrhhrrr.", "..rrrr..rrhhhhrrr", ".rrrrrr.rrhhrhhrr", ".rrkrrr..rr.rrhrr", "krrrrrr.....rrhrr", ".wwrrrr....rrhrr.", t ? "..wrrrrr..rrhrr.." : ".aaarrrr..rrhrr..", t ? ".aaawrrrrrrhrr..." : "aaaawrrrrrrhrr...", t ? "aaaawwrrrrrrr...." : ".bbrrwrrrrrrr....", t ? ".bbrrwrrrrrr....." : ".bbwwrrrrrrr.....", "..bwwrrrrrrr.....", "..rrrrrrrrr......"], { r: "#c9602a", h: "#ff9a5a", w: "#ffe3c0", k: INK29, a: "#6d4630", b: "#d9a05a" }, 7, 1, 0, 1];
       },
       hardhat: kept5(() => [domed(18, 17, 0, (x, u) => {
         const a2 = Math.abs(x);
@@ -93871,7 +94582,7 @@ var HOME = { PIXEL_MASCOTS };
         const n = [[-10, 24], [-4, 26], [2, 23.6], [8, 25.4]].some(([a2, b]) => Math.abs(x - a2) < 2.4 && j <= b) || j < 23 && Math.abs(x) < 11;
         return n ? x > 6 ? "q" : "p" : 0;
       }), { b: "#e6b06a", c: "#c98a45", e: "#a86c30", p: "#ff9dbd", q: "#d96f95", w: "#ffdbe6", k: "#7a4a2a" }, 13, 5]),
-      candle: (f) => [stack(19, 20, [[7, 0, [["..o..", "..oo.", ".ooo.", ".oyo.", "oyyyo", "oywyo", ".ywy.", "..k.."], [".o...", ".oo..", ".ooo.", ".oyo.", "oyyyo", "oywyo", ".ywy.", "..k.."]][f % 12 < 6 ? 0 : 1]], [0, 8, ["......wwwwwww......", ".....wwwwwwwvv.....", ".....wwwwwwwvv.....", ".....wwwwwwwvv.....", ".....wwwwwwwvv.....", ".....wwwwwwwvv.....", "..wwwwwwwwwwwwvv...", ".wwwwwwwwwwwwwwwvv.", ".www.wwwwww.wwvvvv.", ".ww...wwww...vv.vv.", "......www.......vv.", ".......w..........."]]]), { o: "#ff8a2e", y: "#ffd045", w: "#fff3d6", v: "#e2c9a0", k: INK28, g: "#c98a1b", h: "#fff0ae", p: "#ff7fa6" }, 9, 5, 0, 1]
+      candle: (f) => [stack(19, 20, [[7, 0, [["..o..", "..oo.", ".ooo.", ".oyo.", "oyyyo", "oywyo", ".ywy.", "..k.."], [".o...", ".oo..", ".ooo.", ".oyo.", "oyyyo", "oywyo", ".ywy.", "..k.."]][f % 12 < 6 ? 0 : 1]], [0, 8, ["......wwwwwww......", ".....wwwwwwwvv.....", ".....wwwwwwwvv.....", ".....wwwwwwwvv.....", ".....wwwwwwwvv.....", ".....wwwwwwwvv.....", "..wwwwwwwwwwwwvv...", ".wwwwwwwwwwwwwwwvv.", ".www.wwwwww.wwvvvv.", ".ww...wwww...vv.vv.", "......www.......vv.", ".......w..........."]]]), { o: "#ff8a2e", y: "#ffd045", w: "#fff3d6", v: "#e2c9a0", k: INK29, g: "#c98a1b", h: "#fff0ae", p: "#ff7fa6" }, 9, 5, 0, 1]
     });
     Object.assign(WORN2, {
       moustache: { front: ({ d, P: P2, on: on2, low: low2 }) => {
@@ -93882,7 +94593,7 @@ var HOME = { PIXEL_MASCOTS };
       medal: { front: ({ d, on: on2, only: only4, low: low2 }) => {
         for (const m of [1, -1]) {
           const q = (l) => l.map(([x2, y2]) => on2(CX2 + x2 * m, y2)), C3 = m < 0 ? BLUE4 : REDS2;
-          only4((l) => poly2(l, q([[8.6, 19], [2.6, 19], [-2.4, 36 + low2], [2.4, 38 + low2]]), INK28));
+          only4((l) => poly2(l, q([[8.6, 19], [2.6, 19], [-2.4, 36 + low2], [2.4, 38 + low2]]), INK29));
           only4((l) => poly2(l, q([[7.6, 19], [3.6, 19], [-1.2, 36 + low2], [1.6, 37 + low2]]), C3[1]));
           only4((l) => line5(l, ...on2(CX2 + 5.4 * m, 19), ...on2(CX2 + 0.4 * m, 36 + low2), WHITE4, 1));
         }
@@ -93895,10 +94606,10 @@ var HOME = { PIXEL_MASCOTS };
         const L8 = ["#ff4d64", "#ffd23f", "#3fd67c", "#4aaeff", "#ff8be0"];
         for (const [y0, sag, n, o] of [[19.4, 0.4, 5, 0], [39.6, 4.4, 6, 2]]) {
           const w = o ? 40 : 35, p = (t) => on2(36 - w / 2 + w * t, y0 + sag * arc2(t));
-          for (const c of [INK28, "#2f8a55"]) {
+          for (const c of [INK29, "#2f8a55"]) {
             let was;
             for (let i = 0; i <= 14; i++) {
-              const [x, y] = p(i / 14), q = [x, y + (c === INK28 ? 1 : 0)];
+              const [x, y] = p(i / 14), q = [x, y + (c === INK29 ? 1 : 0)];
               if (was) line5(d, ...was, ...q, c, 1);
               was = q;
             }
@@ -93928,7 +94639,7 @@ var HOME = { PIXEL_MASCOTS };
         if (y < 40) return 0;
         if (y < 41.2) return POST.y;
         const k = strap(x, y, 20, 40, 47, 48);
-        return k < 2.2 ? POST.q : k < 3.6 ? INK28 : Math.abs(x - 30) < 1.1 && (Math.abs(y - 44) < 0.8 || Math.abs(y - 47) < 0.8) ? POST.y : [POST.s, POST.b, POST.h][n];
+        return k < 2.2 ? POST.q : k < 3.6 ? INK29 : Math.abs(x - 30) < 1.1 && (Math.abs(y - 44) < 0.8 || Math.abs(y - 47) < 0.8) ? POST.y : [POST.s, POST.b, POST.h][n];
       }), over: (X4) => postbag(X4, 53, 43) },
       /* he keeps a shop now */
       blazer: { sleeves: 1, legs: ["#5a5b67", "#8a8c9c", "#c3c6d4"], paint: (X4) => jacket(X4, 1) },
@@ -93974,7 +94685,7 @@ var HOME = { PIXEL_MASCOTS };
             const [u2, v2] = X4.on(46, 44.4), x2 = Math.round(u2), y2 = Math.round(v2), a2 = Math.round(2 * Math.sin(f * TAU5 / 48));
             whole9(x2, y2, () => {
               inked(d, x2 - 5, y2 - 2, [".wwwwwwww.", "wwwwwwwwrr", "wwwwwwwwwr", "wwwwwwwwww"], { w: "#fff6e0", r: "#ff5d73" });
-              line5(d, x2, y2 + 1, x2 + a2, y2 - 1, INK28);
+              line5(d, x2, y2 + 1, x2 + a2, y2 - 1, INK29);
             });
           }
           for (const m of [-1, 1]) {
@@ -94005,8 +94716,8 @@ var HOME = { PIXEL_MASCOTS };
         });
       }, over: (X4) => {
         const { d, f } = X4, [x, y] = X4.on(36, 20.6), s = Math.round(Math.sin(f / 2));
-        line5(d, x - 4, y - 8, x - 4, y - 13, INK28, 3);
-        line5(d, x + 4, y - 8, x + 4, y - 13, INK28, 3);
+        line5(d, x - 4, y - 8, x - 4, y - 13, INK29, 3);
+        line5(d, x + 4, y - 8, x + 4, y - 13, INK29, 3);
         part7(d, (l) => {
           rect(l, x - 5, y - 14.6, 11, 2);
         }, GOLD9, { tidy: false });
@@ -94014,7 +94725,7 @@ var HOME = { PIXEL_MASCOTS };
           part7(d, (l) => rect(l, x + 8 * m, y - 8, 1, 4), GOLD9, { tidy: false });
           part7(d, (l) => poly2(l, [[x + 8 * m - 4.6, y - 7], [x + 8 * m - 4, y - 10], [x + 8 * m - 1.6, y - 12], [x + 8 * m + 1.6, y - 12], [x + 8 * m + 4, y - 10], [x + 8 * m + 4.6, y - 7]]), GOLD9, { tidy: false });
         }
-        line5(d, x, y - 6, x + s * 2, y - 9, INK28, 1);
+        line5(d, x, y - 6, x + s * 2, y - 9, INK29, 1);
         rect(d, x + s * 2 - 1, y - 11, 3, 2, GOLD9[2]);
         part7(d, (l) => poly2(l, [[x - 18, y + 1], [x - 17, y - 1.6], [x - 11, y - 3], [x - 6, y - 5.6], [x + 6, y - 5.6], [x + 11, y - 3], [x + 17, y - 1.6], [x + 18, y + 1]]), ["#5b2f1c", "#8a4a2b", "#c98a5c"], { tidy: false });
       }, face: (X4) => {
@@ -94024,8 +94735,8 @@ var HOME = { PIXEL_MASCOTS };
             const [u, v] = X4.on(a2, b);
             box4(l, Math.round(u), Math.round(v), w, h, "#8a4a2b");
           }
-          line5(l, x, y, x + 3, y + 3, INK28, 2);
-          line5(l, x, y, x + t * 0.5, y - 8, INK28, 2);
+          line5(l, x, y, x + 3, y + 3, INK29, 2);
+          line5(l, x, y, x + t * 0.5, y - 8, INK29, 2);
           box4(l, x - 1, y - 1, 3, 3, "#e8465a");
         });
       } },
@@ -94134,7 +94845,7 @@ var HOME = { PIXEL_MASCOTS };
         part7(d, (l) => poly2(l, [[a2 + 1, b - 10], [a2 + 9, b - 7.6 + w], [a2 + 1, b - 5]]), REDS2, { tidy: false });
         for (const [x, y, c] of [[23, 44, "#ff9dbd"], [51, 45.4, WHITE4]]) {
           const [u, v] = on2(x, y);
-          part7(d, (l) => blob(l, [[u - 3, v], [u - 2, v - 2.6], [u + 2, v - 2.6], [u + 3, v], [u, v + 2.4]]), [mix7(c, INK28, 0.2), c, WHITE4], { tidy: false });
+          part7(d, (l) => blob(l, [[u - 3, v], [u - 2, v - 2.6], [u + 2, v - 2.6], [u + 3, v], [u, v + 2.4]]), [mix7(c, INK29, 0.2), c, WHITE4], { tidy: false });
         }
       } },
       /* a crate of apples */
@@ -94166,7 +94877,7 @@ var HOME = { PIXEL_MASCOTS };
         const { d, f, on: on2 } = X4;
         for (const [y, c] of [[29, "#ffd045"], [36, "#e8dcc0"]]) {
           const [a3, b2] = on2(51.2, y);
-          part7(d, (l) => ell(l, a3, b2, 2.2, 2.2), [mix7(c, INK28, 0.3), c, WHITE4], { tidy: false });
+          part7(d, (l) => ell(l, a3, b2, 2.2, 2.2), [mix7(c, INK29, 0.3), c, WHITE4], { tidy: false });
         }
         for (const y of [41, 43]) {
           const [a3, b2] = on2(49.6, y);
@@ -94278,13 +94989,13 @@ var HOME = { PIXEL_MASCOTS };
       const m = layer();
       fn2(m);
       m.forEach((c, i) => {
-        if (c && s[i] && s[i] !== INK28) d[i] = c;
+        if (c && s[i] && s[i] !== INK29) d[i] = c;
       });
     };
     const painted = (d, x, y, c, c2, i, r2 = 4.6) => {
       const s = part7(d, (l) => {
         ell(l, x, y, r2, r2 * 1.32);
-      }, [mix7(c, INK28, 0.22), c, mix7(c, WHITE4, 0.55)], { tidy: false }), u = Math.round(x), v = Math.round(y);
+      }, [mix7(c, INK29, 0.22), c, mix7(c, WHITE4, 0.55)], { tidy: false }), u = Math.round(x), v = Math.round(y);
       only3(d, s, (l) => {
         for (let q = -6; q < 7; q++) {
           if (i % 2) rect(l, u + q, v - 2 + Math.abs((q + 60) % 4 - 2), 1, 2, c2);
@@ -94369,12 +95080,12 @@ var HOME = { PIXEL_MASCOTS };
           const w = y < 41.8 ? 2.5 : y < 42.8 ? 1.3 : 2.4;
           return u < w ? y >= 41.8 && y < 42.8 ? "#8f1f2e" : x < 35.4 ? "#f0616a" : x > 37 ? "#a81b2c" : "#d62f3f" : n ? "#ffffff" : "#c9cbe6";
         }
-        if (y < top2 + 1.1) return INK28;
+        if (y < top2 + 1.1) return INK29;
         const e2 = u - open3;
-        if (e2 < 1) return INK28;
-        if (e2 < 5 - (48 - y) * 0.12 && y < 46.4) return y > 42 && y < 43 && e2 > 2.6 ? INK28 : e2 > 4 - (48 - y) * 0.12 ? SLEEVE[0] : SLEEVE[2];
+        if (e2 < 1) return INK29;
+        if (e2 < 5 - (48 - y) * 0.12 && y < 46.4) return y > 42 && y < 43 && e2 > 2.6 ? INK29 : e2 > 4 - (48 - y) * 0.12 ? SLEEVE[0] : SLEEVE[2];
         if (x > 48.6 && x < 52.4 && y > 42 && y < 44.6) return y > 43.8 ? SLEEVE[0] : (x + 90) % 2 < 1 ? "#c9e2ff" : WHITE4;
-        if (u < 1 && y > 48.4) return INK28;
+        if (u < 1 && y > 48.4) return INK29;
         return u > 0.6 && u < 2.4 && x > 36 && y > 48.6 ? "#ffd045" : SLEEVE[n ? 1 : 0];
       });
     };
@@ -94383,15 +95094,15 @@ var HOME = { PIXEL_MASCOTS };
       const t = inside5 && layer();
       if (t) inside5(t);
       planted(SC, ...B3(P2, ...DRAWER), (x, y) => {
-        const k = clamp4(P2.drawer), o = drawerTop(P2), w = 24, top2 = y + o, seam = mix7(SKIN4[0], INK28, clamp4(0.25 + k * 2));
-        part7(d, (l) => rect(l, x - w / 2, y, w, o + 2), [mix7(SKIN4[0], INK28, 0.75), mix7(SKIN4[0], INK28, 0.62), mix7(SKIN4[0], INK28, 0.8)], { tidy: false, ink: seam });
+        const k = clamp4(P2.drawer), o = drawerTop(P2), w = 24, top2 = y + o, seam = mix7(SKIN4[0], INK29, clamp4(0.25 + k * 2));
+        part7(d, (l) => rect(l, x - w / 2, y, w, o + 2), [mix7(SKIN4[0], INK29, 0.75), mix7(SKIN4[0], INK29, 0.62), mix7(SKIN4[0], INK29, 0.8)], { tidy: false, ink: seam });
         if (t) {
           const v = Math.round(PY3(at4(x, top2)[1])) + OY;
           for (let i = 0; i < v * W16; i++) if (t[i]) d[i] = t[i];
         }
         part7(d, (l) => rect(l, x - w / 2, top2, w, 6.5), SKIN4, { tidy: false, ink: seam });
         rect(d, x - 2, top2 + 2, 5, 1, mix7(SKIN4[1], "#c3c6d4", clamp4(k * 3)));
-        rect(d, x - 2, top2 + 3.3, 5, 1, mix7(SKIN4[1], INK28, 0.55 * clamp4(k * 3)));
+        rect(d, x - 2, top2 + 3.3, 5, 1, mix7(SKIN4[1], INK29, 0.55 * clamp4(k * 3)));
       });
     };
     const GROUND3 = OY + FLOOR5 + 1;
@@ -94410,7 +95121,7 @@ var HOME = { PIXEL_MASCOTS };
       dress(t, P2, o);
       for (let y = GROUND3 + 1; y < H16; y++) for (let x = 0; x < W16; x++) if (t[y * W16 + x]) {
         t[y * W16 + x] = null;
-        if (y === GROUND3 + 1 && t[GROUND3 * W16 + x]) t[GROUND3 * W16 + x] = INK28;
+        if (y === GROUND3 + 1 && t[GROUND3 * W16 + x]) t[GROUND3 * W16 + x] = INK29;
       }
       t.forEach((c, i) => {
         if (c) d[i] = c;
@@ -94422,7 +95133,7 @@ var HOME = { PIXEL_MASCOTS };
       P2.by = Math.round(P2.by * SIZE * 2) / 2 / SIZE;
       const f = o.f || 0;
       const on2 = P2.suit ? [P2.suit] : wears(o), suit = SUITS[on2[0]], own5 = COLOURS7[o.colour] || Object.values(COLOURS7)[0], hat3 = P2.nohat ? null : P2.suit ? suit?.hat : hatOf2(o);
-      const SK0 = suit?.skin || own5.skin, SKIN4 = CLAY2 ? P2.gloom > 0.02 ? SK0.map((c, i) => mix7(c, tone2(P2, i), P2.gloom)) : SK0 : mixAll(SK0, P2.tint || GLOOM, P2.gloom), LIMB = mixAll(suit?.limb && Array.isArray(P2.tint) ? suit.limb.map((c, i) => mix7(c, tone2(P2, i), P2.gloom || 0)) : suit?.limb || SKIN4, SLEEVE, suit?.sleeves || P2.jacket || 0), DARK5 = LIMB.map((c, i) => mix7(c, LIMB[0], i ? 0.45 : 0)).map((c, i) => i ? c : mix7(c, INK28, 0.22));
+      const SK0 = suit?.skin || own5.skin, SKIN4 = CLAY2 ? P2.gloom > 0.02 ? SK0.map((c, i) => mix7(c, tone2(P2, i), P2.gloom)) : SK0 : mixAll(SK0, P2.tint || GLOOM, P2.gloom), LIMB = mixAll(suit?.limb && Array.isArray(P2.tint) ? suit.limb.map((c, i) => mix7(c, tone2(P2, i), P2.gloom || 0)) : suit?.limb || SKIN4, SLEEVE, suit?.sleeves || P2.jacket || 0), DARK5 = LIMB.map((c, i) => mix7(c, LIMB[0], i ? 0.45 : 0)).map((c, i) => i ? c : mix7(c, INK29, 0.22));
       P2.eyesAt = suit?.eyes;
       P2.pupil = suit?.pupil;
       P2.hand = suit?.sleeves ? SKIN4 : 0;
@@ -94481,7 +95192,7 @@ var HOME = { PIXEL_MASCOTS };
         P2.mark?.(X4);
         const e2 = P2.eye || "calm";
         if (CLAY2) {
-          const EY = suit?.eye || own5.eye || INK28, SH = suit?.shine || own5.shine || WHITE4;
+          const EY = suit?.eye || own5.eye || INK29, SH = suit?.shine || own5.shine || WHITE4;
           const kept6 = P2.bare && d.slice();
           suit?.face?.(X4);
           if (kept6) {
@@ -94590,16 +95301,16 @@ var HOME = { PIXEL_MASCOTS };
       return [R6.map((r2) => r2.join("")), m, m];
     };
     const putHat = (X4, name) => {
-      let [rows3, pal, cx2 = rows3[0].length >> 1, deep6 = 2, ox = 0, full3] = HATS2[name](X4.f), sink2 = deep6 + (!CLAY2 && name === "postcap" ? 2 : 0), draw6 = (x2, y2, fn2) => full3 ? whole9(x2, y2, fn2) : fn2(), [x, y] = B3(X4.P, CX2 + ox - (CLAY2 ? 0 : 0), TOPY), h = X4.P.hat * 16, k = X4.P.off;
+      let [rows3, pal, cx2 = rows3[0].length >> 1, deep6 = 2, ox = 0, full3] = HATS2[name](X4.f), sink2 = deep6 + (!CLAY2 && name === "postcap" ? 2 : 0), draw7 = (x2, y2, fn2) => full3 ? whole9(x2, y2, fn2) : fn2(), [x, y] = B3(X4.P, CX2 + ox - (CLAY2 ? 0 : 0), TOPY), h = X4.P.hat * 16, k = X4.P.off;
       if (k > 0) {
         const [u2, v2] = at4(x, y), a2 = lerp4(X4.P.rot, 0, k), p = lerp4(u2, W16 - OX - 2 - Math.max(cx2, rows3[0].length - cx2), k), q = lerp4(v2, FLOOR5 + 1 - sink2, k) - 9 * Math.sin(Math.PI * k);
-        still3(() => inFrame(0, 0, Math.abs(a2) < 0.05 ? 0 : a2, p, q, () => draw6(p, q, () => inked(X4.d, Math.round(p) - cx2, Math.round(q) - rows3.length + sink2, rows3, pal))));
+        still3(() => inFrame(0, 0, Math.abs(a2) < 0.05 ? 0 : a2, p, q, () => draw7(p, q, () => inked(X4.d, Math.round(p) - cx2, Math.round(q) - rows3.length + sink2, rows3, pal))));
         return;
       }
       const tilt = Math.atan2(M2[1], M2[0]), lean2 = Math.abs(tilt) > 0.06 ? tilt : 0, slim = rows3[0].length < 2 * ROUND2 ? 1 : Math.min(1, (1 + X4.P.fat) * (1 + X4.P.sq * 0.5) + 0.06);
       if (lean2 || slim < 0.94) [rows3, cx2, sink2] = bent3(rows3, cx2, sink2, lean2, slim < 0.94 ? slim : 1, name === "beanie");
       const [u, v] = at4(x, y - h).map(Math.round);
-      still3(() => draw6(u, v, () => inked(X4.d, u - cx2, v - rows3.length + sink2, rows3, pal)));
+      still3(() => draw7(u, v, () => inked(X4.d, u - cx2, v - rows3.length + sink2, rows3, pal)));
     };
     const IN2 = [35, 45], aside3 = (p, q, k) => [lerp4(p[0], q[0], k), lerp4(p[1], q[1], k)];
     const pull = (a2, k, P2, m) => {
@@ -94758,7 +95469,7 @@ var HOME = { PIXEL_MASCOTS };
         if (k < 10 + 6 * r2) CLAY2 ? rect(d, x, y, 1 + i % 2, 1 + i % 2, clayOf(LOOK)[i % 3 ? 1 : 0]) : drop2(d, x, y, i % 3 ? "#8fd6ff" : WHITE4);
       }
     } });
-    const dots4 = (d, f, x = CLAY2 ? -8 : -13, y = CLAY2 ? 5 : -6, k = 1) => bubble2(d, x, y, 17, 9, (x2, y2, d2) => {
+    const dots5 = (d, f, x = CLAY2 ? -8 : -13, y = CLAY2 ? 5 : -6, k = 1) => bubble2(d, x, y, 17, 9, (x2, y2, d2) => {
       for (let i = 0; i < 3; i++) rect(d2, x2 + 3 + i * 4, y2 + 4 - ((f - i * 4 + 48) % 24 < 6 ? 2 : 0), 2, 2, "#5b55a0");
     }, k);
     add("pace", "Thinking", "Walks up and down", { len: 120, pose: (f) => {
@@ -95162,7 +95873,7 @@ var HOME = { PIXEL_MASCOTS };
         for (let j = -1; j < 4; j++) for (let i = -1; i < 5; i++) {
           const q = (v + j) * W16 + u + i;
           if (i + j < 3) d[q] = null;
-          else if (i + j === 3 || i + j === 4) d[q] = INK28;
+          else if (i + j === 3 || i + j === 4) d[q] = INK29;
         }
       }
       return d;
@@ -95174,7 +95885,7 @@ var HOME = { PIXEL_MASCOTS };
       const k = go(f, 15, 18) * (1 - go(f, 54, 57));
       if (k > 0.1) {
         const c = clayOf(o), [x, y] = B3(P2, 36, 26);
-        part7(l, (m) => ell(m, x, y, 3 * k + 0.4, 2.6 * k + 0.3), [c[0], mix7(c[0], INK28, 0.15), c[0]], { ink: null, tidy: false });
+        part7(l, (m) => ell(m, x, y, 3 * k + 0.4, 2.6 * k + 0.3), [c[0], mix7(c[0], INK29, 0.15), c[0]], { ink: null, tidy: false });
         rect(l, x - 1, y + 2.6 * k, 3, 1, c[2]);
       }
     }, fx: (d, f) => bang(d, f - 56, 36, 27, 6) });
@@ -95207,8 +95918,8 @@ var HOME = { PIXEL_MASCOTS };
       grow(d, Math.min(ramp3(f, 0, 6), 1 - ramp3(f, 104, 111)), x, 55, (l) => {
         part7(l, (m) => rect(m, x - 4, 49 + s, 9, 7 - s), clayOf(LOOK), { tidy: false });
         if (f > 26) {
-          rect(l, x - 2, 51 + s, 1, f % 40 < 3 ? 1 : 2, INK28);
-          rect(l, x + 2, 51 + s, 1, f % 40 < 3 ? 1 : 2, INK28);
+          rect(l, x - 2, 51 + s, 1, f % 40 < 3 ? 1 : 2, INK29);
+          rect(l, x + 2, 51 + s, 1, f % 40 < 3 ? 1 : 2, INK29);
         }
       });
       if (f > 70) hearts2(d, f, -2, 44, 2, 72);
@@ -95256,11 +95967,11 @@ var HOME = { PIXEL_MASCOTS };
     add("think", "Thinking", "Taps his forehead", { pose: (f) => {
       const s = f % 12 < 3 ? 1 : 0;
       return { ...breathe2(f), ...H1(28, 14 + s), w1: -Math.PI, z1: 1, face: 0, ly: -1, lx: -1, eye: f > 30 && f < 33 ? "shut" : "open" };
-    }, fx: (d, f) => dots4(d, f) });
+    }, fx: (d, f) => dots5(d, f) });
     add("ponder", "Thinking", "Turns it over in his mind", { len: 96, pose: (f) => {
       const q = Math.floor(f / 24), t = go(f % 24, 6, 18), r2 = -(q + t) * Math.PI / 2, e2 = Math.abs(Math.sin(2 * r2));
       return { rot: r2, dy: Math.abs(Math.sin(r2)) > 0.01 || Math.cos(r2) < 0 ? settle(r2) - 0 * e2 : 0, tuck: 1.6, by: 0, ...q === 0 && t === 0 ? {} : {}, dx: 0, a1x: 4, a2x: -4, z1: 0, z2: 0, eye: "half", ly: -1 };
-    }, fx: (d, f) => dots4(d, f, -14, 0) });
+    }, fx: (d, f) => dots5(d, f, -14, 0) });
     ITEMS.tome = (d, x, y) => book2(d, x - 6, y + 1, 0, 0);
     const flap3 = (k) => {
       const a2 = Math.PI * ease5(k);
@@ -95366,7 +96077,7 @@ var HOME = { PIXEL_MASCOTS };
       part7(d, (l) => {
         rect(l, -5, -15, 11, 6);
       }, GREY, { tidy: false });
-      rect(d, 5, -14, 2, 1, INK28);
+      rect(d, 5, -14, 2, 1, INK29);
     });
     const plank = (d, x, y, h) => {
       part7(d, (l) => rect(l, x - 8, y - 2, 16, 3), WOOD5, { tidy: false });
@@ -95494,7 +96205,7 @@ var HOME = { PIXEL_MASCOTS };
       const n = clamp4((f - 6) / 8) * (f > 100 ? 1 - ramp3(f, 100, 110) : 1), c = clayOf(o), pts = [[36, 21], [34, 25], [38, 28], [35, 32], [39, 36], [37, 40]], g = ramp3(f, 46, 78), m = Math.round(n * 5);
       for (let i = 0; i < m; i++) {
         const a2 = B3(P2, ...pts[i]), b = B3(P2, ...pts[i + 1]), fixed = i < g * 5;
-        line5(l, ...a2, ...b, fixed ? "#ffd45e" : mix7(c[0], INK28, 0.5), fixed ? 2 : 1);
+        line5(l, ...a2, ...b, fixed ? "#ffd45e" : mix7(c[0], INK29, 0.5), fixed ? 2 : 1);
       }
     }, fx: (d, f) => {
       crumbs2(d, f - 7, 36, 24, clayOf(LOOK), 5, 8);
@@ -95547,8 +96258,8 @@ var HOME = { PIXEL_MASCOTS };
       const k = go(f, 1, 4) * (1 - go(f, 46, 50)), c = clayOf(o);
       if (k > 0.1) {
         const [x, y] = B3(P2, 36, 28);
-        part7(l, (m) => ell(m, x, y, 4.6 * k, 4.6 * k), [c[0], c[0], mix7(c[0], INK28, 0.2)], { ink: null, tidy: false });
-        if (k > 0.8) for (const r2 of [1.4, 3.2]) for (let i = 0; i < 12; i++) raw(l, x + P2.dx + Math.cos(i / 2) * r2, y + P2.dy + Math.sin(i / 2) * r2, mix7(c[0], INK28, 0.28));
+        part7(l, (m) => ell(m, x, y, 4.6 * k, 4.6 * k), [c[0], c[0], mix7(c[0], INK29, 0.2)], { ink: null, tidy: false });
+        if (k > 0.8) for (const r2 of [1.4, 3.2]) for (let i = 0; i < 12; i++) raw(l, x + P2.dx + Math.cos(i / 2) * r2, y + P2.dy + Math.sin(i / 2) * r2, mix7(c[0], INK29, 0.28));
       }
     } });
     add("roll", "Getting around", "Tumbles like a dice", { len: 64, speed: 2.1, pose: (f) => {
@@ -95563,7 +96274,7 @@ var HOME = { PIXEL_MASCOTS };
         grow(d, clamp4(k), u, v + 6, (l) => part7(l, (m) => {
           ell(m, u, v, 5.4, 6.4);
           rect(m, u - 1, v + 6, 2, 1);
-        }, [mix7(BALL3[i], INK28, 0.25), BALL3[i], mix7(BALL3[i], WHITE4, 0.6)]));
+        }, [mix7(BALL3[i], INK29, 0.25), BALL3[i], mix7(BALL3[i], WHITE4, 0.6)]));
       }
     };
     const AIR4 = (f) => ({ dy: -13 - Math.round(2 * wave2(f, 1)), lean: 3 * wave2(f, 1), ...Object.fromEntries(PHASE.map((p, i) => [`f${i + 1}y`, 1 + 1.4 * Math.sin(TAU5 * (f / 16 + p))])), a1y: -4 + 2 * wave2(f, 2), a2y: -4 - 2 * wave2(f, 2), a1x: -3, a2x: 3, noshadow: 1 });
@@ -95584,7 +96295,7 @@ var HOME = { PIXEL_MASCOTS };
         part7(d, (l) => {
           rect(l, u - 2, v - 1, 4, 3);
           rect(l, u + 1, v + 1, 2, 2);
-        }, [mix7(BALL3[i], INK28, 0.25), BALL3[i], mix7(BALL3[i], WHITE4, 0.6)], { tidy: false });
+        }, [mix7(BALL3[i], INK29, 0.25), BALL3[i], mix7(BALL3[i], WHITE4, 0.6)], { tidy: false });
       }
     };
     const three = (d, f, x, y, gone) => {
@@ -95598,7 +96309,7 @@ var HOME = { PIXEL_MASCOTS };
         part7(d, (m) => {
           ell(m, u, v, 5.4, 6.4);
           rect(m, u - 1, v + 6, 2, 1);
-        }, [mix7(BALL3[i], INK28, 0.25), BALL3[i], mix7(BALL3[i], WHITE4, 0.6)]);
+        }, [mix7(BALL3[i], INK29, 0.25), BALL3[i], mix7(BALL3[i], WHITE4, 0.6)]);
       }
     };
     const ORDER3 = [0, 2, 1], sinks = (f) => POPS.reduce((a2, p) => a2 + 2 * go(f, p, p + 6), 0);
@@ -95647,7 +96358,7 @@ var HOME = { PIXEL_MASCOTS };
           const edge5 = x0 + w / 2 + 1 - n, s = t.slice(), out2 = (x, y) => x > edge5 - 1.6 * Math.abs(Math.sin((y - y0) * 0.75));
           for (let y = y0 - h - 4; y < y0 + 3; y++) for (let x = x0 - w; x < x0 + w; x++) if (cell2(t, x, y)) {
             if (out2(x, y)) raw(s, x, y, null);
-            else if (out2(x + 1, y)) raw(s, x, y, INK28);
+            else if (out2(x + 1, y)) raw(s, x, y, INK29);
           }
           s.forEach((c, i) => {
             if (c) d[i] = c;
@@ -95671,7 +96382,7 @@ var HOME = { PIXEL_MASCOTS };
       cheese: (X4, k) => X4.repaint((x, y, n) => {
         for (const [a2, b, r2] of HOLES2) {
           const q = Math.hypot(x - a2, y - b);
-          if (q < r2 * k) return y - b < -r2 * 0.2 ? mix7(X4.SKIN[0], INK28, 0.45) : mix7(X4.SKIN[0], INK28, 0.22);
+          if (q < r2 * k) return y - b < -r2 * 0.2 ? mix7(X4.SKIN[0], INK29, 0.45) : mix7(X4.SKIN[0], INK29, 0.22);
           if (q < r2 * k + 0.9 && y > b) return X4.SKIN[2];
         }
         return 0;
@@ -95761,7 +96472,7 @@ var HOME = { PIXEL_MASCOTS };
     Object.assign(ITEMS, { water: (d, x, y) => glass2(d, x, y - 5, 0, 1), emptyglass: (d, x, y) => glass2(d, x, y - 5, 0, 0), emptybowl: (d, x, y) => basin(d, x, y - 3, 0, 0) });
     Object.assign(TALL3, big({ water: 12, emptyglass: 12, emptybowl: 7 }));
     const SIPS = [30, 43, 56];
-    const sip = (id4, name, item, back8, w, draw6, hot2) => {
+    const sip = (id4, name, item, back8, w, draw7, hot2) => {
       const h = TALL3[item], left = (f) => 1 - SIPS.reduce((a2, s) => a2 + ramp3(f, s, s + 8) / 3, 0);
       const hold2 = (f) => {
         const k = go(f, 8, 24) * (1 - go(f, 72, 88)), t = bump2(f, 26, 31, 64, 70);
@@ -95787,7 +96498,7 @@ var HOME = { PIXEL_MASCOTS };
           const k = go(f, 2, 7) * (1 - go(f, 89, 92));
           {
             const u = lerp4(5, x, k), v = lerp4(56 - h / 2, y, k);
-            whole9(u, v, () => draw6(d, u, v, (hot2 ? 0.3 : 0.55) * q.t, left(f)));
+            whole9(u, v, () => draw7(d, u, v, (hot2 ? 0.3 : 0.55) * q.t, left(f)));
           }
           if (hot2 && f < 22) steam5(d, f, x, y - 5, 2, 5);
         },
@@ -95850,8 +96561,8 @@ var HOME = { PIXEL_MASCOTS };
       for (let i = 0; i < n; i++) rect(d, x - w + 2, y - h + 2 + i * 2, i === n - 1 ? w - 1 : w * 2 - 3, 1, tune2 ? "#cfc7e6" : "#8f8bb8");
       if (tune2) {
         for (const [u, v] of [[-3, 4], [0, 8], [3, 5], [-2, 13], [3, 12]]) if (Math.abs(u) < w - 1 && v < h) {
-          rect(d, x + u, y - h + v - 2, 1, 3, INK28);
-          rect(d, x + u - 1, y - h + v, 2, 1, INK28);
+          rect(d, x + u, y - h + v - 2, 1, 3, INK29);
+          rect(d, x + u - 1, y - h + v, 2, 1, INK29);
         }
       }
     };
@@ -95986,7 +96697,7 @@ var HOME = { PIXEL_MASCOTS };
     };
     const baby = (d, x, y, f = 0, o = {}) => climb(d, x, o.half || 10, (l, a2) => tiny(l, a2, y, f, o));
     const tiny = (d, x, y, f = 0, o = {}) => {
-      const c = o.skin || (o.kind ? BABIES[o.kind % 5] : COLOURS7[LOOK.colour]?.skin || BABIES[0]), eye2 = !o.kind && COLOURS7[LOOK.colour]?.eye || INK28, h = o.walk ? f % 8 < 4 ? 1 : 0 : f % 24 < 12 ? 0 : 1, u = Math.round(o.up || 0), q = o.flat || 0, e2 = o.dir > 0 ? 2 : 0;
+      const c = o.skin || (o.kind ? BABIES[o.kind % 5] : COLOURS7[LOOK.colour]?.skin || BABIES[0]), eye2 = !o.kind && COLOURS7[LOOK.colour]?.eye || INK29, h = o.walk ? f % 8 < 4 ? 1 : 0 : f % 24 < 12 ? 0 : 1, u = Math.round(o.up || 0), q = o.flat || 0, e2 = o.dir > 0 ? 2 : 0;
       x = Math.round(x);
       y = Math.round(y) - u;
       still3(() => {
@@ -96041,7 +96752,7 @@ var HOME = { PIXEL_MASCOTS };
       if (f > 14) twinkle2(d, f, [[-4, 24, 0], [70, 12, 16], [77, 36, 34], [24, 4, 28]]);
       dust2(d, f - 14, CX2, 22);
       bang(d, f - 14, CX2, 52, 24);
-      if (f > 14 && f < 34) for (const s of [-1, 1]) for (let i = 0; i < 4; i++) rect(d, CX2 + s * (16 + i * 4), 56 + i % 2, 3, 1, INK28);
+      if (f > 14 && f < 34) for (const s of [-1, 1]) for (let i = 0; i < 4; i++) rect(d, CX2 + s * (16 + i * 4), 56 + i % 2, 3, 1, INK29);
       if (f > 46 && f < 60) star(d, 0, -6, f < 50 || f > 56 ? 2 : 4, "#fff0a0");
     } });
     const HITS = (f) => f < 0 || f > 121 ? [0, 0, 0] : f > 117 ? [0, 0, 1] : f > 111 ? [f % 4 < 2, f % 4 > 1, 0] : [f % 16 < 2, f % 16 > 7 && f % 16 < 10, 0];
@@ -96065,7 +96776,7 @@ var HOME = { PIXEL_MASCOTS };
       const [a2, b, c] = HITS(f);
       for (const [i, x, y] of [[0, 13, 44], [1, c ? 79 : 58, c ? 27 : 44]]) {
         const [u, v] = palm2(P2, i), hit = i ? b || c : a2, L8 = 13, q = Math.atan2(y - v - (hit ? 0 : 9), x - u);
-        line5(d, u, v, u + Math.cos(q) * L8, v + Math.sin(q) * L8, INK28, 2.6);
+        line5(d, u, v, u + Math.cos(q) * L8, v + Math.sin(q) * L8, INK29, 2.6);
         line5(d, u, v, u + Math.cos(q) * L8, v + Math.sin(q) * L8, "#e8c08a", 1);
       }
     };
@@ -96110,7 +96821,7 @@ var HOME = { PIXEL_MASCOTS };
       x = Math.round(x);
       y = Math.round(y);
       grow(d, k, x + w / 2, y + 9, (l) => {
-        part7(l, (m) => rect(m, x, y, w, 9), [mix7(c, INK28, 0.25), c, WHITE4], { tidy: false });
+        part7(l, (m) => rect(m, x, y, w, 9), [mix7(c, INK29, 0.25), c, WHITE4], { tidy: false });
         word5(l, x + 3, y + 2, t);
       });
     });
@@ -96194,7 +96905,7 @@ var HOME = { PIXEL_MASCOTS };
       if (f > 128 && f < 156) says8(d, 22, -4, "NO REFUND", Math.min(ramp3(f, 128, 133), 1 - ramp3(f, 150, 156)), -1);
     } });
     const clawAt = (d, x, y, o) => {
-      rect(d, x, -80, 1, Math.max(0, y + 80), INK28);
+      rect(d, x, -80, 1, Math.max(0, y + 80), INK29);
       part7(d, (l) => {
         rect(l, x - 4, y, 9, 5);
       }, GREYS, { tidy: false });
@@ -96248,9 +96959,9 @@ var HOME = { PIXEL_MASCOTS };
           rect(l, u + 9, v - 20, 1, 20, "#5b3a29");
           part7(l, (m) => poly2(m, [[u + 9, v - 20], [u + 9, v - 8], [u - 1, v - 10]]), ["#c9cbe6", WHITE4, WHITE4], { tidy: false });
           facebrick(l, u - 2, v);
-          rect(l, u - 6, v - 6, 9, 1, INK28);
-          rect(l, u - 6, v - 5, 4, 2, INK28);
-          rect(l, u - 1, v - 5, 4, 2, INK28);
+          rect(l, u - 6, v - 6, 9, 1, INK29);
+          rect(l, u - 6, v - 5, 4, 2, INK29);
+          rect(l, u - 1, v - 5, 4, 2, INK29);
         });
       }
       if (f > 206 && f < 238) says8(d, -16, 12, "NICE SEA", Math.min(ramp3(f, 206, 211), 1 - ramp3(f, 232, 238)), -1);
@@ -96374,10 +97085,10 @@ var HOME = { PIXEL_MASCOTS };
           rect(l, x + 3, y - 4, 5, 2);
         }, ["#5a5f78", "#9aa6c4", "#d3dbec"], { tidy: false });
         rect(d, x - 9, y - 7, 2, 1, "#ffb347");
-        raw(d, x - 6, y - 8, INK28);
+        raw(d, x - 6, y - 8, INK29);
         if (k < 1) part7(d, (l) => poly2(l, up ? [[x - 1, y - 4], [x + 4, y - 4], [x + 5, y - 12]] : [[x - 1, y - 3], [x + 4, y - 3], [x + 5, y + 3]]), ["#5a5f78", "#7d88a8", "#d3dbec"], { tidy: false });
       }
-      if (f > 104 && f < 132) dots4(d, f, -10, 0, Math.min(1, ramp3(f, 104, 110), 1 - ramp3(f, 125, 132)));
+      if (f > 104 && f < 132) dots5(d, f, -10, 0, Math.min(1, ramp3(f, 104, 110), 1 - ramp3(f, 125, 132)));
     } });
     add("shuffle", EGG, "You cannot touch this", { len: 144, once: 1, keep: 1, pose: (f, o = {}) => {
       const k = bump2(f, 8, 16, 126, 138), b = Math.floor(f / 4), s = b % 2 ? 1 : -1, x = o.duel && f > 44 ? -14 * Math.cos(Math.min(48, f - 44) / 24 * Math.PI) * (1 - go(f, 92, 122)) : keys2(f, [12, 0], [36, -14], [44, -14], [84, 16], [92, 16], [122, 0]), m = f > 12 && f < 122;
@@ -96406,7 +97117,7 @@ var HOME = { PIXEL_MASCOTS };
         const row3 = clamp4(Math.floor((y - 21) / 9.4), 0, 2), turn4 = n < 8 && n % 3 === row3 ? (1 - t) * 40 * (n % 2 ? 1 : -1) : 0, u = ((x - 16 + turn4) % 40 + 40) % 40, col2 = Math.floor(u / 13.4), gx = u % 13.4, gy = (y - 21) % 9.4;
         if (gx < 1.2 || gx > 12.6 || gy < 1.1) return "#1c1a26";
         const c = n >= 8 ? row3 === 2 && col2 === 0 ? FACES[2] : FACES[1] : FACES[Math.floor(hash3(row3 * 7 + col2 * 3 + (n - (n % 3 < row3 ? 1 : 0)) * 5 + 2) * 6)];
-        return q === 0 ? mix7(c, INK28, 0.25) : c;
+        return q === 0 ? mix7(c, INK29, 0.25) : c;
       }) : void 0 };
     }, fx: (d, f) => {
       confetti(d, f, CX2, 8, 142);
@@ -96603,7 +97314,7 @@ var HOME = { PIXEL_MASCOTS };
       });
       const full3 = [...t];
       full3.forEach((c, i) => {
-        if (!c && [1, -1, W16, -W16].some((o) => full3[i + o])) t[i] = INK28;
+        if (!c && [1, -1, W16, -W16].some((o) => full3[i + o])) t[i] = INK29;
       });
       under4(t, 57.4);
       t.forEach((c, i) => {
@@ -96638,10 +97349,10 @@ var HOME = { PIXEL_MASCOTS };
         });
         if (n[2] > 0) {
           grow(d2, n[2], -6, 30, (l) => {
-            rect(l, -10, 29, 2, 3, INK28);
-            rect(l, -4, 29, 2, 3, INK28);
-            rect(l, -10, 34, 6, 1, INK28);
-            for (const y of [42, 47]) rect(l, -7, y, 2, 2, INK28);
+            rect(l, -10, 29, 2, 3, INK29);
+            rect(l, -4, 29, 2, 3, INK29);
+            rect(l, -10, 34, 6, 1, INK29);
+            for (const y of [42, 47]) rect(l, -7, y, 2, 2, INK29);
           });
           for (const [a2, b] of [[-17, -20], [4, 8]]) {
             grow(d2, n[2], a2, 45, (l) => line5(l, a2, 45, b, 37, WOOD5[1], 2));
@@ -96763,7 +97474,7 @@ var HOME = { PIXEL_MASCOTS };
         if (y > 57) continue;
         if (Math.abs(x + 3 - 36) < 4 + 56 * ramp3(f, 107, 114)) continue;
         const c = done2 && f % 4 < 2 ? WHITE4 : C3[Math.abs(Math.round(x / 14) + r2 * 2) % 5];
-        slab(d, x, y, 7, 7, [mix7(c, INK28, 0.3), c, mix7(c, WHITE4, 0.5)]);
+        slab(d, x, y, 7, 7, [mix7(c, INK29, 0.3), c, mix7(c, WHITE4, 0.5)]);
       }
     }, 57), fx: (d, f) => {
       if (f > 112 && f < 142) shout3(d, 22, -14, "+400", Math.min(ramp3(f, 112, 117), 1 - ramp3(f, 136, 142)), "#ffd84d");
@@ -96793,7 +97504,7 @@ var HOME = { PIXEL_MASCOTS };
         part7(d, (l) => blob(l, [q(-9, -s * 1), q(-6, -s * 4), q(-2, -s * 3), q(0, 0), q(-5, s * 0.6)]), ["#e8505b", "#b8343f"]);
         part7(d, (l) => poly2(l, [q(-1, -1.6), q(9, -2.2), q(SHEARS, s * 1.4), q(9, 2.2), q(-1, 1.6)]), ["#f4f6ff", "#b9c1d8", "#8b93ad"]);
       }
-      rect(d, Math.round(x) - 6, Math.round(y) - 1, 2, 2, INK28);
+      rect(d, Math.round(x) - 6, Math.round(y) - 1, 2, 2, INK29);
     };
     const cutting = (f) => {
       const l = [30, 46, 62];
@@ -96900,8 +97611,8 @@ var HOME = { PIXEL_MASCOTS };
           if (x < 90 && x > -20) {
             rect(lane, x - 4, 13, 8, 3, c);
             rect(lane, x - 2, 11, 4, 2, "#24314f");
-            rect(lane, x - 3, 16, 2, 2, INK28);
-            rect(lane, x + 2, 16, 2, 2, INK28);
+            rect(lane, x - 3, 16, 2, 2, INK29);
+            rect(lane, x + 2, 16, 2, 2, INK29);
           }
         }
         for (let i = 0; i < lane.length; i++) if (lane[i] && i % W16 > Math.round(PX2(-15)) + OX && i % W16 < Math.round(PX2(87)) + OX) d[i] = lane[i];
@@ -96947,7 +97658,7 @@ var HOME = { PIXEL_MASCOTS };
       if (f < 14 || out2 >= 1) return;
       if (f >= 25) {
         const h = Math.round(6 * (1 - go(f, 92, 100)));
-        for (const [i, x] of LEG4.entries()) for (let j = 0; j < h; j++) rect(d, x + 1 + (f < 60 && f % 10 < 5 && i % 2 ? 0 : 0), 50 + j, 3, 1, j % 2 ? INK28 : "#f4f1ff");
+        for (const [i, x] of LEG4.entries()) for (let j = 0; j < h; j++) rect(d, x + 1 + (f < 60 && f % 10 < 5 && i % 2 ? 0 : 0), 50 + j, 3, 1, j % 2 ? INK29 : "#f4f1ff");
       }
       FALLEN(d, -7, y, f < 25 ? 0.2 * Math.sin(f / 2) : 0.05 + out2 * 9);
     }, fx: (d, f, P2) => {
@@ -96985,9 +97696,9 @@ var HOME = { PIXEL_MASCOTS };
         const i = y * W16 + x;
         if (d[i] || !d[i - 1] || !d[i - W16]) continue;
         const right = d[i + 1], below = d[i + W16];
-        if (right && below) d[i] = INK28;
-        else if (below && d[i + 2] && d[i + 1 + W16] && d[i + 1 - W16]) d[i] = d[i + 1] = INK28;
-        else if (right && d[i + W16 + 1] && d[i + W16 - 1] && d[i + 2 * W16]) d[i] = d[i + W16] = INK28;
+        if (right && below) d[i] = INK29;
+        else if (below && d[i + 2] && d[i + 1 + W16] && d[i + 1 - W16]) d[i] = d[i + 1] = INK29;
+        else if (right && d[i + W16 + 1] && d[i + W16 - 1] && d[i + 2 * W16]) d[i] = d[i + W16] = INK29;
       }
       return d;
     };
@@ -97008,7 +97719,7 @@ var HOME = { PIXEL_MASCOTS };
     const cassette = (d, x, y, f) => planted(1, x, y, (u, v) => {
       part7(d, (l) => rect(l, u - 7, v - 5, 14, 11), ["#2454a6", "#3f7fe0", "#8dbcff"], { tidy: false });
       rect(d, u - 5, v - 3, 10, 5, "#fff3d6");
-      rect(d, u - 4, v - 2, 8, 3, INK28);
+      rect(d, u - 4, v - 2, 8, 3, INK29);
       for (const s of [0, 1]) {
         const X4 = u - 3 + s * 4;
         rect(d, X4, v - 2, 2, 3, "#e8e8f0");
@@ -97020,7 +97731,7 @@ var HOME = { PIXEL_MASCOTS };
       part7(d, (l) => curve(l, [[x0, y0], [x0 - 2, y0 - high2], [x1 + 2, y1 - high2], [x1, y1]], 2.4, 2.4), ["#3b3849", "#8a8da3", "#d6d9e8"], { tidy: false });
       for (const [x, y] of [[x0, y0], [x1, y1]]) planted(1, x, y, (u, v) => part7(d, (l) => rect(l, u - 3, v - 5, 6, 10), ["#c4501a", "#ff8a3d", "#ffc08a"]));
     };
-    const cable2 = (d, [x, y], [u, v]) => curve(d, [[x, y], [x - 7, y + 4], [u - 6, v - 8], [u - 1, v - 6]], 1, 1, INK28);
+    const cable2 = (d, [x, y], [u, v]) => curve(d, [[x, y], [x - 7, y + 4], [u - 6, v - 8], [u - 1, v - 6]], 1, 1, INK29);
     const EARS = (P2) => [15, 57].map((x) => spot6(P2, () => B3(P2, x, 32))), boxAt = (P2) => {
       const [x, y] = palm2(P2, 0);
       return [x - 2, y + 0.5];
@@ -97204,7 +97915,7 @@ var HOME = { PIXEL_MASCOTS };
       P2._ = { id: id4, g, f, phase, it, k, part: part8, age: f - S3, left: total(id4, n) - 1 - f };
       return P2;
     }
-    const FAR7 = 6, away3 = (P2, i) => P2.noarms || P2[i ? "gone2" : "gone1"];
+    const FAR8 = 6, away3 = (P2, i) => P2.noarms || P2[i ? "gone2" : "gone1"];
     function poseAt(id4, f, o = {}) {
       const P2 = posed(id4, f, o), T2 = total(id4, o.cycles || 1, o.inHand), near6 = /* @__PURE__ */ new Map([[0, P2]]), at5 = (n) => {
         if (!near6.has(n)) near6.set(n, f + n < 0 || f + n >= T2 ? null : posed(id4, f + n, o));
@@ -97216,8 +97927,8 @@ var HOME = { PIXEL_MASCOTS };
           const p = at5(n), q = at5(n + 1);
           if (!p || !q || away3(p, i) || away3(q, i)) continue;
           const [a2, b] = hand1(p, i), [c, e2] = hand1(q, i), r2 = Math.hypot(c - a2, e2 - b);
-          if (r2 <= FAR7) continue;
-          const m = r2 > 14 ? 3 : 2, k2 = (1 - FAR7 / r2) * (ease5(clamp4((m - 0.5 - n) / (2 * m))) - (n < 0 ? 1 : 0));
+          if (r2 <= FAR8) continue;
+          const m = r2 > 14 ? 3 : 2, k2 = (1 - FAR8 / r2) * (ease5(clamp4((m - 0.5 - n) / (2 * m))) - (n < 0 ? 1 : 0));
           x += (c - a2) * k2;
           y += (e2 - b) * k2;
         }
@@ -97287,7 +97998,7 @@ var HOME = { PIXEL_MASCOTS };
       const all2 = now2 && q.post && !o.nopost ? q.post(d, g, P2, o) : d;
       return P2.sunk > 0.4 ? peeping(all2, P2, q.edge && now2 ? (l) => q.edge(l, g, P2, o) : null) : all2;
     }
-    const around3 = (P2, o) => {
+    const around4 = (P2, o) => {
       const { id: id4, g, phase, it, part: q } = P2._, a2 = A[id4], under5 = layer(), over10 = layer();
       if (phase === "loop") {
         q.bg?.(under5, g, P2, o);
@@ -97307,7 +98018,7 @@ var HOME = { PIXEL_MASCOTS };
       soft5(over10, none2);
       return [under5, over10];
     };
-    const draw5 = (id4, f, o) => render(poseAt(id4, f, o), o);
+    const draw6 = (id4, f, o) => render(poseAt(id4, f, o), o);
     const paint2 = (canvas, d) => {
       const x = canvas.getContext("2d"), img = x.createImageData(W16, H16);
       for (let i = 0; i < d.length; i++) if (d[i]) {
@@ -97345,7 +98056,7 @@ var HOME = { PIXEL_MASCOTS };
         this.end?.(false);
         this.from = this.pose;
         const p = this.pose?._;
-        if (p && p.left > 5 && id4 !== this.id) this.rest = { l: around3(this.pose, { ...this.opts, ...this.o }), n: 5 };
+        if (p && p.left > 5 && id4 !== this.id) this.rest = { l: around4(this.pose, { ...this.opts, ...this.o }), n: 5 };
         this.blend = this.pose ? 6 : 0;
         this.id = id4;
         this.o = { cycles: 1, ...o };
@@ -97437,7 +98148,7 @@ var HOME = { PIXEL_MASCOTS };
         }
         const last = was?.P?._.id, d = render(P2, k < 1 && last !== id4 && !stays(last, id4) ? { ...o, coming: k } : o);
         if (k < 1 && was.P._.left > 5 && was.P._.id !== id4 && !(ALOFT.includes(last) && ALOFT.includes(id4))) {
-          was.rest ??= around3(was.P, was.o);
+          was.rest ??= around4(was.P, was.o);
           pieces3(d, was.rest[0], 1 - k, true);
           pieces3(d, was.rest[1], 1 - k);
         }
@@ -97496,7 +98207,7 @@ var HOME = { PIXEL_MASCOTS };
       }
     };
     const infoOf = () => Object.fromEntries(ANIMS.map((k) => [k, { name: A[k].name, group: A[k].group, once: !!A[k].once, ...A[k].reward && { reward: A[k].reward } }])), introOf = inLen, outroOf = outLen;
-    const kit3 = { as, turned: inFrame, clayOf, SIZE, REST: REST7, INK: INK28, WHITE: WHITE4, PAPER: PAPER5, layer, part: part7, inked, ell, rect, line: line5, blob, poly: poly2, still: still3, lerp: lerp4, ease: ease5, clamp: clamp4, wave: wave2, ITEMS, whole: whole9, pixels: pixels4, steady, cell: cell2, frame: frame4, crop, picture: picture8, task, infoOf, introOf, outroOf, ...EXTRA2 };
+    const kit3 = { as, turned: inFrame, clayOf, SIZE, REST: REST7, INK: INK29, WHITE: WHITE4, PAPER: PAPER5, layer, part: part7, inked, ell, rect, line: line5, blob, poly: poly2, still: still3, lerp: lerp4, ease: ease5, clamp: clamp4, wave: wave2, ITEMS, whole: whole9, pixels: pixels4, steady, cell: cell2, frame: frame4, crop, picture: picture8, task, infoOf, introOf, outroOf, ...EXTRA2 };
     const things2 = (id4, f, o = {}) => {
       const P2 = poseAt(id4, f, o), { g, phase, it, part: q } = P2._, a2 = A[id4], alone4 = (fn2) => {
         const l = layer();
@@ -97514,7 +98225,7 @@ var HOME = { PIXEL_MASCOTS };
       const P2 = poseAt(id4, f);
       return [0, 1].map((i) => away3(P2, i) ? void 0 : hand0(P2, i));
     };
-    const api = { id: ID3, name: NAME3, OUTFITS, SLOTS: SLOTS2, COLOURS: COLOURS7, CREW: [], fpsOf, A, ANIMS, ITEMS, W: W16, H: H16, OX, OY, FPS, FLOOR: FLOOR5, PULL: PULL3, total, draw: draw5, things: things2, seams, layer, paint: paint2, Mascot, kit: kit3, tailor };
+    const api = { id: ID3, name: NAME3, OUTFITS, SLOTS: SLOTS2, COLOURS: COLOURS7, CREW: [], fpsOf, A, ANIMS, ITEMS, W: W16, H: H16, OX, OY, FPS, FLOOR: FLOOR5, PULL: PULL3, total, draw: draw6, things: things2, seams, layer, paint: paint2, Mascot, kit: kit3, tailor };
     if (typeof module !== "undefined") module.exports = api;
     else (root.PIXEL_MASCOTS ??= {})[ID3] = api;
   })(typeof globalThis2 !== "undefined" ? globalThis2 : this);
@@ -98752,23 +99463,23 @@ var HOME = { PIXEL_MASCOTS };
     const SCR2 = (P2) => [CX2 - 4.6 * P2.face, 31.6];
     function eye(l, x, y, e2, P2, s, C3, C22, C32) {
       const lx2 = clamp4(Math.round(P2.lx), -1, 1), ly = clamp4(Math.round(P2.ly), -1, 1), X4 = Math.round(x) - 2, Y3 = Math.round(y) - 2, bx = (a2, b, w, h, c = C3) => box4(l, X4 + a2, Y3 + b, w, h, c);
-      const ball2 = (t, h) => {
+      const ball3 = (t, h) => {
         bx(lx2, t + ly, 4, h);
         bx(lx2, t + ly, 2, 1, "#ffffff");
         if (h > 3) bx(lx2, t + ly + h - 1, 4, 1, C22);
       };
       if (e2 === "calm") {
-        ball2(0, 4);
+        ball3(0, 4);
         bx(-1, -2, 6, 1, C32);
       } else if (e2 === "open") {
-        ball2(-1, 5);
+        ball3(-1, 5);
         bx(-1, -3, 6, 1, C32);
       } else if (e2 === "wide") {
         bx(0, -2, 4, 7);
         bx(-1, -1, 6, 5);
         bx(1 + lx2, ly, 2, 3, P2.pupil || "#141830");
       } else if (e2 === "half") {
-        ball2(1 - ly, 3);
+        ball3(1 - ly, 3);
         bx(-1, -1, 6, 1, C32);
       } else if (e2 === "shut") bx(-1, 1, 6, 1);
       else if (e2 === "happy") {
@@ -98777,7 +99488,7 @@ var HOME = { PIXEL_MASCOTS };
         bx(1, -1, 2, 1);
         bx(3, 1, 2, 2);
       } else if (e2 === "mad" || e2 === "sad") {
-        ball2(1, 3);
+        ball3(1, 3);
         for (let i = 0; i < 6; i++) bx(-1 + i, -2 + Math.round((s < 0 === (e2 === "mad") ? i : 5 - i) * 0.5), 1, 1, e2 === "mad" ? C3 : C32);
       } else if (e2 === "x") for (let i = 0; i < 5; i++) {
         bx(i, i - 1, 1, 1);
@@ -98789,7 +99500,7 @@ var HOME = { PIXEL_MASCOTS };
       return [...B3(P2, x + o - P2.face, y - 0.6), s];
     });
     const W16 = 136, H16 = 92, OX = 32, OY = 32, FLOOR5 = 55, FPS = 16, LOOP12 = 48;
-    const INK28 = "#17131f", WHITE4 = "#ffffff", PAPER5 = "#fbf5ea";
+    const INK29 = "#17131f", WHITE4 = "#ffffff", PAPER5 = "#fbf5ea";
     const layer = () => new Array(W16 * H16).fill(null);
     let M2 = [1, 0, 0, 1, 0, 0];
     const at4 = (x, y) => [M2[0] * x + M2[2] * y + M2[4], M2[1] * x + M2[3] * y + M2[5]];
@@ -99006,7 +99717,7 @@ var HOME = { PIXEL_MASCOTS };
       if (o.tidy !== false) tidy2(s, a2, b, c, e2);
       const g = (x, y) => x < 0 || y < 0 || x >= W16 || y >= H16 ? null : s[y * W16 + x], [dk, base, hi] = ramp4.length > 2 ? ramp4 : ramp4.length > 1 ? [ramp4[0], ramp4[1], ramp4[1]] : [ramp4[0], ramp4[0], ramp4[0]], n = o.n ?? 1, q = Math.ceil(n * 0.7), h = Math.max(1, n - 1);
       for (let y = b; y <= e2; y++) for (let x = a2; x <= c; x++) if (g(x, y)) d[y * W16 + x] = s[y * W16 + x] !== 1 ? s[y * W16 + x] : !g(x, y + n) || !g(x + h, y) || !g(x + q, y + q) ? dk : !g(x, y - 1) || !g(x - 1, y - 1) ? hi : base;
-      else if (o.ink !== null && (g(x - 1, y) || g(x + 1, y) || g(x, y - 1) || g(x, y + 1))) d[y * W16 + x] = o.ink || INK28;
+      else if (o.ink !== null && (g(x - 1, y) || g(x + 1, y) || g(x, y - 1) || g(x, y + 1))) d[y * W16 + x] = o.ink || INK29;
       return s;
     }
     const inked = (d, x, y, rows3, pal, flip2) => part7(d, (l) => art2(l, x, y, rows3, pal, flip2), [WHITE4], { tidy: false });
@@ -99048,7 +99759,7 @@ var HOME = { PIXEL_MASCOTS };
       let edge5 = 0, ink4 = 0, n = 0;
       for (let i = W16; i < W16 * H16 - W16; i++) if (t[i] && side2(t, i)) {
         edge5++;
-        if (t[i] === INK28) ink4++;
+        if (t[i] === INK29) ink4++;
       }
       for (let v = 0; v < H16; v++) for (let u = 0; u < W16; u++) {
         const p = Math.round(cx2 + (u - cx2) / k), q = Math.round(cy2 + (v - cy2) / k), c = p >= 0 && q >= 0 && p < W16 && q < H16 && t[q * W16 + p];
@@ -99060,7 +99771,7 @@ var HOME = { PIXEL_MASCOTS };
       if (ink4 > edge5 * 0.6) {
         if (n < 14) return;
         const o = s.slice();
-        for (let i = W16; i < W16 * H16 - W16; i++) if (!s[i] && [i - 1, i + 1, i - W16, i + W16].some((j) => s[j] && s[j] !== INK28)) o[i] = INK28;
+        for (let i = W16; i < W16 * H16 - W16; i++) if (!s[i] && [i - 1, i + 1, i - W16, i + W16].some((j) => s[j] && s[j] !== INK29)) o[i] = INK29;
         for (let i = 0; i < o.length; i++) s[i] = o[i];
       }
       s.forEach((c, i) => {
@@ -99182,7 +99893,7 @@ var HOME = { PIXEL_MASCOTS };
       const lo = 36 - ROOM5[0] + 2, hi = 36 + ROOM5[1] - w - 2;
       return [UX(Math.max(lo, Math.min(PX2(x + a2) - a2, Math.max(lo, hi))) + a2) - a2, UY(Math.max(PY3(y + b) - b, FLOOR5 - ROOM5[2] + 2, TOP9 - OY) + b) - b];
     };
-    const bubble2 = (d, x0, y0, w, h, draw6, k = 1, tail = 1) => {
+    const bubble2 = (d, x0, y0, w, h, draw7, k = 1, tail = 1) => {
       const [x, y] = onPage(x0, y0, w, h + 2, tail > 0 ? w - 3 : 3, h + 2);
       return whole9(...(([p, q]) => [p, q])([tail > 0 ? x + w - 3 : x + 3, y + h + 2]), () => grow(d, k, tail > 0 ? x + w - 3 : x + 3, y + h + 2, (d2) => still3(() => {
         part7(d2, (t) => {
@@ -99191,7 +99902,7 @@ var HOME = { PIXEL_MASCOTS };
           rect(t, tail > 0 ? x + w - 6 : x + 3, y + h, 3, 1, PAPER5);
           put4(t, tail > 0 ? x + w - 4 : x + 3, y + h + 1, PAPER5);
         }, [PAPER5], { tidy: false });
-        if (k >= 1) draw6?.(x, y, d2);
+        if (k >= 1) draw7?.(x, y, d2);
       })));
     };
     const LETTERS2 = { H: ["#.#", "#.#", "###", "#.#", "#.#"], O: ["###", "#.#", "#.#", "#.#", "###"], N: ["#..#", "##.#", "#.##", "#..#", "#..#"], K: ["#.#", "#.#", "##.", "#.#", "#.#"], "!": ["#", "#", "#", ".", "#"], "?": ["##.", "..#", ".#.", "...", ".#."], Z: ["###", "..#", ".#.", "#..", "###"], F: ["###", "#..", "##.", "#..", "#.."], I: ["#", "#", "#", "#", "#"], E: ["###", "#..", "##.", "#..", "###"], ".": [".", ".", ".", ".", "#"], Y: ["#.#", "#.#", ".#.", ".#.", ".#."], B: ["##.", "#.#", "##.", "#.#", "##."], A: [".#.", "#.#", "###", "#.#", "#.#"], G: [".##", "#..", "#.#", "#.#", ".##"], " ": [".."] };
@@ -99206,7 +99917,7 @@ var HOME = { PIXEL_MASCOTS };
         LOOK = was;
       }
     };
-    const word5 = (d, x, y, t, c = INK28) => {
+    const word5 = (d, x, y, t, c = INK29) => {
       if (SC !== 1) return whole9(x, y, () => word5(d, x, y, t, c));
       for (const k of MIRROR ? [...t].reverse() : t) {
         still3(() => art2(d, x, y, LETTERS2[k], { "#": c }, MIRROR));
@@ -99247,7 +99958,7 @@ var HOME = { PIXEL_MASCOTS };
       melon: (d, x, y, k = 3) => {
         part7(d, (l) => poly2(l, [[x - 7, y - 7], [x + 8, y - 7], [x + 5, y - 2], [x + 2, y + 0.9], [x - 2, y + 0.9], [x - 5, y - 2]]), ["#2c7a4b", "#46b06a", "#46b06a"]);
         poly2(d, [[x - 5, y - 7], [x + 6, y - 7], [x + 3, y - 2], [x + 1, y - 0.9], [x - 1, y - 0.9], [x - 3, y - 2]], "#ff5f6d");
-        for (const [i, j] of [[-2, -5], [1, -4], [3, -6], [0, -2]]) put4(d, x + i, y + j, INK28);
+        for (const [i, j] of [[-2, -5], [1, -4], [3, -6], [0, -2]]) put4(d, x + i, y + j, INK29);
       },
       yuzu: (d, x, y) => {
         part7(d, (l) => ell(l, x, y - 3, 3.4, 3.2), ["#d9821e", "#ffb02e", "#ffd98a"]);
@@ -99267,7 +99978,7 @@ var HOME = { PIXEL_MASCOTS };
           ell(l, x, y - 2, 4, 2.2);
           poly2(l, [[x + 3, y - 2], [x + 7, y - 5], [x + 7, y + 1]]);
         }, BLUE4, { tidy: false });
-        put4(d, x - 2, y - 2, INK28);
+        put4(d, x - 2, y - 2, INK29);
       },
       gift: (d, x, y) => {
         part7(d, (l) => rect(l, x - 5, y - 8, 11, 9), REDS2, { tidy: false });
@@ -99337,7 +100048,7 @@ var HOME = { PIXEL_MASCOTS };
       };
       if (k < 0.04) {
         part7(d, (l) => rect(l, x2, y2 - h + 1, w, h), C3, { tidy: false });
-        rect(d, x2 - 1, y2 - h + 1, 1, h, INK28);
+        rect(d, x2 - 1, y2 - h + 1, 1, h, INK29);
         rect(d, x2 + Math.round(w * 0.35), y2 - (h >> 1), Math.round(w * 0.4), 1, GOLD9[1]);
         return;
       }
@@ -99373,7 +100084,7 @@ var HOME = { PIXEL_MASCOTS };
       const lim = (v) => Math.round(lerp4(a2, b + 1, left)) - [0, 1, 2, 1, 0][v % 5];
       for (let i = 0; i < t.length; i++) {
         const u = i % W16, v = i / W16 | 0, l = lim(v);
-        if (t[i] && u <= l) d[i] = u === l ? INK28 : t[i];
+        if (t[i] && u <= l) d[i] = u === l ? INK29 : t[i];
       }
     };
     const rect = (l, x, y, w, h, c = 1) => tilted(w, h) ? leaning(l, x, y, w, h, c) : Math.abs(M2[1]) > 0.3 && h > 1 && w === 1 ? line5(l, x, y, x, y + h - 1, c) : Math.abs(M2[1]) > 0.3 && h > 1 ? poly2(l, [[x - 0.5, y - 0.5], [x + w - 0.5, y - 0.5], [x + w - 0.5, y + h - 0.5], [x - 0.5, y + h - 0.5]], c) : rect0(l, x, y, w, h, c);
@@ -99423,7 +100134,7 @@ var HOME = { PIXEL_MASCOTS };
         if (oval(n, u, 0, top2, 1.6, 1.6)) return x > c ? "o" : "h";
         if (u < top2 && n <= (top2 - u) * 0.66) return x > 10 || n > 1 && x > c ? "o" : "y";
         return u < 11 && a2 < m - 1 ? x > 5 ? "s" : "r" : 0;
-      }), { y: "#ffd045", h: "#fff0ae", o: "#d08f1e", c: "#ff5d73", b: "#4aa3e8", w: WHITE4, v: "#c9cbe6", k: INK28, r: REDS2[1], s: REDS2[0] }, ROUND2, DEEP7, 0, 1]),
+      }), { y: "#ffd045", h: "#fff0ae", o: "#d08f1e", c: "#ff5d73", b: "#4aa3e8", w: WHITE4, v: "#c9cbe6", k: INK29, r: REDS2[1], s: REDS2[0] }, ROUND2, DEEP7, 0, 1]),
       party: kept5(() => [domed(10, 22, 0, (x, u, y) => {
         const a2 = Math.abs(x);
         if (u < 3) return x > 5 ? "o" : "y";
@@ -99452,11 +100163,11 @@ var HOME = { PIXEL_MASCOTS };
     const WORN2 = {
       bowtie: { over: ({ d, on: on2 }) => {
         const [x, y] = on2(CX2, 47);
-        whole9(x, y, () => inked(d, Math.round(x) - 7, Math.round(y) - 3, [".hr.........rr.", "hrrrr.....rrrrs", "hrrrrrkrkrrrrrs", "rrrssrkhkrssrrs", "rrrrrrkrkrrrrrs", "rrrrs.....rrrss", ".rs.........ss."], { r: REDS2[1], h: REDS2[2], s: REDS2[0], k: INK28 }));
+        whole9(x, y, () => inked(d, Math.round(x) - 7, Math.round(y) - 3, [".hr.........rr.", "hrrrr.....rrrrs", "hrrrrrkrkrrrrrs", "rrrssrkhkrssrrs", "rrrrrrkrkrrrrrs", "rrrrs.....rrrss", ".rs.........ss."], { r: REDS2[1], h: REDS2[2], s: REDS2[0], k: INK29 }));
       } },
       /* a thick knitted one: it goes round him, a little wider than he is, with a knot at the side and a fringed end */
       scarf: { over: (X4) => {
-        const { d, P: P2, on: on2 } = X4, y0 = CLAY2 ? 39 : 38.6, tall = CLAY2 ? 6.6 : 7.4, C3 = SCARF, L8 = [mix7(C3[3], INK28, 0.25), C3[3], mix7(C3[3], WHITE4, 0.5)], w = CLAY2 ? 21 : 23.6, sag = (t) => 2.2 * arc2(t);
+        const { d, P: P2, on: on2 } = X4, y0 = CLAY2 ? 39 : 38.6, tall = CLAY2 ? 6.6 : 7.4, C3 = SCARF, L8 = [mix7(C3[3], INK29, 0.25), C3[3], mix7(C3[3], WHITE4, 0.5)], w = CLAY2 ? 21 : 23.6, sag = (t) => 2.2 * arc2(t);
         const s = part7(d, (l) => {
           const p = [];
           for (let i = 0; i <= 8; i++) p.push(on2(CX2 - w + w * i / 4, y0 + sag(i / 8) + (i % 8 ? 0 : 1)));
@@ -99486,7 +100197,7 @@ var HOME = { PIXEL_MASCOTS };
       } },
       /* big enough for the widest eyes he makes */
       shades: { over: (X4) => {
-        const { d, P: P2 } = X4, l = EYES2(P2).map(([x, y, s]) => [x, y - (CLAY2 ? 11 : 13) * P2.clear, s]), top2 = 5 - !CLAY2, h = CLAY2 ? 10 : 8, C3 = CLAY2 ? ["#15151f", "#262838", "#6f86b8"] : ["#c2375a", "#ff6f91", "#ffb0c0"], ink4 = CLAY2 ? INK28 : "#f4f7ff", [[a2, b], [c, e2]] = l;
+        const { d, P: P2 } = X4, l = EYES2(P2).map(([x, y, s]) => [x, y - (CLAY2 ? 11 : 13) * P2.clear, s]), top2 = 5 - !CLAY2, h = CLAY2 ? 10 : 8, C3 = CLAY2 ? ["#15151f", "#262838", "#6f86b8"] : ["#c2375a", "#ff6f91", "#ffb0c0"], ink4 = CLAY2 ? INK29 : "#f4f7ff", [[a2, b], [c, e2]] = l;
         line5(d, a2, b - 4 / SIZE, c, e2 - 4 / SIZE, ink4, 2);
         if (CLAY2) for (const [[x, y], m] of [[l[0], -1], [l[1], 1]]) only3(d, X4.s, (t) => whole9(x, y, () => box4(t, Math.round(x) + (m < 0 ? -14 : 4), Math.round(y) - 4, 10, 2, ink4)));
         for (const [x, y] of l) whole9(x, y, () => {
@@ -99552,12 +100263,12 @@ var HOME = { PIXEL_MASCOTS };
         else delete WORN2[id4];
       },
       colour: (id4, c, eye2) => {
-        if (c) COLOURS7[id4] = { skin: c, scr: [mix7(c[0], INK28, 0.4), "#141830", "#20274c"], glow: Object.values(COLOURS7)[0].glow };
+        if (c) COLOURS7[id4] = { skin: c, scr: [mix7(c[0], INK29, 0.4), "#141830", "#20274c"], glow: Object.values(COLOURS7)[0].glow };
         else delete COLOURS7[id4];
       }
     };
     const SLOTS2 = { head: ["propeller", "tophat", "party", "dish", "bulb", "wizard", "crown", "beanie", "santa", "goblin", "luckypig", "arrow", "frog", "chicks", "flamingo", "owl", "ghost", "antlers"], neck: ["bowtie", "scarf", "shades", "headset", "notes", "bolts"], full: ["thunder", "afro", "boxed", "lantern", "floss", "rainbow", "bush", "scoop", "gale", "brain", "beard", "postie", "court"] };
-    const GOBS = { g: "#6fb544", G: "#4a8430", h: "#aee07a", y: "#ffe168", k: INK28, w: WHITE4, b: "#8a5a3b", c: "#5f3a24", p: "#d98aa8" };
+    const GOBS = { g: "#6fb544", G: "#4a8430", h: "#aee07a", y: "#ffe168", k: INK29, w: WHITE4, b: "#8a5a3b", c: "#5f3a24", p: "#d98aa8" };
     const GOBLIN = (f) => {
       const s = f % 80 < 4;
       return ["......hggggg......", "g....hggggggG....g", "gp..ggggggggGG..pG", ".gpgggggggggGGgpG.", s ? "..ggggggggggGGGG.." : "..ggyyyggyyygGGG..", s ? "...gkkkggkkkgGG..." : "...gykyggykygGG...", "....gggghgggGG....", "...gkgggggggkGG...", "...ggkwkwkwkgGG...", "....ggkkkkkgGG....", "......ggggGG......", "..ggbbbbbbbbcgG...", "..g.bbbbbbbbc.G...", "....bbbbbbbbc.....", "....bbb..bbcc.....", "....gg....gG......", "...ggg...ggG......"];
@@ -99579,11 +100290,11 @@ var HOME = { PIXEL_MASCOTS };
       }), { r: "#ff4d70", h: "#ffc0cf", s: "#c2305a", w: "#b98154", p: WHITE4, q: "#cdd2e8" }, 21, 11, 0, 1]),
       luckypig: (f) => {
         const t = f % 48 < 24;
-        return [[".....p...p.......", ".....pp.pp.......", "....pppppppppp..q", "....pkpppkppppp.q", "...nnnnppppppppq.", "gg.nknknppppppppp", "ggggnnnnppppppppp", ".g.gpppppppppppss", "gg...ppppppppsss.", t ? ".....pp.pp.pp.pp." : ".....pp.pp.pp.pp.", ".....ss.ss.ss.ss."], { p: "#ffb0c4", q: "#e07f9c", n: "#ff8fae", s: "#d9708f", k: INK28, g: "#3fae55" }, 9, 1, 0, 1];
+        return [[".....p...p.......", ".....pp.pp.......", "....pppppppppp..q", "....pkpppkppppp.q", "...nnnnppppppppq.", "gg.nknknppppppppp", "ggggnnnnppppppppp", ".g.gpppppppppppss", "gg...ppppppppsss.", t ? ".....pp.pp.pp.pp." : ".....pp.pp.pp.pp.", ".....ss.ss.ss.ss."], { p: "#ffb0c4", q: "#e07f9c", n: "#ff8fae", s: "#d9708f", k: INK29, g: "#3fae55" }, 9, 1, 0, 1];
       },
       frog: (f) => {
         const b = f % 72 < 5, e2 = b ? "gggg" : "gwkg", t = f % 72 > 40 && f % 72 < 52;
-        return [["...ggg...ggg....", b ? "..ggggg.ggggg..." : "..gwwwg.gwwwg...", b ? "..gkkkg.gkkkg..." : "..gkwwg.gkwwg...", "..ggggggggggg...", ".hggggggggggggs.", ".gkgggggggggkgs.", ".ggkkkkkkkkkggs.", t ? "..lllllllllls..." : "..llllllllllss..", t ? ".gllllllllllgs.." : "..llllllllllgs..", ".gg.gg...gg.ggs.", "PPPPPPPPPPPPPPPP", ".QQQQQQQQQQQQQQ."], { g: "#62c454", h: "#a8ee8a", s: "#3b8f3c", w: WHITE4, k: INK28, l: "#e3f7b0", P: "#2f9a68", Q: "#1f6b4a" }, 8, 2, 0, 1];
+        return [["...ggg...ggg....", b ? "..ggggg.ggggg..." : "..gwwwg.gwwwg...", b ? "..gkkkg.gkkkg..." : "..gkwwg.gkwwg...", "..ggggggggggg...", ".hggggggggggggs.", ".gkgggggggggkgs.", ".ggkkkkkkkkkggs.", t ? "..lllllllllls..." : "..llllllllllss..", t ? ".gllllllllllgs.." : "..llllllllllgs..", ".gg.gg...gg.ggs.", "PPPPPPPPPPPPPPPP", ".QQQQQQQQQQQQQQ."], { g: "#62c454", h: "#a8ee8a", s: "#3b8f3c", w: WHITE4, k: INK29, l: "#e3f7b0", P: "#2f9a68", Q: "#1f6b4a" }, 8, 2, 0, 1];
       },
       flamingo: kept5(() => [["....ppp..........", "...ppppp.........", "..hpkpppp........", ".wwp..ppp........", "kk.....pp........", "k.....ppp........", ".....hpp.........", "....hpp..........", "....hpp.....ss...", "....hppppppppsss.", "....hpphhhhpppss.", "....pppphhhhpps..", ".....ppppppppp...", "......sssssss....", "........oo.......", "........oo.......", "........oo.......", "......oooo......."], { p: "#ff7da8", h: "#ffc0d6", s: "#d94d80", w: "#fff0d9", k: "#2b2d3d", o: "#e8708f" }, 8, 2, 0, 1]),
       ghost: (f) => {
@@ -99591,8 +100302,8 @@ var HOME = { PIXEL_MASCOTS };
         return [r2, { w: "#f6f8ff", v: "#b9c4e6", k: "#2b2d3d", p: "#ffb0c8" }, 7, 0 - u, 0, 1];
       },
       antlers: (f) => {
-        const on2 = Math.floor(f / 12) % 3, ball2 = (x, y, k, c) => [x, y, [c.toUpperCase() + c + ".", c + c + c, "." + c + c].map((r2) => on2 === k ? r2.replaceAll(c, c === "r" ? "P" : c === "y" ? "Q" : "O") : r2)];
-        return [stack(27, 19, [[0, 0, ["...........................", "...........................", "..B...B.............B...B..", "..b...b...B.....B...b...b..", "..bb..b...b.....b...b..bb..", "...bbbb..bb.....bb..bbbb...", "....bbb.bb.......bb.bbb....", ".B...bbbbb.......bbbbb...B.", ".bb...bbb.........bbb...bb.", "..bbbbbbh.........hbbbbbb..", "....bbbb...........bbbb....", ".....bbb...........bbb.....", ".....bbb...........bbb.....", ".......HHHHHHHHHHHHH.......", "..HHHHHhhhhhhhhhhhhhHHHHH..", "HHhhhhhhhhhhhhhhhhhhhhhssHH", "hhhhhhhssssssssssssshhhssss", "hhsssss.............sssssss", "ss.......................ss"]], [0, 9, ["k"]], ball2(0, 9, 0, "r"), ball2(9, 11, 1, "g"), ball2(15, 11, 2, "y"), ball2(24, 9, 1, "r")]), { b: "#a8703c", B: "#e6bd86", h: "#e0465a", H: "#ff8a94", s: "#a82438", r: "#e8364f", y: "#ffc531", g: "#2f9a55", R: "#ffd0d6", Y: "#fff6c0", G: "#c0ffd0", P: "#ff7a88", Q: "#ffe27a", O: "#6fe09a", k: INK28 }, 13, 5, 0, 1];
+        const on2 = Math.floor(f / 12) % 3, ball3 = (x, y, k, c) => [x, y, [c.toUpperCase() + c + ".", c + c + c, "." + c + c].map((r2) => on2 === k ? r2.replaceAll(c, c === "r" ? "P" : c === "y" ? "Q" : "O") : r2)];
+        return [stack(27, 19, [[0, 0, ["...........................", "...........................", "..B...B.............B...B..", "..b...b...B.....B...b...b..", "..bb..b...b.....b...b..bb..", "...bbbb..bb.....bb..bbbb...", "....bbb.bb.......bb.bbb....", ".B...bbbbb.......bbbbb...B.", ".bb...bbb.........bbb...bb.", "..bbbbbbh.........hbbbbbb..", "....bbbb...........bbbb....", ".....bbb...........bbb.....", ".....bbb...........bbb.....", ".......HHHHHHHHHHHHH.......", "..HHHHHhhhhhhhhhhhhhHHHHH..", "HHhhhhhhhhhhhhhhhhhhhhhssHH", "hhhhhhhssssssssssssshhhssss", "hhsssss.............sssssss", "ss.......................ss"]], [0, 9, ["k"]], ball3(0, 9, 0, "r"), ball3(9, 11, 1, "g"), ball3(15, 11, 2, "y"), ball3(24, 9, 1, "r")]), { b: "#a8703c", B: "#e6bd86", h: "#e0465a", H: "#ff8a94", s: "#a82438", r: "#e8364f", y: "#ffc531", g: "#2f9a55", R: "#ffd0d6", Y: "#fff6c0", G: "#c0ffd0", P: "#ff7a88", Q: "#ffe27a", O: "#6fe09a", k: INK29 }, 13, 5, 0, 1];
       },
       goblin: (f) => [GOBLIN(f).slice(0, 13), GOBS, 9, 2, 0, 1],
       /* a beanie in four colours; the propeller turns on its pin */
@@ -99646,7 +100357,7 @@ var HOME = { PIXEL_MASCOTS };
       chicks: (f) => [stack(31, 15, [[0, 6], [21, 6], [10, 3]].map(([x, y], i) => {
         const u = (Math.floor(f / 8) + i) % 6 === 0 ? 1 : 0;
         return [x, y - u, ["...yy.....", "..hyyyy...", ".hyyyyyo..", ".kyyykyo..", ".ybbyyyo..", "yyyyyyyyo.", "yhyyyyyyo.", ".yyyyyyo..", "..yyyyo..."].map((r2) => r2.slice(0, 10))];
-      })), { y: "#ffd84d", h: "#fff1a8", o: "#e0a02c", k: INK28, b: "#ff8b3d" }, 15, 3],
+      })), { y: "#ffd84d", h: "#fff1a8", o: "#e0a02c", k: INK29, b: "#ff8b3d" }, 15, 3],
       owl: (f) => [f % 96 > 90 ? [".......k.......", "....kkkkkkk....", ".kkkkkkkkkkkkk.", "....kkkkkkk..y.", "....KKKKKKK..y.", ".bbbbbbbbbbbbY.", ".bbbbbbbbbbbbb.", "bbccccbbbccccbb", "bccccccbccccccb", "bckkkkcockkkkcb", "bbccccoooccccbb", "bbbbbbcocbbbbbb", "dbbbcccccccbbbd", "ddbbcecccecbbdd", "ddbbcccecccbbdd", ".dbbbcccccbbbd.", "..bbbbbbbbbbb..", "...ooo...ooo..."] : [".......k.......", "....kkkkkkk....", ".kkkkkkkkkkkkk.", "....kkkkkkk..y.", "....KKKKKKK..y.", ".bbbbbbbbbbbbY.", ".bbbbbbbbbbbbb.", "bbccccbbbccccbb", "bcckkccbcckkccb", "bcckkccocckkccb", "bbccccoooccccbb", "bbbbbbcocbbbbbb", "dbbbcccccccbbbd", "ddbbcecccecbbdd", "ddbbcccecccbbdd", ".dbbbcccccbbbd.", "..bbbbbbbbbbb..", "...ooo...ooo..."], { b: "#a8714a", d: "#7d5236", c: "#f3dcb8", e: "#c99a6c", k: "#2b2947", o: "#ff9a3d", K: "#4b4970", y: "#ffd43d", Y: "#d99a1e" }, 7, 2, 0, 1]
     });
     Object.assign(WORN2, {
@@ -99671,7 +100382,7 @@ var HOME = { PIXEL_MASCOTS };
       } },
       /* a tick, a heart and something that won't wait, each with a corner that comes loose */
       notes: { over: (X4) => {
-        const N5 = (c, r2) => [r2.map((q) => q), { p: c, l: mix7(c, WHITE4, 0.5), s: mix7(c, INK28, 0.22), k: "#4a3f58", r: "#d62f3f" }];
+        const N5 = (c, r2) => [r2.map((q) => q), { p: c, l: mix7(c, WHITE4, 0.5), s: mix7(c, INK29, 0.22), k: "#4a3f58", r: "#d62f3f" }];
         for (const [x, y, c, r2] of [
           [15, 19.6, "#ffe168", ["lllllllll", "ppppppppp", "ppppppkpp", "pppppkkpp", "pkppkkppp", "pkkkkpppp", "ppkkppppl", "pppppppls", "ppppppls."]],
           [59, 25, "#ff9db5", ["lllllllll", "ppppppppp", "pprrprrpp", "prrrrrrrp", "prrrrrrrp", "pprrrrrpp", "ppprrrppl", "pppprppls", "ppppppls."]],
@@ -99722,7 +100433,7 @@ var HOME = { PIXEL_MASCOTS };
         const t = layer();
         blob(t, cape(2.2));
         t.forEach((c, i) => {
-          if (c && d[i] && d[i] !== INK28) d[i] = (i / W16 | 0) - OY > PY3(46) ? "#d8dcea" : "#fbfaf4";
+          if (c && d[i] && d[i] !== INK29) d[i] = (i / W16 | 0) - OY > PY3(46) ? "#d8dcea" : "#fbfaf4";
         });
       }, paint: (X4) => X4.repaint((x, y, n) => y > 49.4 && y < 52.4 ? y < 50.4 ? "#ffe9a0" : "#ffc94d" : 0), over: (X4) => {
         const { d, on: on2, f } = X4, [x, y] = on2(37, 16.6), B1 = [[3, -8], [-5, 1], [-0.6, 1], [-3.6, 8], [5, -2], [0.8, -2]];
@@ -99772,7 +100483,7 @@ var HOME = { PIXEL_MASCOTS };
         }
         const [u, v] = on2(37, -9);
         part7(d, (l) => blob(l, [[u - 7, v + 1], [u - 5, v - 5], [u + 5, v - 5], [u + 7, v + 1]]), ["#c23a78", "#ff6aa8", "#ffb0d0"], { tidy: false });
-        rect(d, u - 3, v - 2, 6, 2, INK28);
+        rect(d, u - 3, v - 2, 6, 2, INK29);
       }, last: (X4) => {
         const { d, on: on2 } = X4;
         for (const [x, y, n] of [[9, -1, 12], [9, 2, 7], [62, 40, 6]]) for (let i = 0; i < n; i++) {
@@ -99855,7 +100566,7 @@ var HOME = { PIXEL_MASCOTS };
         return n && h > 0.82 ? "#6cc462" : n && h < 0.16 ? "#2f8840" : 0;
       }), over: (X4) => {
         [[19, 24, "#ff9db5", WHITE4], [37, 11.4, "#8fd6ff", "#ffd84d"], [55, 26, "#ffe168", "#ff6b8a"], [24, 44, "#c79bff", WHITE4], [50, 44.6, "#ff9a6b", "#fff0a8"]].forEach(([x, y, c, c2], i) => {
-          const [a2, b] = X4.on(x, y), t = layer(), s = part7(t, (l) => ell(l, a2, b, 3.6, 4.8), [mix7(c, INK28, 0.22), c, mix7(c, WHITE4, 0.5)]);
+          const [a2, b] = X4.on(x, y), t = layer(), s = part7(t, (l) => ell(l, a2, b, 3.6, 4.8), [mix7(c, INK29, 0.22), c, mix7(c, WHITE4, 0.5)]);
           only3(t, s, (l) => {
             for (let q = -4; q < 5; q++) rect(l, a2 + q, b - 1 + Math.round(a2 + q) % 2, 1, 2, c2);
           });
@@ -99969,7 +100680,7 @@ var HOME = { PIXEL_MASCOTS };
         const a2 = f / 48 * TAU5 + i * TAU5 / 9, z = Math.sin(a2);
         if (z > 0 !== !!front4) continue;
         const [x, y] = on2(37 + 27 * Math.cos(a2), (i % 2 ? 8 + i * 0.8 : 45 + i * 0.5) + 2.4 * z), c = ["#e8702a", "#ffb02e", "#c9402a"][i % 3];
-        inFrame(x, y, a2 * 2 + i, 0, 0, () => part7(d, (l) => blob(l, [[-3, 0], [0, -2], [3.4, 0], [0, 2]]), [mix7(c, INK28, 0.3), c, mix7(c, WHITE4, 0.4)], { tidy: false }));
+        inFrame(x, y, a2 * 2 + i, 0, 0, () => part7(d, (l) => blob(l, [[-3, 0], [0, -2], [3.4, 0], [0, 2]]), [mix7(c, INK29, 0.3), c, mix7(c, WHITE4, 0.4)], { tidy: false }));
       }
     };
     const OUTFITS = ["plain", ...SLOTS2.neck, ...SLOTS2.head, ...SLOTS2.full], wears = (o) => (o?.outfit || "plain").split("+");
@@ -100033,7 +100744,7 @@ var HOME = { PIXEL_MASCOTS };
       const m = layer();
       fn2(m);
       m.forEach((c, i) => {
-        if (c && s[i] && s[i] !== INK28) d[i] = c;
+        if (c && s[i] && s[i] !== INK29) d[i] = c;
       });
     };
     const CORNERS = CLAY2 ? [[16, 21], [56, 21], [56, 49], [16, 49]] : [[37, 7], [16, 21], [58, 21], [11.6, 31], [62.4, 31], [17, 45], [57, 45], [37, 49.4]];
@@ -100133,7 +100844,7 @@ var HOME = { PIXEL_MASCOTS };
       dress(t, P2, o);
       for (let y = GROUND3 + 1; y < H16; y++) for (let x = 0; x < W16; x++) if (t[y * W16 + x]) {
         t[y * W16 + x] = null;
-        if (y === GROUND3 + 1 && t[GROUND3 * W16 + x]) t[GROUND3 * W16 + x] = INK28;
+        if (y === GROUND3 + 1 && t[GROUND3 * W16 + x]) t[GROUND3 * W16 + x] = INK29;
       }
       t.forEach((c, i) => {
         if (c) d[i] = c;
@@ -100145,7 +100856,7 @@ var HOME = { PIXEL_MASCOTS };
       P2.by = Math.round(P2.by * SIZE * 2) / 2 / SIZE;
       const f = o.f || 0;
       const on2 = P2.suit ? [P2.suit] : wears(o), suit = SUITS[on2[0]], own5 = COLOURS7[o.colour] || Object.values(COLOURS7)[0], hat3 = P2.nohat ? null : P2.suit ? suit?.hat : hatOf2(o);
-      const SK0 = suit?.skin || own5.skin, SKIN4 = CLAY2 ? P2.gloom > 0.02 ? SK0.map((c) => mix7(c, P2.tint || "#ffffff", P2.gloom)) : SK0 : mixAll(SK0, three(P2.tint || GLOOM), P2.gloom), LIMB = mixAll(suit?.limb || SKIN4, SLEEVE, suit?.sleeves || P2.jacket || 0), DARK5 = LIMB.map((c, i) => mix7(c, LIMB[0], i ? 0.45 : 0)).map((c, i) => i ? c : mix7(c, INK28, 0.22));
+      const SK0 = suit?.skin || own5.skin, SKIN4 = CLAY2 ? P2.gloom > 0.02 ? SK0.map((c) => mix7(c, P2.tint || "#ffffff", P2.gloom)) : SK0 : mixAll(SK0, three(P2.tint || GLOOM), P2.gloom), LIMB = mixAll(suit?.limb || SKIN4, SLEEVE, suit?.sleeves || P2.jacket || 0), DARK5 = LIMB.map((c, i) => mix7(c, LIMB[0], i ? 0.45 : 0)).map((c, i) => i ? c : mix7(c, INK29, 0.22));
       P2.eyesAt = suit?.eyes;
       P2.pupil = suit?.pupil;
       P2.hand = suit?.sleeves ? SKIN4 : 0;
@@ -100205,7 +100916,7 @@ var HOME = { PIXEL_MASCOTS };
         P2.mark?.(X4);
         const e2 = P2.eye || "calm";
         if (CLAY2) {
-          const EY = suit?.eye || own5.eye || INK28, SH = suit?.shine || own5.shine || WHITE4;
+          const EY = suit?.eye || own5.eye || INK29, SH = suit?.shine || own5.shine || WHITE4;
           const kept6 = P2.bare && d.slice();
           suit?.face?.(X4);
           if (kept6) {
@@ -100309,16 +101020,16 @@ var HOME = { PIXEL_MASCOTS };
       return [R6.map((r2) => r2.join("")), m, m];
     };
     const putHat = (X4, name) => {
-      let [rows3, pal, cx2 = rows3[0].length >> 1, deep6 = 2, ox = 0, full4] = HATS2[name](X4.f), sink2 = deep6 + (!CLAY2 && name === "postcap" ? 2 : 0), draw6 = (x2, y2, fn2) => full4 ? whole9(x2, y2, fn2) : fn2(), [x, y] = B3(X4.P, CX2 + ox - (CLAY2 ? 0 : 0), TOPY), h = X4.P.hat * 16, k = X4.P.off;
+      let [rows3, pal, cx2 = rows3[0].length >> 1, deep6 = 2, ox = 0, full4] = HATS2[name](X4.f), sink2 = deep6 + (!CLAY2 && name === "postcap" ? 2 : 0), draw7 = (x2, y2, fn2) => full4 ? whole9(x2, y2, fn2) : fn2(), [x, y] = B3(X4.P, CX2 + ox - (CLAY2 ? 0 : 0), TOPY), h = X4.P.hat * 16, k = X4.P.off;
       if (k > 0) {
         const [u2, v2] = at4(x, y), a2 = lerp4(X4.P.rot, 0, k), p = lerp4(u2, W16 - OX - 2 - Math.max(cx2, rows3[0].length - cx2), k), q = lerp4(v2, FLOOR5 + 1 - sink2, k) - 9 * Math.sin(Math.PI * k);
-        still3(() => inFrame(0, 0, Math.abs(a2) < 0.05 ? 0 : a2, p, q, () => draw6(p, q, () => inked(X4.d, Math.round(p) - cx2, Math.round(q) - rows3.length + sink2, rows3, pal))));
+        still3(() => inFrame(0, 0, Math.abs(a2) < 0.05 ? 0 : a2, p, q, () => draw7(p, q, () => inked(X4.d, Math.round(p) - cx2, Math.round(q) - rows3.length + sink2, rows3, pal))));
         return;
       }
       const tilt = Math.atan2(M2[1], M2[0]), lean2 = Math.abs(tilt) > 0.06 ? tilt : 0, slim = rows3[0].length < 2 * ROUND2 ? 1 : Math.min(1, (1 + X4.P.fat) * (1 + X4.P.sq * 0.5) + 0.06);
       if (lean2 || slim < 0.94) [rows3, cx2, sink2] = bent3(rows3, cx2, sink2, lean2, slim < 0.94 ? slim : 1, name === "beanie");
       const [u, v] = at4(x, y - h).map(Math.round);
-      still3(() => draw6(u, v, () => inked(X4.d, u - cx2, v - rows3.length + sink2, rows3, pal)));
+      still3(() => draw7(u, v, () => inked(X4.d, u - cx2, v - rows3.length + sink2, rows3, pal)));
     };
     const IN2 = [25, 41], aside3 = (p, q, k) => [lerp4(p[0], q[0], k), lerp4(p[1], q[1], k)];
     const lump2 = (k, r2 = 7.4) => {
@@ -100499,7 +101210,7 @@ var HOME = { PIXEL_MASCOTS };
         if (k < 10 + 6 * r2) CLAY2 ? rect(d, x, y, 1 + i % 2, 1 + i % 2, i % 3 ? "#d97757" : "#b4553a") : drop2(d, x, y, i % 3 ? "#8fd6ff" : WHITE4);
       }
     } });
-    const dots4 = (d, f, x = CLAY2 ? -8 : -13, y = CLAY2 ? 5 : -6, k = 1) => bubble2(d, x, y, 17, 9, (x2, y2, d2) => {
+    const dots5 = (d, f, x = CLAY2 ? -8 : -13, y = CLAY2 ? 5 : -6, k = 1) => bubble2(d, x, y, 17, 9, (x2, y2, d2) => {
       for (let i = 0; i < 3; i++) rect(d2, x2 + 3 + i * 4, y2 + 4 - ((f - i * 4 + 48) % 24 < 6 ? 2 : 0), 2, 2, "#5b55a0");
     }, k);
     add("pace", "Thinking", "Walks up and down", { len: 120, pose: (f) => {
@@ -100758,13 +101469,13 @@ var HOME = { PIXEL_MASCOTS };
       jar: (d, x, y, f = 0) => {
         part7(d, (l) => rect(l, x - 5, y - 10, 11, 11), ["#6fa8c9", "#bfe6f7", "#f2fcff"]);
         rect(d, x - 4, y - 12, 9, 2, "#8a5a3b");
-        rect(d, x - 4, y - 13, 9, 1, INK28);
+        rect(d, x - 4, y - 13, 9, 1, INK29);
         for (const [i, j] of [[1, -9], [0, -8], [-1, -7], [0, -6], [1, -6], [1, -5], [0, -4], [-1, -3], [-1, -2]]) rect(d, x + i, y + j, 2, 1, "#ffb020");
       },
       donut: (d, x, y) => {
         part7(d, (l) => ell(l, x, y - 5, 6.4, 6), ["#b9783a", "#e6b06a", "#f8d9a2"]);
         ell(d, x, y - 5.6, 5, 4.6, "#ff8fb0");
-        part7(d, (l) => ell(l, x, y - 5, 1.6, 1.6), [INK28, INK28, INK28]);
+        part7(d, (l) => ell(l, x, y - 5, 1.6, 1.6), [INK29, INK29, INK29]);
         for (const [i, j, c] of [[-4, -7, "#5bb8ff"], [-1, -9, "#ffd84d"], [3, -7, WHITE4], [3, -3, "#5de08a"], [-3, -3, WHITE4]]) put4(d, x + i, y + j, c);
       },
       cone: (d, x, y) => {
@@ -100788,11 +101499,11 @@ var HOME = { PIXEL_MASCOTS };
           rect(l, x - 2, y - 10, 2, 3);
           rect(l, x + 1, y - 10, 2, 3);
         }, GREY, { tidy: false });
-        curve(d, [[x, y - 1], [x, y + 2], [x + 5, y - 1], [x + 9, y]], 1.8, 1.8, INK28);
+        curve(d, [[x, y - 1], [x, y + 2], [x + 5, y - 1], [x + 9, y]], 1.8, 1.8, INK29);
       },
       pinwheel: (d, x, y, a2 = 0) => {
         rect(d, x, y - 10, 2, 11, WOOD5[1]);
-        for (let i = 0; i < 4; i++) inFrame(x + 1, y - 12, a2 + i * Math.PI / 2, 0, 0, () => part7(d, (l) => poly2(l, [[0, 0], [0, -7], [5, -6]]), [mix7(["#ff5d73", "#ffd84d", "#5bb8ff", "#5de08a"][i], INK28, 0.2), ["#ff5d73", "#ffd84d", "#5bb8ff", "#5de08a"][i], WHITE4], { tidy: false }));
+        for (let i = 0; i < 4; i++) inFrame(x + 1, y - 12, a2 + i * Math.PI / 2, 0, 0, () => part7(d, (l) => poly2(l, [[0, 0], [0, -7], [5, -6]]), [mix7(["#ff5d73", "#ffd84d", "#5bb8ff", "#5de08a"][i], INK29, 0.2), ["#ff5d73", "#ffd84d", "#5bb8ff", "#5de08a"][i], WHITE4], { tidy: false }));
         rect(d, x, y - 13, 2, 2, WHITE4);
       },
       bloom: (d, x, y) => ITEMS.plant(d, x, y, 1),
@@ -100823,7 +101534,7 @@ var HOME = { PIXEL_MASCOTS };
       umbrella: (d, x, y) => {
         line5(d, x, y - 12, x, y - 1, WOOD5[1], 2);
         rect(d, x - 2, y, 3, 1, WOOD5[1]);
-        rect(d, x, y - 24, 1, 3, INK28);
+        rect(d, x, y - 24, 1, 3, INK29);
         part7(d, (l) => blob(l, [[x - 13, y - 11], [x - 11, y - 17], [x - 5, y - 21.5], [x + 1, y - 22.5], [x + 7, y - 21.5], [x + 13, y - 17], [x + 15, y - 11], [x + 10, y - 13], [x + 5.5, y - 11], [x + 1, y - 13], [x - 3.5, y - 11], [x - 8, y - 13]]), ["#c98a1b", "#ffd045", "#fff0ae"]);
         for (const i of [-4, 5]) line5(d, x + i, y - 13, x + 1, y - 21, "#c98a1b");
       },
@@ -100835,8 +101546,8 @@ var HOME = { PIXEL_MASCOTS };
       usb: (d, x, y) => {
         part7(d, (l) => rect(l, x - 7, y - 6, 9, 7), BLUE4, { tidy: false });
         part7(d, (l) => rect(l, x + 2, y - 5, 5, 5), GREY, { tidy: false });
-        rect(d, x + 4, y - 4, 1, 1, INK28);
-        rect(d, x + 4, y - 2, 1, 1, INK28);
+        rect(d, x + 4, y - 4, 1, 1, INK29);
+        rect(d, x + 4, y - 2, 1, 1, INK29);
         rect(d, x - 5, y - 3, 2, 2, WHITE4);
       },
       book: (d, x, y) => book2(d, x - 6, y + 1, 0, 0),
@@ -100956,7 +101667,7 @@ var HOME = { PIXEL_MASCOTS };
       if (t > 0) {
         const x = lerp4(-16, 12, go(t, 0.3, 1));
         rise2(d, go(t, 0, 0.45), 14, (d2) => {
-          curve(d2, [[-36, 55], [-16, 58], [x - 12, 50], [x - 6, 50]], 2.2, 2.2, INK28);
+          curve(d2, [[-36, 55], [-16, 58], [x - 12, 50], [x - 6, 50]], 2.2, 2.2, INK29);
           part7(d2, (l) => {
             rect(l, x - 7, 47, 5, 6);
             rect(l, x - 2, 48, 3, 1);
@@ -101039,7 +101750,7 @@ var HOME = { PIXEL_MASCOTS };
     add("think", "Thinking", "Thinks out loud", { pose: (f) => ({ ...breathe2(f), ...H1(20, 45), z1: 1, face: 0.1, ly: -1, lx: -1, puffs: [...cloud2(f, { n: 1.2 }), [27, 13 - 5 * ramp3(f % 24, 2, 18), 6 * ramp3(f % 24, 0, 16) * (1 - ramp3(f % 24, 18, 22)) + 1, 5 * ramp3(f % 24, 0, 16) * (1 - ramp3(f % 24, 18, 22)) + 1]], eye: f > 30 && f < 33 ? "shut" : "open" }), fx: (d, f, P2, o) => {
       const S3 = SUITS[wears(o)[0]]?.skin || (COLOURS7[o?.colour] || Object.values(COLOURS7)[0]).skin, t = ramp3((f + 4) % 24, 0, 16);
       if (t < 1) part7(d, (l) => ell(l, lerp4(25, 6, t), lerp4(6, 4, t) - 4 * arc2(t), 3.6 - 1.8 * t, 3.2 - 1.6 * t), S3, { tidy: false });
-      dots4(d, f);
+      dots5(d, f);
     } });
     add("ponder", "Thinking", "Buffers", { len: 72, pose: (f) => ({ ...breathe2(f), lean: 2 * wave2(f / 1.5, 1), face: 0, fat: -0.08, a1x: 7, a2x: -7, a1y: 2, a2y: 2, z1: 1, z2: 1, show: (l, q, G2) => loader(l, q, G2, f) }), bg: (d, f, P2, o) => orbit(d, f, o, 0), fx: (d, f, P2, o) => orbit(d, f, o, 1) });
     add("storm", "Thinking", "Has a brainstorm", { len: 96, pose: (f, o) => {
@@ -101351,7 +102062,7 @@ var HOME = { PIXEL_MASCOTS };
       const was = [...Array(H16).keys()].map(on2);
       for (let y = 0; y < H16; y++) {
         for (let i = 0; i < c; i++) d[y * W16 + i] = null;
-        if (was[y]) d[y * W16 + c] = INK28;
+        if (was[y]) d[y * W16 + c] = INK29;
       }
       return d;
     };
@@ -101598,7 +102309,7 @@ var HOME = { PIXEL_MASCOTS };
     const cabled = (d, x, y, a2, on2, k = 0, snack = false, bx = -17) => {
       const [u, v] = [x - 5 * Math.sin(a2), y + 4 * Math.cos(a2)];
       const way = [[bx + 5, 53], [bx + 12, snack ? 57 : 58], [u - 9, Math.min(snack ? 56 : 57, v + 9)], [u, v]];
-      curve(d, way, snack ? 4 : 2, snack ? 4 : 2, INK28);
+      curve(d, way, snack ? 4 : 2, snack ? 4 : 2, INK29);
       if (snack) curve(d, way, 2, 2, "#8fd6ff");
       part7(d, (l) => rect(l, bx - 5, 47, 10, 9), ["#c3c6d4", "#eef1fb", WHITE4], { tidy: false });
       for (let i = 0; i < 3; i++) rect(d, bx - 3 + i * 3, 50, 2, 2, on2 && k * 3 < 3 - i ? "#5de08a" : on2 ? "#c3c6d4" : "#5de08a");
@@ -101619,7 +102330,7 @@ var HOME = { PIXEL_MASCOTS };
     charging("eat-cable", "Eating", "Charges up", "cable");
     const cut3 = (d, x, y, a2, w = 0) => {
       const u = x - 5 * Math.sin(a2), v = y + 4 * Math.cos(a2);
-      curve(d, [[u, v], [u - 4 * Math.sin(a2) - 1, v + 1], [u - 4 + w, v + 5], [u - 5 + 2 * w, Math.min(56, v + 10)]], 2, 2, INK28);
+      curve(d, [[u, v], [u - 4 * Math.sin(a2) - 1, v + 1], [u - 4 + w, v + 5], [u - 5 + 2 * w, Math.min(56, v + 10)]], 2, 2, INK29);
       rect(d, u - 5 + 2 * w, Math.min(56, v + 10), 1, 1, "#ffb347");
       inFrame(x, y, a2, 0, 0, () => {
         part7(d, (l) => rect(l, -3, -2, 7, 6), GREY, { tidy: false });
@@ -101632,7 +102343,7 @@ var HOME = { PIXEL_MASCOTS };
     ITEMS.bank = (d, x, y) => {
       part7(d, (l) => rect(l, x - 5, y - 8, 10, 9), ["#c3c6d4", "#eef1fb", WHITE4], { tidy: false });
       for (let i = 0; i < 3; i++) rect(d, x - 3 + i * 3, y - 5, 2, 2, "#5de08a");
-      curve(d, [[x + 6, y - 2], [x + 9, y], [x + 11, y - 1], [x + 13, y]], 2, 2, INK28);
+      curve(d, [[x + 6, y - 2], [x + 9, y], [x + 11, y - 1], [x + 13, y]], 2, 2, INK29);
     };
     TALL3.bank = 9;
     add("cutoff", "With the others", "Has been unplugged", { len: 112, once: 1, item: "cord", at: [2, 55], up: [12, 100], pose: (f) => {
@@ -101679,8 +102390,8 @@ var HOME = { PIXEL_MASCOTS };
         ell(l, a2, b - 1, 3, 3, "#f0c09a");
         box4(l, Math.round(a2) - 3, Math.round(b) - 5, 7, 2, "#5b3a29");
         box4(l, Math.round(a2) - 5, Math.round(b) + 2, 11, 3, "#5a3fa8");
-        box4(l, Math.round(a2) - 2, Math.round(b) - 1, 1, 1, INK28);
-        box4(l, Math.round(a2) + 1, Math.round(b) - 1, 1, 1, INK28);
+        box4(l, Math.round(a2) - 2, Math.round(b) - 1, 1, 1, INK29);
+        box4(l, Math.round(a2) + 1, Math.round(b) - 1, 1, 1, INK29);
       } : void 0 };
     }, held: (d, f, P2) => {
       const k = go(f, 8, 22) * (1 - go(f, 48, 62));
@@ -101723,7 +102434,7 @@ var HOME = { PIXEL_MASCOTS };
       });
     }
     const BABIES = [["#5266cc", "#8196f3", "#b9c7ff", "#9ff3ff"], ["#b4bfdc", "#f1f4fc", "#ffffff", "#7ccbf0"], ["#b5568f", "#ef8fb4", "#ffc6d2", "#ffd9a0"], ["#2f9486", "#62c9b4", "#aeeedd", "#d9ff9f"], ["#3b4157", "#5b637f", "#858fb0", "#ffe066"]];
-    const KINDS9 = ["sky", "fair", "dusk", "mint", "storm"];
+    const KINDS10 = ["sky", "fair", "dusk", "mint", "storm"];
     const sink = (t, n) => {
       const k = Math.round(n) * W16;
       if (k > 0) for (let i = t.length - 1; i >= 0; i--) t[i] = i < k ? null : t[i - k];
@@ -101741,7 +102452,7 @@ var HOME = { PIXEL_MASCOTS };
     };
     const baby = (d, x, y, f = 0, o = {}) => climb(d, x, o.half || 10, (l, a2) => tiny(l, a2, y, f, o));
     const tiny = (d, x, y, f = 0, o = {}) => {
-      const me = COLOURS7[LOOK.colour], k = (o.kind || 0) % 5, c = me && !k ? [...me.skin, me.glow[0]] : BABIES[KINDS9[k] === LOOK.colour ? 0 : k], h = o.walk ? f % 8 < 4 ? 1 : 0 : f % 24 < 12 ? 0 : 1, u = Math.round(o.up || 0), e2 = o.dir > 0 ? 2 : 0;
+      const me = COLOURS7[LOOK.colour], k = (o.kind || 0) % 5, c = me && !k ? [...me.skin, me.glow[0]] : BABIES[KINDS10[k] === LOOK.colour ? 0 : k], h = o.walk ? f % 8 < 4 ? 1 : 0 : f % 24 < 12 ? 0 : 1, u = Math.round(o.up || 0), e2 = o.dir > 0 ? 2 : 0;
       x = Math.round(x);
       y = Math.round(y) - u;
       still3(() => {
@@ -101798,11 +102509,11 @@ var HOME = { PIXEL_MASCOTS };
       const [x, y] = palm2(P2, 0);
       if (f > 23 && f < 32) {
         const h = f < 26 ? 0.6 : 1, p = [[8, -24], [3, -15], [9, -13], [2, -3]].map(([a2, b]) => [x + a2 - 2, lerp4(-22, y - 3, (b + 24) / 21 * h)]);
-        for (const [w, c] of [[4, INK28], [2.4, f % 2 ? WHITE4 : "#ffe168"]]) for (let i = 1; i < 4; i++) line5(d, ...p[i - 1], ...p[i], c, w);
+        for (const [w, c] of [[4, INK29], [2.4, f % 2 ? WHITE4 : "#ffe168"]]) for (let i = 1; i < 4; i++) line5(d, ...p[i - 1], ...p[i], c, w);
       }
       if (f >= 26 && f < 70) {
         const r2 = 2.2 + 0.8 * Math.sin(f) + (f < 32 ? 2 : 0), s = Math.min(1, ramp3(f, 26, 28), 1 - ramp3(f, 62, 70));
-        ell(d, x, y - 3, (r2 + 1) * s, (r2 + 1) * s, INK28);
+        ell(d, x, y - 3, (r2 + 1) * s, (r2 + 1) * s, INK29);
         ell(d, x, y - 3, r2 * s, r2 * s, "#ffe168");
         ell(d, x, y - 3, r2 * 0.5 * s, r2 * 0.5 * s, WHITE4);
         for (let i = 0; i < 4; i++) {
@@ -101818,7 +102529,7 @@ var HOME = { PIXEL_MASCOTS };
       for (let i = 0; i < 14; i++) {
         const on2 = [2, 5, 7, 10, 4, 12, 8, 1][Math.floor(f / 6) % 8] === i;
         rect(l, 16 + i * 3, 45, 2, 4, on2 ? "#ffd84d" : WHITE4);
-        if (i % 7 !== 2 && i % 7 !== 6) rect(l, 18 + i * 3, 45, 1, 2, INK28);
+        if (i % 7 !== 2 && i % 7 !== 6) rect(l, 18 + i * 3, 45, 1, 2, INK29);
       }
       for (let i = 0; i < 5; i++) rect(l, 17 + i * 3, 43, 2, 1, (Math.floor(f / 6) + i) % 5 ? "#5a6088" : ["#ff5d73", "#5de08a", "#5bb8ff"][i % 3]);
     });
@@ -101860,7 +102571,7 @@ var HOME = { PIXEL_MASCOTS };
       x = Math.round(x);
       y = Math.round(y);
       grow(d, k, x + w / 2, y + 9, (l) => {
-        part7(l, (m) => rect(m, x, y, w, 9), [mix7(c, INK28, 0.25), c, WHITE4], { tidy: false });
+        part7(l, (m) => rect(m, x, y, w, 9), [mix7(c, INK29, 0.25), c, WHITE4], { tidy: false });
         word5(l, x + 3, y + 2, t);
       });
     });
@@ -101874,7 +102585,7 @@ var HOME = { PIXEL_MASCOTS };
     const sheep = (d, x, ...o) => climb(d, x, 13, (l, a2) => lamb(l, a2, ...o));
     const lamb = (d, x, y, f, walk, look4 = 0, dir = -1) => {
       const h = walk && f % 8 < 4 ? 1 : 0;
-      for (const [i, o] of [[-5, 0], [-2, 1], [3, 0], [6, 1]]) rect(d, x + i + (walk ? ((f >> 2) + o) % 2 : 0), y - 4, 2, 5, INK28);
+      for (const [i, o] of [[-5, 0], [-2, 1], [3, 0], [6, 1]]) rect(d, x + i + (walk ? ((f >> 2) + o) % 2 : 0), y - 4, 2, 5, INK29);
       part7(d, (l) => {
         for (const [a2, b, r2] of [[-5, -8, 4], [0, -10, 5], [5, -8, 4], [0, -6, 5]]) ell(l, x + a2, y + b - h, r2, r2 * 0.85);
       }, ["#b9bfd8", "#f4f6fc", WHITE4]);
@@ -101885,19 +102596,19 @@ var HOME = { PIXEL_MASCOTS };
     const drift2 = (f, k) => ({ dy: Math.round((-12 + 1.6 * wave2(f, 1)) * k), tuck: 0.3 * k, ...k > 0.1 ? feet(0, 1.2 * wave2(f, 1)) : {}, noshadow: k > 0.4 });
     const CLIP = (d, x, y, f, sad) => {
       const v = 1.4 * wave2(f, 1), P2 = [[-9, -13], [-9, -33], [-6, -37], [5, -37], [8, -33], [8, -5], [5, -1], [-1, -1], [-4, -5], [-4, -21], [3, -21], [3, -11]].map(([a2, b]) => [x + a2 + v * Math.min(1, -b / 30), y + b]);
-      for (const [c, o] of [[INK28, 1], ["#8f97b5", 0], ["#dfe4f3", -1]]) for (let i = 0; i < P2.length - 1; i++) for (let j = 0; j <= 30; j++) {
+      for (const [c, o] of [[INK29, 1], ["#8f97b5", 0], ["#dfe4f3", -1]]) for (let i = 0; i < P2.length - 1; i++) for (let j = 0; j <= 30; j++) {
         const X4 = Math.round(lerp4(P2[i][0], P2[i + 1][0], j / 30)), Y3 = Math.round(lerp4(P2[i][1], P2[i + 1][1], j / 30));
         if (o < 0) raw(d, X4, Y3, c);
         else rect(d, X4 - o, Y3 - o, 2 + o * 2, 2 + o * 2, c);
       }
       for (const s of [-1, 1]) {
         const X4 = Math.round(x + 0.5 + s * 5 + v * 0.7), Y3 = y - 21;
-        ell(d, X4, Y3, 5, 5, INK28);
+        ell(d, X4, Y3, 5, 5, INK29);
         ell(d, X4, Y3, 4, 4, WHITE4);
-        rect(d, X4 + (sad ? -1 : 0), Y3 + (sad ? 0 : -1), 3, 3, INK28);
+        rect(d, X4 + (sad ? -1 : 0), Y3 + (sad ? 0 : -1), 3, 3, INK29);
         raw(d, X4 + (sad ? -1 : 0), Y3 + (sad ? 0 : -1), WHITE4);
         const lift = sad ? s : 0;
-        for (let i = -3; i <= 3; i++) rect(d, X4 + i, Y3 - 9 + (sad ? 1 : 0) + Math.round(lift * i / 3), 1, 2, INK28);
+        for (let i = -3; i <= 3; i++) rect(d, X4 + i, Y3 - 9 + (sad ? 1 : 0) + Math.round(lift * i / 3), 1, 2, INK29);
       }
     };
     add("clip", EGG, "It only wants to help", { len: 176, once: 1, keep: 1, pose: (f) => {
@@ -101945,7 +102656,7 @@ var HOME = { PIXEL_MASCOTS };
     }, bg: (d, f) => {
       const s = go(f, 0, 14) * (1 - go(f, 176, 190)), x = lerp4(-62, -8, s), up = go(f, 126, 136) * (1 - go(f, 164, 174));
       climb(d, x, 12, (l0, x2) => {
-        curve(l0, [[x2 + 8, 52], [lerp4(x2 + 8, 8, s), 57], [lerp4(x2 + 8, 10, s), 48 + 8 * (1 - s)], [lerp4(x2 + 8, 18, s), 46 + 9 * (1 - s)]], 2, 2, INK28);
+        curve(l0, [[x2 + 8, 52], [lerp4(x2 + 8, 8, s), 57], [lerp4(x2 + 8, 10, s), 48 + 8 * (1 - s)], [lerp4(x2 + 8, 18, s), 46 + 9 * (1 - s)]], 2, 2, INK29);
         part7(l0, (l) => poly2(l, [[x2 - 8, 46], [x2 + 8, 46], [x2 + 11, 55.9], [x2 - 11, 55.9]]), REDS2, { tidy: false });
         ell(l0, x2, 51, 3.6, 3, "#fbf5ea");
         ell(l0, x2, 51, 1.2, 1, REDS2[0]);
@@ -101971,7 +102682,7 @@ var HOME = { PIXEL_MASCOTS };
       if (k <= 0) return;
       rise2(d, ease5(k), 52, (l) => {
         const q = f > 114;
-        rect(l, -20, 7, 36, 48, INK28);
+        rect(l, -20, 7, 36, 48, INK29);
         rect(l, -18, 9, 32, 44, WHITE4);
         if (!q) {
           rect(l, -18, 9, 32, 9, "#3f7fe0");
@@ -101984,8 +102695,8 @@ var HOME = { PIXEL_MASCOTS };
               ell(l, x + 6, y + 5, 2.6, 2.6, WHITE4);
             } else if (i === 2) {
               rect(l, x + 2, y + 4, 6, 3, "#ff5d73");
-              rect(l, x + 3, y + 7, 1, 1, INK28);
-              rect(l, x + 6, y + 7, 1, 1, INK28);
+              rect(l, x + 3, y + 7, 1, 1, INK29);
+              rect(l, x + 6, y + 7, 1, 1, INK29);
             } else if (i === 6) {
               poly2(l, [[x + 1, y + 9], [x + 5, y + 2], [x + 9, y + 9]], "#46b06a");
             } else if (i % 2) {
@@ -102112,7 +102823,7 @@ var HOME = { PIXEL_MASCOTS };
       baby(d, x0, y, f, { kind: 3, dir: f < 30 ? 1 : -1, walk: f < 14 || f > 146, happy: f > 40 && f < 130, gear: (l, x, t) => {
         rect(l, x - 6, t + 2, 12, 2, "#ff5a3a");
         rect(l, x + 5, t + 3, 4, 1, "#ff5a3a");
-        line5(l, x - 10, t - 4, x - 9, t + 14, INK28, 4);
+        line5(l, x - 10, t - 4, x - 9, t + 14, INK29, 4);
         line5(l, x - 10, t - 3, x - 9, t + 13, "#ff5a3a", 1);
       } });
     } });
@@ -102179,7 +102890,7 @@ var HOME = { PIXEL_MASCOTS };
           });
           for (let i = 1; i < 4; i++) rect(d2, kx + e2 - 3 - i * 2 + wave2(f, 2, i * 0.2) * 2, ky + 8 + i * 4, 3, 2, i % 2 ? "#5bb8ff" : "#ffd84d");
           const g = z || f > 98 && f < 126 ? "#fff3b0" : GOLD9[1];
-          ell(d2, x2 + 7, 34, 2.4, 2.4, INK28);
+          ell(d2, x2 + 7, 34, 2.4, 2.4, INK29);
           ell(d2, x2 + 7, 34, 1.6, 1.6, g);
           rect(d2, x2 + 7, 36, 1, 6, g);
           rect(d2, x2 + 8, 40, 2, 1, g);
@@ -102231,10 +102942,10 @@ var HOME = { PIXEL_MASCOTS };
       part7(d, (l) => ell(l, -5, 9 + y, 10.4, 10.4), ["#a8752a", "#e0a83a", "#ffe08a"], { tidy: false });
       ell(d, -5, 9 + y, 8.4, 8.4, "#8a5a1b");
       ell(d, -5, 9 + y, 7.8, 7.8, "#fff6d8");
-      for (let i = 0; i < 12; i++) raw(d, Math.round(-5 + 6.8 * Math.sin(i * TAU5 / 12)), Math.round(9 + y - 6.8 * Math.cos(i * TAU5 / 12)), i % 3 ? "#c9a66a" : INK28);
+      for (let i = 0; i < 12; i++) raw(d, Math.round(-5 + 6.8 * Math.sin(i * TAU5 / 12)), Math.round(9 + y - 6.8 * Math.cos(i * TAU5 / 12)), i % 3 ? "#c9a66a" : INK29);
       const a2 = (f < 90 ? 3 : 4) * 6 * DEG + 0.1;
-      line5(d, -5, 9 + y, -5 + 4 * Math.sin(302 * DEG), 9 + y - 4 * Math.cos(302 * DEG), INK28, 2);
-      line5(d, -5, 9 + y, -5 + 6 * Math.sin(a2), 9 + y - 6 * Math.cos(a2), INK28);
+      line5(d, -5, 9 + y, -5 + 4 * Math.sin(302 * DEG), 9 + y - 4 * Math.cos(302 * DEG), INK29, 2);
+      line5(d, -5, 9 + y, -5 + 6 * Math.sin(a2), 9 + y - 6 * Math.cos(a2), INK29);
     };
     add("clocktower", EGG, "Four minutes past ten", { len: 192, once: 1, keep: 1, pose: (f) => {
       const k = go(f, 12, 30) * (1 - go(f, 148, 164)), z = f > 96 && f < 108;
@@ -102244,7 +102955,7 @@ var HOME = { PIXEL_MASCOTS };
       courthouse(d, y, f);
       if (s > 0.9) {
         const zz1 = f > 96 && f < 106;
-        curve(d, [[-4, -26], [16, -10], [10, 30], [24, 54]], 1, 1, zz1 ? f % 2 ? "#ffe168" : WHITE4 : INK28);
+        curve(d, [[-4, -26], [16, -10], [10, 30], [24, 54]], 1, 1, zz1 ? f % 2 ? "#ffe168" : WHITE4 : INK29);
       }
     }, fx: (d, f, P2) => {
       if (f > 95 && f < 106) {
@@ -102272,10 +102983,10 @@ var HOME = { PIXEL_MASCOTS };
         rect(l, -7, -4, 15, 8);
         rect(l, -13, -7, 7, 6);
       }, ["#b9bfd8", "#f4f6fc", WHITE4], { tidy: false });
-      rect(d, -3, -3, 4, 3, INK28);
-      rect(d, 3, 0, 4, 3, INK28);
+      rect(d, -3, -3, 4, 3, INK29);
+      rect(d, 3, 0, 4, 3, INK29);
       rect(d, -13, -4, 3, 3, "#ff9dbd");
-      rect(d, -10, -6, 1, 2, INK28);
+      rect(d, -10, -6, 1, 2, INK29);
       rect(d, -12, -9, 1, 2, "#c98a1b");
       rect(d, -8, -9, 1, 2, "#c98a1b");
     });
@@ -102341,8 +103052,8 @@ var HOME = { PIXEL_MASCOTS };
     }, bg: (d, f) => {
       const s = go(f, 2, 18) * (1 - go(f, 152, 172)), y = 0;
       rise2(d, s, 70, (d2) => {
-        rect(d2, -14, 48, 3, 9, INK28);
-        rect(d2, 15, 48, 3, 9, INK28);
+        rect(d2, -14, 48, 3, 9, INK29);
+        rect(d2, 15, 48, 3, 9, INK29);
         part7(d2, (l) => rect(l, -19, -10 + y, 42, 60), ["#8a5a3b", "#2f7fb8", "#8fd0f0"], { tidy: false });
         part7(d2, (l) => blob(l, [[-15, -2], [-4, -6], [8, -4], [16, 4], [12, 18], [18, 30], [8, 44], [-6, 42], [-16, 30], [-10, 16]].map(([a2, b]) => [a2, b + y])), GREEN2);
         [[40, 6, 0], [66, 20, 1], [92, 34, 2]].forEach(([t, v, i]) => {
@@ -102446,13 +103157,13 @@ var HOME = { PIXEL_MASCOTS };
         const b = run2 ? (f >> 1) % 2 : 0, y = v + 2;
         ell(l, u, y, 4, 3, "#c9703a");
         ell(l, u - 3, y - 1.6, 2.4, 2.2, "#e0925a");
-        rect(l, u - 5, y - 2, 1, 1, INK28);
+        rect(l, u - 5, y - 2, 1, 1, INK29);
         rect(l, u - 3, y - 5, 2, 1, "#ff9dbd");
         rect(l, u - 1, y + 1, 3, 1, WHITE4);
         if (run2) {
           rect(l, u - 3 + b * 2, y + 3, 1, 1, "#ff9dbd");
           rect(l, u + 2 - b * 2, y + 3, 1, 1, "#ff9dbd");
-        } else if (f % 16 < 8) rect(l, u - 3, y - 2, 2, 1, INK28);
+        } else if (f % 16 < 8) rect(l, u - 3, y - 2, 2, 1, INK29);
         if (open3 < 1) {
           const w = 15 * (1 - open3);
           for (const s of [-1, 1]) for (let y2 = -9; y2 <= 9; y2++) for (let x = 0; x < w; x++) {
@@ -102464,7 +103175,7 @@ var HOME = { PIXEL_MASCOTS };
     }, held: (d, f, P2) => {
       if (f > 88 && f < 112) {
         const [x, y] = palm2(P2, 0);
-        ell(d, x - 1, y - 6, 2, 3, INK28);
+        ell(d, x - 1, y - 6, 2, 3, INK29);
         ell(d, x - 1, y - 6, 1.2, 2.2, "#f4e6c0");
         rect(d, x - 1, y - 8, 1, 4, "#5a4a3a");
       }
@@ -102527,7 +103238,8 @@ var HOME = { PIXEL_MASCOTS };
       }
       const p = go(f, 28, 60);
       if (p > 0.1) {
-        const C3 = "#b9cde8";
+        const C3 = "#b9cde8", snow = d, dent = layer();
+        d = dent;
         ell(d, CX2, 30, 15, 11, C3);
         ell(d, CX2, 46, 20, 10, C3);
         for (const s of [-1, 1]) for (let i = 0; i < 10 * p; i++) ell(d, CX2 + s * (24 + 8 * Math.cos((i - 5) * 0.22)), 41 + (i - 5) * 2.4, 6, 2, C3);
@@ -102536,6 +103248,7 @@ var HOME = { PIXEL_MASCOTS };
           ell(d, CX2, 13, 9, 3, "#e0a52c");
           ell(d, CX2, 13, 7, 1.6, "#eef6fd");
         }
+        for (let i = 0; i < dent.length; i++) if (dent[i] && (snow[i] || k > 0.95)) snow[i] = dent[i];
       }
     }, post: (d, f) => d, fx: (d, f) => {
       for (let i = 0; i < 12; i++) {
@@ -102701,7 +103414,7 @@ var HOME = { PIXEL_MASCOTS };
         });
         for (const x of [-6, 5]) {
           const [u, v] = q(x, -1);
-          rect(l, u, v, 3, 4, INK28);
+          rect(l, u, v, 3, 4, INK29);
           rect(l, u, v, 1, 1, WHITE4);
         }
       } : void 0 };
@@ -102764,7 +103477,7 @@ var HOME = { PIXEL_MASCOTS };
       if (f > 144 && f < 178) says8(d, 55, -2, "NOT ONE", say2(144, 178), -1);
     } });
     const CHART = (d, x, y, f, a2) => inFrame(x, y, a2, 0, 0, () => {
-      for (const m of [-1, 1]) line5(d, 8 * m, -4, 12 * m, 0, INK28, 2);
+      for (const m of [-1, 1]) line5(d, 8 * m, -4, 12 * m, 0, INK29, 2);
       part7(d, (l) => rect(l, -20, -46, 40, 42), ["#b9c0d8", "#ffffff", WHITE4], { tidy: false });
       const g = (i) => go(f, 34 + i * 10, 46 + i * 10);
       [["52", 27 + 13 * go(f, 128, 146), "#c79bff"], ["69", 14, "#ff9db5"], ["30", 14, "#ff9db5"]].forEach(([t, h, c], i) => {
@@ -102779,7 +103492,7 @@ var HOME = { PIXEL_MASCOTS };
         }
         ;
       });
-      rect(d, -18, -13, 36, 1, INK28);
+      rect(d, -18, -13, 36, 1, INK29);
     });
     add("chart", EGG, "Bigger is a feeling", { len: 208, once: 1, keep: 1, pose: (f) => {
       const p = bump2(f, 76, 84, 116, 124), w = f > 128 && f < 156;
@@ -102842,7 +103555,7 @@ var HOME = { PIXEL_MASCOTS };
       const p = BRUSH(f), x = f < 22 ? lerp4(-46, -20, go(f, 6, 22)) : f < 186 ? lerp4(-20, 82, p) : lerp4(82, 118, go(f, 186, 206)), walk = f < 96 || f > 186, y = 57, a2 = 5 * Math.sin(f * 0.8);
       if (f > 5 && f < 207) baby(d, x, y, f, { half: 11, kind: 1, dir: 1, walk, happy: f > 104, arms: f > 106 && f < 184 && f % 16 < 8, gear: (l, x2, t) => {
         rect(l, x2 - 5, t + 8, 10, 3, "#d9702a");
-        rect(l, x2 - 8, t - 1, 16, 2, INK28);
+        rect(l, x2 - 8, t - 1, 16, 2, INK29);
         part7(l, (m) => {
           rect(m, x2 - 8, t - 1, 16, 2);
           rect(m, x2 - 4, t - 4, 8, 3);
@@ -102856,7 +103569,7 @@ var HOME = { PIXEL_MASCOTS };
       if (f > 112 && f < 180) {
         const k = Math.min(ramp3(f, 112, 118), 1 - ramp3(f, 174, 180)), [x2, y2] = B3(P2, 50, 41);
         grow(d, k, x2, y2, (l) => {
-          ell(l, x2, y2, 4.6, 4.6, INK28);
+          ell(l, x2, y2, 4.6, 4.6, INK29);
           ell(l, x2, y2, 3.6, 3.6, "#e0393f");
         });
       }
@@ -102866,9 +103579,9 @@ var HOME = { PIXEL_MASCOTS };
     const TICK = ["......#", ".....##", "#...##.", "##.##..", ".###...", "..#...."];
     EXTRA2.HYDRANTS = (d, x, y, { page = "grid", on: on2 = [] } = {}) => whole9(x, y, () => {
       const L8 = x - 28, T2 = y - 71;
-      rect(d, x - 20, y - 6, 4, 7, INK28);
-      rect(d, x + 16, y - 6, 4, 7, INK28);
-      rect(d, L8, T2, 57, 66, INK28);
+      rect(d, x - 20, y - 6, 4, 7, INK29);
+      rect(d, x + 16, y - 6, 4, 7, INK29);
+      rect(d, L8, T2, 57, 66, INK29);
       rect(d, L8 + 1, T2 + 1, 55, 64, WHITE4);
       const mid = (t, v, c) => word5(d, x - (wide5(t) >> 1), v, t, c);
       if (page === "grid") {
@@ -102939,9 +103652,9 @@ var HOME = { PIXEL_MASCOTS };
         const i = y * W16 + x;
         if (d[i] || !d[i - 1] || !d[i - W16]) continue;
         const right = d[i + 1], below = d[i + W16];
-        if (right && below) d[i] = INK28;
-        else if (below && d[i + 2] && d[i + 1 + W16] && d[i + 1 - W16]) d[i] = d[i + 1] = INK28;
-        else if (right && d[i + W16 + 1] && d[i + W16 - 1] && d[i + 2 * W16]) d[i] = d[i + W16] = INK28;
+        if (right && below) d[i] = INK29;
+        else if (below && d[i + 2] && d[i + 1 + W16] && d[i + 1 - W16]) d[i] = d[i + 1] = INK29;
+        else if (right && d[i + W16 + 1] && d[i + W16 - 1] && d[i + 2 * W16]) d[i] = d[i + W16] = INK29;
       }
       return d;
     };
@@ -103014,15 +103727,15 @@ var HOME = { PIXEL_MASCOTS };
       return k < 5 ? 1 : 0;
     }, FALLS = [[0, 0], [7, 3], [14, 1], [21, 4], [34, 2], [41, 0], [48, 3], [55, 1], [62, 4], [76, 2], [83, 0]];
     const wetkeys = (d, u, v, f = -1) => planted(1, u, v, (x, y) => {
-      rect(d, x - 11, y - 2, 23, 3, INK28);
-      rect(d, x - 10, y - 3, 21, 5, INK28);
+      rect(d, x - 11, y - 2, 23, 3, INK29);
+      rect(d, x - 10, y - 3, 21, 5, INK29);
       rect(d, x - 10, y - 2, 21, 2, "#aeb6d0");
       rect(d, x - 10, y, 21, 1, "#5b6078");
       for (let i = 0; i < 5; i++) {
         const p = f >= 0 && FALLS.some((q) => q[1] === i && rained(f)(q)) ? 1 : 0;
         const X4 = x - 9 + i * 4, Y3 = y - 4 + p, [low2, mid] = p ? ["#2f7fd6", "#7cc7ff"] : ["#8a90a8", "#f3f5fb"];
-        rect(d, X4 - 1, Y3, 5, 3, INK28);
-        rect(d, X4, Y3 - 1, 3, 4, INK28);
+        rect(d, X4 - 1, Y3, 5, 3, INK29);
+        rect(d, X4, Y3 - 1, 3, 4, INK29);
         rect(d, X4, Y3, 3, 3, mid);
         rect(d, X4, Y3 + 2, 3, 1, low2);
         rect(d, X4, Y3, 1, 1, WHITE4);
@@ -103148,7 +103861,7 @@ var HOME = { PIXEL_MASCOTS };
       P2._ = { id: id4, g, f, phase, it, k, part: part8, age: f - S3, left: total(id4, n) - 1 - f };
       return P2;
     }
-    const FAR7 = 6, away3 = (P2, i) => P2.noarms || P2[i ? "gone2" : "gone1"];
+    const FAR8 = 6, away3 = (P2, i) => P2.noarms || P2[i ? "gone2" : "gone1"];
     function poseAt(id4, f, o = {}) {
       const P2 = posed(id4, f, o), T2 = total(id4, o.cycles || 1, o.inHand), near6 = /* @__PURE__ */ new Map([[0, P2]]), at5 = (n) => {
         if (!near6.has(n)) near6.set(n, f + n < 0 || f + n >= T2 ? null : posed(id4, f + n, o));
@@ -103160,8 +103873,8 @@ var HOME = { PIXEL_MASCOTS };
           const p = at5(n), q = at5(n + 1);
           if (!p || !q || away3(p, i) || away3(q, i)) continue;
           const [a2, b] = hand1(p, i), [c, e2] = hand1(q, i), r2 = Math.hypot(c - a2, e2 - b);
-          if (r2 <= FAR7) continue;
-          const m = r2 > 14 ? 3 : 2, k2 = (1 - FAR7 / r2) * (ease5(clamp4((m - 0.5 - n) / (2 * m))) - (n < 0 ? 1 : 0));
+          if (r2 <= FAR8) continue;
+          const m = r2 > 14 ? 3 : 2, k2 = (1 - FAR8 / r2) * (ease5(clamp4((m - 0.5 - n) / (2 * m))) - (n < 0 ? 1 : 0));
           x += (c - a2) * k2;
           y += (e2 - b) * k2;
         }
@@ -103230,7 +103943,7 @@ var HOME = { PIXEL_MASCOTS };
       const all2 = now2 && q.post && !o.nopost ? q.post(d, g, P2, o) : d;
       return P2.sunk > 0.4 ? peeping(all2, P2, q.edge && now2 ? (l) => q.edge(l, g, P2, o) : null) : all2;
     }
-    const around3 = (P2, o) => {
+    const around4 = (P2, o) => {
       const { id: id4, g, phase, it, part: q } = P2._, a2 = A[id4], under5 = layer(), over10 = layer();
       if (phase === "loop") {
         q.bg?.(under5, g, P2, o);
@@ -103250,7 +103963,7 @@ var HOME = { PIXEL_MASCOTS };
       soft5(over10, none2);
       return [under5, over10];
     };
-    const draw5 = (id4, f, o) => render(poseAt(id4, f, o), o);
+    const draw6 = (id4, f, o) => render(poseAt(id4, f, o), o);
     const paint2 = (canvas, d) => {
       const x = canvas.getContext("2d"), img = x.createImageData(W16, H16);
       for (let i = 0; i < d.length; i++) if (d[i]) {
@@ -103288,7 +104001,7 @@ var HOME = { PIXEL_MASCOTS };
         this.end?.(false);
         this.from = this.pose;
         const p = this.pose?._;
-        if (p && p.left > 5 && id4 !== this.id) this.rest = { l: around3(this.pose, { ...this.opts, ...this.o }), n: 5 };
+        if (p && p.left > 5 && id4 !== this.id) this.rest = { l: around4(this.pose, { ...this.opts, ...this.o }), n: 5 };
         this.blend = this.pose ? 6 : 0;
         this.id = id4;
         this.o = { cycles: 1, ...o };
@@ -103380,7 +104093,7 @@ var HOME = { PIXEL_MASCOTS };
         }
         const last = was?.P?._.id, d = render(P2, k < 1 && last !== id4 && !(HANDED.includes(last) && HANDED.includes(id4)) ? { ...o, coming: k } : o);
         if (k < 1 && was.P._.left > 5 && was.P._.id !== id4) {
-          was.rest ??= around3(was.P, was.o);
+          was.rest ??= around4(was.P, was.o);
           pieces3(d, was.rest[0], 1 - k, true);
           pieces3(d, was.rest[1], 1 - k);
         }
@@ -103439,7 +104152,7 @@ var HOME = { PIXEL_MASCOTS };
       }
     };
     const infoOf = () => Object.fromEntries(ANIMS.map((k) => [k, { name: A[k].name, group: A[k].group, once: !!A[k].once, ...A[k].reward && { reward: A[k].reward } }])), introOf = inLen, outroOf = outLen;
-    const kit3 = { as, turned: inFrame, SIZE, REST: REST7, INK: INK28, WHITE: WHITE4, PAPER: PAPER5, layer, part: part7, inked, ell, rect, line: line5, blob, poly: poly2, still: still3, lerp: lerp4, ease: ease5, clamp: clamp4, wave: wave2, ITEMS, whole: whole9, pixels: pixels4, steady, cell: cell2, frame: frame4, crop, picture: picture8, task, infoOf, introOf, outroOf, ...EXTRA2 };
+    const kit3 = { as, turned: inFrame, SIZE, REST: REST7, INK: INK29, WHITE: WHITE4, PAPER: PAPER5, layer, part: part7, inked, ell, rect, line: line5, blob, poly: poly2, still: still3, lerp: lerp4, ease: ease5, clamp: clamp4, wave: wave2, ITEMS, whole: whole9, pixels: pixels4, steady, cell: cell2, frame: frame4, crop, picture: picture8, task, infoOf, introOf, outroOf, ...EXTRA2 };
     const things2 = (id4, f, o = {}) => {
       const P2 = poseAt(id4, f, o), { g, phase, it, part: q } = P2._, a2 = A[id4], alone3 = (fn2) => {
         const l = layer();
@@ -103457,7 +104170,7 @@ var HOME = { PIXEL_MASCOTS };
       const P2 = poseAt(id4, f);
       return [0, 1].map((i) => away3(P2, i) ? void 0 : hand0(P2, i));
     };
-    const api = { id: ID3, name: NAME3, OUTFITS, SLOTS: SLOTS2, COLOURS: COLOURS7, CREW: [], fpsOf, A, ANIMS, ITEMS, W: W16, H: H16, OX, OY, FPS, FLOOR: FLOOR5, PULL: PULL3, total, draw: draw5, things: things2, seams, layer, paint: paint2, Mascot, kit: kit3, tailor };
+    const api = { id: ID3, name: NAME3, OUTFITS, SLOTS: SLOTS2, COLOURS: COLOURS7, CREW: [], fpsOf, A, ANIMS, ITEMS, W: W16, H: H16, OX, OY, FPS, FLOOR: FLOOR5, PULL: PULL3, total, draw: draw6, things: things2, seams, layer, paint: paint2, Mascot, kit: kit3, tailor };
     if (typeof module !== "undefined") module.exports = api;
     else (root.PIXEL_MASCOTS ??= {})[ID3] = api;
   })(typeof globalThis2 !== "undefined" ? globalThis2 : this);
@@ -104569,9 +105282,9 @@ var HOME = { PIXEL_MASCOTS };
       }
     };
     const facing2 = (P2) => P2.face > 0.55 ? -1 : P2.face < -0.35 ? 1 : 0, FELLOW = (P2) => [OPX + clamp4(Math.round(P2.side + facing2(P2)), -11, 11), OPY + 3 + Math.round(P2.in)];
-    function eye(l, x, y, e2, P2, s, W1 = "#ffffff", K3 = INK28) {
+    function eye(l, x, y, e2, P2, s, W1 = "#ffffff", K3 = INK29) {
       const lx2 = clamp4(Math.round(P2.lx), -1, 1), ly = clamp4(Math.round(P2.ly), -1, 1), r2 = (a2, b, w, h, c) => rect(l, x + a2, y + b, w, h, c);
-      const ball2 = (t, h, lid2) => {
+      const ball3 = (t, h, lid2) => {
         r2(0, t, 4, h, W1);
         r2(1 + lx2, clamp4(t + (h > 4 ? 1 : 0) + ly, t, t + h - Math.min(3, h)), 2, Math.min(3, h), K3);
         if (lid2) r2(0, t - 1, 4, 1, K3);
@@ -104579,23 +105292,23 @@ var HOME = { PIXEL_MASCOTS };
       if (e2 === "wide") {
         r2(0, -1, 4, 7, W1);
         r2(1 + lx2, 1 + ly, 2, 3, K3);
-      } else if (e2 === "half") ball2(2, 3, 1);
+      } else if (e2 === "half") ball3(2, 3, 1);
       else if (e2 === "open") {
-        ball2(0, 5, 0);
+        ball3(0, 5, 0);
       } else if (e2 === "shut") r2(0, 3, 4, 1, K3);
       else if (e2 === "happy") {
         r2(0, 2, 1, 2, K3);
         r2(1, 1, 2, 1, K3);
         r2(3, 2, 1, 2, K3);
       } else if (e2 === "mad" || e2 === "sad") {
-        ball2(1, 4, 0);
+        ball3(1, 4, 0);
         for (let i = 0; i < 4; i++) r2(i, (s < 0 === (e2 === "mad") ? i : 3 - i) >> 1, 1, 1, K3);
       } else if (e2 === "x") for (const [a2, b] of [[0, 1], [1, 2], [2, 2], [3, 1], [0, 4], [1, 3], [2, 3], [3, 4]]) r2(a2, b, 1, 1, K3);
       else if (e2 === "none") return;
-      else ball2(0, 5, 1);
+      else ball3(0, 5, 1);
     }
     const W16 = 136, H16 = 92, OX = 32, OY = 32, FLOOR5 = 55, FPS = 16, LOOP12 = 48;
-    const INK28 = "#17131f", WHITE4 = "#ffffff", PAPER5 = "#fbf5ea";
+    const INK29 = "#17131f", WHITE4 = "#ffffff", PAPER5 = "#fbf5ea";
     const layer = () => new Array(W16 * H16).fill(null);
     let M2 = [1, 0, 0, 1, 0, 0];
     const at4 = (x, y) => [M2[0] * x + M2[2] * y + M2[4], M2[1] * x + M2[3] * y + M2[5]];
@@ -104777,7 +105490,7 @@ var HOME = { PIXEL_MASCOTS };
       if (o.tidy !== false) tidy2(s, a2, b, c, e2);
       const g = (x, y) => x < 0 || y < 0 || x >= W16 || y >= H16 ? null : s[y * W16 + x], [dk, base, hi] = ramp4.length > 2 ? ramp4 : ramp4.length > 1 ? [ramp4[0], ramp4[1], ramp4[1]] : [ramp4[0], ramp4[0], ramp4[0]], n = o.n ?? 1, q = Math.ceil(n * 0.7), h = Math.max(1, n - 1);
       for (let y = b; y <= e2; y++) for (let x = a2; x <= c; x++) if (g(x, y)) d[y * W16 + x] = s[y * W16 + x] !== 1 ? s[y * W16 + x] : !g(x, y + n) || !g(x + h, y) || !g(x + q, y + q) ? dk : !g(x, y - 1) || !g(x - 1, y - 1) ? hi : base;
-      else if (o.ink !== null && (g(x - 1, y) || g(x + 1, y) || g(x, y - 1) || g(x, y + 1))) d[y * W16 + x] = o.ink || INK28;
+      else if (o.ink !== null && (g(x - 1, y) || g(x + 1, y) || g(x, y - 1) || g(x, y + 1))) d[y * W16 + x] = o.ink || INK29;
       return s;
     }
     const inked = (d, x, y, rows3, pal, flip2) => part7(d, (l) => art2(l, x, y, rows3, pal, flip2), [WHITE4], { tidy: false });
@@ -104819,7 +105532,7 @@ var HOME = { PIXEL_MASCOTS };
       let edge5 = 0, ink4 = 0, n = 0;
       for (let i = W16; i < W16 * H16 - W16; i++) if (t[i] && side2(t, i)) {
         edge5++;
-        if (t[i] === INK28) ink4++;
+        if (t[i] === INK29) ink4++;
       }
       for (let v = 0; v < H16; v++) for (let u = 0; u < W16; u++) {
         const p = Math.round(cx2 + (u - cx2) / k), q = Math.round(cy2 + (v - cy2) / k), c = p >= 0 && q >= 0 && p < W16 && q < H16 && t[q * W16 + p];
@@ -104831,7 +105544,7 @@ var HOME = { PIXEL_MASCOTS };
       if (ink4 > edge5 * 0.6) {
         if (n < 14) return;
         const o = s.slice();
-        for (let i = W16; i < W16 * H16 - W16; i++) if (!s[i] && [i - 1, i + 1, i - W16, i + W16].some((j) => s[j] && s[j] !== INK28)) o[i] = INK28;
+        for (let i = W16; i < W16 * H16 - W16; i++) if (!s[i] && [i - 1, i + 1, i - W16, i + W16].some((j) => s[j] && s[j] !== INK29)) o[i] = INK29;
         for (let i = 0; i < o.length; i++) s[i] = o[i];
       }
       s.forEach((c, i) => {
@@ -104932,7 +105645,7 @@ var HOME = { PIXEL_MASCOTS };
       const lo = 36 - ROOM5[0] + 2, hi = 36 + ROOM5[1] - w - 2;
       return [UX(Math.max(lo, Math.min(PX2(x + a2) - a2, Math.max(lo, hi))) + a2) - a2, UY(Math.max(PY3(y + b) - b, FLOOR5 - ROOM5[2] + 2, TOP9 - OY) + b) - b];
     };
-    const bubble2 = (d, x0, y0, w, h, draw6, k = 1, tail = 1) => {
+    const bubble2 = (d, x0, y0, w, h, draw7, k = 1, tail = 1) => {
       const [x, y] = onPage(x0, y0, w, h + 2, tail > 0 ? w - 3 : 3, h + 2);
       return whole9(...(([p, q]) => [p, q])([tail > 0 ? x + w - 3 : x + 3, y + h + 2]), () => grow(d, k, tail > 0 ? x + w - 3 : x + 3, y + h + 2, (d2) => still3(() => {
         part7(d2, (t) => {
@@ -104941,7 +105654,7 @@ var HOME = { PIXEL_MASCOTS };
           rect(t, tail > 0 ? x + w - 6 : x + 3, y + h, 3, 1, PAPER5);
           put4(t, tail > 0 ? x + w - 4 : x + 3, y + h + 1, PAPER5);
         }, [PAPER5], { tidy: false });
-        if (k >= 1) draw6?.(x, y, d2);
+        if (k >= 1) draw7?.(x, y, d2);
       })));
     };
     const LETTERS2 = { H: ["#.#", "#.#", "###", "#.#", "#.#"], O: ["###", "#.#", "#.#", "#.#", "###"], N: ["#..#", "##.#", "#.##", "#..#", "#..#"], K: ["#.#", "#.#", "##.", "#.#", "#.#"], "!": ["#", "#", "#", ".", "#"], "?": ["##.", "..#", ".#.", "...", ".#."], Z: ["###", "..#", ".#.", "#..", "###"], F: ["###", "#..", "##.", "#..", "#.."], I: ["#", "#", "#", "#", "#"], E: ["###", "#..", "##.", "#..", "###"], ".": [".", ".", ".", ".", "#"], Y: ["#.#", "#.#", ".#.", ".#.", ".#."], B: ["##.", "#.#", "##.", "#.#", "##."], A: [".#.", "#.#", "###", "#.#", "#.#"], G: [".##", "#..", "#.#", "#.#", ".##"], " ": [".."] };
@@ -104956,7 +105669,7 @@ var HOME = { PIXEL_MASCOTS };
         LOOK = was;
       }
     };
-    const word5 = (d, x, y, t, c = INK28) => {
+    const word5 = (d, x, y, t, c = INK29) => {
       if (SC !== 1) return whole9(x, y, () => word5(d, x, y, t, c));
       for (const k of MIRROR ? [...t].reverse() : t) {
         still3(() => art2(d, x, y, LETTERS2[k], { "#": c }, MIRROR));
@@ -104997,7 +105710,7 @@ var HOME = { PIXEL_MASCOTS };
       melon: (d, x, y, k = 3) => {
         part7(d, (l) => poly2(l, [[x - 7, y - 7], [x + 8, y - 7], [x + 5, y - 2], [x + 2, y + 0.9], [x - 2, y + 0.9], [x - 5, y - 2]]), ["#2c7a4b", "#46b06a", "#46b06a"]);
         poly2(d, [[x - 5, y - 7], [x + 6, y - 7], [x + 3, y - 2], [x + 1, y - 0.9], [x - 1, y - 0.9], [x - 3, y - 2]], "#ff5f6d");
-        for (const [i, j] of [[-2, -5], [1, -4], [3, -6], [0, -2]]) put4(d, x + i, y + j, INK28);
+        for (const [i, j] of [[-2, -5], [1, -4], [3, -6], [0, -2]]) put4(d, x + i, y + j, INK29);
       },
       yuzu: (d, x, y) => {
         part7(d, (l) => ell(l, x, y - 3, 3.4, 3.2), ["#d9821e", "#ffb02e", "#ffd98a"]);
@@ -105017,7 +105730,7 @@ var HOME = { PIXEL_MASCOTS };
           ell(l, x, y - 2, 4, 2.2);
           poly2(l, [[x + 3, y - 2], [x + 7, y - 5], [x + 7, y + 1]]);
         }, BLUE4, { tidy: false });
-        put4(d, x - 2, y - 2, INK28);
+        put4(d, x - 2, y - 2, INK29);
       },
       gift: (d, x, y) => {
         part7(d, (l) => rect(l, x - 5, y - 8, 11, 9), REDS2, { tidy: false });
@@ -105103,7 +105816,7 @@ var HOME = { PIXEL_MASCOTS };
       const lim = (v) => Math.round(lerp4(a2, b + 1, left)) - [0, 1, 2, 1, 0][v % 5];
       for (let i = 0; i < t.length; i++) {
         const u = i % W16, v = i / W16 | 0, l = lim(v);
-        if (t[i] && u <= l) d[i] = u === l ? INK28 : t[i];
+        if (t[i] && u <= l) d[i] = u === l ? INK29 : t[i];
       }
     };
     const rect = (l, x, y, w, h, c = 1) => Math.abs(M2[1]) > 0.02 && h > 1 && w === 1 ? line5(l, x, y, x, y + h - 1, c) : Math.abs(M2[1]) > 0.02 && h > 1 ? poly2(l, [[x - 0.5, y - 0.5], [x + w - 0.5, y - 0.5], [x + w - 0.5, y + h - 0.5], [x - 0.5, y + h - 0.5]], c) : rect0(l, x, y, w, h, c);
@@ -105177,7 +105890,7 @@ var HOME = { PIXEL_MASCOTS };
           "................gggg."
         ];
         const t1 = t ? [...r2.slice(0, 9), "............gggggg..."] : r2;
-        return [u ? t1 : [...t1.slice(1, 6), t1[5].replace(/[kpw]/g, "g"), ...t1.slice(6)].slice(-10), { g: "#f0a04b", G: "#ffc78a", d: "#c26f22", k: INK28, w: "#fff0dc", p: "#ff9dbd" }, 11, 1];
+        return [u ? t1 : [...t1.slice(1, 6), t1[5].replace(/[kpw]/g, "g"), ...t1.slice(6)].slice(-10), { g: "#f0a04b", G: "#ffc78a", d: "#c26f22", k: INK29, w: "#fff0dc", p: "#ff9dbd" }, 11, 1];
       },
       vane: (f) => {
         const k = [0, 1, 2, 1][Math.floor(f / 12) % 4], w = [9, 7, 3, 7][k ? k : 0], body2 = [
@@ -105232,7 +105945,7 @@ var HOME = { PIXEL_MASCOTS };
         const k = f % 48 < 24 ? 0 : 1;
         const bird2 = (c) => ["..." + c + c + c + "..", ".." + c + "k" + c + c + c + ".", ".o" + c + c + c + c + c + ".", ".." + c + "www" + c + c, ".." + c + "www" + c + c, "..." + c + c + c + c + c, "....o.o." + c].map((r2) => r2.padEnd(9, "."));
         const flipR = (l) => l.map((r2) => [...r2].reverse().join(""));
-        return [stack(21, 15, [[8, k, ["pp.pp", "ppppp", "ppppp", ".ppp.", "..p.."]], [0, 8, flipR(bird2("b"))], [12, 8, bird2("r")]]), { p: "#ff5d7d", b: "#5bb8ff", r: "#ff8b6a", w: "#fff6e0", k: INK28, o: "#ffb020" }, 10, 1];
+        return [stack(21, 15, [[8, k, ["pp.pp", "ppppp", "ppppp", ".ppp.", "..p.."]], [0, 8, flipR(bird2("b"))], [12, 8, bird2("r")]]), { p: "#ff5d7d", b: "#5bb8ff", r: "#ff8b6a", w: "#fff6e0", k: INK29, o: "#ffb020" }, 10, 1];
       },
       /* there is a nest on every second roof in the village */
       stork: (f) => {
@@ -105242,7 +105955,7 @@ var HOME = { PIXEL_MASCOTS };
       /* the easter bunny hides better than you do, nearly */
       ears: (f) => {
         const d = f % 96 > 66 && f % 96 < 80 ? 5 : 0;
-        return [stack(17, 23, [[4, d, [".ww...ww.", "wwpw.wppw", "wppw.wppw", "wppw.wppw", "wppw.wppw", "wppw.wppv", "wwpw.wpwv", ".wwwwwwv.", "wwwwwwwwv", "wwkwwwkwv", "wwkwwwkwv", "wrwwpwwrv", ".wwwwwwv.", "ww.www.wv"].slice(0, 14 - d)], [0, 13, ["CCCCCCCCCCCCCCCCc", "Ccccccccccccccccd", "ddddddddddddddddd", ".Cccccccccccccdd.", ".Cccccccccccccdd.", ".Cccccccccccccdd.", ".Cccccccccccccdd.", ".Cccccccccccccdd.", ".Cccccccccccccdd.", ".Cccccccccccccdd."]]]), { w: "#ffffff", v: "#cdd2e8", p: "#ff9dbb", r: "#ffc9d8", k: INK28, c: CHIM[1], C: CHIM[2], d: CHIM[0] }, 8, 1];
+        return [stack(17, 23, [[4, d, [".ww...ww.", "wwpw.wppw", "wppw.wppw", "wppw.wppw", "wppw.wppw", "wppw.wppv", "wwpw.wpwv", ".wwwwwwv.", "wwwwwwwwv", "wwkwwwkwv", "wwkwwwkwv", "wrwwpwwrv", ".wwwwwwv.", "ww.www.wv"].slice(0, 14 - d)], [0, 13, ["CCCCCCCCCCCCCCCCc", "Ccccccccccccccccd", "ddddddddddddddddd", ".Cccccccccccccdd.", ".Cccccccccccccdd.", ".Cccccccccccccdd.", ".Cccccccccccccdd.", ".Cccccccccccccdd.", ".Cccccccccccccdd.", ".Cccccccccccccdd."]]]), { w: "#ffffff", v: "#cdd2e8", p: "#ff9dbb", r: "#ffc9d8", k: INK29, c: CHIM[1], C: CHIM[2], d: CHIM[0] }, 8, 1];
       },
       parasol: kept5(() => [plot2(33, 22, (i, j) => {
         const x = i - 16;
@@ -105259,7 +105972,7 @@ var HOME = { PIXEL_MASCOTS };
       /* they are waiting for the last one. Then they go south */
       swallows: (f) => {
         const bird2 = (i) => ((f + i * 21) % 64 < 6 ? ["b.......b", "bbb...bbb", ".bbkkkbb.", "..krkrk..", "..krrrk..", "..kwwwk..", "...www...", "...b.b...", "...b.b..."] : [".........", "..bbbb...", ".bbkbbb..", "okrrbbb..", "..rrbbbb.", "..wwbbbb.", "..wwwbbb.", "...ww.bb.", "...b...bb"]).map((r2) => i === 2 && (f + i * 21) % 64 >= 6 ? [...r2].reverse().join("") : r2);
-        return [stack(29, 25, [[0, 7, Array(18).fill("n")], [28, 7, Array(14).fill("n")], [1, 8, ["ll.......................ll", "..lllll.............lllll..", ".......lllllllllllll......."]], [1, 1, bird2(0)], [10, 2, bird2(1)], [19, 1, bird2(2)]]), { n: "#9a6e40", l: "#dcd8f0", k: INK28, b: "#3f58b0", r: "#e8505e", w: "#fff6e0", o: "#ffb020" }, 15, 5];
+        return [stack(29, 25, [[0, 7, Array(18).fill("n")], [28, 7, Array(14).fill("n")], [1, 8, ["ll.......................ll", "..lllll.............lllll..", ".......lllllllllllll......."]], [1, 1, bird2(0)], [10, 2, bird2(1)], [19, 1, bird2(2)]]), { n: "#9a6e40", l: "#dcd8f0", k: INK29, b: "#3f58b0", r: "#e8505e", w: "#fff6e0", o: "#ffb020" }, 15, 5];
       },
       /* she did not see the chimney */
       witch: (f) => {
@@ -105268,7 +105981,7 @@ var HOME = { PIXEL_MASCOTS };
       }
     });
     Object.assign(WORN2, {
-      bowtie: { last: ({ d }) => inked(d, 28, 46, [".hr.........rr.", "hrrrr.....rrrrs", "hrrrrrkrkrrrrrs", "rrrssrkhkrssrrs", "rrrrrrkrkrrrrrs", "rrrrs.....rrrss", ".rs.........ss."], { r: REDS2[1], h: REDS2[2], s: REDS2[0], k: INK28 }) },
+      bowtie: { last: ({ d }) => inked(d, 28, 46, [".hr.........rr.", "hrrrr.....rrrrs", "hrrrrrkrkrrrrrs", "rrrssrkhkrssrrs", "rrrrrrkrkrrrrrs", "rrrrs.....rrrss", ".rs.........ss."], { r: REDS2[1], h: REDS2[2], s: REDS2[0], k: INK29 }) },
       /* round the house, over the threshold */
       scarf: { last: ({ d, P: P2 }) => {
         const v = Math.round(clamp4(P2.vx || 0, -2, 2)), L8 = [mix7(TWO[2], TWO[0], 0.3), TWO[2], WHITE4], knit = (s2, dark3) => only3(d, s2, (l) => {
@@ -105287,7 +106000,7 @@ var HOME = { PIXEL_MASCOTS };
           rect(l, 38 - v, 55, 11, 1, L8[1]);
         });
         for (const i of [0, 2, 4, 6]) {
-          rect(d, 40 - v + i, 59, 1, 2, INK28);
+          rect(d, 40 - v + i, 59, 1, 2, INK29);
           rect(d, 40 - v + i, 58, 1, 2, L8[1]);
         }
         part7(d, (l) => {
@@ -105299,7 +106012,7 @@ var HOME = { PIXEL_MASCOTS };
       /* big ones, on the house itself */
       shades: { over: ({ d, P: P2 }) => {
         const y = 31 - Math.round(12 * P2.clear), G2 = ["#15151f", "#2b2e44", "#7f96c8"];
-        rect(d, HX - 1, y, HW + 2, 2, INK28);
+        rect(d, HX - 1, y, HW + 2, 2, INK29);
         for (const x of [27, 37]) {
           part7(d, (l) => {
             rect(l, x, y - 1, 8, 7);
@@ -105472,7 +106185,7 @@ var HOME = { PIXEL_MASCOTS };
           part7(d, (l) => poly2(l, [[24, 15], [49, 15], [54.8, 25.4], [18.4, 25.4]]), R6[0], { tidy: false });
           for (let y = 15; y < 26; y++) for (let x = 18; x < 56; x++) {
             const i = (y + OY) * W16 + x + OX, k = (y - 15) / 10.4, u = (x - lerp4(24, 18.4, k)) / (lerp4(49, 54.8, k) - lerp4(24, 18.4, k)) * 7;
-            if (d[i] && d[i] !== INK28 && u >= 0 && u < 7 && Math.floor(u) % 2) d[i] = y > 23 ? "#c9cbe6" : "#ffffff";
+            if (d[i] && d[i] !== INK29 && u >= 0 && u < 7 && Math.floor(u) % 2) d[i] = y > 23 ? "#c9cbe6" : "#ffffff";
           }
           for (const [x, y, t] of [[26, 34, 0], [45, 38, 9], [27, 49, 18], [44, 49, 27]]) star(d, x, y, (f + t) % 36 < 8 ? 2 : 1, "#ffe168");
         }
@@ -105513,7 +106226,7 @@ var HOME = { PIXEL_MASCOTS };
           word5(d, 28, 20, MIRROR ? "B" : "A", "#7a4710");
           word5(d, 41, 20, MIRROR ? "A" : "B", "#7a4710");
           art2(d, 32, 19, [".rr.rr.", "rwrrrrr", "rrrrrrr", ".rrrrq.", "..rrq..", "...q..."], { r: "#e8305a", w: "#ffc4d2", q: "#a81b40" });
-          inked(d, 32, 46, ["wwwwwww", "wgkkkgd", "wgkkkgd", "wggkggd", "wgkkkgd", ".wgggd.", "..ddd.."], { w: "#eef1fa", g: "#a9aec4", d: "#6d7086", k: INK28 });
+          inked(d, 32, 46, ["wwwwwww", "wgkkkgd", "wgkkkgd", "wggkggd", "wgkkkgd", ".wgggd.", "..ddd.."], { w: "#eef1fa", g: "#a9aec4", d: "#6d7086", k: INK29 });
         },
         /* a ribbon round the bar, and its ends hang down the side */
         last: ({ d, P: P2 }) => {
@@ -105533,18 +106246,18 @@ var HOME = { PIXEL_MASCOTS };
         over: ({ d, f }) => {
           roofed(d, [[37, 5], [58, 20], [55, 25], [37, 12], [19, 25], [16, 20]], ["#8c3f2a", "#c96a45", "#f0a07a"], { n: 2 });
           roofed(d, [[37, 12], [52, 23], [22, 23]], ["#4f8a4a", "#8fc46a", "#cdeea0"]);
-          ell(d, 36.5, 18.6, 2.4, 2.4, INK28);
+          ell(d, 36.5, 18.6, 2.4, 2.4, INK29);
           part7(d, (l) => rect(l, 34, 47, 4, 3), WOOD5, { tidy: false });
         },
         air: ({ d, f }, k = 0) => {
           const u = k > 0.02 ? Math.round(1.5 * Math.sin(f * 0.7)) : f % 40 < 6 ? 1 : 0, up = k > 0.02 && f % 6 < 3;
-          inked(d, Math.round(47 - 36 * k), Math.round(6 - u - 13 * arc2(k)), up ? ["..bbb..", ".bkbww.", "oobbww.", ".bbbbbb", ".bbbbb.", "..bbb.."] : ["..bbb..", ".bkbbb.", "oobbbb.", ".bwwbbb", ".bwwbb.", "..bbb..", ...k > 0.02 ? [] : ["..o.o.."]], { b: "#5bb8ff", w: "#fff6e0", o: "#ffb020", k: INK28 });
+          inked(d, Math.round(47 - 36 * k), Math.round(6 - u - 13 * arc2(k)), up ? ["..bbb..", ".bkbww.", "oobbww.", ".bbbbbb", ".bbbbb.", "..bbb.."] : ["..bbb..", ".bkbbb.", "oobbbb.", ".bwwbbb", ".bwwbb.", "..bbb..", ...k > 0.02 ? [] : ["..o.o.."]], { b: "#5bb8ff", w: "#fff6e0", o: "#ffb020", k: INK29 });
         },
         him: (t, x, y) => {
           rect(t, x + 5, y - 2, 1, 2, "#ffd045");
         },
         him2: (t, x, y) => {
-          rect(t, x + 3, y + 9, 5, 3, INK28);
+          rect(t, x + 3, y + 9, 5, 3, INK29);
           rect(t, x + 4, y + 9, 3, 2, "#ff8b3d");
         }
       },
@@ -105630,8 +106343,8 @@ var HOME = { PIXEL_MASCOTS };
           part7(d, (l) => rect(l, 25, 8, 6, 9), ["#48425a", "#6b6478", "#9a93ac"], { tidy: false });
           const w = f % 48 < 40;
           part7(d, (l) => ell(l, 38, 14, 3.4, 3.6), ["#8a6a1c", w ? "#ffd45e" : "#6b5320", w ? "#fff0a8" : "#6b5320"], { tidy: false });
-          rect(d, 38, 11, 1, 7, INK28);
-          rect(d, 35, 14, 7, 1, INK28);
+          rect(d, 38, 11, 1, 7, INK29);
+          rect(d, 35, 14, 7, 1, INK29);
           line5(d, 47, 40, 45, 43, "#4a3a6e");
           line5(d, 45, 43, 47, 47, "#4a3a6e");
         },
@@ -105656,16 +106369,16 @@ var HOME = { PIXEL_MASCOTS };
           for (let i = 0; i < l.length; i++) if ((i / W16 | 0) - OY > 51) l[i] = null;
           for (let x = 0; x < W16; x++) {
             const i = (52 + OY) * W16 + x;
-            if (l[i - W16]) l[i] = INK28;
+            if (l[i - W16]) l[i] = INK29;
           }
           for (let j = 0; j < 6; j++) {
             const y = 23 + j * 5;
             for (let x = 14; x < 64; x++) {
               const i = (y + OY) * W16 + x + OX;
-              if (l[i] && l[i] !== INK28) l[i] = "#b4d6ef";
+              if (l[i] && l[i] !== INK29) l[i] = "#b4d6ef";
               for (let k = 1; k < 5; k++) if ((x + j % 2 * 5) % 10 === 0) {
                 const q = i + k * W16;
-                if (l[q] && l[q] !== INK28) l[q] = "#b4d6ef";
+                if (l[q] && l[q] !== INK29) l[q] = "#b4d6ef";
               }
             }
           }
@@ -105700,7 +106413,7 @@ var HOME = { PIXEL_MASCOTS };
             }
           }, ["#ffffff", "#ffffff", "#ffffff"], { ink: null, tidy: false });
           [[36, 9, "#e0303e"], [31, 14, "#5de08a"], [41, 14, "#ffd84d"], [26, 19, "#ff9dbd"], [36, 19, "#5bb8ff"], [46, 19, "#e0303e"]].forEach(([x, y, c]) => {
-            ell(d, x, y, 1.9, 1.9, mix7(c, INK28, 0.25));
+            ell(d, x, y, 1.9, 1.9, mix7(c, INK29, 0.25));
             ell(d, x, y, 1.4, 1.4, c);
             put4(d, x - 1, y - 1, WHITE4);
           });
@@ -105825,7 +106538,7 @@ var HOME = { PIXEL_MASCOTS };
       const m = layer();
       fn2(m);
       m.forEach((c, i) => {
-        if (c && s[i] && s[i] !== INK28) d[i] = c;
+        if (c && s[i] && s[i] !== INK29) d[i] = c;
       });
     };
     const CORNERS = [[21, 13.6], [54, 13.6], [21, 51], [54, 51], [24, 56], [50, 56]];
@@ -105874,14 +106587,14 @@ var HOME = { PIXEL_MASCOTS };
         rect(m, HX, HY + 1, HW, HH - 2);
         rect(m, HX + 1, HY, HW - 2, HH);
       }, c.f, { n: 2, ink: null });
-      for (let j = 1; j < HH - 1; j++) put4(l, HX - 1, HY + j, INK28);
-      put4(l, HX, HY, INK28);
-      put4(l, HX, HY + HH - 1, INK28);
-      for (let i = 1; i < HW; i++) put4(l, HX + i, HY + HH, INK28);
+      for (let j = 1; j < HH - 1; j++) put4(l, HX - 1, HY + j, INK29);
+      put4(l, HX, HY, INK29);
+      put4(l, HX, HY + HH - 1, INK29);
+      for (let i = 1; i < HW; i++) put4(l, HX + i, HY + HH, INK29);
     };
     const inside5 = (X4, c) => {
       const { d, P: P2, f } = X4, t = layer(), lit3 = P2.light;
-      rect(d, OPX - 1, OPY - 1, OPW + 2, OPH + 2, INK28);
+      rect(d, OPX - 1, OPY - 1, OPW + 2, OPH + 2, INK29);
       rect(t, OPX, OPY, OPW, OPH, lit3 > 0.02 ? mix7(c.dark, "#ffd45e", lit3) : c.dark);
       rect(t, OPX + OPW - 2, OPY, 2, OPH, lit3 > 0.02 ? mix7(c.wall, "#c98a2c", lit3) : c.wall);
       P2.room?.(t, f, X4);
@@ -105902,8 +106615,8 @@ var HOME = { PIXEL_MASCOTS };
       const b = Math.round(OPH * clamp4(P2.blind));
       if (b) {
         for (let j = 0; j < b; j++) rect(d, OPX, OPY + j, OPW, 1, j === b - 1 ? "#8b8483" : (b - j) % 3 === 0 ? "#b9b2af" : "#d8d2d0");
-        if (b < OPH) rect(d, OPX, OPY + b, OPW, 1, INK28);
-        rect(d, OPX + 5, OPY + b - 1, 2, 1, INK28);
+        if (b < OPH) rect(d, OPX, OPY + b, OPW, 1, INK29);
+        rect(d, OPX + 5, OPY + b - 1, 2, 1, INK29);
       }
     };
     const fellow = (t, X4, c) => {
@@ -105916,19 +106629,19 @@ var HOME = { PIXEL_MASCOTS };
       if (!P2.noface) {
         for (const [u, s] of [[1, -1], [6, 1]]) eye(t, x + u, y + 3, e2, P2, s, X4.suit?.white);
         const m = P2.mouth;
-        if (P2.chew) rect(t, x + 4, y + 10, 3, P2.chew > 1 ? 2 : 1, INK28);
+        if (P2.chew) rect(t, x + 4, y + 10, 3, P2.chew > 1 ? 2 : 1, INK29);
         else if (m > 0.85) {
-          rect(t, x + 3, y + 10, 5, 4, INK28);
+          rect(t, x + 3, y + 10, 5, 4, INK29);
           rect(t, x + 4, y + 12, 3, 2, "#e0656f");
-        } else if (m > 0.25) rect(t, x + 4, y + 9 + (m > 0.5 ? 0 : 1), 3, m > 0.5 ? 3 : 2, INK28);
+        } else if (m > 0.25) rect(t, x + 4, y + 9 + (m > 0.5 ? 0 : 1), 3, m > 0.5 ? 3 : 2, INK29);
         else {
-          rect(t, x + 4, y + 10, 3, 1, INK28);
+          rect(t, x + 4, y + 10, 3, 1, INK29);
           if (e2 === "happy" || P2.smile) {
-            put4(t, x + 3, y + 9, INK28);
-            put4(t, x + 7, y + 9, INK28);
+            put4(t, x + 3, y + 9, INK29);
+            put4(t, x + 7, y + 9, INK29);
           } else if (e2 === "sad") {
-            put4(t, x + 3, y + 11, INK28);
-            put4(t, x + 7, y + 11, INK28);
+            put4(t, x + 3, y + 11, INK29);
+            put4(t, x + 7, y + 11, INK29);
           }
         }
       }
@@ -106052,7 +106765,7 @@ var HOME = { PIXEL_MASCOTS };
       dress(t, P2, o);
       for (let y = GROUND3 + 1; y < H16; y++) for (let x = 0; x < W16; x++) if (t[y * W16 + x]) {
         t[y * W16 + x] = null;
-        if (y === GROUND3 + 1 && t[GROUND3 * W16 + x]) t[GROUND3 * W16 + x] = INK28;
+        if (y === GROUND3 + 1 && t[GROUND3 * W16 + x]) t[GROUND3 * W16 + x] = INK29;
       }
       t.forEach((c, i) => {
         if (c) d[i] = c;
@@ -106074,7 +106787,7 @@ var HOME = { PIXEL_MASCOTS };
         for (let y = -4; y < HH; y++) for (let x = 0; x < HW + 6; x++) {
           if (x >= OPX - HX && x < OPX - HX + OPW && y >= OPY - HY && y < OPY - HY + OPH) continue;
           const i = (HY + y + OY) * W16 + HX + x + OX, q = l[i];
-          if (!q || q === INK28) continue;
+          if (!q || q === INK29) continue;
           const a2 = c.f.indexOf(q), b = c.s.indexOf(q);
           if (a2 < 0 && b < 0) continue;
           const front4 = x < HW && y >= 0, r2 = fn2(x, y, front4 ? a2 < 0 ? 1 : a2 : b < 0 ? 1 : b, !front4);
@@ -106353,14 +107066,14 @@ var HOME = { PIXEL_MASCOTS };
       const shut = f % 96 > 49 && f % 96 < 53;
       for (const x of [1, 7]) {
         if (shut) {
-          win(t, x, 8, 4, 1, INK28);
+          win(t, x, 8, 4, 1, INK29);
           continue;
         }
         win(t, x, 3, 4, 10, X4.suit?.white || "#ffffff");
-        win(t, x + 1 + lx2, 6, 2, 5, INK28);
+        win(t, x + 1 + lx2, 6, 2, 5, INK29);
         win(t, x + 1 + lx2, 6, 1, 1, WHITE4);
       }
-      win(t, 4, 15, 4, 1, INK28);
+      win(t, 4, 15, 4, 1, INK29);
     };
     add("stare", "Waiting", "Looks at you", { len: 96, pose: (f) => {
       const k = bump2(f, 6, 16, 80, 92), near6 = f > 20 && f < 80;
@@ -106374,7 +107087,7 @@ var HOME = { PIXEL_MASCOTS };
         if (COINS2[k]) raw(d, Math.round(x) + i, Math.round(y) - 4 + j, COINS2[k]);
       }
     };
-    const dots4 = (d, f, x = -13, y = -6, k = 1) => bubble2(d, x, y, 17, 9, (x2, y2, d2) => {
+    const dots5 = (d, f, x = -13, y = -6, k = 1) => bubble2(d, x, y, 17, 9, (x2, y2, d2) => {
       for (let i = 0; i < 3; i++) rect(d2, x2 + 3 + i * 4, y2 + 4 - ((f - i * 4 + 48) % 24 < 6 ? 2 : 0), 2, 2, "#5b55a0");
     }, k);
     add("pace", "Thinking", "Walks up and down", { len: 120, pose: (f) => {
@@ -106579,7 +107292,7 @@ var HOME = { PIXEL_MASCOTS };
         if (c) t[i] = c;
       }), LINEN, { tidy: false });
       l.forEach((c, i) => {
-        if (c) d[i] = c === INK28 || !n[i] ? c : n[i];
+        if (c) d[i] = c === INK29 || !n[i] ? c : n[i];
       });
     };
     const balloon9 = (d, a2, b, top2, wide6, caught = 0, wall4 = -99) => {
@@ -106760,7 +107473,7 @@ var HOME = { PIXEL_MASCOTS };
       }
     };
     const FAVOURITE = "cookie";
-    const win = (t, x, y, w, h, c) => rect(t, OPX + x, OPY + y, w, h, c), pic3 = (t, x, y, rows3, pal, fl) => art2(t, OPX + Math.round(x), OPY + Math.round(y), rows3, { ...TINTS, "#": INK28, ...pal }, fl), wrd = (t, x, y, s, c) => word5(t, OPX + Math.round(x), OPY + Math.round(y), s, c);
+    const win = (t, x, y, w, h, c) => rect(t, OPX + x, OPY + y, w, h, c), pic3 = (t, x, y, rows3, pal, fl) => art2(t, OPX + Math.round(x), OPY + Math.round(y), rows3, { ...TINTS, "#": INK29, ...pal }, fl), wrd = (t, x, y, s, c) => word5(t, OPX + Math.round(x), OPY + Math.round(y), s, c);
     const onWall = (fn2) => (X4) => pixels4(() => fn2(X4.d, X4));
     Object.assign(ITEMS, {
       cookie: (d, x, y) => {
@@ -106827,10 +107540,10 @@ var HOME = { PIXEL_MASCOTS };
         part7(d, (l) => {
           rect(l, x - 4, y - 7, 9, 8);
         }, GREEN2, { tidy: false });
-        line5(d, x + 5, y - 3, x + 9, y - 8, INK28, 3);
+        line5(d, x + 5, y - 3, x + 9, y - 8, INK29, 3);
         line5(d, x + 5, y - 3, x + 9, y - 8, GREEN2[1], 1);
         rect(d, x + 8, y - 10, 3, 3, GREEN2[2]);
-        curve(d, [[x - 4, y - 7], [x - 4, y - 13], [x + 5, y - 13], [x + 5, y - 7]], 3, 3, INK28);
+        curve(d, [[x - 4, y - 7], [x - 4, y - 13], [x + 5, y - 13], [x + 5, y - 7]], 3, 3, INK29);
         curve(d, [[x - 4, y - 7], [x - 4, y - 13], [x + 5, y - 13], [x + 5, y - 7]], 1.2, 1.2, GREEN2[1]);
       },
       mat: (d, x, y) => {
@@ -106849,7 +107562,7 @@ var HOME = { PIXEL_MASCOTS };
           poly2(l, [[x + 4, y - 5], [x + 8, y - 7], [x + 6, y - 2]]);
         }, ["#d9981b", "#ffd23f", "#fff0a0"]);
         rect(d, x - 7, y - 8, 3, 2, "#ff8b3d");
-        rect(d, x - 3, y - 9, 1, 2, INK28);
+        rect(d, x - 3, y - 9, 1, 2, INK29);
       },
       record: (d, x, y) => {
         part7(d, (l) => ell(l, x, y - 6, 7, 7), ["#17131f", "#35334d", "#5f5d82"]);
@@ -106858,8 +107571,8 @@ var HOME = { PIXEL_MASCOTS };
       },
       domino: (d, x, y) => {
         part7(d, (l) => rect(l, x - 3, y - 11, 7, 12), ["#c9cbe6", "#fff6e0", WHITE4], { tidy: false });
-        rect(d, x - 2, y - 5, 5, 1, INK28);
-        for (const [i, j] of [[-1, -9], [1, -7], [-1, -3], [1, -1]]) rect(d, x + i, y + j, 1, 1, INK28);
+        rect(d, x - 2, y - 5, 5, 1, INK29);
+        for (const [i, j] of [[-1, -9], [1, -7], [-1, -3], [1, -1]]) rect(d, x + i, y + j, 1, 1, INK29);
       },
       spare: (d, x, y) => ITEMS.key(d, x, y),
       blooming: (d, x, y) => flowerbox(d, x, y, 1),
@@ -106886,7 +107599,7 @@ var HOME = { PIXEL_MASCOTS };
     const PAGE3 = (n, s = 0, c = PAPER5) => onWall((d) => {
       const x = OPX + 2;
       if (n < 1) return;
-      rect(d, x - 1, SILL2 - 1, 10, n + 2, INK28);
+      rect(d, x - 1, SILL2 - 1, 10, n + 2, INK29);
       rect(d, x, SILL2 - 1, 8, n + 1, c);
       for (let j = 0; j < n; j++) if (((j - Math.floor(s)) % 2 + 2) % 2 === 0) {
         const r2 = Math.floor((j - Math.floor(s)) / 2);
@@ -106928,7 +107641,7 @@ var HOME = { PIXEL_MASCOTS };
     }, held: (d, f, P2) => {
       if (f > 3 && f < 74) {
         const [x, y] = palm2(P2, 1);
-        line5(d, x, y, 48, 16, INK28);
+        line5(d, x, y, 48, 16, INK29);
       }
     } });
     add("switch", "Small moments", "Tries the light", { len: 104, once: 1, pose: (f) => {
@@ -106936,7 +107649,7 @@ var HOME = { PIXEL_MASCOTS };
       return { light: n, side: 0, ...n || f < 6 || f > 90 ? {} : {}, a2x: 0, a2y: [10, 24, 34, 62, 90].some((s) => f >= s - 2 && f < s + 2) ? 3 : 0, eye: n ? f > 66 ? "happy" : "open" : "calm", lx: 1, ly: f % 24 < 12 ? 0 : -1 };
     } });
     {
-      const MOUSE = ["..##...", ".#gg##.", "#gggggt", ".#g#g#."], INKY = { "#": INK28, g: "#d9c9b8", t: "#ff9dbd" }, HEAD2 = ["##..##", "gg##gg", ".gggg.", "gkggkg", ".gppg.", ".gggg."];
+      const MOUSE = ["..##...", ".#gg##.", "#gggggt", ".#g#g#."], INKY = { "#": INK29, g: "#d9c9b8", t: "#ff9dbd" }, HEAD2 = ["##..##", "gg##gg", ".gggg.", "gkggkg", ".gppg.", ".gggg."];
       add("mouse", "Small moments", "Has a lodger", { len: 120, once: 1, pose: (f, o = {}) => {
         const top2 = smokes(o) && !smokes(o).own, x = ramp3(f, 14, 48), y = top2 ? 0 : ramp3(f, 66, 102), up = top2 ? bump2(f, 66, 70, 98, 103) : 0, hear = top2 && f > 52 && f < 66;
         return {
@@ -106953,7 +107666,7 @@ var HOME = { PIXEL_MASCOTS };
             const n = Math.round(6 * up);
             if (n > 0) {
               const l = layer(), c = f > 76 && f < 84 ? 1 : 0;
-              art2(l, 41, 12 - n - 2, HEAD2.slice(0, n), { "#": "#c6bdd2", g: "#968ba5", k: f > 84 && f < 87 ? "#968ba5" : INK28, p: "#ff9dbd" });
+              art2(l, 41, 12 - n - 2, HEAD2.slice(0, n), { "#": "#c6bdd2", g: "#968ba5", k: f > 84 && f < 87 ? "#968ba5" : INK29, p: "#ff9dbd" });
               part7(d, (m) => l.forEach((q, i) => {
                 if (q) m[i] = 1;
               }), ["#6a6276"], { tidy: false });
@@ -106979,7 +107692,7 @@ var HOME = { PIXEL_MASCOTS };
     } });
     add("bird", "Small moments", "Has a visitor on the roof", { len: 136, once: 1, pose: (f) => ({ in: -1 * bump2(f, 24, 32, 100, 110), ly: f > 20 && f < 112 ? -1 : 0, lx: f > 20 && f < 112 ? 0 : 0, eye: f > 60 && f < 104 ? "happy" : f > 18 ? "open" : "calm", mouth: f > 66 && f < 90 && f % 10 < 5 ? 0.4 : 0 }), fx: (d, f, P2, o) => {
       const [cx2, cy2] = crown4(P2), top2 = cy2 - onHat(o) - 1, a2 = go(f, 2, 22), b = go(f, 108, 132), x = f < 60 ? lerp4(-26, cx2 - 4, a2) : lerp4(cx2 - 4, 92, b), y = f < 60 ? lerp4(-18, top2, a2) - 6 * arc2(a2) : lerp4(top2, -22, b * b), fly2 = a2 < 1 || b > 0, u = f % 6 < 3;
-      whole9(x, y, () => inked(d, Math.round(x) - 5, Math.round(y) - 7, fly2 ? u ? ["bb.....bb", ".bb...bb.", "..bbbbb..", "...bwko..", "....w...."] : [".........", "...bbb...", ".bbbbbko.", "bb.www...", "........."] : f > 30 && f < 100 && f % 40 > 34 ? ["....bbb..", "...bbkbo.", ".bbbbwb..", "bbbbbww..", "..bbww...", "...o.o..."] : [".....bbb.", "....bbkbo", "..bbbbwb.", "bbbbbww..", "..bbww...", "...o.o..."], { b: "#5bb8ff", w: "#fff6e0", k: INK28, o: "#ffb020" }, f >= 60 ? false : false));
+      whole9(x, y, () => inked(d, Math.round(x) - 5, Math.round(y) - 7, fly2 ? u ? ["bb.....bb", ".bb...bb.", "..bbbbb..", "...bwko..", "....w...."] : [".........", "...bbb...", ".bbbbbko.", "bb.www...", "........."] : f > 30 && f < 100 && f % 40 > 34 ? ["....bbb..", "...bbkbo.", ".bbbbwb..", "bbbbbww..", "..bbww...", "...o.o..."] : [".....bbb.", "....bbkbo", "..bbbbwb.", "bbbbbww..", "..bbww...", "...o.o..."], { b: "#5bb8ff", w: "#fff6e0", k: INK29, o: "#ffb020" }, f >= 60 ? false : false));
       if (f > 34 && f < 60 || f > 72 && f < 96) notes(d, f, cx2 + 10, top2 - 6, 2, 1);
     } });
     add("load", "Loading a model", "Goes up bit by bit", { len: 48, pose: (f) => {
@@ -106989,16 +107702,16 @@ var HOME = { PIXEL_MASCOTS };
     const crate2 = (d, x, y, c, s) => {
       part7(d, (l) => rect(l, x - 5, y - 8, 11, 9), c, { tidy: false });
       rect(d, x, y - 8, 2, 9, c[2]);
-      if (s) rect(d, x - 3, y - 5, 2, 2, INK28);
+      if (s) rect(d, x - 3, y - 5, 2, 2, INK29);
     };
-    add("think", "Thinking", "Thinks out loud", { pose: (f) => ({ ...breathe2(f), side: -1, face: 0.1, ly: -1, lx: -1, eye: f > 30 && f < 33 ? "shut" : "open" }), fx: (d, f) => dots4(d, f, -9, -5) });
+    add("think", "Thinking", "Thinks out loud", { pose: (f) => ({ ...breathe2(f), side: -1, face: 0.1, ly: -1, lx: -1, eye: f > 30 && f < 33 ? "shut" : "open" }), fx: (d, f) => dots5(d, f, -9, -5) });
     add("rounds", "Thinking", "Walks up and down in there", { len: 96, pose: (f) => {
       const s = f < 48 ? lerp4(-13, 13, f / 48) : lerp4(13, -13, (f - 48) / 48);
       return { side: clamp4(s, -11, 11), steady: 1, in: f % 8 < 4 ? 0 : 1, face: 0, noarms: 1, lean: -0.62 * clamp4(s, -11, 11), by: 1, lx: f < 48 ? 1 : -1, ly: 1, eye: "half" };
     } });
     const hanging2 = (a2) => (t) => {
       const x = Math.round(6 + 3 * Math.sin(a2));
-      for (let j = 0; j < 2; j++) win(t, Math.round(lerp4(6, x, j / 2)), j, 1, 1, INK28);
+      for (let j = 0; j < 2; j++) win(t, Math.round(lerp4(6, x, j / 2)), j, 1, 1, INK29);
       win(t, x - 2, 2, 5, 1, "#8c1f2b");
       win(t, x - 1, 3, 3, 1, "#fffbe6");
     };
@@ -107043,7 +107756,7 @@ var HOME = { PIXEL_MASCOTS };
     const bellAt = (d, x, y, a2) => inFrame(x, y, a2, 0, 0, () => {
       part7(d, (l) => rect(l, -1, -2, 3, 6), WOOD5, { tidy: false });
       part7(d, (l) => poly2(l, [[-3, 4], [4, 4], [6, 12], [-5, 12]]), GOLD9, { tidy: false });
-      ell(d, 0.5, 13, 1.4, 1.4, INK28);
+      ell(d, 0.5, 13, 1.4, 1.4, INK29);
     });
     add("bell", "Needs you", "Rings for you", { len: 64, pose: (f) => {
       const k = f < 40 ? 1 : 1 - bump2(f, 40, 44, 58, 63) * 0.8, s = f < 40 ? Math.sin(f * 0.8) : 0;
@@ -107181,7 +107894,7 @@ var HOME = { PIXEL_MASCOTS };
       cookie: { mark: (f) => f > 88 && f < 112 ? onWall((d) => {
         const k = f < 98 ? ramp3(f, 88, 97) : 1 - ramp3(f, 101, 111), u = Math.round(lerp4(HX + HW, HX + 14, k));
         const r2 = ["..##...", ".#gg##.", "#gggggt", ".#g#g#."];
-        art2(d, u, SILL2 + 2, f < 99 ? r2 : r2.map((q) => [...q].reverse().join("")), { "#": INK28, g: "#d9c9b8", t: "#ff9dbd" });
+        art2(d, u, SILL2 + 2, f < 99 ? r2 : r2.map((q) => [...q].reverse().join("")), { "#": INK29, g: "#d9c9b8", t: "#ff9dbd" });
         if (f > 98) rect(d, u + 6, SILL2 + 3, 2, 2, "#e6b06a");
       }) : void 0 },
       /* he can smell it with the whole house */
@@ -107391,7 +108104,7 @@ var HOME = { PIXEL_MASCOTS };
           for (let i = 0; i < 5; i++) ell(t, OPX + i * 3, OPY + 18 - h, 2, 1.8 + 0.5 * Math.sin(f / 5 + i), i % 2 ? WHITE4 : "#e4f4ff");
           if (h > 3) {
             const u = 2 + 2 * Math.sin(f / 9);
-            pic3(t, u, 18 - h - 4 + Math.round(Math.sin(f / 6)), [".yy...", "okyy..", ".yyyyy", ".yyyy."], { k: INK28, o: "#ff8b3d" });
+            pic3(t, u, 18 - h - 4 + Math.round(Math.sin(f / 6)), [".yy...", "okyy..", ".yyyyy", ".yyyy."], { k: INK29, o: "#ff8b3d" });
           }
         }
       } : void 0 };
@@ -107418,7 +108131,7 @@ var HOME = { PIXEL_MASCOTS };
     }, held: (d, f, P2) => housed(d, f, P2, "record", [8, 20, 26], [118, 123, 136]), fx: (d, f) => {
       const k = go(f, 20, 32) * (1 - go(f, 112, 122));
       if (k > 0.05) grow(d, k, 23, 46, (l) => {
-        curve(l, [[27, 47], [20, 47], [17, 42], [12, 38]], 3.4, 5, INK28);
+        curve(l, [[27, 47], [20, 47], [17, 42], [12, 38]], 3.4, 5, INK29);
         curve(l, [[27, 47], [20, 47], [17, 42], [12, 38]], 1.8, 3.4, GOLD9[1]);
         part7(l, (m) => {
           inFrame(8, 34, -0.75, 0, 0, () => poly2(m, [[-8, -5], [8, -5], [2, 6], [-2, 6]]));
@@ -107426,7 +108139,7 @@ var HOME = { PIXEL_MASCOTS };
       });
       if (f > 34 && f < 114) notes(d, f, -2, 24, 3);
     } });
-    const KINDS9 = ["paper", "harbour", "barn", "oak", "plum"];
+    const KINDS10 = ["paper", "harbour", "barn", "oak", "plum"];
     const baby = (d, x, y, f = 0, o = {}) => {
       if (x < BRINK) return come2(d, x, (l, u) => baby(l, u, y, f, { ...o, walk: 0, look: o.walk || o.look }));
       if (o.walk) kit3.walked?.(o.kind, x, o.walk);
@@ -107451,11 +108164,11 @@ var HOME = { PIXEL_MASCOTS };
     };
     const come2 = (d, x, fn2, from2 = BRINK) => x >= from2 ? fn2(d, x) : sink(d, (from2 - x) * 1.1, (l) => fn2(l, from2));
     const little2 = (d, x, y, f = 0, o = {}) => {
-      const own5 = COLOURS7[LOOK.colour] ? LOOK.colour : "paper", k = (o.kind || 0) % 5, c = COLOURS7[!k ? own5 : KINDS9[k] === own5 ? "paper" : KINDS9[k]], h = o.walk ? f % 8 < 4 ? 1 : 0 : 0, u = Math.round(o.up || 0), n = o.hide || 0;
+      const own5 = COLOURS7[LOOK.colour] ? LOOK.colour : "paper", k = (o.kind || 0) % 5, c = COLOURS7[!k ? own5 : KINDS10[k] === own5 ? "paper" : KINDS10[k]], h = o.walk ? f % 8 < 4 ? 1 : 0 : 0, u = Math.round(o.up || 0), n = o.hide || 0;
       still3(() => whole9(x, y, () => {
         x = Math.round(x);
         y = Math.round(y) - u;
-        if (!o.fly) for (const i of [-4, 2]) rect(d, x + i - 1, y - 2 + (o.walk && i > 0 === f % 8 < 4 ? -1 : 0), 4, 3, INK28), rect(d, x + i, y - 2 + (o.walk && i > 0 === f % 8 < 4 ? -1 : 0), 2, 2, c.s[1]);
+        if (!o.fly) for (const i of [-4, 2]) rect(d, x + i - 1, y - 2 + (o.walk && i > 0 === f % 8 < 4 ? -1 : 0), 4, 3, INK29), rect(d, x + i, y - 2 + (o.walk && i > 0 === f % 8 < 4 ? -1 : 0), 2, 2, c.s[1]);
         const t = y - 14 - h, l = x - 6;
         part7(d, (m) => {
           poly2(m, [[l + 1, t + 1], [l + 3, t - 1], [l + 11, t - 1], [l + 12, t + 1], [l + 12, t + 10], [l + 9, t + 12], [l + 1, t + 12]]);
@@ -107464,14 +108177,14 @@ var HOME = { PIXEL_MASCOTS };
         rect(d, l, t, 10, 1, c.f[2]);
         rect(d, l, t + 11, 10, 1, c.f[0]);
         rect(d, l + 9, t, 1, 12, c.f[0]);
-        rect(d, l + 2, t + 2, 6, 8, INK28);
+        rect(d, l + 2, t + 2, 6, 8, INK29);
         if (n < 8) {
           rect(d, l + 2, t + 3 + n, 6, Math.max(0, 7 - n), c.g[1]);
           const e2 = t + 5 + n;
-          if (e2 < t + 9) for (const i of [2, 5]) o.happy ? (rect(d, l + i, e2, 3, 1, INK28), rect(d, l + i + 1, e2, 1, 1, c.g[1]), rect(d, l + i + 1, e2 - 1, 1, 1, INK28)) : o.shut || f % 60 < 3 ? rect(d, l + i, e2 + 1, 2, 1, INK28) : (rect(d, l + i, e2, 3, 2, WHITE4), rect(d, l + i, e2, 1, 2, INK28));
+          if (e2 < t + 9) for (const i of [2, 5]) o.happy ? (rect(d, l + i, e2, 3, 1, INK29), rect(d, l + i + 1, e2, 1, 1, c.g[1]), rect(d, l + i + 1, e2 - 1, 1, 1, INK29)) : o.shut || f % 60 < 3 ? rect(d, l + i, e2 + 1, 2, 1, INK29) : (rect(d, l + i, e2, 3, 2, WHITE4), rect(d, l + i, e2, 1, 2, INK29));
         }
         if (o.arms) for (const i of [-2, 11]) {
-          rect(d, l + i, t + 1, 3, 5, INK28);
+          rect(d, l + i, t + 1, 3, 5, INK29);
           rect(d, l + i + (i < 0 ? 0 : 1) + (i < 0 ? 1 : 0) - (i < 0 ? 0 : 0), t + 2, 1, 4, c.g[1]);
         }
         o.gear?.(d, x, t);
@@ -107507,15 +108220,15 @@ var HOME = { PIXEL_MASCOTS };
         const s = 8 + i * 16, g = ramp3(f, s, s + 12);
         if (f >= s && g < 1) {
           const u = lerp4(10, x, g), v = lerp4(36, 40, g) - 8 * arc2(g);
-          rect(d, u - 3, v - 1, 7, 3, INK28);
-          rect(d, u - 1, v - 2, 3, 5, INK28);
+          rect(d, u - 3, v - 1, 7, 3, INK29);
+          rect(d, u - 1, v - 2, 3, 5, INK29);
           rect(d, u - 1, v - 1, 3, 3, ["#ff6b8a", "#5bb8ff"][i]);
           rect(d, u - 2, v, 5, 1, ["#ffd0e0", "#dff5ff"][i]);
         }
       });
       if (f > 30 && f < 70) hearts2(d, f, -6, 34, 3, 32, 10);
     } });
-    const EXTRA2 = { baby, KINDS: KINDS9 };
+    const EXTRA2 = { baby, KINDS: KINDS10 };
     add("heropose", "With the others", "Somebody is home", { len: 88, once: 1, pose: (f) => {
       const k = go(f, 2, 16) * (1 - go(f, 72, 86)), a2 = bump2(f, 12, 22, 60, 72);
       return { dy: -7 * arc2(ramp3(f, 3, 17)), light: k, ...mul2({ ...H1(8, 6), ...H22(62, 40) }, a2), eye: k > 0.5 ? "mad" : "calm", lean: 2 * a2 };
@@ -107553,8 +108266,8 @@ var HOME = { PIXEL_MASCOTS };
       },
       held: (d, f, P2) => {
         if (f < 12) return;
-        const [px, py] = palm2(P2, 0), t = go(f, 19, 24), x = lerp4(MIDDLE3, px, t), y = lerp4(SILLY - low2 + 18 * (1 - go(f, 12, 18)), py, t), draw6 = (l) => thing(l, x, y, go(f, n - 1 - ready2, n - 1), 0, P2);
-        f < 19 ? inOpening(d, P2, draw6) : draw6(d);
+        const [px, py] = palm2(P2, 0), t = go(f, 19, 24), x = lerp4(MIDDLE3, px, t), y = lerp4(SILLY - low2 + 18 * (1 - go(f, 12, 18)), py, t), draw7 = (l) => thing(l, x, y, go(f, n - 1 - ready2, n - 1), 0, P2);
+        f < 19 ? inOpening(d, P2, draw7) : draw7(d);
       }
     });
     const CRASH = ["CRASH", "CLANG", "BONK"];
@@ -107567,8 +108280,8 @@ var HOME = { PIXEL_MASCOTS };
       held: (d, f, P2) => {
         const t = go(f, ready2, ready2 + 7), g = ramp3(f, ready2 + 7, ready2 + 13);
         if (g >= 1) return;
-        const [px, py] = palm2(P2, 0), x = lerp4(px, MIDDLE3, t), y = lerp4(py, SILLY - 8, t) - 5 * arc2(t) + 26 * g * g, draw6 = (l) => thing(l, x, y, 1 - go(f, 0, ready2), 0, P2);
-        g > 0 ? inOpening(d, P2, draw6) : draw6(d);
+        const [px, py] = palm2(P2, 0), x = lerp4(px, MIDDLE3, t), y = lerp4(py, SILLY - 8, t) - 5 * arc2(t) + 26 * g * g, draw7 = (l) => thing(l, x, y, 1 - go(f, 0, ready2), 0, P2);
+        g > 0 ? inOpening(d, P2, draw7) : draw7(d);
       },
       fx: (d, f) => {
         if (!soft6 && f > 21 && f < 38) says8(d, 4, -6, CRASH[w], Math.min(ramp3(f, 21, 24), 1 - ramp3(f, 34, 38)));
@@ -107664,7 +108377,7 @@ var HOME = { PIXEL_MASCOTS };
       for (const s of [0, 1]) {
         const up = walk && f % 8 < 4 === !!s ? 1 : 0;
         pixels4(() => {
-          rect(d, u - 3 + s * 5, v - 2 - up, 3, 3, INK28);
+          rect(d, u - 3 + s * 5, v - 2 - up, 3, 3, INK29);
           rect(d, u - 2 + s * 5, v - 2 - up, 1, 2, CRATES[i % 3][0]);
         });
       }
@@ -107781,7 +108494,7 @@ var HOME = { PIXEL_MASCOTS };
       for (const u of [1, 6]) {
         const b = f % 48 > 44;
         win(t, u + e2, b ? 15 : 13, 3, b ? 1 : 3, WHITE4);
-        if (!b) win(t, u + 1 + e2, 14, 1, 2, INK28);
+        if (!b) win(t, u + 1 + e2, 14, 1, 2, INK29);
       }
     };
     const flick = (f, a2) => 3 * bump2(f, a2 - 2, a2, a2 + 1, a2 + 4);
@@ -107912,7 +108625,7 @@ var HOME = { PIXEL_MASCOTS };
         part7(d, (m) => {
           for (let q = 0; q < n; q++) rect(m, x - 2 - q, y - L8 + 1 + w(q), 1, 11);
         }, ["#c9cbe6", WHITE4, WHITE4], { tidy: false });
-        for (let q = 0; q < n; q++) for (let r2 = 0; r2 < 3; r2++) if ((r2 + (q >> 2)) % 2) rect(d, x - 2 - q, y - L8 + 1 + r2 * 4 + w(q), 1, r2 < 2 ? 4 : 3, INK28);
+        for (let q = 0; q < n; q++) for (let r2 = 0; r2 < 3; r2++) if ((r2 + (q >> 2)) % 2) rect(d, x - 2 - q, y - L8 + 1 + r2 * 4 + w(q), 1, r2 < 2 ? 4 : 3, INK29);
       }
       if (roll4) part7(d, (l) => rect(l, x - 4 - n, y - L8 + (u < 0.1 ? 0 : 1), 4, Math.min(11, L8 + 2)), ["#8f8bab", "#c9cbe6", WHITE4], { tidy: false });
     };
@@ -107922,7 +108635,7 @@ var HOME = { PIXEL_MASCOTS };
     } });
     again("flag", { intro: bring("flag", (d, x, y, u) => flagAt(d, x, y, u, 0), { low: 4, n: 46, ready: 20 }), outro: toss2("flag", (d, x, y, u) => flagAt(d, x, y, u, 0), { ready: 12, soft: true }) });
     const scissorsAt = (d, x, y, o) => {
-      for (const s of [-1, 1]) line5(d, x, y, x + 9, y + s * 5 * o, INK28, 2.4), line5(d, x, y, x + 9, y + s * 5 * o, GREY[2], 1);
+      for (const s of [-1, 1]) line5(d, x, y, x + 9, y + s * 5 * o, INK29, 2.4), line5(d, x, y, x + 9, y + s * 5 * o, GREY[2], 1);
       part7(d, (l) => {
         ell(l, x - 2, y - 3, 1.8, 1.8);
         ell(l, x - 2, y + 3, 1.8, 1.8);
@@ -107934,7 +108647,7 @@ var HOME = { PIXEL_MASCOTS };
     }, mark: void 0, fx: (d, f, P2) => {
       const l = UX(OPX - 1), r2 = UX(HX + HW + 1), y = 47 + P2.dy, k = go(f, 2, 14), cut3 = f > 49, t = go(f, 50, 60), away4 = go(f, 98, 114), ribbon2 = (x, n, a2) => inFrame(x, y, a2, 0, 0, () => {
         if (n > 0.5) {
-          rect(d, 0, 0, n, 4, INK28);
+          rect(d, 0, 0, n, 4, INK29);
           rect(d, 0, 1, n, 2, "#e0303e");
         }
       });
@@ -108093,7 +108806,7 @@ var HOME = { PIXEL_MASCOTS };
       const k = go(f, 18, 26) * (1 - go(f, 116, 124)), u = go(f, 25, 33) * (1 - go(f, 109, 117));
       if (k > 0.02) {
         const e2 = [lerp4(30, 12, k), lerp4(46, 38, k)];
-        curve(d, [[30, 47], [lerp4(30, 22, k), 48], [lerp4(30, 17, k), lerp4(47, 43, k)], e2], 3.4, 4.4, INK28);
+        curve(d, [[30, 47], [lerp4(30, 22, k), 48], [lerp4(30, 17, k), lerp4(47, 43, k)], e2], 3.4, 4.4, INK29);
         curve(d, [[30, 47], [lerp4(30, 22, k), 48], [lerp4(30, 17, k), lerp4(47, 43, k)], e2], 1.8, 2.8, GOLD9[1]);
         part7(d, (m) => inFrame(lerp4(30, 8, k), lerp4(44, 34, k), -0.75, 0, 0, () => {
           const w = lerp4(1.6, 8, u);
@@ -108211,7 +108924,7 @@ var HOME = { PIXEL_MASCOTS };
       x = Math.round(x);
       y = Math.round(y);
       grow(d, k, x + w / 2, y + 9, (l) => {
-        part7(l, (m) => rect(m, x, y, w, 9), [mix7(c, INK28, 0.25), c, WHITE4], { tidy: false });
+        part7(l, (m) => rect(m, x, y, w, 9), [mix7(c, INK29, 0.25), c, WHITE4], { tidy: false });
         word5(l, x + 3, y + 2, t);
       });
     });
@@ -108222,7 +108935,7 @@ var HOME = { PIXEL_MASCOTS };
       y = Math.round(y);
       const c = (SUITS[wears(LOOK)[0]] || COLOURS7[LOOK.colour] || COLOURS7.paper).g;
       if (o.feet) for (const i of [1, 6]) {
-        rect(d, x + i - 1, y + h - 1, 5, 4, INK28);
+        rect(d, x + i - 1, y + h - 1, 5, 4, INK29);
         rect(d, x + i, y + h - 1, 3, 3, c[1]);
       }
       part7(d, (l) => {
@@ -108231,9 +108944,9 @@ var HOME = { PIXEL_MASCOTS };
       }, c, { n: 1 });
       for (const [u, s] of [[1, -1], [6, 1]]) eye(d, x + u, y + 3, eye2, { lx: o.lx || 0, ly: o.ly || 0 }, s);
       if (o.mouth > 0.5) {
-        rect(d, x + 3, y + 10, 5, 3, INK28);
+        rect(d, x + 3, y + 10, 5, 3, INK29);
         rect(d, x + 4, y + 12, 3, 1, "#e0656f");
-      } else rect(d, x + 4, y + 10, 3, 1, INK28);
+      } else rect(d, x + 4, y + 10, 3, 1, INK29);
     });
     const RAINGLYPHS = [["##", ".#", "##"], ["#.", "##", ".#"], [".#", "##", "#."], ["##", "#.", "##"]];
     add("matrix", EGG, "He sees it now", { len: 176, once: 1, keep: 1, pose: (f) => {
@@ -108245,18 +108958,18 @@ var HOME = { PIXEL_MASCOTS };
           if (p < 18) pic3(t, c * 3, p, RAINGLYPHS[(c * 3 + r2 * 5 + (f >> 3)) % 4], { "#": r2 ? r2 > 3 ? "#0f5a30" : "#2fae68" : "#c8ffd8" });
         }
       } : void 0, front: o ? (t) => {
-        win(t, 0, 0, 0, 0, INK28);
+        win(t, 0, 0, 0, 0, INK29);
         const [x, y] = FELLOW(P0({ in: 4 }));
         for (const u of [1, 6]) {
-          rect(t, x + u - 1, y + 3, 5, 4, INK28);
+          rect(t, x + u - 1, y + 3, 5, 4, INK29);
           rect(t, x + u, y + 4, 2, 1, "#5de08a");
         }
-        rect(t, x, y + 3, 11, 1, INK28);
+        rect(t, x, y + 3, 11, 1, INK29);
       } : void 0, ...mul2(H1(6, 34), k), eye: o ? "calm" : f > 150 && f < 168 ? "happy" : "open" };
     }, fx: (d, f, P2) => {
       const w = go(f, 8, 30), h = go(f, 120, 146), a2 = lerp4(-58, -32, w) - 26 * h;
       if (f > 8 && f < 146) baby(d, a2 + ([40, 46, 52].some((s) => f >= s && f < s + 3) ? -1 : 0), 55, f, { kind: 3, walk: trip(w, h), look: 1, arms: f > 34 && f < 60, gear: (l, u, t) => {
-        rect(l, u + 2, t + 5, 6, 2, INK28);
+        rect(l, u + 2, t + 5, 6, 2, INK29);
         rect(l, u + 6, t + 5, 1, 1, "#5de08a");
       } });
       for (let i = 0; i < 3; i++) {
@@ -108264,7 +108977,7 @@ var HOME = { PIXEL_MASCOTS };
         if (f > s && f < 172) {
           const v = Math.min(54, y + 30 * dn * dn);
           come2(d, x - 52 * ramp3(f, 134 + i * 3, 171) ** 1.6, (l, u) => {
-            rect(l, u - 2, v - 1, 6, 4, INK28);
+            rect(l, u - 2, v - 1, 6, 4, INK29);
             rect(l, u - 1, v, 4, 2, GOLD9[1]);
             rect(l, u + 2, v, 1, 2, GOLD9[2]);
           });
@@ -108302,7 +109015,7 @@ var HOME = { PIXEL_MASCOTS };
       if (f > 20 && f < 168) {
         const v = y0 + 1 + u;
         part7(d, (l) => poly2(l, [[x - 13, v - 6], [x + 13, v - 6], [x + 9, v + 1], [x - 9, v + 1]]), REDS2, { tidy: false });
-        rect(d, x, v - 24, 1, 18, INK28);
+        rect(d, x, v - 24, 1, 18, INK29);
         part7(d, (l) => poly2(l, [[x + 1, v - 23], [x + 11, v - 9], [x + 1, v - 9]]), ["#c9cbe6", WHITE4, WHITE4], { tidy: false });
         part7(d, (l) => poly2(l, [[x - 1, v - 21], [x - 9, v - 9], [x - 1, v - 9]]), ["#d9a94a", "#ffe08a", WHITE4], { tidy: false });
       }
@@ -108389,7 +109102,7 @@ var HOME = { PIXEL_MASCOTS };
       win(t, 0, 0, 12, 18, "#5a2a3a");
       for (let i = 5; i >= 0; i--) {
         const k = (i + 1 - f / 16 % 1) / 6, w = 12 * k, h = 18 * k, C3 = ["#7a3a4a", "#93505a", "#c98a5a", "#e6b06a", "#ffd98a", "#fff0b8"];
-        rect(t, OPX + 6 - w / 2, OPY + 8 - h * 0.45, Math.max(1, w), Math.max(1, h), INK28);
+        rect(t, OPX + 6 - w / 2, OPY + 8 - h * 0.45, Math.max(1, w), Math.max(1, h), INK29);
         rect(t, OPX + 6 - w / 2 + (k > 0.3 ? 1 : 0), OPY + 8 - h * 0.45 + (k > 0.3 ? 1 : 0), Math.max(1, w - (k > 0.3 ? 2 : 0)), Math.max(1, h), C3[5 - i]);
       }
     };
@@ -108399,7 +109112,7 @@ var HOME = { PIXEL_MASCOTS };
         for (let i = 0; i < 5; i++) {
           const u = 1 + (i * 5 + Math.floor(f / 8) * (i % 2 ? 1 : -1) + 40) % 10, v = 16 - i * 1.6;
           rect(t, OPX + u, OPY + v, 2, 2, [COLOURS7.harbour, COLOURS7.barn, COLOURS7.oak, COLOURS7.plum, COLOURS7.gold][i].f[1]);
-          rect(t, OPX + u, OPY + v, 1, 1, INK28);
+          rect(t, OPX + u, OPY + v, 1, 1, INK29);
         }
       } : void 0 };
     }, fx: (d, f, P2) => {
@@ -108425,8 +109138,8 @@ var HOME = { PIXEL_MASCOTS };
       const Y3 = ["#c9761b", "#ffb02e", "#ffdc8a"];
       for (const i of [0, 1]) {
         const [ox, up] = HEN(f, i), hx = [30, 46][i] + P2.dx, hy = 50 + P2.dy + dip(P2), fx2 = [30, 46][i] + ox, fy = 55 - up, kx = (hx + fx2) / 2 + 6, ky = (hy + fy) / 2;
-        line5(d, hx, hy, kx, ky, INK28, 5);
-        line5(d, kx, ky, fx2, fy, INK28, 5);
+        line5(d, hx, hy, kx, ky, INK29, 5);
+        line5(d, kx, ky, fx2, fy, INK29, 5);
         line5(d, hx + 1, hy, kx + 1, ky, Y3[1], 2.4);
         line5(d, kx + 1, ky, fx2 + 1, fy, Y3[1], 2.4);
         part7(d, (l) => {
@@ -108446,7 +109159,10 @@ var HOME = { PIXEL_MASCOTS };
       if (f > 142 && f < 160) says8(d, 4, -26, "OH.", say2(f, 142, 164));
     } });
     const WOLF = (d, x, y, o = {}) => {
-      if (o.flat) return inFrame(x, y, -Math.PI / 2, 0, 0, () => WOLF(d, 8, -4, { ...o, flat: 0, lies: 1 }));
+      if (o.flat) {
+        const k = o.flat;
+        return inFrame(x, y, -Math.PI / 2 * k, 0, 0, () => WOLF(d, 8 * k, -4 * k, { ...o, flat: 0, lies: k > 0.5 }));
+      }
       const G2 = ["#3f435a", "#6d7490", "#a0a8c4"], p = o.puff || 0, H17 = G2, HOT3 = G2.map((c, i) => mix7(c, ["#8f2438", "#d9505e", "#ff9a92"][i], o.red || 0)), CREAM3 = ["#b3a893", "#e9e0cc", "#fffaf0"], hot2 = { tidy: false };
       if (!o.lies) {
         part7(d, (l) => blob(l, [[x - 7, y - 3], [x - 14, y - 7], [x - 16, y - 17], [x - 13, y - 24], [x - 9, y - 17], [x - 5, y - 9]]), G2, hot2);
@@ -108455,7 +109171,7 @@ var HOME = { PIXEL_MASCOTS };
       part7(d, (l) => {
         rect(l, x + 1, y - 12, 5, 13);
         rect(l, x + 1, y - 2, 7, 3);
-      }, G2.map((c) => mix7(c, INK28, 0.25)), hot2);
+      }, G2.map((c) => mix7(c, INK29, 0.25)), hot2);
       part7(d, (l) => {
         blob(l, [[x - 9, y - 1], [x - 10 - p, y - 11], [x - 6 - 2 * p, y - 22], [x + 1, y - 28], [x + 7 + 2 * p, y - 23], [x + 8 + 4 * p, y - 14], [x + 4 + 2 * p, y - 6], [x, y - 1]]);
         rect(l, x - 8, y - 2, 9, 3);
@@ -108468,7 +109184,7 @@ var HOME = { PIXEL_MASCOTS };
       poly2(d, [[x + 1, y - 24], [x + 8 + 3 * p, y - 23], [x + 8 + 4 * p, y - 15], [x + 6 + 2 * p, y - 10], [x + 4 + p, y - 14], [x + 2, y - 10], [x + 1, y - 16], [x - 1, y - 18]], CREAM3[1]);
       part7(d, (l) => {
         poly2(l, [[x - 5, y - 34], [x - 7, y - 46], [x + 1, y - 38]]);
-      }, H17.map((c) => mix7(c, INK28, 0.2)), hot2);
+      }, H17.map((c) => mix7(c, INK29, 0.2)), hot2);
       part7(d, (l) => {
         blob(l, [[x - 7, y - 28], [x - 6, y - 36], [x + 1, y - 39], [x + 7, y - 36], [x + 10, y - 32], [x + 17, y - 30], [x + 17, y - 27], [x + 9, y - 25], [x + 2, y - 24]]);
         poly2(l, [[x + 1, y - 37], [x + 3, y - 47], [x + 8, y - 35]]);
@@ -108479,20 +109195,20 @@ var HOME = { PIXEL_MASCOTS };
       if (p > 0.3) {
         part7(d, (l) => ell(l, x + 8, y - 27, 1.5 + 3 * p, 1 + 3 * p), HOT3, hot2);
       }
-      rect(d, x + 15, y - 32, 4, 3, INK28);
+      rect(d, x + 15, y - 32, 4, 3, INK29);
       rect(d, x + 16, y - 32, 1, 1, "#8b90a8");
       if (o.blow) {
-        ell(d, x + 17, y - 27, 2, 2, INK28);
+        ell(d, x + 17, y - 27, 2, 2, INK29);
       } else {
-        line5(d, x + 8, y - 27, x + 16, y - 27, INK28);
+        line5(d, x + 8, y - 27, x + 16, y - 27, INK29);
         for (const u of [10, 13]) rect(d, x + u, y - 26, 1, 2, WHITE4);
       }
-      if (o.x) for (const q of [-2, -1, 0, 1, 2]) for (const m of [1, -1]) rect(d, x + 4 + q, y - 33 + q * m, 1, 1, INK28);
+      if (o.x) for (const q of [-2, -1, 0, 1, 2]) for (const m of [1, -1]) rect(d, x + 4 + q, y - 33 + q * m, 1, 1, INK29);
       else {
-        rect(d, x + 2, y - 34, 5, 4, INK28);
+        rect(d, x + 2, y - 34, 5, 4, INK29);
         rect(d, x + 3, y - 33, 3, 3, "#ffd94a");
-        rect(d, x + 5, y - 33, 1, 2, INK28);
-        line5(d, x + 1, y - 37, x + 6, y - 35, INK28);
+        rect(d, x + 5, y - 33, 1, 2, INK29);
+        line5(d, x + 1, y - 37, x + 6, y - 35, INK29);
       }
     };
     add("bigbad", EGG, "Huff, and also puff", { len: 208, once: 1, keep: 1, pose: (f) => {
@@ -108501,8 +109217,8 @@ var HOME = { PIXEL_MASCOTS };
     }, fx: (d, f) => {
       const s = go(f, 2, 26), x = lerp4(-52, -16, s) - 36 * go(f, 188, 207), p1 = bump2(f, 48, 64, 68, 92), p2 = bump2(f, 100, 116, 120, 148), fl = go(f, 156, 166), y = f > 184 ? 55 + 0 : 55;
       if (f > 3) {
-        if (fl < 0.5) come2(d, x, (l, u) => WOLF(l, u, 55, { puff: Math.max(p1, p2), red: p2, blow: f > 66 && f < 92 || f > 118 && f < 148, x: f > 148 }), -16);
-        else if (f < 206) come2(d, x, (l) => WOLF(l, 8, 55, { flat: 1, x: 1 }), -16);
+        if (fl < 0.02) come2(d, x, (l, u) => WOLF(l, u, 55, { puff: Math.max(p1, p2), red: p2, blow: f > 66 && f < 92 || f > 118 && f < 148, x: f > 148 }), -16);
+        else if (f < 206) come2(d, x, (l, u) => WOLF(l, u + 24 * fl, 55, { flat: fl, x: 1 }), -16);
       }
       dust2(d, f - 160, -20, 20);
       if (f > 166 && f < 188) stars3(d, f, -18, 32, 9);
@@ -108521,11 +109237,11 @@ var HOME = { PIXEL_MASCOTS };
       return { dx: 14 * bump2(f, 2, 16, 206, 220), in: h ? 18 * bump2(f, 168, 172, 188, 196) : 0, front: g > 0.5 && f < 158 ? (t) => {
         const [x, y] = [OPX, OPY + 3 + 3];
         for (const u of [0, 6]) {
-          rect(t, x + u, y - 1, 5, 6, INK28);
+          rect(t, x + u, y - 1, 5, 6, INK29);
           rect(t, x + u + 1, y, 3, 4, f % 40 < 20 ? "#8fd6ff" : "#5b9bec");
           rect(t, x + u + 1, y, 1, 1, WHITE4);
         }
-        rect(t, x + 5, y + 1, 1, 2, INK28);
+        rect(t, x + 5, y + 1, 1, 2, INK29);
       } : void 0, eye: f > 158 ? "wide" : "open", lx: -1, side: 0 };
     }, bg: (d, f) => {
       const k = go(f, 2, 18) * (1 - go(f, 202, 222)), y0 = Math.round(100 * (1 - k));
@@ -108536,7 +109252,7 @@ var HOME = { PIXEL_MASCOTS };
         const look4 = f > 158;
         for (let i = 0; i < 6; i++) {
           const x = -33 + i % 2 * 24, y = -21 + (i >> 1) * 25;
-          rect(d, x - 2, y - 2, 20, 19, INK28);
+          rect(d, x - 2, y - 2, 20, 19, INK29);
           rect(d, x - 1, y - 1, 18, 17, "#e8dcc8");
           const lit3 = ["#ffd98a", "#8fd6ff", "#ffc0d0", "#ffe9a0", "#c8b8ff", "#a8e8c0"][i];
           rect(d, x, y, 16, 15, i === 3 && f > 120 && !look4 ? "#2a2438" : lit3);
@@ -108545,8 +109261,8 @@ var HOME = { PIXEL_MASCOTS };
             p(4, 5, 9, 10, ["#8a5fc0", "#3f7fe0", "#c2507a", "#2f8f86", "#c9653f", "#3a3f55"][i]);
             p(5, 7, 3, 3, WHITE4);
             p(9, 7, 3, 3, WHITE4);
-            p(7, 8, 1, 2, INK28);
-            p(11, 8, 1, 2, INK28);
+            p(7, 8, 1, 2, INK29);
+            p(11, 8, 1, 2, INK29);
             continue;
           }
           const s = Math.sin(f / 3 + i);
@@ -108597,7 +109313,7 @@ var HOME = { PIXEL_MASCOTS };
     add("whack", EGG, "One of these times", { len: 200, once: 1, keep: 1, pose: (f) => {
       const H17 = [30, 56, 82, 108], h = H17.find((s) => f >= s - 5 && f < s + 14), v = h ? Math.min(go(f, h - 5, h - 2), 1 - go(f, h + 8, h + 14)) : 0, z = f > 134 && f < 176;
       return { in: 18 * v, steady: 1, eye: f < 120 ? h ? "wide" : "happy" : z ? "happy" : f < 134 ? "open" : "calm", lx: h && Math.floor(f / 26) % 2 ? 1 : -1, ly: -1, dy: H17.some((s) => f >= s && f < s + 3) ? 1.25 : 0, blind: 0, ...mul2(H1(lerp4(-11, -2, go(f, 132, 140)), lerp4(34, 26, go(f, 132, 140))), bump2(f, 122, 131, 163, 172)), front: z ? (t) => {
-        rect(t, OPX - 1, OPY + 1, 13, 4, INK28);
+        rect(t, OPX - 1, OPY + 1, 13, 4, INK29);
         rect(t, OPX, OPY, 11, 4, "#ffd23f");
       } : void 0 };
     }, fx: (d, f, P2) => {
@@ -108617,9 +109333,9 @@ var HOME = { PIXEL_MASCOTS };
         win(t, 0, 0, 12, 2, "#c2375a");
         win(t, 0, 0, 1, 18, "#c2375a");
         win(t, 11, 0, 1, 18, "#c2375a");
-        pic3(t, 5, 5 + b + u, [".rrr..", "rrrry.", ".fkf..", "fffff.", ".fmf..", ".bbb..", "bbybb.", "bbybb.", ".bbb..", ".bbb..", ".bbb..", ".bbb.."], { r: "#e0303e", y: "#ffd84d", f: "#f0c09a", k: INK28, m: "#a81b2c", b: "#3f7fe0" }, f < 122);
+        pic3(t, 5, 5 + b + u, [".rrr..", "rrrry.", ".fkf..", "fffff.", ".fmf..", ".bbb..", "bbybb.", "bbybb.", ".bbb..", ".bbb..", ".bbb..", ".bbb.."], { r: "#e0303e", y: "#ffd84d", f: "#f0c09a", k: INK29, m: "#a81b2c", b: "#3f7fe0" }, f < 122);
         const x = f < 128 ? lerp4(-7, 0, c) : 0;
-        if (f < 158) pic3(t, x, (f < 128 ? 8 : 9) + (hit ? 3 : 0) + u, f % 12 < 6 && f < 128 ? [".wk...", "gggggg", "gwwwww", "......", "gwwww.", ".gggg.", ".ggg..", ".ggg.."] : [".wk...", "gggggg", "gwwwww", ".gggg.", ".ggg..", ".ggg..", ".ggg..", ".ggg.."], { g: "#46b06a", w: WHITE4, k: INK28 });
+        if (f < 158) pic3(t, x, (f < 128 ? 8 : 9) + (hit ? 3 : 0) + u, f % 12 < 6 && f < 128 ? [".wk...", "gggggg", "gwwwww", "......", "gwwww.", ".gggg.", ".ggg..", ".ggg.."] : [".wk...", "gggggg", "gwwwww", ".gggg.", ".ggg..", ".ggg..", ".ggg..", ".ggg.."], { g: "#46b06a", w: WHITE4, k: INK29 });
         if (f > 124 && f < 160) {
           const y = hit ? 8 : 3;
           win(t, 1, y, 6, 2, "#c98f56");
@@ -108678,16 +109394,16 @@ var HOME = { PIXEL_MASCOTS };
       (t) => {
         win(t, 0, 0, 12, 18, "#2f6b8a");
         for (let i = 0; i < 4; i++) win(t, 2 + i * 3, 14 - i * 5 % 11, 1, 1, "#a8dcf6");
-        pic3(t, 0, 6, ["rr......rr", "r..r..r..r", "rr.w..w.rr", ".rrkrrkrr.", "..rrrrrr..", ".rrrkkrrr.", "r..rrrr..r", "..r.rr.r.."], { r: "#ff6b5a", w: WHITE4, k: INK28 });
+        pic3(t, 0, 6, ["rr......rr", "r..r..r..r", "rr.w..w.rr", ".rrkrrkrr.", "..rrrrrr..", ".rrrkkrrr.", "r..rrrr..r", "..r.rr.r.."], { r: "#ff6b5a", w: WHITE4, k: INK29 });
         win(t, 0, 16, 12, 2, "#e3bd80");
       },
       (t) => {
         win(t, 0, 0, 12, 18, "#2a1c4a");
-        pic3(t, 1, 3, [".wwwwwwww.", "wwwwwwwwww", "wkkkwwkkkw", "wkkkwwkkkw", "wwwwkkwwww", ".wwwwwwww.", ".wkwkwkww.", "..wwwwww..", "....ww....", ".wwwwwwww.", "....ww....", ".wwwwwwww.", "....ww....", "..wwwwww..", "....ww...."], { w: "#f0eee6", k: INK28 });
+        pic3(t, 1, 3, [".wwwwwwww.", "wwwwwwwwww", "wkkkwwkkkw", "wkkkwwkkkw", "wwwwkkwwww", ".wwwwwwww.", ".wkwkwkww.", "..wwwwww..", "....ww....", ".wwwwwwww.", "....ww....", ".wwwwwwww.", "....ww....", "..wwwwww..", "....ww...."], { w: "#f0eee6", k: INK29 });
       },
       (t) => {
         win(t, 0, 0, 12, 18, "#ffc0d0");
-        pic3(t, 1, 1, [".ww....ww.", ".wp....pw.", ".wp....pw.", ".wp....pw.", ".wwwwwwww.", "wwwwwwwwww", "wwkwwwwkww", "wwkwwwwkww", "wwwwppwwww", ".wwwwwwww.", "..wwwwww..", ".wwwwwwww.", "wwwwwwwwww", "wwwwwwwwww", "wwwwwwwwww", "wwwwwwwwww", "wwwwwwwwww"], { w: "#f7f4fc", p: "#ff9dbd", k: INK28 });
+        pic3(t, 1, 1, [".ww....ww.", ".wp....pw.", ".wp....pw.", ".wp....pw.", ".wwwwwwww.", "wwwwwwwwww", "wwkwwwwkww", "wwkwwwwkww", "wwwwppwwww", ".wwwwwwww.", "..wwwwww..", ".wwwwwwww.", "wwwwwwwwww", "wwwwwwwwww", "wwwwwwwwww", "wwwwwwwwww", "wwwwwwwwww"], { w: "#f7f4fc", p: "#ff9dbd", k: INK29 });
       }
     ];
     add("lift", EGG, "There are other tenants", { len: 224, once: 1, keep: 1, pose: (f) => {
@@ -108697,7 +109413,7 @@ var HOME = { PIXEL_MASCOTS };
         if (w > 0) for (const s of [0, 1]) {
           const x = s ? 12 - w : 0;
           win(t, x, 0, w, 18, "#c3cae0");
-          win(t, s ? x : x + w - 1, 0, 1, 18, INK28);
+          win(t, s ? x : x + w - 1, 0, 1, 18, INK29);
           if (w > 3) win(t, s ? x + 2 : x + w - 3, 8, 1, 3, "#8a90a8");
         }
       }, mark: f > 6 && f < 198 ? onWall((d) => {
@@ -108719,7 +109435,7 @@ var HOME = { PIXEL_MASCOTS };
       star(t, OPX + 10, OPY + 14, 1, WHITE4);
     }, (t) => {
       win(t, 0, 0, 12, 18, "#a81b2c");
-      pic3(t, 2, 4, ["...gg...", "..yyyy..", ".yyyyyy.", ".yyyyyy.", ".yyyyyy.", "yyyyyyyy", "oooooooo", "...kk..."], { g: "#46b06a", y: "#ffd23f", o: "#c98a1b", k: INK28 });
+      pic3(t, 2, 4, ["...gg...", "..yyyy..", ".yyyyyy.", ".yyyyyy.", ".yyyyyy.", "yyyyyyyy", "oooooooo", "...kk..."], { g: "#46b06a", y: "#ffd23f", o: "#c98a1b", k: INK29 });
     }, (t) => {
       win(t, 0, 0, 12, 18, "#a8dcf6");
       pic3(t, 1, 2, ["....y.....", "....g.....", "...ggg....", "...rgg....", "..ggggg...", "....g.....", "..ggggy...", ".gggggg...", ".gbggggg..", "....g.....", "..gggggg..", ".gygggrgg.", "gggggggggg", "....n.....", "....n....."], { y: "#ffd23f", g: "#2c7a4b", r: "#e0303e", b: "#5bb8ff", n: "#7a4a2a" });
@@ -108751,9 +109467,9 @@ var HOME = { PIXEL_MASCOTS };
         win(t, 0, 0, 12, 18, "#24406e");
         win(t, 0, 11, 12, 7, "#e4f0fb");
         for (const [x, h] of [[0, 7], [3, 5], [9, 8]]) for (let j = 0; j < h; j++) win(t, x + 1 - (j % 4 >> 1) - (j > 4 ? 1 : 0), 12 - h + j, 1 + (j % 4 >> 1) * 2 + (j > 4 ? 2 : 0), 1, "#1c5a40");
-        win(t, 6, 5, 1, 9, INK28);
+        win(t, 6, 5, 1, 9, INK29);
         win(t, 5, 3, 3, 3, f % 40 < 36 ? "#ffe168" : "#c98a1b");
-        win(t, 5, 2, 3, 1, INK28);
+        win(t, 5, 2, 3, 1, INK29);
         for (let i = 0; i < 6; i++) win(t, (i * 5 + (f >> 3)) % 12, (f * 0.4 + i * 5) % 18, 1, 1, WHITE4);
         if (o) {
           const s = lerp4(1, 0.35, far3), w = Math.max(3, Math.round(9 * s)), h = Math.round(13 * s), x = Math.round(lerp4(1, 8, far3)), y = Math.round(lerp4(17, 14, far3)) - h;
@@ -108761,7 +109477,7 @@ var HOME = { PIXEL_MASCOTS };
           if (f > 104) {
             win(t, x + 1, y + Math.round(h * 0.3), Math.max(1, w * 0.25), Math.max(1, h * 0.2), WHITE4);
             win(t, x + w - 1 - Math.max(1, Math.round(w * 0.25)), y + Math.round(h * 0.3), Math.max(1, w * 0.25), Math.max(1, h * 0.2), WHITE4);
-            if (w > 6) for (const q of [x + 2, x + w - 2]) win(t, q, y + Math.round(h * 0.3) + 1, 1, 1, INK28);
+            if (w > 6) for (const q of [x + 2, x + w - 2]) win(t, q, y + Math.round(h * 0.3) + 1, 1, 1, INK29);
           }
         }
       } : void 0, front: f > 170 && f < 200 ? (t) => {
@@ -108797,7 +109513,7 @@ var HOME = { PIXEL_MASCOTS };
             win(t, x - 3, y - 4, 8, 9, (COLOURS7[LOOK.colour] || COLOURS7.paper).g[1]);
             for (const u of [-2, 2]) {
               win(t, x + u, y - 2, 2, 3, WHITE4);
-              win(t, x + u + (f % 8 < 4 ? 0 : 1), y - 1, 1, 1, INK28);
+              win(t, x + u + (f % 8 < 4 ? 0 : 1), y - 1, 1, 1, INK29);
             }
           }
         }
@@ -108807,7 +109523,7 @@ var HOME = { PIXEL_MASCOTS };
         for (const [x, y, w, h] of [[-2, -2, 16, 2], [-2, 18, 16, 2], [-2, 0, 2, 18], [12, 0, 2, 18]]) rect(d, OPX + x, OPY + y, w, h, c);
         for (const [x, y] of [[0, 0], [11, 0], [0, 17], [11, 17]]) rect(d, OPX + x, OPY + y, 1, 1, c);
         rect(d, HX + 2, HY + 2, 3, 2, f % 12 < 6 ? "#5de08a" : "#2f6b4a");
-        rect(d, HX + 18, HY + 1, 4, 3, INK28);
+        rect(d, HX + 18, HY + 1, 4, 3, INK29);
         rect(d, HX + 19, HY + 2, 2, 1, "#ffd84d");
       }) : void 0, tint: "#ff9dbd", gloom: f > 150 ? 1 - go(f, 184, 198) : 0, eye: f > 150 && f < 172 ? "x" : f < 190 ? "half" : "calm" };
     }, fx: (d, f) => {
@@ -108828,7 +109544,7 @@ var HOME = { PIXEL_MASCOTS };
         }
         if (f > 66 && f < 128) {
           const x = 13 - (f - 66) * 0.45 % 20;
-          pic3(t, x, 12 + Math.sin(f / 4), [".oo..o", "okoooo", ".oo..o"], { o: "#ff8b3d", k: INK28 });
+          pic3(t, x, 12 + Math.sin(f / 4), [".oo..o", "okoooo", ".oo..o"], { o: "#ff8b3d", k: INK29 });
           for (let i = 0; i < 3; i++) win(t, 3 + i * 3, 17 - (f * 0.5 + i * 6) % 17, 1, 1, WHITE4);
         }
       } : void 0 };
@@ -108846,7 +109562,7 @@ var HOME = { PIXEL_MASCOTS };
       }
       if (f > 134 && f < 200) {
         const x = -6, y = 54 - Math.abs(Math.sin(f / 4)) * 7 * (1 - ramp3(f, 176, 190));
-        if (f < 198) whole9(x, y, () => inked(d, x - 4, y - 5, ["..ooo...o", ".okoooooo", "ooooooo..", ".oooooooo", "..ooo...o"], { o: "#ff8b3d", k: INK28 }));
+        if (f < 198) whole9(x, y, () => inked(d, x - 4, y - 5, ["..ooo...o", ".okoooooo", "ooooooo..", ".oooooooo", "..ooo...o"], { o: "#ff8b3d", k: INK29 }));
       }
       if (f > 162 && f < 192) says8(d, 0, -8, "STAY FOR TEA", say2(f, 162, 192));
     } });
@@ -108860,13 +109576,13 @@ var HOME = { PIXEL_MASCOTS };
         }
       } : void 0, in: 2, front: f > 20 && f < 156 ? (t) => {
         const y = OPY + 5 - Math.round(12 * (1 - Math.min(go(f, 20, 34), 1 - go(f, 146, 156))));
-        rect(t, OPX - 1, y + 1, 13, 1, INK28);
+        rect(t, OPX - 1, y + 1, 13, 1, INK29);
         rect(t, OPX + 1, y - 4, 9, 5, "#2b2938");
         rect(t, OPX + 1, y - 1, 9, 1, "#5b5870");
         if (a2) {
           const v = OPY + 13 + Math.round(Math.sin(f / 9)), u = OPX + 5;
           if (b < 3) {
-            ell(t, u, v, 3.4, 3.2, INK28);
+            ell(t, u, v, 3.4, 3.2, INK29);
             ell(t, u, v, 2.6, 2.4, "#5fbf4a");
             rect(t, u - 1, v - 2, 1, 1, "#c8f0a0");
             rect(t, u, v - 4, 1, 2, "#7a4a2a");
@@ -108888,11 +109604,11 @@ var HOME = { PIXEL_MASCOTS };
         const x = (u - 6) * z + 12, y = (v - 9) * z + 15;
         const look22 = (x2, y2, n2) => {
           const c = COLOURS7[["paper", "harbour", "barn", "oak", "plum"][(first + n2) % 5]];
-          if (x2 < -1 || y2 < -1 || x2 > 26 || y2 > 31) return n2 ? COLOURS7[["paper", "harbour", "barn", "oak", "plum"][(first + n2 - 1) % 5]].dark || INK28 : "#a8dcf6";
-          if (x2 < 0 || y2 < 0 || x2 > 25 || y2 > 30) return INK28;
+          if (x2 < -1 || y2 < -1 || x2 > 26 || y2 > 31) return n2 ? COLOURS7[["paper", "harbour", "barn", "oak", "plum"][(first + n2 - 1) % 5]].dark || INK29 : "#a8dcf6";
+          if (x2 < 0 || y2 < 0 || x2 > 25 || y2 > 30) return INK29;
           if (x2 >= 24) return c.s[1];
           if (x2 >= 6 && x2 < 18 && y2 >= 6 && y2 < 24) return n2 < 6 ? look22((x2 - 12) * 2 + 12, (y2 - 15) * 1.67 + 15, n2 + 1) : c.dark;
-          if (x2 >= 5 && x2 < 19 && y2 >= 5 && y2 < 25) return INK28;
+          if (x2 >= 5 && x2 < 19 && y2 >= 5 && y2 < 25) return INK29;
           return x2 < 1 || y2 < 1 ? c.f[2] : x2 > 22 || y2 > 28 ? c.f[0] : c.f[1];
         };
         return look22(x, y, 0);
@@ -108917,10 +109633,10 @@ var HOME = { PIXEL_MASCOTS };
       const c = Math.min(ramp3(f, 6, 12), 1 - ramp3(f, 186, 194)), a2 = f < 84 ? f / 4 : 21;
       if (c > 0) inFrame(-13 * (1 - ease5(c)), 0, 0, 0, 0, () => {
         const l = d;
-        rect(l, 57, 38, 5, 3, INK28);
+        rect(l, 57, 38, 5, 3, INK29);
         rect(l, 57, 39, 5, 1, GREY[1]);
         const x = 62, y = 39 + 6 * Math.sin(a2);
-        line5(l, x, 39, x, y, INK28, 3);
+        line5(l, x, 39, x, y, INK29, 3);
         line5(l, x + 1, 39, x + 1, y, GREY[2], 1);
         part7(l, (m) => rect(m, x - 1, y - 2, 6, 4), REDS2, { tidy: false });
       });
@@ -108930,7 +109646,7 @@ var HOME = { PIXEL_MASCOTS };
         const t = f - 97, h = f < 170 ? 1 + 0.35 * Math.exp(-t / 14) * Math.cos(t * 0.75) : 1 - go(f, 170, 180), sw = 7 * Math.sin(t * 0.42) * Math.exp(-t / 30) + 2 * Math.sin(f / 8), k = Math.min(1, t / 4) * h, x1 = 31 + sw - 10 * k, y1 = 40 - 50 * k;
         const n = 9;
         let p = [36, 42];
-        for (const [w, c2] of [[3.4, INK28], [1.4, "#c3cae0"]]) {
+        for (const [w, c2] of [[3.4, INK29], [1.4, "#c3cae0"]]) {
           p = [36, 42];
           for (let i = 1; i <= n * 2; i++) {
             const q = [lerp4(36, x1 + 6, i / (n * 2)) + (i % 2 ? 4 : -4), lerp4(42, y1 + 15, i / (n * 2))];
@@ -108972,7 +109688,7 @@ var HOME = { PIXEL_MASCOTS };
       }, ["#d9981b", "#ffd23f", "#fff0a0"], { n: 2 });
       part7(d, (l) => blob(l, [[x + 1, y - 10], [x + 9, y - 11], [x + 7, y - 5], [x + 2, y - 5]]), ["#c98a1b", "#f0b92e", "#ffd23f"], { tidy: false });
       part7(d, (l) => rect(l, x + 3, y - 20, 7, 4), ["#c9501b", "#ff8b3d", "#ffc08a"], { tidy: false });
-      rect(d, x - 2, y - 24, 3, 4, INK28);
+      rect(d, x - 2, y - 24, 3, 4, INK29);
       rect(d, x - 2, y - 24, 1, 1, WHITE4);
     };
     add("rubber", EGG, "It never says a word", { len: 216, once: 1, keep: 1, pose: (f) => {
@@ -108999,7 +109715,7 @@ var HOME = { PIXEL_MASCOTS };
           const h = [14, 11, 8, 6][i], x = s ? 11 - i : i;
           win(t, x, 7 - h / 2, 1, h, (Math.floor(f / 7) * (v ? 1 : 0) + i) % 2 ? "#7a2a22" : "#9a4632");
         }
-        win(t, 4, 5, 4, 4, INK28);
+        win(t, 4, 5, 4, 4, INK29);
         const e2 = f > 46 && f < 98 ? 1 : f > 100 && f < 124 ? 2 : 0;
         if (e2) {
           const c = e2 > 1 ? "#c98f56" : "#c2553a", y = f > 94 && f < 98 ? 2 : 0;
@@ -109020,7 +109736,7 @@ var HOME = { PIXEL_MASCOTS };
         win(t, 1, 16, 2, 1, "#e0303e");
         win(t, 9, 16, 2, 1, "#e0303e");
         win(t, 5, 15, 3, 3, "#f0c09a");
-        win(t, 5 + (f % 32 < 16 ? 0 : 1), 16, 1, 1, INK28);
+        win(t, 5 + (f % 32 < 16 ? 0 : 1), 16, 1, 1, INK29);
       } } : {}, a1y: o && f % 10 < 3 ? 5 : 0, a2y: sh ? 5 : 0, dx: sh ? 0.8 : 0, eye: f > 164 && f < 196 ? "happy" : "open" };
     }, fx: (d, f) => {
       if (f > 24 && f < 54) says8(d, -8, -8, "DOES IT RUN?", say2(f, 24, 54));
@@ -109067,8 +109783,8 @@ var HOME = { PIXEL_MASCOTS };
         part7(l, (m) => {
           ell(m, a2 - 1, t + 9, 3.6, 3);
         }, WOOD5, { tidy: false });
-        line5(l, a2 + 2, t + 7, a2 + 10, t + 1, INK28, 2);
-        rect(l, a2 - 1, t + 8, 2, 2, INK28);
+        line5(l, a2 + 2, t + 7, a2 + 10, t + 1, INK29, 2);
+        rect(l, a2 - 1, t + 8, 2, 2, INK29);
       } });
       if (pl) notes(d, f, x + 4, 28, 3, 0.4);
       if (f > 108 && f < 124) {
@@ -109082,10 +109798,10 @@ var HOME = { PIXEL_MASCOTS };
       if (f > 34 && f < 60) says8(d, -34, 8, "O NOOK", say2(f, 34, 62), -1);
     } });
     const NOTE = [UX(HX + 1), UY(HY + 21)], noteAt = (d, x, y) => whole9(x, y, () => {
-      rect(d, x, y, 10, 8, INK28);
+      rect(d, x, y, 10, 8, INK29);
       rect(d, x + 1, y + 1, 8, 6, "#ffd84d");
-      rect(d, x + 2, y + 2, 6, 1, INK28);
-      rect(d, x + 2, y + 4, 4, 1, INK28);
+      rect(d, x + 2, y + 2, 6, 1, INK29);
+      rect(d, x + 2, y + 4, 4, 1, INK29);
     });
     add("parcel", EGG, "He was in the whole day", { len: 208, once: 1, keep: 1, pose: (f) => {
       const w = f > 24 && f < 96, r2 = bump2(f, 142, 150, 176, 186);
@@ -109176,7 +109892,7 @@ var HOME = { PIXEL_MASCOTS };
       if (u <= 0) return;
       const [px, py] = palm2(P2, 0), x = lerp4(MIDDLE3 + 6, px, k), y = lerp4(SILLY - 3 + 14 * (1 - u), py, k), t = [20, 36, 52].find((t2) => f >= t2 - 6 && f < t2 + 5), o = 0.15 + 0.85 * go(f, 12, 15) * (1 - go(f, 63, 68)) * (t === void 0 ? 1 : Math.min(1, Math.abs(f - t) / 5)), fn2 = (l) => {
         for (const s of [-1, 1]) {
-          line5(l, x, y, x - 17, y + s * 7 * o - 1, INK28, 4);
+          line5(l, x, y, x - 17, y + s * 7 * o - 1, INK29, 4);
           line5(l, x, y, x - 16, y + s * 7 * o - 1, GREY[2], 1.6);
         }
         part7(l, (m) => {
@@ -109208,7 +109924,7 @@ var HOME = { PIXEL_MASCOTS };
       const o = f > 20 && f < 60;
       return { blind: keys2(f, [6, 0], [14, 1], [64, 1], [72, 0]), noarms: f > 8 && f < 66, eye: f > 70 && f < 150 ? "happy" : "calm", lx: -1, ...mul2(H1(8, 34 + 3 * wave2(f, 4)), bump2(f, 74, 82, 104, 112)), mark: f > 12 && f < 66 ? onWall((d) => {
         const g = 0.5 + 0.5 * Math.sin(f / 5);
-        ell(d, OPX + 5.5, OPY + 8, 4.4, 4.4, INK28);
+        ell(d, OPX + 5.5, OPY + 8, 4.4, 4.4, INK29);
         ell(d, OPX + 5.5, OPY + 8, 3.4, 3.4, "#6e0f16");
         ell(d, OPX + 5.5, OPY + 8, 1.6 + g * 0.8, 1.6 + g * 0.8, "#ff3a2a");
         rect(d, OPX + 5, OPY + 7, 1, 1, "#ffe168");
@@ -109266,9 +109982,9 @@ var HOME = { PIXEL_MASCOTS };
         const i = y * W16 + x;
         if (d[i] || !d[i - 1] || !d[i - W16]) continue;
         const right = d[i + 1], below = d[i + W16];
-        if (right && below) d[i] = INK28;
-        else if (below && d[i + 2] && d[i + 1 + W16] && d[i + 1 - W16]) d[i] = d[i + 1] = INK28;
-        else if (right && d[i + W16 + 1] && d[i + W16 - 1] && d[i + 2 * W16]) d[i] = d[i + W16] = INK28;
+        if (right && below) d[i] = INK29;
+        else if (below && d[i + 2] && d[i + 1 + W16] && d[i + 1 - W16]) d[i] = d[i + 1] = INK29;
+        else if (right && d[i + W16 + 1] && d[i + W16 - 1] && d[i + 2 * W16]) d[i] = d[i + W16] = INK29;
       }
       return d;
     };
@@ -109301,9 +110017,9 @@ var HOME = { PIXEL_MASCOTS };
           lid2[i] = d[i];
           d[i] = null;
         }
-        for (let x = x0; x <= x1; x++) for (const [y, q] of [[cut3, INK28], [cut3 - 1, suit.dark], [cut3 - 2, suit.wall]]) if (x > x0 && x < x1 || y === cut3) lid2[(y + OY) * W16 + x + OX] = q;
+        for (let x = x0; x <= x1; x++) for (const [y, q] of [[cut3, INK29], [cut3 - 1, suit.dark], [cut3 - 2, suit.wall]]) if (x > x0 && x < x1 || y === cut3) lid2[(y + OY) * W16 + x + OX] = q;
         const deep6 = 5;
-        rect(d, x0, rim - deep6, x1 - x0 + 1, deep6 + 1, INK28);
+        rect(d, x0, rim - deep6, x1 - x0 + 1, deep6 + 1, INK29);
         rect(d, x0 + 1, rim - deep6 + 1, x1 - x0 - 1, 1, suit.f[2]);
         rect(d, x0 + 1, rim - deep6 + 1, 2, deep6, suit.f[1]);
         rect(d, x1 - 2, rim - deep6 + 1, 2, deep6, suit.s[1]);
@@ -109354,7 +110070,7 @@ var HOME = { PIXEL_MASCOTS };
             part7(l, (m) => rect(m, x, RIM3 - tall, 17, tall + 1), c.s, { tidy: false });
             for (let i = 0; i < (RIM3 - 1 + OY) * W16; i++) if (d[i]) l[i] = 0;
           }
-          rect(l, x, RIM3 - 1, open3 > 0.05 ? 17 : Math.round(gone) + 3, 2, INK28);
+          rect(l, x, RIM3 - 1, open3 > 0.05 ? 17 : Math.round(gone) + 3, 2, INK29);
           if (t > 0.05) loose2(l, x + 3, y, RISE2 + 4, f > 74 && f < 88 ? "wide" : f > 147 && f < 151 ? "shut" : f > 94 && f < 116 ? "half" : "open", { lx: f < 60 ? 0 : f < 74 ? -1 : f < 116 ? 0 : f < 134 ? 1 : f < 152 ? -1 : 0 });
           if (grip2 > 0.05) {
             const hx = x + Math.round(gone), hy = RIM3 - Math.round(7 * grip2);
@@ -109429,13 +110145,13 @@ var HOME = { PIXEL_MASCOTS };
         rect(d, a2, y, e2 - a2, Math.min(h, SILL2 - y), c);
       };
       if (Y3 - 4 >= SILL2) return;
-      l(cx2 - 1, Y3 - 3, 15, 4, INK28);
+      l(cx2 - 1, Y3 - 3, 15, 4, INK29);
       l(cx2, Y3 - 2, 13, 2, "#3a3e5c");
       l(cx2 + 1, Y3 - 2, 11, 1, "#5b6290");
       l(cx2 - 1, Y3 - 2, 1, 2, "#dfe3f0");
       l(cx2 + 13, Y3 - 2, 1, 2, "#dfe3f0");
       l(cx2 + 4, Y3 - 4, 5, 1, PAPER5);
-      l(X4, Y3, 12, 6, INK28);
+      l(X4, Y3, 12, 6, INK29);
       l(X4, Y3 + 1, 12, 5, "#2f6f66");
       l(X4, Y3 + 1, 12, 1, "#5cc9b8");
       for (let i = 0; i < 5; i++) for (let j = 0; j < 2; j++) l(X4 + 1 + i * 2 + j, Y3 + 3 + j * 2, 1, 1, PAPER5);
@@ -109524,7 +110240,7 @@ var HOME = { PIXEL_MASCOTS };
       P2._ = { id: id4, g, f, phase, part: part8, it, k, age: f - (a2.item ? PULL3 : into), left: total(id4, n) - 1 - f };
       return P2;
     }
-    const FAR7 = 6, away3 = (P2, i) => P2.noarms || P2[i ? "gone2" : "gone1"];
+    const FAR8 = 6, away3 = (P2, i) => P2.noarms || P2[i ? "gone2" : "gone1"];
     const NEXT3 = 6, posing = (id4, f, o) => {
       const P2 = posed(id4, f, o), { phase, k, g } = P2._;
       if (!A[id4].stays || o.inHand || !(phase === "in" && k > 0.9 || phase === "loop" && g < NEXT3 && f < PULL3 + NEXT3)) return P2;
@@ -109544,8 +110260,8 @@ var HOME = { PIXEL_MASCOTS };
           const p = at5(n), q = at5(n + 1);
           if (!p || !q || away3(p, i) || away3(q, i)) continue;
           const [a2, b] = hand1(p, i), [c, e2] = hand1(q, i), r2 = Math.hypot(c - a2, e2 - b);
-          if (r2 <= FAR7) continue;
-          const m = r2 > 14 ? 3 : 2, k2 = (1 - FAR7 / r2) * (ease5(clamp4((m - 0.5 - n) / (2 * m))) - (n < 0 ? 1 : 0));
+          if (r2 <= FAR8) continue;
+          const m = r2 > 14 ? 3 : 2, k2 = (1 - FAR8 / r2) * (ease5(clamp4((m - 0.5 - n) / (2 * m))) - (n < 0 ? 1 : 0));
           x += (c - a2) * k2;
           y += (e2 - b) * k2;
         }
@@ -109603,7 +110319,7 @@ var HOME = { PIXEL_MASCOTS };
       const all2 = now2 && a2.post && !o.nopost ? a2.post(d, g, P2, o) : d;
       return P2.sunk > 0.4 ? peeping(all2, P2) : all2;
     }
-    const around3 = (P2, o) => {
+    const around4 = (P2, o) => {
       const { id: id4, g, phase, it, part: part8 } = P2._, a2 = part8 || A[id4], under5 = layer(), over10 = layer();
       if (phase === "loop" || part8) {
         a2.bg?.(under5, g, P2, o);
@@ -109620,7 +110336,7 @@ var HOME = { PIXEL_MASCOTS };
       }
       return [under5, over10];
     };
-    const draw5 = (id4, f, o) => render(poseAt(id4, f, o), o);
+    const draw6 = (id4, f, o) => render(poseAt(id4, f, o), o);
     const paint2 = (canvas, d) => {
       const x = canvas.getContext("2d"), img = x.createImageData(W16, H16);
       for (let i = 0; i < d.length; i++) if (d[i]) {
@@ -109658,7 +110374,7 @@ var HOME = { PIXEL_MASCOTS };
         this.end?.(false);
         this.from = this.pose;
         const p = this.pose?._;
-        if (p && p.left > 5 && id4 !== this.id) this.rest = { l: around3(this.pose, { ...this.opts, ...this.o }), n: 5 };
+        if (p && p.left > 5 && id4 !== this.id) this.rest = { l: around4(this.pose, { ...this.opts, ...this.o }), n: 5 };
         this.blend = this.pose ? 6 : 0;
         this.id = id4;
         this.o = { cycles: 1, ...o };
@@ -109750,7 +110466,7 @@ var HOME = { PIXEL_MASCOTS };
         }
         const last = was?.P?._.id, d = render(P2, k < 1 && last !== id4 && !stays(last, id4) ? { ...o, coming: k } : o);
         if (k < 1 && was.P._.left > 5 && was.P._.id !== id4 && !(ALOFT.includes(last) && ALOFT.includes(id4))) {
-          was.rest ??= around3(was.P, was.o);
+          was.rest ??= around4(was.P, was.o);
           pieces3(d, was.rest[0], 1 - k, true);
           pieces3(d, was.rest[1], 1 - k);
         }
@@ -109809,7 +110525,7 @@ var HOME = { PIXEL_MASCOTS };
       }
     };
     const infoOf = () => Object.fromEntries(ANIMS.map((k) => [k, { name: A[k].name, group: A[k].group, once: !!A[k].once, ...A[k].reward && { reward: A[k].reward } }])), introOf = (id4) => intoOf(A[id4]), outroOf = (id4) => awayOf(A[id4]);
-    const kit3 = { as, turned: inFrame, SIZE, REST: REST7, INK: INK28, WHITE: WHITE4, PAPER: PAPER5, layer, part: part7, inked, ell, rect, line: line5, blob, poly: poly2, still: still3, lerp: lerp4, ease: ease5, clamp: clamp4, wave: wave2, ITEMS, whole: whole9, steady, cell: cell2, frame: frame4, crop, picture: picture8, task, infoOf, introOf, outroOf, ...EXTRA2 };
+    const kit3 = { as, turned: inFrame, SIZE, REST: REST7, INK: INK29, WHITE: WHITE4, PAPER: PAPER5, layer, part: part7, inked, ell, rect, line: line5, blob, poly: poly2, still: still3, lerp: lerp4, ease: ease5, clamp: clamp4, wave: wave2, ITEMS, whole: whole9, steady, cell: cell2, frame: frame4, crop, picture: picture8, task, infoOf, introOf, outroOf, ...EXTRA2 };
     const tailor = {
       bite: ["eat-sandwich", "sandwich"],
       // what he plays with a snack from outside, and what is drawn in it that it stands in for
@@ -109823,7 +110539,7 @@ var HOME = { PIXEL_MASCOTS };
       },
       // hangs below the sill
       colour: (id4, c) => {
-        if (c) COLOURS7[id4] = { ...COLOURS7.paper, f: c, s: c.map((x) => mix7(x, INK28, 0.4)), dark: mix7(c[0], INK28, 0.8), wall: mix7(c[0], INK28, 0.6) };
+        if (c) COLOURS7[id4] = { ...COLOURS7.paper, f: c, s: c.map((x) => mix7(x, INK29, 0.4)), dark: mix7(c[0], INK29, 0.8), wall: mix7(c[0], INK29, 0.6) };
         else delete COLOURS7[id4];
       }
     };
@@ -109831,7 +110547,7 @@ var HOME = { PIXEL_MASCOTS };
       const P2 = poseAt(id4, f);
       return [0, 1].map((i) => P2.noarms || P2[i ? "gone2" : "gone1"] || rests(P2, i) && (P2.blind >= 0.8 || P2.in > 9 && !P2.reach) ? void 0 : hand0(P2, i));
     };
-    const api = { id: ID3, name: NAME3, OUTFITS, SLOTS: SLOTS2, COLOURS: COLOURS7, CREW: [], fpsOf, A, ANIMS, ITEMS, W: W16, H: H16, OX, OY, FPS, FLOOR: FLOOR5, PULL: PULL3, total, draw: draw5, layer, paint: paint2, Mascot, kit: kit3, tailor };
+    const api = { id: ID3, name: NAME3, OUTFITS, SLOTS: SLOTS2, COLOURS: COLOURS7, CREW: [], fpsOf, A, ANIMS, ITEMS, W: W16, H: H16, OX, OY, FPS, FLOOR: FLOOR5, PULL: PULL3, total, draw: draw6, layer, paint: paint2, Mascot, kit: kit3, tailor };
     if (typeof module !== "undefined") module.exports = api;
     else (root.PIXEL_MASCOTS ??= {})[ID3] = api;
   })(typeof globalThis2 !== "undefined" ? globalThis2 : this);
@@ -110512,7 +111228,7 @@ var HOME = { PIXEL_MASCOTS };
 (function(globalThis2, module) {
   ((root) => {
     const W16 = 104, H16 = 80, OX = 16, OY = 20, FLOOR5 = 55, FPS = 16, LOOP12 = 48;
-    const INK28 = "#17131f", WHITE4 = "#ffffff", PAPER5 = "#fbf5ea";
+    const INK29 = "#17131f", WHITE4 = "#ffffff", PAPER5 = "#fbf5ea";
     const layer = () => new Array(W16 * H16).fill(null);
     let M2 = [1, 0, 0, 1, 0, 0];
     const at4 = (x, y) => [M2[0] * x + M2[2] * y + M2[4], M2[1] * x + M2[3] * y + M2[5]];
@@ -110671,7 +111387,7 @@ var HOME = { PIXEL_MASCOTS };
       if (o.tidy !== false) tidy2(s, a2, b, c, e2);
       const g = (x, y) => x < 0 || y < 0 || x >= W16 || y >= H16 ? null : s[y * W16 + x], [dk, base, hi] = ramp4.length > 2 ? ramp4 : ramp4.length > 1 ? [ramp4[0], ramp4[1], ramp4[1]] : [ramp4[0], ramp4[0], ramp4[0]], n = o.n ?? 1, q = Math.ceil(n * 0.7), h = Math.max(1, n - 1);
       for (let y = b; y <= e2; y++) for (let x = a2; x <= c; x++) if (g(x, y)) d[y * W16 + x] = s[y * W16 + x] !== 1 ? s[y * W16 + x] : !g(x, y + n) || !g(x + h, y) || !g(x + q, y + q) ? dk : !g(x, y - 1) || !g(x - 1, y - 1) ? hi : base;
-      else if (o.ink !== null && (g(x - 1, y) || g(x + 1, y) || g(x, y - 1) || g(x, y + 1))) d[y * W16 + x] = o.ink || INK28;
+      else if (o.ink !== null && (g(x - 1, y) || g(x + 1, y) || g(x, y - 1) || g(x, y + 1))) d[y * W16 + x] = o.ink || INK29;
       return s;
     }
     const inked = (d, x, y, rows3, pal, flip2) => part7(d, (l) => art2(l, x, y, rows3, pal, flip2), [WHITE4], { tidy: false });
@@ -110721,7 +111437,7 @@ var HOME = { PIXEL_MASCOTS };
       let edge4 = 0, ink4 = 0, n = 0;
       for (let i = W16; i < W16 * H16 - W16; i++) if (t[i] && side2(t, i)) {
         edge4++;
-        if (t[i] === INK28) ink4++;
+        if (t[i] === INK29) ink4++;
       }
       for (let v = 0; v < H16; v++) for (let u = 0; u < W16; u++) {
         const p = Math.round(cx2 + (u - cx2) / k), q = Math.round(cy2 + (v - cy2) / k), c = p >= 0 && q >= 0 && p < W16 && q < H16 && t[q * W16 + p];
@@ -110733,7 +111449,7 @@ var HOME = { PIXEL_MASCOTS };
       if (ink4 > edge4 * 0.6) {
         if (n < 14) return;
         const o = s.slice();
-        for (let i = W16; i < W16 * H16 - W16; i++) if (!s[i] && [i - 1, i + 1, i - W16, i + W16].some((j) => s[j] && s[j] !== INK28)) o[i] = INK28;
+        for (let i = W16; i < W16 * H16 - W16; i++) if (!s[i] && [i - 1, i + 1, i - W16, i + W16].some((j) => s[j] && s[j] !== INK29)) o[i] = INK29;
         for (let i = 0; i < o.length; i++) s[i] = o[i];
       }
       s.forEach((c, i) => {
@@ -110853,7 +111569,7 @@ var HOME = { PIXEL_MASCOTS };
       const lo = 38 - ROOM5[0] + 2, hi = 38 + ROOM5[1] - w - 2;
       return [Math.max(lo, Math.min(x, Math.max(lo, hi))), Math.max(y, FLOOR5 - ROOM5[2] + 2)];
     };
-    const bubble2 = (d, x0, y0, w, h, draw6, k = 1, tail = 1) => {
+    const bubble2 = (d, x0, y0, w, h, draw7, k = 1, tail = 1) => {
       const [x, y] = onPage(x0, y0, w, h + 2);
       return grow(d, k, tail > 0 ? x + w - 3 : x + 3, y + h + 2, (d2) => still3(() => {
         part7(d2, (t) => {
@@ -110862,7 +111578,7 @@ var HOME = { PIXEL_MASCOTS };
           rect(t, tail > 0 ? x + w - 6 : x + 3, y + h, 3, 1, PAPER5);
           put4(t, tail > 0 ? x + w - 4 : x + 3, y + h + 1, PAPER5);
         }, [PAPER5], { tidy: false });
-        if (k >= 1) draw6?.(x, y, d2);
+        if (k >= 1) draw7?.(x, y, d2);
       }));
     };
     const LETTERS2 = { H: ["#.#", "#.#", "###", "#.#", "#.#"], O: ["###", "#.#", "#.#", "#.#", "###"], N: ["#..#", "##.#", "#.##", "#..#", "#..#"], K: ["#.#", "#.#", "##.", "#.#", "#.#"], "!": ["#", "#", "#", ".", "#"], "?": ["##.", "..#", ".#.", "...", ".#."], Z: ["###", "..#", ".#.", "#..", "###"], F: ["###", "#..", "##.", "#..", "#.."], I: ["#", "#", "#", "#", "#"], E: ["###", "#..", "##.", "#..", "###"], ".": [".", ".", ".", ".", "#"], Y: ["#.#", "#.#", ".#.", ".#.", ".#."], B: ["##.", "#.#", "##.", "#.#", "##."], A: [".#.", "#.#", "###", "#.#", "#.#"], G: [".##", "#..", "#.#", "#.#", ".##"], " ": [".."], P: ["##.", "#.#", "##.", "#..", "#.."], R: ["##.", "#.#", "##.", "#.#", "#.#"], D: ["##.", "#.#", "#.#", "#.#", "##."], S: [".##", "#..", ".#.", "..#", "##."], T: ["###", ".#.", ".#.", ".#.", ".#."], Q: ["###", "#.#", "#.#", "###", "..#"], U: ["#.#", "#.#", "#.#", "#.#", "###"], C: [".##", "#..", "#..", "#..", ".##"], L: ["#..", "#..", "#..", "#..", "###"], M: ["#...#", "##.##", "#.#.#", "#...#", "#...#"], W: ["#...#", "#...#", "#.#.#", "##.##", "#...#"], V: ["#.#", "#.#", "#.#", "#.#", ".#."], J: ["..#", "..#", "..#", "#.#", ".#."], X: ["#.#", "#.#", ".#.", "#.#", "#.#"], ",": [".", ".", ".", "#", "#"], 1: [".#", "##", ".#", ".#", ".#"], 2: ["##.", "..#", ".#.", "#..", "###"], 3: ["##.", "..#", ".#.", "..#", "##."], 4: ["#.#", "#.#", "###", "..#", "..#"], 5: ["###", "#..", "##.", "..#", "##."], 7: ["###", "..#", ".#.", ".#.", ".#."], 0: ["###", "#.#", "#.#", "#.#", "###"] };
@@ -110877,7 +111593,7 @@ var HOME = { PIXEL_MASCOTS };
         LOOK = was;
       }
     };
-    const word5 = (d, x, y, t, c = INK28) => {
+    const word5 = (d, x, y, t, c = INK29) => {
       for (const k of MIRROR ? [...t].reverse() : t) {
         still3(() => art2(d, x, y, LETTERS2[k], { "#": c }, MIRROR));
         x += LETTERS2[k][0].length + 1;
@@ -110916,7 +111632,7 @@ var HOME = { PIXEL_MASCOTS };
       melon: (d, x, y, k = 3) => {
         part7(d, (l) => poly2(l, [[x - 7, y - 7], [x + 8, y - 7], [x + 5, y - 2], [x + 2, y + 0.9], [x - 2, y + 0.9], [x - 5, y - 2]]), ["#2c7a4b", "#46b06a", "#46b06a"]);
         poly2(d, [[x - 5, y - 7], [x + 6, y - 7], [x + 3, y - 2], [x + 1, y - 0.9], [x - 1, y - 0.9], [x - 3, y - 2]], "#ff5f6d");
-        for (const [i, j] of [[-2, -5], [1, -4], [3, -6], [0, -2]]) put4(d, x + i, y + j, INK28);
+        for (const [i, j] of [[-2, -5], [1, -4], [3, -6], [0, -2]]) put4(d, x + i, y + j, INK29);
       },
       yuzu: (d, x, y) => {
         part7(d, (l) => ell(l, x, y - 3, 3.4, 3.2), ["#d9821e", "#ffb02e", "#ffd98a"]);
@@ -110936,7 +111652,7 @@ var HOME = { PIXEL_MASCOTS };
           ell(l, x, y - 2, 4, 2.2);
           poly2(l, [[x + 3, y - 2], [x + 7, y - 5], [x + 7, y + 1]]);
         }, BLUE4, { tidy: false });
-        put4(d, x - 2, y - 2, INK28);
+        put4(d, x - 2, y - 2, INK29);
       },
       gift: (d, x, y) => {
         part7(d, (l) => rect(l, x - 5, y - 8, 11, 9), REDS2, { tidy: false });
@@ -110996,7 +111712,7 @@ var HOME = { PIXEL_MASCOTS };
       };
       if (k < 0.04) {
         part7(d, (l) => rect(l, x2, y2 - h + 1, w, h), C3, { tidy: false });
-        rect(d, x2 - 1, y2 - h + 1, 1, h, INK28);
+        rect(d, x2 - 1, y2 - h + 1, 1, h, INK29);
         rect(d, x2 + Math.round(w * 0.35), y2 - (h >> 1), Math.round(w * 0.4), 1, GOLD9[1]);
         return;
       }
@@ -111032,21 +111748,21 @@ var HOME = { PIXEL_MASCOTS };
       const lim = (v) => Math.round(lerp3(a2, b + 1, left)) - [0, 1, 2, 1, 0][v % 5];
       for (let i = 0; i < t.length; i++) {
         const u = i % W16, v = i / W16 | 0, l = lim(v);
-        if (t[i] && u <= l) d[i] = u === l ? INK28 : t[i];
+        if (t[i] && u <= l) d[i] = u === l ? INK29 : t[i];
       }
     };
     const ID3 = "dunk", NAME3 = "Dunk", SHADE7 = 38, WIDE9 = 13, PULL3 = 34;
     const SLOTS2 = { head: ["santa", "beanie", "bowler", "tophat", "deer", "boater", "cap", "monocle", "party", "crown", "lily", "sparkler", "rose", "frog", "cosy", "knots", "leaf", "bat"], neck: ["bowtie", "cravat", "medal", "pearls", "scarf"], full: ["tux", "squire", "ace", "rubber", "swan", "hero", "devil", "bubbly", "jack", "pond", "carrot", "bather", "scarecrow", "phantom", "nutcracker", "postie", "court"] };
     const OUTFITS = ["plain", ...SLOTS2.neck, ...SLOTS2.head, ...SLOTS2.full], wears = (o) => (o.outfit || "plain").split("+");
-    const YL = ["#d28a14", "#f9c43a", "#ffe388"], OR = ["#d25f1c", "#f58a35", "#ffb668"], FAR7 = ["#a94a14", "#cf6a22", "#e98a42"], PW2 = ["#a9a7bd", "#d0cfde", "#ecebf4"], RING2 = ["#c3cbe0", "#f4f7ff", "#ffffff"], BR = ["#6d3a2c", "#985440", "#bd7657"], GR = ["#12664e", "#23966f", "#5fd3a3"];
+    const YL = ["#d28a14", "#f9c43a", "#ffe388"], OR = ["#d25f1c", "#f58a35", "#ffb668"], FAR8 = ["#a94a14", "#cf6a22", "#e98a42"], PW2 = ["#a9a7bd", "#d0cfde", "#ecebf4"], RING2 = ["#c3cbe0", "#f4f7ff", "#ffffff"], BR = ["#6d3a2c", "#985440", "#bd7657"], GR = ["#12664e", "#23966f", "#5fd3a3"];
     const COLOURS7 = {
-      mallard: [GR, RING2, BR, PW2, YL, OR, FAR7],
-      hen: [["#6b4a30", "#a3794f", "#cda274"], ["#a98c66", "#dcc29a", "#f2e2c4"], ["#5b4030", "#86603f", "#b0855c"], ["#b39770", "#d6bd94", "#efdfc0"], ["#b45a1c", "#e58a36", "#ffb668"], OR, FAR7],
-      white: [["#b7c0dc", "#f3f6fd", "#ffffff"], ["#a3aed0", "#dfe5f3", "#ffffff"], ["#b7c0dc", "#f3f6fd", "#ffffff"], ["#a3aed0", "#dfe5f3", "#ffffff"], ["#d9731a", "#ffa032", "#ffcc7a"], OR, FAR7],
+      mallard: [GR, RING2, BR, PW2, YL, OR, FAR8],
+      hen: [["#6b4a30", "#a3794f", "#cda274"], ["#a98c66", "#dcc29a", "#f2e2c4"], ["#5b4030", "#86603f", "#b0855c"], ["#b39770", "#d6bd94", "#efdfc0"], ["#b45a1c", "#e58a36", "#ffb668"], OR, FAR8],
+      white: [["#b7c0dc", "#f3f6fd", "#ffffff"], ["#a3aed0", "#dfe5f3", "#ffffff"], ["#b7c0dc", "#f3f6fd", "#ffffff"], ["#a3aed0", "#dfe5f3", "#ffffff"], ["#d9731a", "#ffa032", "#ffcc7a"], OR, FAR8],
       teal: [["#7a3420", "#b0563a", "#da8663"], ["#0f5f5c", "#22a394", "#7be0c4"], ["#6f7488", "#a3a9bd", "#cdd2e0"], ["#d9cfae", "#f3ead0", "#ffffff"], ["#2f3246", "#4d5270", "#7d84a6"], ["#5a5b67", "#8a8c9c", "#c3c6d4"], ["#474854", "#6f717f", "#a4a7b6"]],
       tufted: [["#1b1a2e", "#332f55", "#6a5fa0"], ["#1b1a2e", "#332f55", "#6a5fa0"], ["#23253a", "#3a3e5c", "#62688f"], ["#b9c0d8", "#eef1fb", "#ffffff"], ["#5b7fae", "#93b8e2", "#d2e6fb"], ["#4d5270", "#7a81a3", "#a9b0cd"], ["#3b3f5a", "#5f6587", "#8b92b3"], "#ffe08a"],
-      mandarin: [["#b8481c", "#ee7a2e", "#ffb06a"], ["#d9cfae", "#fff3d6", "#ffffff"], ["#3b2a68", "#6446a6", "#9a7de0"], ["#c96a1a", "#ffa23a", "#ffd08a"], ["#a81b36", "#e23b4e", "#ff8a8a"], OR, FAR7],
-      gold: [["#c98a1b", "#ffc94d", "#ffeeb0"], ["#d9b25a", "#fff3c4", "#ffffff"], ["#b57614", "#f2b436", "#ffe08a"], ["#d49a2a", "#ffd769", "#fff0b8"], OR, OR, FAR7]
+      mandarin: [["#b8481c", "#ee7a2e", "#ffb06a"], ["#d9cfae", "#fff3d6", "#ffffff"], ["#3b2a68", "#6446a6", "#9a7de0"], ["#c96a1a", "#ffa23a", "#ffd08a"], ["#a81b36", "#e23b4e", "#ff8a8a"], OR, FAR8],
+      gold: [["#c98a1b", "#ffc94d", "#ffeeb0"], ["#d9b25a", "#fff3c4", "#ffffff"], ["#b57614", "#f2b436", "#ffe08a"], ["#d49a2a", "#ffd769", "#fff0b8"], OR, OR, FAR8]
     };
     const REST7 = {
       sunk: 0,
@@ -111156,7 +111872,7 @@ var HOME = { PIXEL_MASCOTS };
       const t = layer(), arm = P2.arm > 0.1;
       if (arm) {
         const { e: e2, h, a: a2 } = armAt(P2.arm), c = Math.cos(a2), k = Math.sin(a2), T2 = (i, j) => [h[0] + i * c - j * k, h[1] + i * k + j * c];
-        for (const j of [-1.5, 1.5]) line5(t, ...T2(-1.8, j), ...T2(3, j * 1.25), INK28);
+        for (const j of [-1.5, 1.5]) line5(t, ...T2(-1.8, j), ...T2(3, j * 1.25), INK29);
         line5(t, ...T2(-8, 0.8), ...T2(-4.6, 0.8), C3[0]);
       } else inFrame(0, 0, -(P2.wing * 78 + 4) * DEG, 37, 42.6, () => {
         for (const [x, y, u, v] of [[50, 41, 54.4, 42], [47.6, 42.6, 51.8, 44.4], [44, 44.4, 47.4, 46.6]]) line5(t, x, y, u, v, C3[0]);
@@ -111292,7 +112008,7 @@ var HOME = { PIXEL_MASCOTS };
         else delete LENT[id4];
       },
       colour: (id4, c, eye) => {
-        if (c) COLOURS7[id4] = [c, [mix7(c[0], WHITE4, 0.45), mix7(c[1], WHITE4, 0.6), mix7(c[2], WHITE4, 0.7)], [mix7(c[0], INK28, 0.15), mix7(c[1], c[0], 0.5), mix7(c[2], c[1], 0.5)], [mix7(c[0], WHITE4, 0.3), mix7(c[1], WHITE4, 0.35), mix7(c[2], WHITE4, 0.5)], YL, OR, FAR7, eye];
+        if (c) COLOURS7[id4] = [c, [mix7(c[0], WHITE4, 0.45), mix7(c[1], WHITE4, 0.6), mix7(c[2], WHITE4, 0.7)], [mix7(c[0], INK29, 0.15), mix7(c[1], c[0], 0.5), mix7(c[2], c[1], 0.5)], [mix7(c[0], WHITE4, 0.3), mix7(c[1], WHITE4, 0.35), mix7(c[2], WHITE4, 0.5)], YL, OR, FAR8, eye];
         else delete COLOURS7[id4];
       }
     };
@@ -111409,7 +112125,7 @@ var HOME = { PIXEL_MASCOTS };
       sly: [-1, 0, ["..##", "#o##", ".##."]]
       // slanted, for the devil
     };
-    const eyeAt = (d, x, y, e2, P2, m, C3 = INK28, front4 = false) => level(x, y, (x2, y2) => {
+    const eyeAt = (d, x, y, e2, P2, m, C3 = INK29, front4 = false) => level(x, y, (x2, y2) => {
       const lx2 = clamp4(Math.round(P2.lx), -1, 1), ly = clamp4(Math.round(P2.ly), -1, 1);
       if (e2 === "wide") {
         const u2 = x2 - 1, v2 = y2 - 1;
@@ -111417,11 +112133,11 @@ var HOME = { PIXEL_MASCOTS };
           rect(l, u2, v2 + 1, 4, 3);
           rect(l, u2 + 1, v2, 2, 5);
         }, [WHITE4], { tidy: false });
-        rect(d, x2 + (front4 ? 0 : m > 0 ? -1 : 1) + (front4 ? lx2 : lx2 ? lx2 : m > 0 ? 0 : -0), y2 + (ly || 0), 2, 3, INK28);
+        rect(d, x2 + (front4 ? 0 : m > 0 ? -1 : 1) + (front4 ? lx2 : lx2 ? lx2 : m > 0 ? 0 : -0), y2 + (ly || 0), 2, 3, INK29);
         return;
       }
       const [u, v, rows3] = EYES2[e2] || EYES2.calm, w = rows3[0].length, moves = e2 === "calm" || e2 === "open";
-      art2(d, m > 0 ? x2 + u + (moves ? lx2 : 0) : x2 + 1 - u - (w - 1) + (moves ? lx2 : 0), y2 + v + (moves ? ly : 0), rows3, { "#": C3, o: C3 === INK28 ? WHITE4 : INK28 }, m < 0 !== (front4 && (e2 === "mad" || e2 === "sad" || e2 === "sly")));
+      art2(d, m > 0 ? x2 + u + (moves ? lx2 : 0) : x2 + 1 - u - (w - 1) + (moves ? lx2 : 0), y2 + v + (moves ? ly : 0), rows3, { "#": C3, o: C3 === INK29 ? WHITE4 : INK29 }, m < 0 !== (front4 && (e2 === "mad" || e2 === "sad" || e2 === "sly")));
     });
     const billOn = (d, b, C3) => level(CX2, 30, (x, y) => {
       const n = Math.round(b * 2);
@@ -111434,11 +112150,11 @@ var HOME = { PIXEL_MASCOTS };
       rect(d, x - 3, y + 2, 7, 1, C3[1]);
       rect(d, x - 2, y + 3 + n, 5, 1, C3[0]);
       if (n) rect(d, x - 2, y + 2, 5, n, "#c24e60");
-      put4(d, x - 1, y + 1, INK28);
-      put4(d, x + 1, y + 1, INK28);
+      put4(d, x - 1, y + 1, INK29);
+      put4(d, x + 1, y + 1, INK29);
     });
     const sideBill = (d, s, open3, C3) => {
-      const o = Math.atan2(M2[1], M2[0]), t = o - Math.round(o / Math.PI * 2) * Math.PI / 2, over9 = Math.cos(o) < -0.7, n = Math.max(6, Math.round(9 * Math.cos(t))), dark3 = mix7(C3[0], INK28, 0.38);
+      const o = Math.atan2(M2[1], M2[0]), t = o - Math.round(o / Math.PI * 2) * Math.PI / 2, over9 = Math.cos(o) < -0.7, n = Math.max(6, Math.round(9 * Math.cos(t))), dark3 = mix7(C3[0], INK29, 0.38);
       if (Math.abs(o) > 0.5) {
         const X4 = (x) => s > 0 ? x : 58 - x, p = (q) => q.map(([x, y]) => [X4(x), y]);
         part7(d, (l) => poly2(l, p([[23, 28], [21.6, 28], [19.6, 29.2], [15.6, 29.2], [14.4, 30], ...open3 ? [[14.4, 31], [23, 31.6]] : [[14.4, 31.4], [16, 32.6], [23, 33]]])), [C3[1]], { tidy: false });
@@ -111560,7 +112276,7 @@ var HOME = { PIXEL_MASCOTS };
       watch: (d, x, y) => {
         part7(d, (l) => ell(l, x, y - 3.4, 3.6, 3.6), GOLD9);
         ell(d, x, y - 3.4, 2.3, 2.3, PAPER5);
-        row3(d, x, y, INK28, [0, -5, 1, 2], [1, -3]);
+        row3(d, x, y, INK29, [0, -5, 1, 2], [1, -3]);
         part7(d, (l) => rect(l, x - 1, y - 9, 2, 1), GOLD9, { tidy: false });
       },
       card: (d, x, y) => {
@@ -111619,7 +112335,7 @@ var HOME = { PIXEL_MASCOTS };
           rect(l, x - 3, y - 4, 7, 5);
           rect(l, x - 1, y - 6, 3, 2);
         }, BLUE4, { tidy: false });
-        rect(d, x - 1, y - 6, 3, 1, INK28);
+        rect(d, x - 1, y - 6, 3, 1, INK29);
       },
       lens: (d, x, y) => {
         part7(d, (l) => rect(l, x - 1, y - 4, 2, 5), WOOD5, { tidy: false });
@@ -111671,7 +112387,7 @@ var HOME = { PIXEL_MASCOTS };
           ell(l, x, y - 8.4, 3.2, 2.8);
         }, ["#7a3514", "#b8571f", "#e98a42"]);
         line5(d, x, y - 16, x, y - 2, "#f3ead0");
-        row3(d, x, y, INK28, [-2, -5, 1, 2], [2, -5, 1, 2], [-1, -1, 3]);
+        row3(d, x, y, INK29, [-2, -5, 1, 2], [2, -5, 1, 2], [-1, -1, 3]);
       },
       umbrella: (d, x, y) => {
         part7(d, (l) => {
@@ -111692,15 +112408,15 @@ var HOME = { PIXEL_MASCOTS };
         if (h) poly2(d, [[x - 9, y - 9 - h], [x + 10, y - 9], [x - 9, y - 9]], "#2a1710");
         for (let i = -5; i < 6; i++) {
           const n = Math.abs(i);
-          if (n < 5) put1(i, 4, INK28);
-          put1(i, 3, n < 4 ? C3[0] : INK28);
+          if (n < 5) put1(i, 4, INK29);
+          put1(i, 3, n < 4 ? C3[0] : INK29);
           if (n === 4) put1(i, 2, C3[0]);
         }
         part7(d, (l) => rect(l, x - 9, y - 9, 19, 10), C3, { tidy: false });
         part7(d, (l) => poly2(l, [[x - 9, y - 9 - h], [x - 7, y - 12 - h], [x + 8, y - 12], [x + 10, y - 9]]), C3, { tidy: false });
         for (const i of [-6, 6]) rect(d, x + i, y - 9, 2, 10, GOLD9[1]);
         rect(d, x - 1, y - 8, 3, 3, GOLD9[1]);
-        put4(d, x, y - 7, INK28);
+        put4(d, x, y - 7, INK29);
       },
       kettle: (d, x, y) => {
         part7(d, (l) => {
@@ -111716,7 +112432,7 @@ var HOME = { PIXEL_MASCOTS };
           ell(l, x, y - 4, 6, 4.8);
           rect(l, x - 5, y - 1, 11, 2);
         }, SILVER);
-        rect(d, x - 1, y - 10, 3, 1, INK28);
+        rect(d, x - 1, y - 10, 3, 1, INK29);
       },
       musicbox: (d, x, y, a2 = 0) => {
         part7(d, (l) => rect(l, x - 7, y - 6, 15, 7), ["#3b2a68", "#6446a6", "#9a7de0"], { tidy: false });
@@ -111740,7 +112456,7 @@ var HOME = { PIXEL_MASCOTS };
       X4.body(() => {
         const [a2, b, c, e2, g, h] = M2, D2 = a2 * e2 - b * c;
         X4.shape.forEach((s, i) => {
-          if (!s || d[i] === INK28) return;
+          if (!s || d[i] === INK29) return;
           const u = i % W16 - OX - g, v = (i / W16 | 0) - OY - h, r2 = which((u * e2 - v * c) / D2, (v * a2 - u * b) / D2, X4.z[i]);
           if (!r2) return;
           let n = -1;
@@ -111755,7 +112471,7 @@ var HOME = { PIXEL_MASCOTS };
       for (const k of [-1, 1]) part7(d, (l) => poly2(l, [[x + s, y], [x + s + k * 4.4, y - 2.6], [x + s + k * 4.4, y + 3]]), C3, { tidy: false });
       part7(d, (l) => rect(l, x + s - 1, y - 1, 2, 3), C3, { tidy: false });
     };
-    const BOWTIE = (d, x, y) => inked(d, x - 7, y - 3, [".hh.........rr.", "hhrrr.....hrrrr", "hrrrrrkkkhrrrrd", "hrrrdkhrrkdrrrd", "rrrrrkrrdkrrrdd", "rrrdd.kkk.rrddd", ".dd.........dd."], { r: REDS2[1], h: REDS2[2], d: REDS2[0], k: INK28 });
+    const BOWTIE = (d, x, y) => inked(d, x - 7, y - 3, [".hh.........rr.", "hhrrr.....hrrrr", "hrrrrrkkkhrrrrd", "hrrrdkhrrkdrrrd", "rrrrrkrrdkrrrdd", "rrrdd.kkk.rrddd", ".dd.........dd."], { r: REDS2[1], h: REDS2[2], d: REDS2[0], k: INK29 });
     Object.assign(NECKS2, {
       bowtie: { draw: (d, P2) => {
         ribbon2(d, P2, ["#5c1020", "#8a1a2c", "#a81b2c"], 0.6);
@@ -111808,26 +112524,26 @@ var HOME = { PIXEL_MASCOTS };
       tophat: [[".hhkkkkkkkd.", ".hkkkkkkkkd.", ".hkkkkkkkkd.", ".hkkkkkkkkd.", ".hkkkkkkkkd.", ".hkkkkkkkkd.", ".gggggggggg.", "hhkkkkkkkkdd", ".dddddddddd."], 6, { ...K3, g: GR[1] }, 2],
       deer: [[".....rr.rr.....", "......rrr......", "....hhfrfftt...", "...httffffttd..", "..httmffffmttd.", "..tttmffffmttd.", "..tmttmffmttmd.", "bbbbtttmmttttbb", "BBBBB.......BBB"], 7, { t: "#b07f50", h: "#dcb084", m: "#94673f", d: "#6b4229", b: "#94673f", B: "#6b4229", f: "#c99a68", r: "#d2524a" }, 2],
       boater: [["..hwwwwwwwwwd..", "..hwwwwwwwwwd..", "..rrrrrrrrrrr..", "..bbbbbbbbbbb..", "hhwwwwwwwwwwwwd", ".ddddddddddddd."], 7, { w: "#f3d98a", h: "#fff2c4", d: "#c99a45", r: REDS2[1], b: "#2d3557" }, 2],
-      cap: [[".......hhttttt....", ".....hhtttttttttm.", "...hhtttttttttttmm", "..htttttttttttttmd", ".htttttttttttttmmd", "kkkkkkktttttmmmmdd", "bbbbbbbkddddddddd.", ".BBBBBB..........."], 10, { t: "#5f8a63", h: "#9cc49c", m: "#4a6f4f", d: "#33513a", b: "#3f6346", B: "#2c4230", k: INK28 }, 3],
+      cap: [[".......hhttttt....", ".....hhtttttttttm.", "...hhtttttttttttmm", "..htttttttttttttmd", ".htttttttttttttmmd", "kkkkkkktttttmmmmdd", "bbbbbbbkddddddddd.", ".BBBBBB..........."], 10, { t: "#5f8a63", h: "#9cc49c", m: "#4a6f4f", d: "#33513a", b: "#3f6346", B: "#2c4230", k: INK29 }, 3],
       party: [["......w......", ".....wwv.....", "......w......", ".....hpd.....", ".....hpd.....", "....hpppd....", "....yyyyo....", "...hyyyyyo...", "...hppppppd..", "..hpppppppd..", "..yyyyyyyyo..", ".hyyyyyyyyyo.", ".hppppppppdd.", ".wvwvwvwvwvw."], 6, { p: "#e85d9a", h: "#ffa6cb", d: "#b03571", y: "#ffd84a", o: "#d99a1c", w: WHITE4, v: "#cfd6ea" }, 2],
       crown: [["y.....y.....y", "yy...hyd...yd", "hyy.hyyyd.yyd", "hyyyyyryyyyyd", "hyybyrrrybyyd", "hyyyyyryyyyyd", "ooooooooooooo"], 6, { y: GOLD9[1], h: GOLD9[2], d: GOLD9[0], o: GOLD9[0], r: REDS2[1], b: "#4a86dc" }, 2],
-      santa: [[".....hhhrrr........", "...hhrrrrrrrr......", "..hrrrrrrrrrrrr....", "..hrrrrrrrrrrrrr...", ".hrrrrrrrrrrrsrrr..", ".hrrrrrrrrrrrssrrr.", "wwwwwwwwwwwwwwksrr.", "wwwwwwwwwwwwwwwkrs.", "vvvvvvvvvvvvvvvkwww", "...............wwww", "................wvv"], 7, { h: REDS2[2], r: REDS2[1], s: REDS2[0], w: WHITE4, v: "#cfd6ea", k: INK28 }, 4],
+      santa: [[".....hhhrrr........", "...hhrrrrrrrr......", "..hrrrrrrrrrrrr....", "..hrrrrrrrrrrrrr...", ".hrrrrrrrrrrrsrrr..", ".hrrrrrrrrrrrssrrr.", "wwwwwwwwwwwwwwksrr.", "wwwwwwwwwwwwwwwkrs.", "vvvvvvvvvvvvvvvkwww", "...............wwww", "................wvv"], 7, { h: REDS2[2], r: REDS2[1], s: REDS2[0], w: WHITE4, v: "#cfd6ea", k: INK29 }, 4],
       beanie: [["......www......", ".....wwwwv.....", "......wvv......", "....hhggggd....", "...hggggggggd..", "..hgggggggggdd.", ".hgggggggggggg.", ".wwwwwwwwwwwwv.", ".hggggggggggdd.", "wvwwvwwvwwvwwvw", "wvwwvwwvwwvwwvv"], 7, { g: "#2b8a86", h: "#6fd0c8", d: "#1b5f5e", w: WHITE4, v: "#b9c6e2" }, 3],
       /* a water lily, as they grow at home */
       lily: [[".......h.......", "..h...hph...h..", "..hp.hpppd.ph..", "..hpphpppdhpd..", "hp.hphpppdpd.pd", "hpphphpyphpdppd", ".hppphyyyhpppd.", "gGGGGGGGGGGGGGg", ".ggggggg.ggggg."], 7, { p: "#ff9dc4", h: "#ffe0ec", d: "#d8658f", y: "#ffd34d", G: "#5cc064", g: "#2f7a44" }, 2],
       /* a sparkler in his hatband: he holds his head very still */
       sparkler: [["...s.y.s.....", "....yWy......", "..s.WWW.s....", "....yWy......", "...s.y.s.....", ".....n.......", "....hnkkk....", "..hhkkkkkkk..", ".hkkkkkkkkkd.", ".kkkkkkkkkkd.", ".yyyyyyyyyyy.", "hhkkkkkkkkkdd", ".ddddddddddd."], 6, { ...K3, y: "#ffd34d", W: "#fffbe0", s: "#ff9a4a", n: "#b9bccf" }, 2],
-      frog: [["..gg...gg..", ".gWkg.gWkg.", ".ggggggggg.", "hggggggggg.", "kkkkkkkkggd", ".gggggggggd", ".yyyyyyggdd", ".gd.gggd.gd"], 5, { g: "#5cb85a", h: "#a6e08e", d: "#357a3c", W: WHITE4, k: INK28, y: "#d9f2a8" }, 1],
+      frog: [["..gg...gg..", ".gWkg.gWkg.", ".ggggggggg.", "hggggggggg.", "kkkkkkkkggd", ".gggggggggd", ".yyyyyyggdd", ".gd.gggd.gd"], 5, { g: "#5cb85a", h: "#a6e08e", d: "#357a3c", W: WHITE4, k: INK29, y: "#d9f2a8" }, 1],
       /* somebody knitted that for an egg */
       cosy: [["......pp.......", ".....phpp......", "......pp.......", ".....hyyyd.....", "...hhyyyyyyd...", "..hyyyyyyyyyd..", ".hyyyyyyyyyydd.", ".wwbwwbwwbwwbw.", ".bbwbbwbbwbbwb.", ".hyyyyyyyyyydd.", "hyyyyyyyyyyyydd", "dydydydydydydyd"], 7, { p: "#ff9dc4", h: "#ffe9a8", d: "#d08a1c", y: "#ffcf4a", w: WHITE4, b: "#3f7fd8" }, 3],
       /* four knots in a handkerchief, and the holiday can begin */
-      knots: [["......hwwwwww......", "....hwwwwwwwwwv....", "...wwwbbwwwwbbwv...", "..wwwwbbwwwwbbwwv..", "w.kwwwwwwbbwwwwwk.w", "wwwkwwwwwbbwwwwkwww", ".wwkwbbwwwwwbbwkwv.", "wwwkwbbwwwwwbbvkwvv", "w.kvvvvvvvvvvvvvk.v"], 9, { w: WHITE4, h: WHITE4, v: "#b9c6e2", b: "#4a86dc", k: INK28 }, 3],
+      knots: [["......hwwwwww......", "....hwwwwwwwwwv....", "...wwwbbwwwwbbwv...", "..wwwwbbwwwwbbwwv..", "w.kwwwwwwbbwwwwwk.w", "wwwkwwwwwbbwwwwkwww", ".wwkwbbwwwwwbbwkwv.", "wwwkwbbwwwwwbbvkwvv", "w.kvvvvvvvvvvvvvk.v"], 9, { w: WHITE4, h: WHITE4, v: "#b9c6e2", b: "#4a86dc", k: INK29 }, 3],
       leaf: [[".........hhh......o", "......h.hrrrr.r..o.", "....hhrrrrrrrrrro..", "..hhrrrrrrrrrroorr.", "hhrrrrrrrrooorrrrd.", "hooooooooooddddddd.", ".dddddoddddoddddd..", "...dddddoddddodd...", ".....d...ddd.d....."], 9, { r: "#ee7a28", h: "#ffb860", o: "#8f3a14", d: "#cf5a1e" }, 3],
       /* it sleeps up there with its wings round itself, and he walks carefully */
-      bat: [[".......v...v.......", "..w....vv.vv....w..", ".wvw..hvvvvvd..wvw.", "wvvvw.hvvvvvd.wvvvw", "wvvvvwhkkvkkdwvvvvw", "wvvwvvhvvvvvdvvwvvw", "wvw.wvvvwvwvdvw.wvw", "ww...wwvvvvvww...ww", "w.....wwvvvww.....w"], 9, { v: "#8a66c0", h: "#b796e6", d: "#66479a", w: "#4f3680", k: INK28 }, 3],
+      bat: [[".......v...v.......", "..w....vv.vv....w..", ".wvw..hvvvvvd..wvw.", "wvvvw.hvvvvvd.wvvvw", "wvvvvwhkkvkkdwvvvvw", "wvvwvvhvvvvvdvvwvvw", "wvw.wvvvwvwvdvw.wvw", "ww...wwvvvvvww...ww", "w.....wwvvvww.....w"], 9, { v: "#8a66c0", h: "#b796e6", d: "#66479a", w: "#4f3680", k: INK29 }, 3],
       postie: [["..hhhhhhh..", ".hbbybbbbs.", "hbyyyyybbbs", ".bbyyybbbs.", ".bbybybbbs.", ".rrrrrrrqq.", "kkkkkk....."], 5, POST, 1],
       /* the hats that belong to whole costumes */
-      squire: [[".......hhttttt....", ".....hhtttttttttm.", "...hhtttttttttttmm", "..htttttttttttttmd", ".htttttttttttttmmd", "kkkkkkktttttmmmmdd", "bbbbbbbkddddddddd.", ".BBBBBB..........."], 10, { t: TWEED[1], h: TWEED[2], m: "#87603f", d: TWEED2[0], b: TWEED2[1], B: TWEED2[0], k: INK28 }, 3],
+      squire: [[".......hhttttt....", ".....hhtttttttttm.", "...hhtttttttttttmm", "..htttttttttttttmd", ".htttttttttttttmmd", "kkkkkkktttttmmmmdd", "bbbbbbbkddddddddd.", ".BBBBBB..........."], 10, { t: TWEED[1], h: TWEED[2], m: "#87603f", d: TWEED2[0], b: TWEED2[1], B: TWEED2[0], k: INK29 }, 3],
       ace: [["....hllll....", "..hllllllll..", ".hlllllllllll", ".kkkkklllllll", "kbbkbbkllllll", "kbbkbbkkkkkkk", ".kk.kk.llllll", "........lllll", "........dllld", "........dlld."], 5, { l: HIDE2[1], h: HIDE2[2], d: HIDE2[0], k: "#c98f4e", b: "#bfe6ff" }, 5],
       bubbly: [["..hccccd..", "..hccccd..", "...cccd...", "..wwwwww..", ".hyyyyyyd.", ".hyyyyyyd."], 5, { c: "#c99a62", h: "#ecc792", d: "#8f6436", w: STEEL3[1], y: GOLD9[1] }, 1],
       jack: [[".............ww.", "..........wwwwv.", "........wwwwv...", "...hrrrrwwv.....", ".hrrrrrrrrrrd...", "hrrrrrrrrrrrrd..", ".yyyyyyyyyyyy..."], 7, { r: REDS2[1], h: REDS2[2], d: REDS2[0], w: WHITE4, v: "#cfd6ea", y: GOLD9[1] }, 2],
@@ -111870,14 +112586,14 @@ var HOME = { PIXEL_MASCOTS };
           for (const [i, j, c] of [[-1, -2, 2], [-2, -1, 2], [0, -1, 0], [1, -1, 0], [-1, 0, 0], [1, 0, 2], [0, 1, 0], [2, 1, 0], [-2, 1, 0]]) put4(d, a2 + i, b2 + j, REDS2[c]);
         };
         if (!side2) return level(CX2, 31, (x, y) => {
-          line5(d, x - 6, y + 3 + b, x + 7, y + 3 + b, INK28, 3);
+          line5(d, x - 6, y + 3 + b, x + 7, y + 3 + b, INK29, 3);
           rect(d, x - 7, y + 3 + b, 14, 1, GREEN2[1]);
           part7(d, (l) => rect(l, x - 8, y + 1 + b, 2, 2), GREEN2, { tidy: false });
           r2(x + 9, y + 2 + b);
         });
-        line5(d, X4(15.4), 25, X4(17), 28, INK28, 3);
+        line5(d, X4(15.4), 25, X4(17), 28, INK29, 3);
         line5(d, X4(15.4), 25, X4(17), 28, GREEN2[1]);
-        line5(d, X4(18.4), 33 + b, X4(20.4), 39 + b, INK28, 3);
+        line5(d, X4(18.4), 33 + b, X4(20.4), 39 + b, INK29, 3);
         line5(d, X4(18.4), 33 + b, X4(20.4), 39 + b, GREEN2[1]);
         part7(d, (l) => rect(l, X4(18) - (X4(1) > 10 ? 2 : 1), 35 + b, 3, 2), GREEN2, { tidy: false });
         put4(d, X4(18.4), 32 + b, GREEN2[1]);
@@ -111944,7 +112660,7 @@ var HOME = { PIXEL_MASCOTS };
       }, B3, { tidy: false });
       const root2 = layer();
       ell(root2, S3[0], S3[1] + 1.4, 4.4, 3.4, 1);
-      for (let i = 0; i < root2.length; i++) if (root2[i] && d[i] && (d[i] === INK28 || arm[i])) d[i] = B3[1];
+      for (let i = 0; i < root2.length; i++) if (root2[i] && d[i] && (d[i] === INK29 || arm[i])) d[i] = B3[1];
     };
     const SOOT = ["#1f1c2b", "#3b3750", "#6d678c"], COALS = ["#141220", "#282438", "#464060"], BLOOD = ["#96202f", "#d8343f", "#f4726c"], WINE = ["#5c1626", "#8e2434", "#b8434c"];
     const EMBER = ["#c4561c", "#ff8b2b", "#ffd34d"], FLAMES = ["#a51f2f", "#ee5a2e", "#ffc24a"], BURNING = ["", "#8a1a22", "#b8262e", "#e04a2c", "#ff9a35"];
@@ -111958,7 +112674,7 @@ var HOME = { PIXEL_MASCOTS };
         const s = Math.sin((X4.o.f || 0) * TAU5 / 48) * 1.6 + P2.tail + 7 * clamp4(P2.wing * 1.4);
         part7(d, (l) => curve(l, [[52, 42], [63, 42], [69, 36 + s * 0.4], [65, 29 + s]], 2.2, 1.6), SOOT);
         part7(d, (l) => poly2(l, [[65, 22 + s], [68, 27.4 + s], [65.4, 27 + s], [62.4, 28.4 + s]]), FLAMES, { tidy: false });
-        if (P2.wing > 0.12) inFrame(-5, -1, -8 * DEG, 39, 44, () => batWing(d, clamp4(P2.wing), BURNING.map((c) => c && mix7(c, INK28, 0.4)), COALS, 0.92));
+        if (P2.wing > 0.12) inFrame(-5, -1, -8 * DEG, 39, 44, () => batWing(d, clamp4(P2.wing), BURNING.map((c) => c && mix7(c, INK29, 0.4)), COALS, 0.92));
       }),
       far: () => {
       },
@@ -111979,7 +112695,7 @@ var HOME = { PIXEL_MASCOTS };
           return;
         }
         const far3 = layer();
-        g(far3, FLAMES.map((c) => mix7(c, INK28, 0.38)), 2.8, [27, 24], [25, 22.4], [23.8, 20.6], [24.6, 18.6]);
+        g(far3, FLAMES.map((c) => mix7(c, INK29, 0.38)), 2.8, [27, 24], [25, 22.4], [23.8, 20.6], [24.6, 18.6]);
         for (let i = 0; i < far3.length; i++) if (far3[i] && !d[i]) d[i] = far3[i];
         g(d, FLAMES, 3.6, [30.6, 25.4], [34.6, 24.6], [35.8, 20.4], [32.6, 17.2]);
       }
@@ -111989,7 +112705,7 @@ var HOME = { PIXEL_MASCOTS };
       tux: { c: [null, LINEN, COAL, COAL], down: COAL, on: (d, P2, X4) => {
         frontOf(X4, d, LINEN, 29);
         X4.body(() => {
-          for (const y of [42, 45]) put4(d, 27, y, INK28);
+          for (const y of [42, 45]) put4(d, 27, y, INK29);
         });
       }, over: (d, P2) => bowAt(d, P2, COAL), mark: (d, P2) => {
         if (P2.wing < 0.12) rect(d, 38, 42, 3, 1, WHITE4);
@@ -112004,7 +112720,7 @@ var HOME = { PIXEL_MASCOTS };
       } },
       squire: { c: [null, CREAM3, TWEED, TWEED2], down: TWEED2, on: (d, P2, X4) => paintOver(d, X4, (x, y, z) => z === 1 && (Math.round(x) % 5 === 0 || Math.round(y) % 5 === 0) ? TWEED2 : null), over: (d, P2) => {
         const { q } = ringAt(P2, 0.48), [x, y] = q(-1.6 * clamp4(P2.face, -1, 1), 1);
-        level(x, y, (x2, y2) => inked(d, x2 - 3, y2 - 2, ["ww.k.ww", "wwkgkww", ".whggw.", "..kgk..", "..hgg..", "..ggd..", "..hgd..", "...d..."], { w: "#fbefd2", g: "#3f7a56", h: "#6fae84", d: "#28523a", k: INK28 }));
+        level(x, y, (x2, y2) => inked(d, x2 - 3, y2 - 2, ["ww.k.ww", "wwkgkww", ".whggw.", "..kgk..", "..hgg..", "..ggd..", "..hgd..", "...d..."], { w: "#fbefd2", g: "#3f7a56", h: "#6fae84", d: "#28523a", k: INK29 }));
       }, mark: (d, P2) => {
         if (P2.wing < 0.12) part7(d, (l) => ell(l, 44, 42.8, 2.6, 1.6), HIDE2, { tidy: false, ink: HIDE2[0] });
       } },
@@ -112023,7 +112739,7 @@ var HOME = { PIXEL_MASCOTS };
       }) },
       swan: { c: [["#c3cbe0", "#f8faff", WHITE4], ["#c3cbe0", "#f8faff", WHITE4], ["#c3cbe0", "#f8faff", WHITE4], ["#b3bcd8", "#e6ebf8", WHITE4], ["#c4561c", "#ff8b2b", "#ffb46b"], ["#17142b", "#35314a", "#575272"], ["#0f0d1c", "#26233a", "#3d3956"]], face: (d, P2, S3, side2, X4) => {
         if (side2) {
-          poly2(d, [[24.4, 26.4], [21, 28], [21, 31], [24.4, 32]].map(([x, y]) => [X4(x), y]), INK28);
+          poly2(d, [[24.4, 26.4], [21, 28], [21, 31], [24.4, 32]].map(([x, y]) => [X4(x), y]), INK29);
         }
       }, hat: (d, P2, S3, side2, X4) => {
         const off2 = offHead(P2);
@@ -112040,7 +112756,7 @@ var HOME = { PIXEL_MASCOTS };
           const l = layer();
           poly2(l, side2 ? [[21, 26.2], [25, 25], [29, 25.4], [34.4, 23], [33, 27], [30, 29.6], [27, 30.6], [24, 30.6], [21, 29.4]].map(([x, y]) => [X4(x), y]) : [[21, 24], [26, 25], [29.5, 25.8], [33, 25], [38, 24], [38, 28.4], [34, 30], [31.4, 29.6], [29.5, 28.6], [27.6, 29.6], [25, 30], [21, 28.4]]);
           l.forEach((v, i) => {
-            if (v && d[i] && d[i] !== INK28) d[i] = "#1c1a28";
+            if (v && d[i] && d[i] !== INK29) d[i] = "#1c1a28";
           });
         },
         on: (d, P2, X4) => {
@@ -112078,7 +112794,7 @@ var HOME = { PIXEL_MASCOTS };
       /* it goes where he goes */
       pond: { c: [null, ["#4fa8c4", "#8fd8ea", "#dff8ff"], ["#24569c", "#3f86d0", "#8fc8f5"], ["#2f8a4c", "#5cb85a", "#a6e08e"]], down: ["#2f8a4c", "#5cb85a", "#a6e08e"], back: (d, P2, X4) => P2.rot > 0.9 || X4.body(() => {
         for (const [x, h, s] of [[46, 15, 1], [50, 20, 0], [54, 13, -1]]) {
-          line5(d, x + s, 36 - h, x, 38, INK28, 3);
+          line5(d, x + s, 36 - h, x, 38, INK29, 3);
           line5(d, x + 1 + s, 36 - h, x + 1, 38, "#5cb85a");
           part7(d, (l) => rect(l, x + s, 34 - h, 3, 6), ["#5f3a20", "#8a5a34", "#b8855a"], { tidy: false });
         }
@@ -112141,7 +112857,7 @@ var HOME = { PIXEL_MASCOTS };
       Object.assign(SUITS, {
         /* the herald, tabard and long trumpet */
         court: {
-          c: [null, LINEN, null, null, null, REDS2, REDS2.map((c) => mix7(c, INK28, 0.25))],
+          c: [null, LINEN, null, null, null, REDS2, REDS2.map((c) => mix7(c, INK29, 0.25))],
           down: null,
           back: (d, P2, X4) => {
             if (blows(P2, X4.o) || P2.nohat) return;
@@ -112160,7 +112876,7 @@ var HOME = { PIXEL_MASCOTS };
             const four = (t, x0, y0) => {
               const [m, n, p, q2, u2, v2] = M2, D2 = m * q2 - n * p;
               t.forEach((c, i) => {
-                if (!c || d[i] === INK28) return;
+                if (!c || d[i] === INK29) return;
                 const a2 = i % W16 - OX - u2, b = (i / W16 | 0) - OY - v2, x = (q2 * a2 - p * b) / D2, y = (m * b - n * a2) / D2;
                 if (x > x0 !== y > y0) d[i] = AZU[Math.max(0, REDS2.indexOf(d[i]))];
               });
@@ -112181,7 +112897,7 @@ var HOME = { PIXEL_MASCOTS };
               rect(trim3, 38, 34, 1, lo - 38, G2[1]);
               rect(trim3, 22, mid, 34, 1, G2[1]);
               trim3.forEach((c, i) => {
-                if (c && t[i] && d[i] !== INK28) d[i] = c;
+                if (c && t[i] && d[i] !== INK29) d[i] = c;
               });
               if (!flat3) {
                 lion(d, 29, 38.4, G2[2]);
@@ -112193,7 +112909,7 @@ var HOME = { PIXEL_MASCOTS };
                 lion(d, 29, mid - 4, G2[2]);
               }
               if (!blows(P2, X4.o)) {
-                line5(d, 32, 37, 36, Q(47), INK28, 3);
+                line5(d, 32, 37, 36, Q(47), INK29, 3);
                 line5(d, 33, 37, 37, Q(47), LEA[2], 1);
               }
             });
@@ -112231,7 +112947,7 @@ var HOME = { PIXEL_MASCOTS };
               art2(d, 26, 38, ["y.y.y.y", "yyyyyyy", ".yyyyy."], { y: GOLD9[1] });
               part7(d, (l) => ell(l, 29.4, 32, 4.4, 4.2), GOLD9, { tidy: false });
               ell(d, 29.4, 32, 2.6, 2.4, GOLD9[0]);
-              ell(d, 29.4, 32.4, 1.4, 1.4, INK28);
+              ell(d, 29.4, 32.4, 1.4, 1.4, INK29);
             }
           },
           hat: (d, P2, S3, side2, X4) => inFrame(0, side2 ? -1 : -2, 0, 0, 0, () => {
@@ -112244,7 +112960,7 @@ var HOME = { PIXEL_MASCOTS };
               const t = layer();
               line5(t, U2(a2), b, U2(c), e2, AZU[0]);
               t.forEach((c2, i) => {
-                if (c2 && cap[i] && d[i] !== INK28) d[i] = c2;
+                if (c2 && cap[i] && d[i] !== INK29) d[i] = c2;
               });
             }
             part7(d, (l) => {
@@ -112322,7 +113038,7 @@ var HOME = { PIXEL_MASCOTS };
         blob(l, VANE);
         line5(l, 0, 0, -0.6, 2.6);
       }, C3, { tidy: false });
-      line5(d, 0.4, 0.6, 0.6, -7, mix7(C3[0], INK28, 0.3));
+      line5(d, 0.4, 0.6, 0.6, -7, mix7(C3[0], INK29, 0.3));
       line5(d, 0, 1, -0.6, 2.6, "#f3ead0");
     });
     const plume = (d, k, x, y, s = 1, o, air) => {
@@ -112389,8 +113105,8 @@ var HOME = { PIXEL_MASCOTS };
         if (w) rect(d, x + 2, y - 6 - b, 3, 2, c[2]);
         rect(d, x - 6, y - 6 - b + h, 3, 1, YL[1]);
         if (o.open) rect(d, x - 5, y - 4 - b + h, 2, 1, OR[0]);
-        if (o.shut) rect(d, x - 3, y - 7 - b + h, 2, 1, INK28);
-        else rect(d, x - 2, y - 8 - b + h, 1, 2, INK28);
+        if (o.shut) rect(d, x - 3, y - 7 - b + h, 2, 1, INK29);
+        else rect(d, x - 2, y - 8 - b + h, 1, 2, INK29);
         o.gear?.(d, x - 1, y - 10 - b + h);
       });
     };
@@ -112499,8 +113215,8 @@ var HOME = { PIXEL_MASCOTS };
       part7(l, (t) => ell(t, m(1), y - 4.4, 4, 3.8), ["#7a3f8f", "#a965c4", "#dba0ee"], { tidy: false });
       rect(l, m(1), y - 5, 2, 1, "#7a3f8f");
       rect(l, m(2), y - 4, 1, 2, "#7a3f8f");
-      put4(l, m(-7 - s), y - 5, INK28);
-      put4(l, m(-5 - s), y - 5, INK28);
+      put4(l, m(-7 - s), y - 5, INK29);
+      put4(l, m(-5 - s), y - 5, INK29);
     });
     add("snail", "Small moments", "Lets a snail go first", { len: 144, once: 1, keep: 1, pose: (f) => {
       const k = bump2(f, 12, 20, 30, 38), x = snailAt(f);
@@ -112969,8 +113685,8 @@ var HOME = { PIXEL_MASCOTS };
     };
     ITEMS.glass = (d, x, y) => glass2(d, x, y);
     add("dance", "Done", "Dances a quiet two-step", { len: 64, pose: (f) => {
-      const s = wave2(f, 4 * 48 / 64), g = f % 16, r2 = f < 32;
-      return { l1y: r2 ? -3 * bump2(g, 0, 3, 4, 7) : 0, l2y: r2 ? 0 : -3 * bump2(g, 0, 3, 4, 7), l1x: r2 ? -3 * bump2(g, 1, 4, 10, 15) : 0, l2x: r2 ? 0 : 3 * bump2(g, 1, 4, 10, 15), hx: Math.round(1.5 * Math.sin(TAU5 * f / 16)), by: g % 8 < 3 ? 1 : 0, arm: 0.95 + 0.1 * Math.sin(TAU5 * f / 16), face: f > 26 && f < 32 || f > 58 ? 0 : f < 32 ? 1 : -1, eye: "happy", tail: g < 8 ? 1 : -1 };
+      const s = Math.sin(TAU5 * f / 32), g = f % 16, r2 = f < 32, st = bump2(g, 0, 3, 5, 8), n = Math.floor(f / 16) % 2;
+      return { dx: 3 * s, dy: -2 * st, lean: 5 * s, l1y: n ? 0 : -5 * st, l2y: n ? -5 * st : 0, l1x: n ? 0 : -4 * bump2(g, 1, 5, 10, 15), l2x: n ? 4 * bump2(g, 1, 5, 10, 15) : 0, hx: Math.round(-2.5 * Math.cos(TAU5 * f / 16)), hy: g > 7 && g < 12 ? 1 : 0, ha: -6 * s, by: g > 7 && g < 12 ? 2 : 0, arm: 0.74 + 0.24 * Math.sin(TAU5 * f / 16), face: f > 26 && f < 32 || f > 58 ? 0 : r2 ? 1 : -1, eye: g > 7 && g < 12 ? "shut" : "happy", tail: g < 4 || g > 7 && g < 12 ? 1 : -1 };
     }, fx: (d, f) => {
       for (const [x, o] of [[2, 0], [62, 32]]) {
         const k = (f + o) % 64;
@@ -113014,12 +113730,12 @@ var HOME = { PIXEL_MASCOTS };
     const brolly = (d, x, y, k = 1, up = 1) => {
       const w = Math.round(17 * k), Y3 = y;
       y -= Math.round(-29 + lerp3(5, 29, up));
-      line5(d, x, y - 29, x, Y3 + 6, INK28, 3);
+      line5(d, x, y - 29, x, Y3 + 6, INK29, 3);
       line5(d, x + 1, y - 29, x + 1, Y3 + 6, WOOD5[2]);
-      art2(d, x + 1, Y3 + 6, [".###", "#ww#", "####"], { "#": INK28, w: WOOD5[2] });
+      art2(d, x + 1, Y3 + 6, [".###", "#ww#", "####"], { "#": INK29, w: WOOD5[2] });
       if (w < 4) {
         part7(d, (l) => poly2(l, [[x, y - 38], [x + 3, y - 38], [x + 4, y - 29 + 4 * (1 - k * 4)], [x - 1, y - 29 + 4 * (1 - k * 4)]]), NAVY, { tidy: false });
-        rect(d, x, y - 41, 3, 2, INK28);
+        rect(d, x, y - 41, 3, 2, INK29);
         return;
       }
       part7(d, (l) => {
@@ -113030,7 +113746,7 @@ var HOME = { PIXEL_MASCOTS };
       }, NAVY, { tidy: false });
       line5(d, x - Math.round(w * 0.3), y - 36, x - Math.round(w * 0.45), y - 30, NAVY[2]);
       line5(d, x + 2 + Math.round(w * 0.3), y - 36, x + 2 + Math.round(w * 0.45), y - 30, NAVY[0]);
-      rect(d, x, y - 41, 3, 2, INK28);
+      rect(d, x, y - 41, 3, 2, INK29);
     };
     const shade2 = (d, P2, u, up = 1) => still3(() => {
       const [x, y] = hand(P2), k = shown(P2);
@@ -113415,8 +114131,8 @@ var HOME = { PIXEL_MASCOTS };
       return { by: 4 * c, hy: 4 * c - e2, lean: 12 * bump2(f, 9, 13, 16, 25), dy: f > 9 ? -18 * arc2(t * 0.62) + 9 * e2 : 0, rot: -14 * DEG * e2, wing: f > 8 ? lerp3(0.3 + 0.7 * Math.abs(Math.sin(f)), 1.05, e2) * go(f, 8, 12) : 0, l1x: 3 * t, l1y: 3 * t, l2y: 4 * t, eye: f < 5 ? "open" : f < 20 ? "shut" : "wide", ly: f < 9 ? 1 : 0, noshadow: f > 10 ? 1 : 0 };
     }, fx: (d, f) => dust2(d, f - 10, 42, 10) });
     add("cheer", "With the others", "Celebrates, within reason", { len: 48, pose: (f) => {
-      const h = Math.abs(Math.sin(TAU5 * f / 24)), s = wave2(f, 2);
-      return { dy: -5 * h, by: h < 0.15 ? 2 : 0, arm: 0.95 + 0.16 * Math.sin(TAU5 * f / 6), lean: 2 * s, hx: Math.round(-1.5 * wave2(f, 4)), l1y: 2 * h, l2y: 2 * h, tail: f % 6 < 3 ? 1 : -1, eye: f % 24 < 12 ? "happy" : "shut" };
+      const g = f % 24, j = g > 5 && g < 19 ? arc2((g - 5) / 14) : 0, c = bump2(g, 0, 4, 5, 7) + bump2(g, 18, 20, 21, 24), w = bump2(g, 3, 8, 14, 20);
+      return { dy: -11 * j, by: 3 * c, lean: 9 * j, hy: 2 * c - 2 * j, ha: 7 * w, wing: w * (0.78 + 0.22 * Math.sin((g - 5) * 1.5)), l1y: 3 * j, l2y: 3 * j, l1x: 2 * j, l2x: -1 * j, tail: g > 18 || g < 5 ? f % 6 < 3 ? 1 : -1 : 0, eye: g > 3 && g < 20 ? "happy" : "shut" };
     }, fx: (d, f) => {
       confetti(d, f, 60, 4, 6);
       confetti(d, f, 14, 0, 28);
@@ -113459,9 +114175,9 @@ var HOME = { PIXEL_MASCOTS };
     } });
     const FID = (d, dx = 0, dy = 0) => {
       const x = 17 + dx, y = 39 + dy;
-      line5(d, x - 5, y - 3, x - 14, y - 7, INK28, 1);
-      line5(d, x - 5, y - 1, x - 14, y - 5, INK28, 1);
-      line5(d, x - 5, y, x - 14, y - 4, INK28, 1);
+      line5(d, x - 5, y - 3, x - 14, y - 7, INK29, 1);
+      line5(d, x - 5, y - 1, x - 14, y - 5, INK29, 1);
+      line5(d, x - 5, y, x - 14, y - 4, INK29, 1);
       line5(d, x - 5, y - 2, x - 14, y - 6, WOOD5[2]);
       line5(d, x - 5, y - 1, x - 14, y - 5, WOOD5[1]);
       part7(d, (l) => rect(l, x - 16, y - 8, 2, 3), WOOD5, { tidy: false });
@@ -113470,8 +114186,8 @@ var HOME = { PIXEL_MASCOTS };
         ell(l, x - 3.4, y - 1, 3.2, 3);
       }, ["#7a3514", "#b8571f", "#e98a42"]);
       line5(d, x + 3, y + 1, x - 5, y - 2, "#f3ead0");
-      put4(d, x + 1, y + 3, INK28);
-      put4(d, x + 3, y - 1, INK28);
+      put4(d, x + 1, y + 3, INK29);
+      put4(d, x + 3, y - 1, INK29);
     };
     const bowIn = (d, P2, s) => {
       const [x, y] = hand(P2);
@@ -113489,7 +114205,7 @@ var HOME = { PIXEL_MASCOTS };
       FID(d, P2.hx + 1, P2.hy - 3);
     }, fx: (d, f, P2) => bowIn(d, P2) };
     add("fiddle", "Small moments", "Plays the violin", { len: 64, keep: 1, pose: fiddling, ...played3, bg: (d, f) => tones2(d, f, [[0, -4, 26, -1, 0, 3], [22, 8, 16, -1, 1, 0], [34, -8, 34, 1, 0, 2]]) });
-    add("fiddle-wait", "With the others", "Waits with his violin", { len: 96, keep: 1, pose: (f) => ({ ...breathe2(f), arm: 0.92, hx: -1, hy: 3, ha: -6, face: 1, lx: f > 20 && f < 48 ? 1 : f > 60 && f < 86 ? -1 : 0, eye: f % 48 > 44 ? "shut" : "open" }), ...played3 });
+    add("fiddle-wait", "With the others", "Waits with his violin", { len: 96, keep: 1, pose: (f) => ({ ...breathe2(f), l1y: -2.4 * bump2(f % 16, 2, 5, 6, 9), l1x: -1.5 * bump2(f % 16, 2, 5, 6, 9), tail: wag(f, 48, 72), arm: 0.92, hx: -1, hy: 3, ha: -6, face: 1, lx: f > 20 && f < 48 ? 1 : f > 60 && f < 86 ? -1 : 0, eye: f % 48 > 44 ? "shut" : "open" }), ...played3 });
     add("bows", "With the others", "Good day, Gus", { len: 48, once: 1, keep: 1, pose: (f) => {
       const k = bump2(f, 6, 16, 26, 36);
       return { ...pose2({ hx: -4, hy: 12, ha: -22, lean: -8, l1x: -4 }, k), arm: 0.8 * bump2(f, 2, 8, 34, 44), eye: k > 0.3 ? "shut" : "calm" };
@@ -113551,7 +114267,7 @@ var HOME = { PIXEL_MASCOTS };
       }, SNOW2));
       if (k[1] > 0.1) grow(d, k[1], x - 5, 46, (l) => part7(l, (m) => ell(m, x - 5, 40, 5, 5), SNOW2));
       if (k[2] > 0.1) {
-        rect(d, x - 6, 38, 1, 2, INK28);
+        rect(d, x - 6, 38, 1, 2, INK29);
         part7(d, (l) => rect(l, x - 14, 40, 5, 2), OR, { tidy: false });
         part7(d, (l) => {
           rect(l, x - 10, 44, 10, 2);
@@ -113725,9 +114441,9 @@ var HOME = { PIXEL_MASCOTS };
     });
     const TAPPED = [10, 20, 30], FETCHED = [57, 81, 105], PONDS = 128;
     const ponding = (f) => {
-      const tap = TAPPED.reduce((n, t2) => n + bump2(f, t2 - 6, t2, t2 + 2, t2 + 7), 0), i = FETCHED.findIndex((t2) => f < t2 + 12), t = FETCHED[i < 0 ? 2 : i], g = f - t, out2 = { eye: f > 110 ? "happy" : "calm", pool: 0.05, tail: f > 112 && f < 126 ? f % 4 < 2 ? 1 : -1 : 0 };
+      const tap = TAPPED.reduce((n, t2) => n + bump2(f, t2 - 6, t2, t2 + 2, t2 + 7), 0), i = FETCHED.findIndex((t2, n) => f < t2 + (n < 2 ? 5 : 12)), t = FETCHED[i < 0 ? 2 : i], OVER2 = { hx: -6, hy: 3, ha: -8, lean: -7 }, g = f - t, out2 = { eye: f > 110 ? "happy" : "calm", pool: 0.05, tail: f > 112 && f < 126 ? f % 4 < 2 ? 1 : -1 : 0 };
       if (f < 36) return { ...pose2(DOWN6(12, 54, -44), tap), ...out2, eye: tap > 0.8 ? "half" : "calm" };
-      return { ...glide(g, [-24, {}], [-17, DOWN6(14, 60, -62, { lean: -14 })], [-12, DOWN6(14, 60, -62, { lean: -14 })], [-6, { hx: 3, hy: -1, ha: 18, lean: 6 }], [-4, { hx: 3, hy: -1, ha: 18, lean: 6 }], [0, { hx: -5, hy: 0, ha: 8, lean: -5 }], [4, { hx: -6, hy: 3, ha: -8, lean: -7 }], [12, {}]), ...out2, eye: g > -19 && g < -8 ? "shut" : g > -8 && g < 6 ? "open" : out2.eye };
+      return { ...glide(g, ...i ? [[-20, OVER2], [-13, DOWN6(14, 60, -62, { lean: -14 })]] : [[-24, {}], [-17, DOWN6(14, 60, -62, { lean: -14 })]], [-12, DOWN6(14, 60, -62, { lean: -14 })], [-6, { hx: 3, hy: -1, ha: 18, lean: 6 }], [-4, { hx: 3, hy: -1, ha: 18, lean: 6 }], [0, { hx: -5, hy: 0, ha: 8, lean: -5 }], [4, OVER2], [12, {}]), ...out2, eye: g > -19 && g < -8 ? "shut" : g > -8 && g < 6 ? "open" : out2.eye };
     };
     const RUSH = [["#5f8f3e", "#6fae4a", "#7fbe5a", "#7fbe5a"], ["#5a3422", "#7a4a30", "#a86c44", "#a86c44"]];
     const fetched = (d, f, P2) => {
@@ -113739,12 +114455,14 @@ var HOME = { PIXEL_MASCOTS };
         return;
       }
       const a2 = lerp3(1.35, 0.95, ramp3(f - FETCHED[i], -12, 0)), l = i ? [[-1, 32], [2, 26]] : [[-3, 32], [0, 40], [3, 35]], on2 = (o, u) => [x - 1 + o * Math.sin(a2) - u * Math.cos(a2), y - o * Math.cos(a2) - u * Math.sin(a2)];
-      part7(d, (t) => {
+      const reeds2 = layer();
+      part7(reeds2, (t) => {
         for (const [o, h] of l) line5(t, ...on2(o * 0.4, -3), ...on2(o, h), 1);
       }, RUSH[0], { tidy: false });
-      for (const [o, h] of l) part7(d, (t) => {
+      for (const [o, h] of l) part7(reeds2, (t) => {
         for (let q = -7; q <= 0; q++) ell(t, ...on2(o, h + q), 1.1, 1.1, 1);
       }, RUSH[1], { tidy: false });
+      lower(d, reeds2, 44 * (1 - go(f - FETCHED[i], -13, -5)));
     };
     add("pond", "part", "Taps on the ground until there is a pond", { len: PONDS, once: 1, pose: ponding, held: (d, f, P2) => fetched(d, f, P2) });
     add("unpond", "part", "Puts his pond away", { len: 96, once: 1, pose: (f) => ponding(127 - f * 127 / 95), held: (d, f, P2) => fetched(d, 127 - f * 127 / 95, P2) });
@@ -113789,7 +114507,7 @@ var HOME = { PIXEL_MASCOTS };
     const E2 = (id4, name, len, def) => add(id4, EGG, name, { len, once: 1, keep: 1, ...def });
     const framed4 = (l, x, y, w, h, C3 = GOLD9, paper6 = PAPER5) => {
       part7(l, (m) => rect(m, x - w / 2 - 2, y - h - 4, w + 5, h + 5), C3, { tidy: false });
-      rect(l, x - w / 2, y - h - 2, w + 1, h + 1, INK28);
+      rect(l, x - w / 2, y - h - 2, w + 1, h + 1, INK29);
       rect(l, x - w / 2 + 1, y - h - 1, w - 1, h - 1, paper6);
     };
     const EARS = (l, x, y, up) => {
@@ -113828,7 +114546,7 @@ var HOME = { PIXEL_MASCOTS };
           rect(m, x + (r2 + 0.6) * Math.cos(b) - 0.5, y + (r2 + 0.6) * Math.sin(b) - 0.5, 2, 2);
         }
       }, C3, { tidy: false });
-      rect(l, x, y, 1, 1, INK28);
+      rect(l, x, y, 1, 1, INK29);
     };
     const tick = (f) => Math.floor(f / 4) * 4;
     const above = (d, y) => new Proxy(d, { set: (t, i, v) => {
@@ -113845,7 +114563,7 @@ var HOME = { PIXEL_MASCOTS };
           rect(m, x - 1, y - 11, 2, 4);
         }
       }, BRASS, { tidy: false });
-      if (w > 3) for (const s of [-1, 1]) for (let v = -1; v < 2; v++) for (let u = 0; u < (w > 4 ? 2 : 1); u++) rect(p, Math.round(x - 0.5 + s * (w * 0.5 + 1.2)) - (s < 0 ? u : -u), y - 12 + v, 1, 1, INK28);
+      if (w > 3) for (const s of [-1, 1]) for (let v = -1; v < 2; v++) for (let u = 0; u < (w > 4 ? 2 : 1); u++) rect(p, Math.round(x - 0.5 + s * (w * 0.5 + 1.2)) - (s < 0 ? u : -u), y - 12 + v, 1, 1, INK29);
       for (let i = 0; i < p.length; i++) if (p[i]) d[i] = p[i];
     };
     E2("clockwork", "Made in 1739", 144, { pose: (f0) => {
@@ -113879,7 +114597,7 @@ var HOME = { PIXEL_MASCOTS };
         ell(q, x - 3, y - 9, 3.6, 3.4);
       }, RUBBER[0], { tidy: false });
       rect(m, x - 9, y - 9, 3, 2, RUBBER[4][1]);
-      rect(m, x - 4, y - 10, 1, 2, INK28);
+      rect(m, x - 4, y - 10, 1, 2, INK29);
     });
     E2("cargo", "They fell off a ship", 160, { post: CUT2, pose: (f) => {
       const k = bump2(f, 10, 24, 134, 148);
@@ -113911,7 +114629,7 @@ var HOME = { PIXEL_MASCOTS };
       line5(l, x, -20, x, y - 5, "#dcd8f0");
       art2(l, x - 2, y - 5, ["..#..", "..#..", "#.#..", "#.#..", ".#..."], { "#": STEEL3[1] });
     };
-    const lifted = (f) => go(f, 44, 66) * (1 - go(f, 100, 116)), HOOKED = (l, x, Y3) => art2(l, x - 3, Y3 - 4, ["..ooo..", ".oyyyo.", "oy...yo", "oy...yo", "oy...yo", ".oyyyo.", "..ooo.."], { o: INK28, y: GOLD9[1] });
+    const lifted = (f) => go(f, 44, 66) * (1 - go(f, 100, 116)), HOOKED = (l, x, Y3) => art2(l, x - 3, Y3 - 4, ["..ooo..", ".oyyyo.", "oy...yo", "oy...yo", "oy...yo", ".oyyyo.", "..ooo.."], { o: INK29, y: GOLD9[1] });
     E2("hook", "Hooked", 136, {
       pose: (f) => {
         const u = go(f, 44, 66) * (1 - go(f, 100, 116)), s = Math.sin(TAU5 * f / 24);
@@ -113968,7 +114686,7 @@ var HOME = { PIXEL_MASCOTS };
     const SPOT = (d, x, k) => {
       const r2 = 34.4 * k;
       if (r2 < 1) return;
-      for (const [q, c] of [[1, INK28], [0, "#f4f1ff"], [-3, "#ffffff"]]) if (r2 + q > 0) ell(d, x + 0.5, 57.5 - 34.4, r2 + q, r2 + q, c);
+      for (const [q, c] of [[1, INK29], [0, "#f4f1ff"], [-3, "#ffffff"]]) if (r2 + q > 0) ell(d, x + 0.5, 57.5 - 34.4, r2 + q, r2 + q, c);
     };
     E2("agent", "The name is Dunk", 152, {
       dress: (f) => f > 11 && f < 140 ? { outfit: "tux" } : null,
@@ -114009,7 +114727,7 @@ var HOME = { PIXEL_MASCOTS };
       }, WOOD5, { tidy: false });
       part7(l, (m) => rect(m, x - 18, 34, 6, 3), ["#8a5a3b", "#c98f4e", "#e6b06a"], { tidy: false });
       for (const [u, v, w] of [[-4, 46, 9], [-9, 48, 8], [4, 44, 6], [-10, 39, 5]]) rect(l, x + u, v, w, 1, WOOD5[0]);
-      rect(l, x - 9, 33, 2, 2, INK28);
+      rect(l, x - 9, 33, 2, 2, INK29);
       part7(l, (m) => rect(m, x - 12, 51, 24, 2), WOOD5, { tidy: false });
       for (const u of [-8, 8]) part7(l, (m) => ell(m, x + u, 54.6, 2.2, 2.2), REDS2, { tidy: false });
     };
@@ -114038,7 +114756,7 @@ var HOME = { PIXEL_MASCOTS };
     };
     const SEARCH = { ...reach3(12, 42, -20), lean: -8 }, PRINTGLASS = (l, x, y, P2) => {
       const s = clamp4(P2.face * 1.6, -1, 1), u = x - 9 * s, v = y + 6;
-      line5(l, x - s, y, x - 5 * s, y + 3, INK28, 3);
+      line5(l, x - s, y, x - 5 * s, y + 3, INK29, 3);
       line5(l, x, y, x - 5 * s, y + 3, WOOD5[1]);
       part7(l, (m) => ell(m, u, v, 5, 5), GOLD9);
       ell(l, u, v, 3.6, 3.6, "#bfe6ff");
@@ -114115,7 +114833,7 @@ var HOME = { PIXEL_MASCOTS };
       if (k < 0.1) return;
       grow(d, k, x, y, (l) => {
         {
-          rect(l, x - 12 + e2, y - 2, 17 - e2, 3, INK28);
+          rect(l, x - 12 + e2, y - 2, 17 - e2, 3, INK29);
           rect(l, x - 12 + e2, y - 1, 16 - e2, 1, WOOD5[2]);
           x += e2;
           part7(l, (m) => {
@@ -114251,7 +114969,7 @@ var HOME = { PIXEL_MASCOTS };
       [0, 1].forEach((i) => {
         const p = on2 ? i ? Math.sin(TAU5 * (f - 8) / 16) : Math.sin(TAU5 * f / 16) : 0, k = on2 && t > 20 ? 3 : 0, x = -3 + i * 9 + (on2 ? 2 * Math.sin(TAU5 * f / 32) : 0) + (i ? k : -k), y = 45 - (on2 ? 3 * Math.max(0, p) : 0);
         const u = on2 ? hx - 1 + i * 2 : x + 6, v = on2 ? hy - 1 + i : 35;
-        line5(l, x, y - 4, u - 1, v, INK28, 3);
+        line5(l, x, y - 4, u - 1, v, INK29, 3);
         line5(l, x + 1, y - 4, u, v, STEEL3[1]);
         ROLL(l, x, y);
       });
@@ -114288,8 +115006,8 @@ var HOME = { PIXEL_MASCOTS };
               ell(m2, 0, 35.6 - u, 1.4, 1.4);
             }, ["#8a6a4a", "#c29a6c", "#e6c79a"], { tidy: false });
             if (f % 24 < 20) {
-              rect(l, -5, 38 - u, 2, 1, INK28);
-              rect(l, -1, 38 - u, 2, 1, INK28);
+              rect(l, -5, 38 - u, 2, 1, INK29);
+              rect(l, -1, 38 - u, 2, 1, INK29);
             }
             ITEMS.pot(l, pot3, 45);
           }
@@ -114382,9 +115100,9 @@ var HOME = { PIXEL_MASCOTS };
       const k = Math.min(ramp3(f, 62, 66), 1 - ramp3(f, 84, 88));
       if (k > 0) bubble2(d, 0, 2, 17, 12, (a2, b, l) => {
         rect(l, a2 + 7, b + 2, 3, 3, REDS2[1]);
-        rect(l, a2 + 8, b + 6, 1, 3, INK28);
-        rect(l, a2 + 6, b + 8, 5, 1, INK28);
-        put4(l, a2 + 8, b + 9, INK28);
+        rect(l, a2 + 8, b + 6, 1, 3, INK29);
+        rect(l, a2 + 6, b + 8, 5, 1, INK29);
+        put4(l, a2 + 8, b + 9, INK29);
       }, k);
     } });
     const SIGN = (l, x, top2, two5, k = 1) => {
@@ -114394,7 +115112,7 @@ var HOME = { PIXEL_MASCOTS };
       if (k > 0.93) {
         const w = (t) => [...t].reduce((n, q) => n + LETTERS2[q][0].length + 1, -1);
         word5(l, x - Math.floor(w(top2) / 2), 21, top2, REDS2[1]);
-        word5(l, x - Math.floor(w(two5) / 2), 29, two5, INK28);
+        word5(l, x - Math.floor(w(two5) / 2), 29, two5, INK29);
       }
     };
     E2("season", "There is a mistake on the sign", 152, { pose: (f) => {
@@ -114444,13 +115162,13 @@ var HOME = { PIXEL_MASCOTS };
       return t;
     }, rowOf = (i) => (i / W16 | 0) - OY, CAP2 = (l, x, y) => EGGED(x, y + 4).forEach((c, i) => {
       if (c && rowOf(i) <= y) l[i] = c;
-      else if (c && rowOf(i) === y + 1) l[i] = INK28;
+      else if (c && rowOf(i) === y + 1) l[i] = INK29;
     });
     const HATCH = (l, x, y, f, t) => {
       const cut3 = y - 4, r2 = Math.round(8 * t);
       if (t <= 0) {
         ITEMS.egg(l, x, y);
-        for (let i = 0; i < Math.min(6, (f - 80) / 3); i++) put4(l, x - 3 + i, cut3 + i % 2, INK28);
+        for (let i = 0; i < Math.min(6, (f - 80) / 3); i++) put4(l, x - 3 + i, cut3 + i % 2, INK29);
         return;
       }
       const c = layer();
@@ -114461,7 +115179,7 @@ var HOME = { PIXEL_MASCOTS };
       EGGED(x, y).forEach((q, i) => {
         if (q && rowOf(i) > cut3) l[i] = q;
       });
-      for (let i = -3; i < 4; i++) put4(l, x + i, cut3 + (i & 1), i & 1 ? INK28 : PAPER5);
+      for (let i = -3; i < 4; i++) put4(l, x + i, cut3 + (i & 1), i & 1 ? INK29 : PAPER5);
       if (f < 114) CAP2(l, x, cut3 - r2);
     };
     E2("question", "That is the question", 168, { pose: (f) => {
@@ -114651,9 +115369,9 @@ var HOME = { PIXEL_MASCOTS };
       }, WALNUT, { tidy: false });
       part7(l, (m) => ell(m, 71, 21, 6.6, 6.6), GOLD9);
       ell(l, 71, 21, 5, 5, PAPER5);
-      rect(l, 71, 17, 1, 5, INK28);
-      if (f < 24) line5(l, 71, 21, 68, 18, INK28);
-      rect(l, 66, 32, 11, 21, INK28);
+      rect(l, 71, 17, 1, 5, INK29);
+      if (f < 24) line5(l, 71, 21, 68, 18, INK29);
+      rect(l, 66, 32, 11, 21, INK29);
       const s = 3 * Math.sin(TAU5 * f / 24);
       line5(l, 71, 32, 71 + s, 45, GOLD9[1]);
       part7(l, (m) => ell(m, 71 + s, 47, 2.6, 2.6), GOLD9, { tidy: false });
@@ -114680,8 +115398,8 @@ var HOME = { PIXEL_MASCOTS };
         ell(m, x + 4, y - 2.6, 2.4, 2.2);
         ell(m, x + 4, y + 2.6, 2.4, 2.2);
       }, GOLD9, { tidy: false });
-      for (const s of [-1, 1]) put4(l, x + 4, y + s * 2.6, INK28);
-      put4(l, x, y, INK28);
+      for (const s of [-1, 1]) put4(l, x + 4, y + s * 2.6, INK29);
+      put4(l, x, y, INK29);
     };
     E2("steal-wire", "You looked a little stuck", 92, { pose: (f) => {
       const k = bump2(f, 6, 16, 66, 76);
@@ -114856,7 +115574,7 @@ var HOME = { PIXEL_MASCOTS };
       const all2 = now2 && q.post && !o.nopost ? q.post(d, g, P2, o) : d;
       return P2.sunk > 0.4 ? peeping(all2, P2, q.edge && now2 ? (l) => q.edge(l, g, P2, o) : null) : all2;
     }
-    const around3 = (P2, o) => {
+    const around4 = (P2, o) => {
       const { id: id4, g, phase, it, part: q } = P2._, a2 = A[id4], under5 = layer(), over9 = layer();
       if (phase === "loop") {
         q.bg?.(under5, g, P2, o);
@@ -114870,7 +115588,7 @@ var HOME = { PIXEL_MASCOTS };
       }
       return [under5, over9];
     };
-    const draw5 = (id4, f, o) => render(poseAt(id4, f, o), o);
+    const draw6 = (id4, f, o) => render(poseAt(id4, f, o), o);
     const paint2 = (canvas, d) => {
       const x = canvas.getContext("2d"), img = x.createImageData(W16, H16);
       for (let i = 0; i < d.length; i++) if (d[i]) {
@@ -114908,7 +115626,7 @@ var HOME = { PIXEL_MASCOTS };
         this.end?.(false);
         this.from = this.pose;
         const p = this.pose?._;
-        if (p && p.left > 5 && id4 !== this.id) this.rest = { l: around3(this.pose, { ...this.opts, ...this.o }), n: 5 };
+        if (p && p.left > 5 && id4 !== this.id) this.rest = { l: around4(this.pose, { ...this.opts, ...this.o }), n: 5 };
         this.blend = this.pose ? 6 : 0;
         this.id = id4;
         this.o = { cycles: 1, ...o };
@@ -115000,7 +115718,7 @@ var HOME = { PIXEL_MASCOTS };
         }
         const last = was?.P?._.id, d = render(P2, k < 1 && last !== id4 && !(HANDED.includes(last) && HANDED.includes(id4)) ? { ...o, coming: k } : o);
         if (k < 1 && was.P._.left > 5 && was.P._.id !== id4) {
-          was.rest ??= around3(was.P, was.o);
+          was.rest ??= around4(was.P, was.o);
           pieces3(d, was.rest[0], 1 - k, true);
           pieces3(d, was.rest[1], 1 - k);
         }
@@ -115077,7 +115795,7 @@ var HOME = { PIXEL_MASCOTS };
       }
     };
     const infoOf = () => Object.fromEntries(ANIMS.map((k) => [k, { name: A[k].name, group: A[k].group, once: !!A[k].once, ...A[k].reward && { reward: A[k].reward } }])), introOf = inLen, outroOf = outLen;
-    const kit3 = { as, turned: inFrame, REST: REST7, INK: INK28, WHITE: WHITE4, PAPER: PAPER5, layer, part: part7, inked, ell, rect, line: line5, blob, poly: poly2, still: still3, lerp: lerp3, ease: ease5, clamp: clamp4, wave: wave2, ITEMS, frame: frame4, crop, picture: picture8, task, infoOf, introOf, outroOf, ...EXTRA2 };
+    const kit3 = { as, turned: inFrame, REST: REST7, INK: INK29, WHITE: WHITE4, PAPER: PAPER5, layer, part: part7, inked, ell, rect, line: line5, blob, poly: poly2, still: still3, lerp: lerp3, ease: ease5, clamp: clamp4, wave: wave2, ITEMS, frame: frame4, crop, picture: picture8, task, infoOf, introOf, outroOf, ...EXTRA2 };
     const things2 = (id4, f, o = {}) => {
       const P2 = poseAt(id4, f, o), { g, phase, it, part: q } = P2._, a2 = A[id4], alone3 = (fn2) => {
         const l = layer();
@@ -115091,7 +115809,7 @@ var HOME = { PIXEL_MASCOTS };
       const a2 = A[id4], S3 = a2.item ? PULL3 : 0, I = S3 + (a2.intro?.len || 0), E3 = I + a2.len;
       return [S3, I, E3, E3 + (a2.outro?.len || 0)];
     };
-    const api = { id: ID3, name: NAME3, OUTFITS, SLOTS: SLOTS2, COLOURS: COLOURS7, CREW: [], fpsOf, A, ANIMS, ITEMS, W: W16, H: H16, OX, OY, FPS, FLOOR: FLOOR5, PULL: PULL3, total, draw: draw5, things: things2, seams, layer, paint: paint2, Mascot, kit: kit3, tailor };
+    const api = { id: ID3, name: NAME3, OUTFITS, SLOTS: SLOTS2, COLOURS: COLOURS7, CREW: [], fpsOf, A, ANIMS, ITEMS, W: W16, H: H16, OX, OY, FPS, FLOOR: FLOOR5, PULL: PULL3, total, draw: draw6, things: things2, seams, layer, paint: paint2, Mascot, kit: kit3, tailor };
     if (typeof module !== "undefined") module.exports = api;
     else (root.PIXEL_MASCOTS ??= {})[ID3] = api;
   })(typeof globalThis2 !== "undefined" ? globalThis2 : this);
@@ -115774,7 +116492,7 @@ var HOME = { PIXEL_MASCOTS };
 (function(globalThis2, module) {
   ((root) => {
     const W16 = 104, H16 = 80, OX = 16, OY = 20, FLOOR5 = 55, FPS = 16, LOOP12 = 48;
-    const INK28 = "#17131f", WHITE4 = "#ffffff", PAPER5 = "#fbf5ea";
+    const INK29 = "#17131f", WHITE4 = "#ffffff", PAPER5 = "#fbf5ea";
     const layer = () => new Array(W16 * H16).fill(null);
     let M2 = [1, 0, 0, 1, 0, 0];
     const at4 = (x, y) => [M2[0] * x + M2[2] * y + M2[4], M2[1] * x + M2[3] * y + M2[5]];
@@ -115933,7 +116651,7 @@ var HOME = { PIXEL_MASCOTS };
       if (o.tidy !== false) tidy2(s, a2, b, c, e2);
       const g = (x, y) => x < 0 || y < 0 || x >= W16 || y >= H16 ? null : s[y * W16 + x], [dk, base, hi] = ramp4.length > 2 ? ramp4 : ramp4.length > 1 ? [ramp4[0], ramp4[1], ramp4[1]] : [ramp4[0], ramp4[0], ramp4[0]], n = o.n ?? 1, q = Math.ceil(n * 0.7), h = Math.max(1, n - 1);
       for (let y = b; y <= e2; y++) for (let x = a2; x <= c; x++) if (g(x, y)) d[y * W16 + x] = s[y * W16 + x] !== 1 ? s[y * W16 + x] : !g(x, y + n) || !g(x + h, y) || !g(x + q, y + q) ? dk : !g(x, y - 1) || !g(x - 1, y - 1) ? hi : base;
-      else if (o.ink !== null && (g(x - 1, y) || g(x + 1, y) || g(x, y - 1) || g(x, y + 1))) d[y * W16 + x] = o.ink || INK28;
+      else if (o.ink !== null && (g(x - 1, y) || g(x + 1, y) || g(x, y - 1) || g(x, y + 1))) d[y * W16 + x] = o.ink || INK29;
       return s;
     }
     const inked = (d, x, y, rows3, pal, flip2) => part7(d, (l) => art2(l, x, y, rows3, pal, flip2), [WHITE4], { tidy: false });
@@ -115983,7 +116701,7 @@ var HOME = { PIXEL_MASCOTS };
       let edge4 = 0, ink4 = 0, n = 0;
       for (let i = W16; i < W16 * H16 - W16; i++) if (t[i] && side2(t, i)) {
         edge4++;
-        if (t[i] === INK28) ink4++;
+        if (t[i] === INK29) ink4++;
       }
       for (let v = 0; v < H16; v++) for (let u = 0; u < W16; u++) {
         const p = Math.round(cx2 + (u - cx2) / k), q = Math.round(cy2 + (v - cy2) / k), c = p >= 0 && q >= 0 && p < W16 && q < H16 && t[q * W16 + p];
@@ -115995,7 +116713,7 @@ var HOME = { PIXEL_MASCOTS };
       if (ink4 > edge4 * 0.6) {
         if (n < 14) return;
         const o = s.slice();
-        for (let i = W16; i < W16 * H16 - W16; i++) if (!s[i] && [i - 1, i + 1, i - W16, i + W16].some((j) => s[j] && s[j] !== INK28)) o[i] = INK28;
+        for (let i = W16; i < W16 * H16 - W16; i++) if (!s[i] && [i - 1, i + 1, i - W16, i + W16].some((j) => s[j] && s[j] !== INK29)) o[i] = INK29;
         for (let i = 0; i < o.length; i++) s[i] = o[i];
       }
       s.forEach((c, i) => {
@@ -116115,7 +116833,7 @@ var HOME = { PIXEL_MASCOTS };
       const lo = 38 - ROOM5[0] + 2, hi = 38 + ROOM5[1] - w - 2;
       return [Math.max(lo, Math.min(x, Math.max(lo, hi))), Math.max(y, FLOOR5 - ROOM5[2] + 2)];
     };
-    const bubble2 = (d, x0, y0, w, h, draw6, k = 1, tail = 1) => {
+    const bubble2 = (d, x0, y0, w, h, draw7, k = 1, tail = 1) => {
       const [x, y] = onPage(x0, y0, w, h + 2);
       return grow(d, k, tail > 0 ? x + w - 3 : x + 3, y + h + 2, (d2) => still3(() => {
         part7(d2, (t) => {
@@ -116124,7 +116842,7 @@ var HOME = { PIXEL_MASCOTS };
           rect(t, tail > 0 ? x + w - 6 : x + 3, y + h, 3, 1, PAPER5);
           put4(t, tail > 0 ? x + w - 4 : x + 3, y + h + 1, PAPER5);
         }, [PAPER5], { tidy: false });
-        if (k >= 1) draw6?.(x, y, d2);
+        if (k >= 1) draw7?.(x, y, d2);
       }));
     };
     const LETTERS2 = { H: ["#.#", "#.#", "###", "#.#", "#.#"], O: ["###", "#.#", "#.#", "#.#", "###"], N: ["#..#", "##.#", "#.##", "#..#", "#..#"], K: ["#.#", "#.#", "##.", "#.#", "#.#"], "!": ["#", "#", "#", ".", "#"], "?": ["##.", "..#", ".#.", "...", ".#."], Z: ["###", "..#", ".#.", "#..", "###"], F: ["###", "#..", "##.", "#..", "#.."], I: ["#", "#", "#", "#", "#"], E: ["###", "#..", "##.", "#..", "###"], ".": [".", ".", ".", ".", "#"], Y: ["#.#", "#.#", ".#.", ".#.", ".#."], B: ["##.", "#.#", "##.", "#.#", "##."], A: [".#.", "#.#", "###", "#.#", "#.#"], G: [".##", "#..", "#.#", "#.#", ".##"], " ": [".."], P: ["##.", "#.#", "##.", "#..", "#.."], R: ["##.", "#.#", "##.", "#.#", "#.#"], D: ["##.", "#.#", "#.#", "#.#", "##."], S: [".##", "#..", ".#.", "..#", "##."], T: ["###", ".#.", ".#.", ".#.", ".#."], Q: ["###", "#.#", "#.#", "###", "..#"], U: ["#.#", "#.#", "#.#", "#.#", "###"], C: [".##", "#..", "#..", "#..", ".##"], L: ["#..", "#..", "#..", "#..", "###"], M: ["#...#", "##.##", "#.#.#", "#...#", "#...#"], W: ["#...#", "#...#", "#.#.#", "##.##", "#...#"], V: ["#.#", "#.#", "#.#", "#.#", ".#."], J: ["..#", "..#", "..#", "#.#", ".#."], X: ["#.#", "#.#", ".#.", "#.#", "#.#"], ",": [".", ".", ".", "#", "#"], 1: [".#", "##", ".#", ".#", ".#"], 2: ["##.", "..#", ".#.", "#..", "###"], 3: ["##.", "..#", ".#.", "..#", "##."], 4: ["#.#", "#.#", "###", "..#", "..#"], 5: ["###", "#..", "##.", "..#", "##."], 7: ["###", "..#", ".#.", ".#.", ".#."], 0: ["###", "#.#", "#.#", "#.#", "###"] };
@@ -116139,7 +116857,7 @@ var HOME = { PIXEL_MASCOTS };
         LOOK = was;
       }
     };
-    const word5 = (d, x, y, t, c = INK28) => {
+    const word5 = (d, x, y, t, c = INK29) => {
       for (const k of MIRROR ? [...t].reverse() : t) {
         still3(() => art2(d, x, y, LETTERS2[k], { "#": c }, MIRROR));
         x += LETTERS2[k][0].length + 1;
@@ -116178,7 +116896,7 @@ var HOME = { PIXEL_MASCOTS };
       melon: (d, x, y, k = 3) => {
         part7(d, (l) => poly2(l, [[x - 7, y - 7], [x + 8, y - 7], [x + 5, y - 2], [x + 2, y + 0.9], [x - 2, y + 0.9], [x - 5, y - 2]]), ["#2c7a4b", "#46b06a", "#46b06a"]);
         poly2(d, [[x - 5, y - 7], [x + 6, y - 7], [x + 3, y - 2], [x + 1, y - 0.9], [x - 1, y - 0.9], [x - 3, y - 2]], "#ff5f6d");
-        for (const [i, j] of [[-2, -5], [1, -4], [3, -6], [0, -2]]) put4(d, x + i, y + j, INK28);
+        for (const [i, j] of [[-2, -5], [1, -4], [3, -6], [0, -2]]) put4(d, x + i, y + j, INK29);
       },
       yuzu: (d, x, y) => {
         part7(d, (l) => ell(l, x, y - 3, 3.4, 3.2), ["#d9821e", "#ffb02e", "#ffd98a"]);
@@ -116198,7 +116916,7 @@ var HOME = { PIXEL_MASCOTS };
           ell(l, x, y - 2, 4, 2.2);
           poly2(l, [[x + 3, y - 2], [x + 7, y - 5], [x + 7, y + 1]]);
         }, BLUE4, { tidy: false });
-        put4(d, x - 2, y - 2, INK28);
+        put4(d, x - 2, y - 2, INK29);
       },
       gift: (d, x, y) => {
         part7(d, (l) => rect(l, x - 5, y - 8, 11, 9), REDS2, { tidy: false });
@@ -116258,7 +116976,7 @@ var HOME = { PIXEL_MASCOTS };
       };
       if (k < 0.04) {
         part7(d, (l) => rect(l, x2, y2 - h + 1, w, h), C3, { tidy: false });
-        rect(d, x2 - 1, y2 - h + 1, 1, h, INK28);
+        rect(d, x2 - 1, y2 - h + 1, 1, h, INK29);
         rect(d, x2 + Math.round(w * 0.35), y2 - (h >> 1), Math.round(w * 0.4), 1, GOLD9[1]);
         return;
       }
@@ -116294,7 +117012,7 @@ var HOME = { PIXEL_MASCOTS };
       const lim = (v) => Math.round(lerp3(a2, b + 1, left)) - [0, 1, 2, 1, 0][v % 5];
       for (let i = 0; i < t.length; i++) {
         const u = i % W16, v = i / W16 | 0, l = lim(v);
-        if (t[i] && u <= l) d[i] = u === l ? INK28 : t[i];
+        if (t[i] && u <= l) d[i] = u === l ? INK29 : t[i];
       }
     };
     const ID3 = "mop", NAME3 = "Mop", SHADE7 = 38, WIDE9 = 15, PULL3 = 34;
@@ -116416,7 +117134,7 @@ var HOME = { PIXEL_MASCOTS };
       const on2 = (x, y) => x >= 0 && y >= 0 && x < W16 && y < H16 && s[y * W16 + x], k = o.k ?? 2, [deep6, sh, base, hi] = c.length > 3 ? c : [c[0], c[0], c[1], c[2]];
       for (let y = b; y <= g; y++) for (let x = a2; x <= e2; x++) {
         if (!on2(x, y)) {
-          if (o.ink !== null && (on2(x - 1, y) || on2(x + 1, y) || on2(x, y - 1) || on2(x, y + 1))) d[y * W16 + x] = INK28;
+          if (o.ink !== null && (on2(x - 1, y) || on2(x + 1, y) || on2(x, y - 1) || on2(x, y + 1))) d[y * W16 + x] = INK29;
           continue;
         }
         let u = 0, v = 0, q = 9;
@@ -116502,11 +117220,11 @@ var HOME = { PIXEL_MASCOTS };
         }, boot, { tidy: false });
         else if (Math.abs(P2.rot) < 0.5) level(X4 - 1, 54 + Y3, (a2, b) => {
           part7(d, (l) => rect(l, a2, b, 5, 2), HOOF, { tidy: false });
-          put4(d, a2 + 2, b + 1, INK28);
+          put4(d, a2 + 2, b + 1, INK29);
         });
         else {
           part7(d, (l) => rect(l, X4 - 1, 54 + Y3, 5, 2), HOOF, { tidy: false });
-          put4(d, X4 + 1, 55 + Y3, INK28);
+          put4(d, X4 + 1, 55 + Y3, INK29);
         }
         return;
       }
@@ -116564,7 +117282,7 @@ var HOME = { PIXEL_MASCOTS };
       star: 1
     };
     const eyeAt = (d, x, y, w, e2, P2, c, s) => level(x, y, (x2, y2) => {
-      const lx2 = clamp4(Math.round(P2.lx), -1, 1), ly = clamp4(Math.round(P2.ly), -1, 1), near6 = w > 3, r2 = (a2, b, u, v, k = INK28) => rect(d, x2 + a2, y2 + b, u, v, k);
+      const lx2 = clamp4(Math.round(P2.lx), -1, 1), ly = clamp4(Math.round(P2.ly), -1, 1), near6 = w > 3, r2 = (a2, b, u, v, k = INK29) => rect(d, x2 + a2, y2 + b, u, v, k);
       if (e2 === "shut") return r2(0, 2, w, 1);
       if (e2 === "happy") {
         r2(1, 1, w - 2, 1);
@@ -116596,7 +117314,7 @@ var HOME = { PIXEL_MASCOTS };
       }
     });
     const lips = (d, P2, o, s, C3) => level(s > 0 ? 15 : 38, 30, (x, y) => {
-      const X4 = (u, w = 1) => s > 0 ? x + u : x - u - (w - 1), r2 = (u, v, w, h, c = INK28) => rect(d, X4(u, w), y + v, w, h, c), b = clamp4(Math.max(P2.beak, o.talk || 0)), g = P2.grin, ch = Math.round(P2.chew);
+      const X4 = (u, w = 1) => s > 0 ? x + u : x - u - (w - 1), r2 = (u, v, w, h, c = INK29) => rect(d, X4(u, w), y + v, w, h, c), b = clamp4(Math.max(P2.beak, o.talk || 0)), g = P2.grin, ch = Math.round(P2.chew);
       r2(2, 0, 1, 1);
       r2(5, 0, 1, 1);
       r2(3, 1, 2, 1);
@@ -116694,7 +117412,7 @@ var HOME = { PIXEL_MASCOTS };
       for (const [u, v, n, k] of side2 ? [[22, 21, 3, 0], [21, 24, 2, 1], [26, 20, 4, 0], [27, 24, 2, 1], [30, 22, 3, 0]] : [[21, 23, 3, 0], [24, 22, 5, 1], [29, 22, 5, 1], [32, 23, 3, 0]]) rect(d, (s > 0 || !side2 ? u : 53 - u) + (k ? a2 : h), v + y, 1, n, c);
     };
     const lipsOn = (d, P2, o) => level(26, 32, (x, y) => {
-      const b = clamp4(Math.max(P2.beak, o.talk || 0)), r2 = (u, v, w, h, c = INK28) => rect(d, x + u, y + v, w, h, c), ch = Math.round(P2.chew), g = P2.grin;
+      const b = clamp4(Math.max(P2.beak, o.talk || 0)), r2 = (u, v, w, h, c = INK29) => rect(d, x + u, y + v, w, h, c), ch = Math.round(P2.chew), g = P2.grin;
       r2(-1, -1, 1, 1);
       r2(2, -1, 1, 1);
       r2(0, 0, 2, 1);
@@ -116751,7 +117469,7 @@ var HOME = { PIXEL_MASCOTS };
         M2 = o;
       }
     };
-    const LENT = {}, four = (c) => [mix7(c[0], INK28, 0.3), c[0], c[1], c[2]], tailor = {
+    const LENT = {}, four = (c) => [mix7(c[0], INK29, 0.3), c[0], c[1], c[2]], tailor = {
       bite: ["eat", "apple"],
       // what he plays with a snack from outside, and what is drawn in it that it stands in for
       head: (id4, p) => {
@@ -117043,7 +117761,7 @@ var HOME = { PIXEL_MASCOTS };
         flat3(d, GOLD9, (l) => rect(l, x - 1, y - 11, 2, 9));
         rect(d, x - 1, y - 12, 2, 2, ROSE[1]);
         rect(d, x - 1, y - 2, 2, 1, "#f8d9a2");
-        rect(d, x - 1, y - 1, 1, 2, INK28);
+        rect(d, x - 1, y - 1, 1, 2, INK29);
       },
       lamp: (d, x, y, on2 = 0) => {
         flat3(d, GREY, (l) => {
@@ -117083,7 +117801,7 @@ var HOME = { PIXEL_MASCOTS };
         });
         for (let i = 0; i < 6; i++) {
           rect(d, x - 6 + i * 2, y - 11, 1, 11 - i, "#f8dc94");
-          rect(d, x - 5 + i * 2, y - 11, 1, 1, INK28);
+          rect(d, x - 5 + i * 2, y - 11, 1, 1, INK29);
         }
         rect(d, x - 7, y - 8, 14, 1, REDS2[1]);
       },
@@ -117575,7 +118293,7 @@ var HOME = { PIXEL_MASCOTS };
       fn2?.();
     });
     const eyeOn = (d, x, y) => {
-      rect(d, x, y, 3, 3, INK28);
+      rect(d, x, y, 3, 3, INK29);
     };
     SUITS.pinata = {
       smooth: 1,
@@ -117588,7 +118306,7 @@ var HOME = { PIXEL_MASCOTS };
       hat: (d, P2, S3, side2, X4) => {
         const y = ontop(P2, 4);
         part7(d, (l) => ell(l, X4(26), 15 + y, 2.4, 2.4), GOLD9, { tidy: false });
-        rect(d, X4(26), 15 + y, 1, 1, INK28);
+        rect(d, X4(26), 15 + y, 1, 1, INK29);
       }
     };
     SUITS.shorn = {
@@ -117733,7 +118451,7 @@ var HOME = { PIXEL_MASCOTS };
       for (const [x, v, c] of [[21, 22, REDS2[1]], [30, 23, GOLD9[1]]]) if (P2.lift < 0.7) ell(d, X4(x), v + y, 1, 1, c);
     } };
     SUITS.snowman = { smooth: 1, out: 1, c: [WHITEWOOL, WHITEWOOL, WHITEWOOL, WHITEWOOL], notail: 0, on: (d, P2, X4) => X4.body(() => {
-      for (const x of [32, 38, 44]) ell(d, x, 41, 1.2, 1.2, INK28);
+      for (const x of [32, 38, 44]) ell(d, x, 41, 1.2, 1.2, INK29);
     }), over: (d, P2, X4) => NECKS2.bandana.draw(d, P2, X4), chin: (d, P2, S3, side2, X4) => {
       if (P2.bow > 0.5) return;
       if (side2) flat3(d, ["#c9601a", "#f58a35", "#ffb668"], (l) => poly2(l, [[X4(16), 28.6], [X4(16), 31.6], [X4(8.6), 30.4]]));
@@ -117758,8 +118476,8 @@ var HOME = { PIXEL_MASCOTS };
     SUITS.bee = { smooth: 1, c: [["#b5701a", "#e09a26", "#ffcf3d", "#fff0a8"], null, null, ["#1d1a28", "#302c40", "#4b4661", "#7a7494"]], tailc: ["#1d1a28", "#302c40", "#4b4661", "#7a7494"], on: (d, P2, X4) => X4.body(() => dye(d, X4.shape, X4.C[0], (x, y) => x > 29 && Math.floor(x / 4) % 2 ? ["#17131f", "#26222f", "#3a354d", "#6d6785"] : null)), back: (d, P2, X4) => beeWing(d, P2, X4, 1), over: (d, P2, X4) => beeWing(d, P2, X4, 0), hat: (d, P2, S3, side2, X4) => {
       const y = ontop(P2, 5) + 1;
       for (const m of [-1, 1]) {
-        line5(d, X4(26) + m * 2, 17 + y, X4(26) + m * 4, 11 + y, INK28);
-        rect(d, X4(26) + m * 4 - 1, 9 + y, 3, 3, INK28);
+        line5(d, X4(26) + m * 2, 17 + y, X4(26) + m * 4, 11 + y, INK29);
+        rect(d, X4(26) + m * 4 - 1, 9 + y, 3, 3, INK29);
         rect(d, X4(26) + m * 4 - 1, 9 + y, 2, 1, "#6d6785");
       }
     } };
@@ -117809,7 +118527,7 @@ var HOME = { PIXEL_MASCOTS };
         for (let j = -r2; j <= r2; j++) for (let i = -r2; i <= r2; i++) {
           const q = Math.hypot(i, j);
           if (q <= r2 && q > r2 - 1.4) rect(d, c + i, y + j, 1, 1, "#dff0ff");
-          if (q <= r2 + 1 && q > r2) rect(d, c + i, y + j, 1, 1, INK28);
+          if (q <= r2 + 1 && q > r2) rect(d, c + i, y + j, 1, 1, INK29);
         }
         curve(d, [[c - 9, y - 4], [c - 8, y - 8], [c - 6, y - 9], [c - 3, y - 10]], 1.6, 1.6, WHITE4);
       }
@@ -117840,7 +118558,7 @@ var HOME = { PIXEL_MASCOTS };
           R6(16, 25, 11, 3, "#5a0f1c");
           R6(16, 25, 10, 2, "#e8202c");
           R6(17, 25, 4, 1, "#ffb0a0");
-          R6(28, 23, 6, 6, INK28);
+          R6(28, 23, 6, 6, INK29);
           R6(29, 24, 4, 4, CORN[1]);
           R6(29, 24, 4, 1, CORN[2]);
           R6(30, 25, 2, 2, CORN[0]);
@@ -118003,6 +118721,18 @@ var HOME = { PIXEL_MASCOTS };
       for (const n of /* @__PURE__ */ new Set([...Object.keys(p), ...Object.keys(q)])) o[n] = n in REST7 ? lerp3(p[n] ?? REST7[n], q[n] ?? REST7[n], turns && n === "face" ? u : ease5(u)) : (u < 0.5 ? p : q)[n];
       return o;
     };
+    const HEAVY2 = { e1: 0.3, e2: 0.3, tail: 1.1 };
+    const trail = (part8, g, o, round10) => {
+      const p = part8.pose(g, o), L8 = part8.len;
+      if (part8.quick) return p;
+      const old = Array.from({ length: 6 }, (_, i) => part8.pose(round10 ? (g - 6 + i + L8) % L8 : Math.max(0, g - 6 + i), o));
+      for (const k in HEAVY2) {
+        let v = old[0][k] || 0;
+        for (const q of [...old, p]) v += clamp4((q[k] || 0) - v, -HEAVY2[k], HEAVY2[k]);
+        if (k in p || v) p[k] = v;
+      }
+      return p;
+    };
     const plus = (...p) => {
       const o = {};
       for (const q of p) for (const k in q) o[k] = typeof q[k] === "number" && k in o && k !== "face" ? o[k] + q[k] : q[k];
@@ -118082,9 +118812,9 @@ var HOME = { PIXEL_MASCOTS };
         for (let i = 0; i < 3; i++) rect(d, x + 4 + i * 4, y + 4, 2, 2, (f >> 2) % 3 === i ? "#5b55a0" : "#c9c3e4");
       }, Math.min(ramp3(f, a2, a2 + 5), 1 - ramp3(f, b - 5, b)), -1);
     } });
-    add("shake", "Small moments", "Shakes himself, from the front to the back", { len: 56, once: 1, pose: (f) => {
-      const k = bump2(f, 6, 10, 32, 40), s = f % 4 < 2 ? 1 : -1, h = bump2(f, 6, 9, 24, 30);
-      return { hx: 2 * s * h, ha: 10 * s * h, wx: -3 * s * h, tail: 2 * s * bump2(f, 18, 22, 34, 40), sq: s > 0 ? k : -k, by: k > 0.5 ? 1 : 0, e1: 0.5 * s * h, e2: 0.5 * s * h, puff: f > 44 && f < 50 ? 1 : 0 };
+    add("shake", "Small moments", "Shakes himself, from the front to the back", { len: 56, once: 1, quick: 1, pose: (f) => {
+      const k = bump2(f, 6, 10, 32, 40), s = Math.sin(TAU5 * f / 6), t = Math.sin(TAU5 * f / 6 - 1), h = bump2(f, 6, 9, 24, 30);
+      return { hx: 2 * s * h, ha: 10 * s * h, wx: -3 * t * h, tail: 2 * t * bump2(f, 18, 22, 34, 40), sq: k * s, by: k > 0.5 ? 1 : 0, e1: 0.5 * t * h, e2: 0.5 * t * h, puff: f > 44 && f < 50 ? 1 : 0 };
     }, fx: (d, f) => {
       for (let i = 0; i < 10; i++) {
         const k = f - 10 - i * 2;
@@ -118508,7 +119238,7 @@ var HOME = { PIXEL_MASCOTS };
         const b = o.sit ? 0 : o.walk ? 2 + s : 2, h = -(o.up || 0), S3 = SKIN4;
         if (!o.sit) for (const [u, v] of [[-1, 1], [6, 1], [-4, 0], [3, 0]]) {
           const k = o.walk && (v ? s : 1 - s) ? 1 : 0;
-          rect(d, x + u - 1, y - 4 - k, 4, 4, INK28);
+          rect(d, x + u - 1, y - 4 - k, 4, 4, INK29);
           rect(d, x + u, y - 4 - k, 2, 3, S3[v ? 1 : 2]);
           rect(d, x + u, y - 1 - k, 2, 1, HOOF[1]);
         }
@@ -118519,8 +119249,8 @@ var HOME = { PIXEL_MASCOTS };
         });
         for (const [u, k] of [[-5, 0], [-1, 1]]) flat3(d, k ? [c[1], c[2], c[3]] : [c[0], c[1], c[1]], (l) => rect(l, x + u, y - 14 - b + h, 1, 3));
         flat3(d, [S3[1], S3[2], S3[3]], (l) => rect(l, x - 7, y - 9 - b + h, 4, 2));
-        if (o.open) rect(d, x - 7, y - 8 - b + h, 2, 2, INK28);
-        else rect(d, x - 7, y - 8 - b + h, 2, 1, INK28);
+        if (o.open) rect(d, x - 7, y - 8 - b + h, 2, 2, INK29);
+        else rect(d, x - 7, y - 8 - b + h, 2, 1, INK29);
         part7(d, (l) => ell(l, x - 3, y - 11 - b + h, 3, 2.4), [c[1], c[2], c[3]]);
         rect(d, x - 4, y - 11 - b + h, 1, 2, c[1]);
         rect(d, x - 2, y - 11 - b + h, 1, 2, c[1]);
@@ -118620,8 +119350,8 @@ var HOME = { PIXEL_MASCOTS };
       for (const [x, y, s, c] of [[8, 14, 12, "#ffd166"], [58, 8, 24, "#8be0da"], [2, 24, 32, "#ff8fb0"], [64, 20, 42, "#b496f5"]]) if (f > s && f < s + 12) star(d, x, y, f < s + 8 ? 2 : 1, c);
     } });
     add("dance", "Done", "Dances with his back to you", { len: 64, pose: (f) => {
-      const g = f % 16, r2 = f % 32 < 16, s = Math.sin(TAU5 * f / 16);
-      return { l1y: r2 ? -3 * bump2(g, 0, 3, 5, 8) : 0, l3y: r2 ? -3 * bump2(g, 0, 3, 5, 8) : 0, l2y: r2 ? 0 : -3 * bump2(g, 0, 3, 5, 8), l4y: r2 ? 0 : -3 * bump2(g, 0, 3, 5, 8), hx: Math.round(2 * s), hy: g % 8 < 3 ? 1 : 0, by: g % 8 < 3 ? 1 : 0, wx: -Math.round(1.6 * s), face: f > 27 && f < 32 || f > 59 ? 0 : f < 32 ? 1 : -1, tail: g < 8 ? 2 : -2, e1: 0.2 * s, e2: 0.2 * s };
+      const g = f % 16, r2 = f % 32 < 16, s = Math.sin(TAU5 * f / 16), st = bump2(g, 0, 3, 5, 8), dn = bump2(g, 7, 9, 10, 13);
+      return { dx: 2.5 * Math.sin(TAU5 * f / 32), dy: -2 * st, lean: (r2 ? 5 : -5) * st, l1y: r2 ? -5 * st : 0, l1x: r2 ? -3 * st : 0, l3y: r2 ? 0 : -5 * st, l3x: r2 ? 0 : 3 * st, l2y: r2 ? 0 : -3 * st, l4y: r2 ? -3 * st : 0, hx: 3 * s, hy: 3 * dn, ha: 9 * s, by: 2 * dn, wx: -2.6 * s, face: f > 27 && f < 32 || f > 59 ? 0 : f < 32 ? 1 : -1, tail: g < 8 ? 2 : -2, e1: 0.5 * s, e2: 0.5 * s };
     }, fx: (d, f) => notes(d, f, 64, [[4, 24, 0, "#ffd166"], [62, 24, 32, "#b496f5"]]) });
     const rosette = (d, x, y) => {
       flat3(d, BLUE4, (l) => {
@@ -118712,8 +119442,8 @@ var HOME = { PIXEL_MASCOTS };
       return { hy: 2 * (1 - go(f, 0, 5)), dy: -5 * j, wy: j > 0 ? -1 : f > 14 && f < 17 ? 1 : 0, e1: f > 4 && f < 30 ? -0.4 : 0, e2: f > 4 && f < 30 ? 0.5 : 0, face: f > 20 && f < 34 ? 0 : 1, chew: f > 36 ? chew(f) : 0 };
     } });
     add("stretch", "Waking up", "Gets up at the back first, then at the front", { len: 72, once: 1, pose: (f) => {
-      const l = f < 14, a2 = bump2(f, 14, 22, 32, 42), b = bump2(f, 42, 50, 56, 66);
-      return { ...l ? { ...LIE, hy: 5 - 5 * go(f, 4, 13), lie: f < 13 ? 1 : 0 } : {}, lean: -11 * a2 + 5 * b, hy: (l ? 5 - 5 * go(f, 4, 13) : 0) + 3 * a2 - 3 * b, l1x: -4 * a2, l2x: -4 * a2, l3x: 3 * b, l4x: 3 * b, ha: 12 * b, beak: 0.8 * b, tail: b > 0.5 ? 2 : a2 > 0.5 ? 1 : 0, by: 0 };
+      const l = f < 14, up = go(f, 4, 15), a2 = bump2(f, 14, 22, 32, 42), b = bump2(f, 42, 50, 56, 66);
+      return { ...l ? { ...LIE, lie: f < 5 ? 1 : 0 } : {}, lean: -11 * a2 + 5 * b, hx: up - 1, hy: 5 * (1 - up) + 3 * a2 - 3 * b, l1x: -4 * a2, l2x: -4 * a2, l3x: 3 * b, l4x: 3 * b, ha: 12 * b, beak: 0.8 * b, tail: b > 0.5 ? 2 : a2 > 0.5 ? 1 : 0, by: f < 5 ? 0 : 7 * (1 - up) };
     } });
     add("hearts", "You click", "Is very pleased. Who was that?", { len: 56, once: 1, pose: (f) => ({ face: f > 4 && f < 18 || f > 36 && f < 48 ? 0 : f > 17 && f < 37 ? -1 : 1, hy: 2 * bump2(f, 2, 8, 12, 18), tail: wag(f, 4, 48, 2), e1: -0.2, e2: 0.2, wx: f > 4 && f < 12 ? f % 4 < 2 ? 1 : -1 : 0 }), fx: (d, f) => hearts2(d, f, 27, 10) });
     add("nuzzle", "You click", "Leans his wool on your pointer", { len: 56, once: 1, pose: (f) => {
@@ -118837,7 +119567,7 @@ var HOME = { PIXEL_MASCOTS };
       if (f <= 16 && o.item) hold2(d, o.item, 0, 0, 0, 8, 55);
     } });
     add("coin", "Bringing you things", "A coin falls out of his wool", { len: 88, once: 1, pose: (f) => {
-      const s = f > 6 && f < 22 ? f % 4 < 2 ? 1 : -1 : 0;
+      const s = f > 6 && f < 22 ? Math.sin(TAU5 * f / 6) : 0;
       return { hx: 2 * s, ha: 8 * s, wx: -3 * s, e2: f > 34 && f < 50 ? -0.4 : 0, ...f > 46 ? glide(f, [46, {}], [56, DOWN6(7, 50)], [60, DOWN6(7, 50)], [68, { ha: 8, hy: -2 }], [76, {}], [88, {}]) : {}, tail: wag(f, 66, 84), wy: f > 74 && f < 77 ? 1 : 0, bulge: bump2(f, 73, 75, 76, 82) };
     }, held: (d, f, P2) => {
       if (f > 57 && f < 69) {
@@ -119060,8 +119790,8 @@ var HOME = { PIXEL_MASCOTS };
       return u ? { dy: -8, lift: f > 16 ? 2 : 1, eye: "wide", wy: f % 4 < 2 ? 1 : 0, l1x: -2, l2x: -1, l3x: 1, l4x: 2, l1y: 1, l2y: 1, l3y: 1, l4y: 1, beak: f > 16 ? 0.8 : 0, tail: -2, noshadow: 1 } : { dy: -8 * go(f, 8, 12), l1x: -5 * bump2(f, 0, 5, 6, 11), l1y: -3 * bump2(f, 0, 5, 6, 11), l3x: -2 * bump2(f, 2, 6, 7, 11), chew: chew(f) };
     } });
     add("cheer", "With the others", "Cheers for whoever it was", { pose: (f) => {
-      const g = f % 16, j = g > 3 && g < 13 ? arc2((g - 3) / 10) : 0;
-      return { dy: -6 * j, by: g < 3 || g > 13 ? 1 : 0, wy: j > 0.1 ? g < 8 ? 1 : -2 : 0, beak: j > 0.3 ? 0.8 : 0, face: f % 48 > 24 ? 0 : 1, tail: g < 8 ? 2 : -2, e1: -0.4 * j, e2: 0.5 * j };
+      const g = f % 24, j = g > 4 && g < 18 ? arc2((g - 4) / 14) : 0, low3 = Math.max(bump2(g, 0, 3, 3, 5), bump2(g, 17, 19, 19, 23));
+      return { dy: -7 * j, by: 2 * low3, hy: low3, wy: j > 0.1 ? g < 11 ? 1 : -2 : low3, beak: 0.8 * bump2(g, 4, 7, 13, 18), face: f < 24 ? 1 - go(g, 8, 14) : go(g, 8, 14), tail: 2 * Math.sin(TAU5 * g / 24), e1: -0.4 * j, e2: 0.5 * j };
     } });
     add("hero", "With the others", "Stands with the heroes, looking the other way", { len: 64, pose: (f) => ({ ...breathe2(f), hy: -2, ha: 5, sq: -1, face: -1, wx: 1 + (f % 8 < 4 ? 1 : 0), tail: f % 16 < 8 ? 1 : 0 }) });
     add("slip", "With the others", "Slips on ice, one leg after the other", { len: 72, once: 1, pose: (f) => {
@@ -119144,9 +119874,9 @@ var HOME = { PIXEL_MASCOTS };
         const t = layer();
         heap3(t, 2, 55, k);
         if (f > 92) {
-          rect(t, -9, 37, 1, 2, INK28);
-          rect(t, -5, 37, 1, 2, INK28);
-          rect(t, -8, 40, 3, 1, INK28);
+          rect(t, -9, 37, 1, 2, INK29);
+          rect(t, -5, 37, 1, 2, INK29);
+          rect(t, -8, 40, 3, 1, INK29);
         }
         lower(d, t, 26 * (1 - m));
       }
@@ -119313,12 +120043,12 @@ var HOME = { PIXEL_MASCOTS };
       boxed3(l, -15, 16, 27, 41, ["#23263a", "#3a3f5c", "#6b7298"]);
       rect(l, -13, 18, 23, 2, GOLD9[0]);
       word5(l, -12, 24, "MP3", "#4dff6a");
-      rect(l, -14, 22, 24, 1, INK28);
+      rect(l, -14, 22, 24, 1, INK29);
       for (let i = 0; i < 8; i++) {
         const on2 = f > 26 && f < 138, h = on2 ? 2 + Math.round(9 * Math.abs(Math.sin(f * (0.21 + i * 0.043) + i * 2.1))) : 1;
         for (let j = 0; j < h; j++) rect(l, -13 + i * 3, 44 - j, 2, 1, j > 8 ? REDS2[1] : j > 5 ? GOLD9[1] : "#4dff6a");
       }
-      rect(l, -13, 47, 23, 1, INK28);
+      rect(l, -13, 47, 23, 1, INK29);
       if (f > 20) rect(l, -13 + Math.round(21 * ramp3(f, 26, 138)), 46, 2, 3, WHITE4);
       for (let i = 0; i < 4; i++) rect(l, -13 + i * 6, 51, 4, 3, i === 1 && f > 22 && f < 30 ? GOLD9[1] : "#9aa1c4");
     }, -2), fx: (d, f) => {
@@ -119783,7 +120513,7 @@ var HOME = { PIXEL_MASCOTS };
           }
         }, ["#17131f", "#2b2637", "#5b5470"], { tidy: false });
         rect(l, x - 9, y - (b ? 13 : 9), 19, 3, WHITE4);
-        for (let i = 0; i < 6; i++) rect(l, x - 8 + i * 3, y - (b ? 13 : 9), 1, 2, INK28);
+        for (let i = 0; i < 6; i++) rect(l, x - 8 + i * 3, y - (b ? 13 : 9), 1, 2, INK29);
       }, 12);
       pf(74, -8, 55, (l, x, y, b) => {
         if (!b) ITEMS.plant(l, x, y);
@@ -119876,7 +120606,7 @@ var HOME = { PIXEL_MASCOTS };
         const w = coat2(o);
         for (let y2 = 34; y2 < 50; y2++) {
           const z = (y2 + OY) * W16 + Math.round(edge4) + OX;
-          if (d[z] && d[z] !== INK28) d[z] = w[1];
+          if (d[z] && d[z] !== INK29) d[z] = w[1];
         }
       }
       const c = go(f, 6, 22) * (1 - go(f, 166, 184)), x = f < 34 ? 72 : lerp3(72, 76, u);
@@ -119983,7 +120713,7 @@ var HOME = { PIXEL_MASCOTS };
         boxed3(l, -13, 43, 27, 3, WOOD5);
         boxed3(l, -2, 46, 4, 9, WOOD5);
         boxed3(l, -7, 54, 14, 3, WOOD5);
-        for (let i = 0; i < 13; i++) rect(l, -12 + i * 2, 42, 2, 1, i % 2 ? WHITE4 : INK28);
+        for (let i = 0; i < 13; i++) rect(l, -12 + i * 2, 42, 2, 1, i % 2 ? WHITE4 : INK29);
         const a2 = f < 90 ? lerp3(7, 2, go(f, 38, 46)) : lerp3(2, -4, go(f, 106, 114)), fall2 = go(f, 118, 128);
         man(l, 12, 41, "king", CREAM3);
         man(l, a2, 41, "pawn", CREAM3);
@@ -120000,7 +120730,7 @@ var HOME = { PIXEL_MASCOTS };
       boxed3(l, -15, -7, 26, 2, NAVY);
       boxed3(l, -15, 39, 26, 2, NAVY);
       rect(l, -8, 55, 10, 2, GREY[1]);
-      const c = INK28;
+      const c = INK29;
       rect(l, -7, -2, 9, 2, c);
       rect(l, -7, 2, 7, 2, c);
       rect(l, -7, 6, 9, 2, c);
@@ -120123,7 +120853,7 @@ var HOME = { PIXEL_MASCOTS };
       rect(d, x - 5, y, 11, 1, SILVER[0]);
       rect(d, x - 1, y - 4, 1, 3, SILVER[0]);
       rect(d, x + 2, y + 2, 1, 3, SILVER[0]);
-      rect(d, x + 1, y - 1, 3, 3, INK28);
+      rect(d, x + 1, y - 1, 3, 3, INK29);
       rect(d, x + 2, y, 1, 1, "#ff5a5a");
       [40, 58, 72, 90, 104].forEach((a2, i) => {
         const q = f - a2;
@@ -120135,7 +120865,7 @@ var HOME = { PIXEL_MASCOTS };
     ITEMS.saber = (d, x, y) => {
       flat3(d, SILVER, (l) => rect(l, x - 5, y - 2, 11, 3));
       rect(d, x + 1, y - 2, 1, 1, REDS2[1]);
-      rect(d, x - 4, y - 1, 3, 1, INK28);
+      rect(d, x - 4, y - 1, 3, 1, INK29);
     };
     const CAPTCHA = [
       ["...........", "...kkkk....", "..kyyyyk...", "..kwyyyk...", "...kkkk....", "....kk.....", "....kk.....", "....kk.....", "....kk.....", "....kk.....", "...kkkk....", "..........."],
@@ -120160,7 +120890,7 @@ var HOME = { PIXEL_MASCOTS };
       CAPTCHA.forEach((p, i) => {
         const x = -13 + i % 2 * 12, y = 18 + (i >> 1) * 14;
         rect(l, x, y, 11, 12, i % 3 ? "#a9dcf8" : "#c0e8c8");
-        art2(l, x, y, p, { k: INK28, y: GOLD9[1], r: REDS2[1], R: REDS2[0], w: WHITE4, g: GREEN2[1], G: GREEN2[0], d: "#8a5a34", o: RUST[1], O: RUST[0], s: STONE5[1] });
+        art2(l, x, y, p, { k: INK29, y: GOLD9[1], r: REDS2[1], R: REDS2[0], w: WHITE4, g: GREEN2[1], G: GREEN2[0], d: "#8a5a34", o: RUST[1], O: RUST[0], s: STONE5[1] });
         if (f > 28 + i * 22) {
           for (const [q, z, w, h] of [[0, 0, 11, 1], [0, 11, 11, 1], [0, 0, 1, 12], [10, 0, 1, 12], [7, 0, 4, 4]]) rect(l, x + q, y + z, w, h, BLUE4[1]);
           for (const [q, z] of [[7, 1], [8, 2], [9, 1], [10, 0]]) rect(l, x + q, y + z, 1, 1, WHITE4);
@@ -120231,7 +120961,7 @@ var HOME = { PIXEL_MASCOTS };
     const FURNISH = 144, LET = [38, 88, 126], DUG = { hx: -16.5, hy: 22, lean: -5 };
     const furnishing = (f) => {
       const g = f - (LET.find((t) => f < t + 8) ?? LET[2]) + 30, dn = bump2(g, 0, 7, 15, 23), st = g > 5 && g < 16, n = bump2(f, 42, 46, 60, 68), up = bump2(g, 22, 26, 27, 30), fl = bump2(g, 27, 30, 31, 37);
-      if (f > 45 && f < 69) return { ...pose2(DOWN6(15, 50, -12), n), dx: -6 * bump2(f, 46, 52, 58, 68), tail: wag(f, 50, 66) };
+      if (f > 45 && f < 70) return { ...f < 60 ? pose2(DOWN6(15, 50, -12), n) : { ...glide(f, [60, DOWN6(15, 50, -12)], [69, DUG]), bow: f > 65 ? 1 : 0 }, dx: -6 * bump2(f, 46, 52, 58, 68), tail: wag(f, 50, 66) };
       return { ...pose2(DUG, dn), ...f > 41 && f < 46 ? pose2(DOWN6(15, 50, -12), n) : { hx: -16.5 * dn + 3 * up - 4 * fl, hy: 22 * dn - up + fl, ha: 8 * up - 8 * fl }, bow: dn > 0.5 ? 1 : 0, bulge: 2 * bump2(g, 4, 8, 12, 17), wx: st ? 1.6 * Math.sin(g * 1.7) : 0, tail: st ? f % 4 < 2 ? 1 : -1 : wag(f, 134, 143) };
     };
     add("furnish", "part", "Has a rug and a coat stand with him", { len: FURNISH, once: 1, pose: furnishing });
@@ -120287,7 +121017,7 @@ var HOME = { PIXEL_MASCOTS };
       } else g = f - S3 - I - E3;
       if (phase === "loop") {
         g = part8 !== a2 ? g : a2.once ? Math.min(g, L8 - 1) : (g % L8 + L8) % L8;
-        Object.assign(P2, part8.pose(g, o));
+        Object.assign(P2, trail(part8, g, o, part8 === a2 && !a2.once));
         if (part8 === a2.outro && E3 && g < 5) {
           const q = { ...REST7, ...a2.pose((o.cut ?? L8 - 1) % L8, o) };
           for (const key in REST7) P2[key] = lerp3(q[key], P2[key], ease5((g + 1) / 6));
@@ -120359,7 +121089,7 @@ var HOME = { PIXEL_MASCOTS };
       const all2 = now2 && q.post && !o.nopost ? q.post(d, g, P2, o) : d;
       return P2.sunk > 0.4 ? peeping(all2, P2, q.edge && now2 ? (l) => q.edge(l, g, P2, o) : null) : all2;
     }
-    const around3 = (P2, o) => {
+    const around4 = (P2, o) => {
       const { id: id4, g, phase, it, part: q } = P2._, a2 = A[id4], under4 = layer(), over9 = layer();
       if (phase === "loop") {
         q.bg?.(under4, g, P2, o);
@@ -120373,7 +121103,7 @@ var HOME = { PIXEL_MASCOTS };
       }
       return [under4, over9];
     };
-    const draw5 = (id4, f, o) => render(poseAt(id4, f, o), o);
+    const draw6 = (id4, f, o) => render(poseAt(id4, f, o), o);
     const paint2 = (canvas, d) => {
       const x = canvas.getContext("2d"), img = x.createImageData(W16, H16);
       for (let i = 0; i < d.length; i++) if (d[i]) {
@@ -120411,7 +121141,7 @@ var HOME = { PIXEL_MASCOTS };
         this.end?.(false);
         this.from = this.pose;
         const p = this.pose?._;
-        if (p && p.left > 5 && id4 !== this.id) this.rest = { l: around3(this.pose, { ...this.opts, ...this.o }), n: 5 };
+        if (p && p.left > 5 && id4 !== this.id) this.rest = { l: around4(this.pose, { ...this.opts, ...this.o }), n: 5 };
         this.blend = this.pose ? 6 : 0;
         this.id = id4;
         this.o = { cycles: 1, ...o };
@@ -120494,7 +121224,7 @@ var HOME = { PIXEL_MASCOTS };
         }
         const last = was?.P?._.id, d = render(P2, k < 1 && last !== id4 && !(HANDED.includes(last) && HANDED.includes(id4)) ? { ...o, coming: k } : o);
         if (k < 1 && was.P._.left > 5 && was.P._.id !== id4) {
-          was.rest ??= around3(was.P, was.o);
+          was.rest ??= around4(was.P, was.o);
           pieces3(d, was.rest[0], 1 - k, true);
           pieces3(d, was.rest[1], 1 - k);
         }
@@ -120568,7 +121298,7 @@ var HOME = { PIXEL_MASCOTS };
       }
     };
     const infoOf = () => Object.fromEntries(ANIMS.map((k) => [k, { name: A[k].name, group: A[k].group, once: !!A[k].once, ...A[k].reward && { reward: A[k].reward } }])), introOf = inLen, outroOf = outLen;
-    const kit3 = { lipsAt, as, turned: inFrame, REST: REST7, INK: INK28, WHITE: WHITE4, PAPER: PAPER5, layer, part: part7, inked, ell, rect, line: line5, blob, poly: poly2, still: still3, lerp: lerp3, ease: ease5, clamp: clamp4, wave: wave2, ITEMS, frame: frame4, crop, picture: picture8, task, infoOf, introOf, outroOf, ...EXTRA2 };
+    const kit3 = { lipsAt, as, turned: inFrame, REST: REST7, INK: INK29, WHITE: WHITE4, PAPER: PAPER5, layer, part: part7, inked, ell, rect, line: line5, blob, poly: poly2, still: still3, lerp: lerp3, ease: ease5, clamp: clamp4, wave: wave2, ITEMS, frame: frame4, crop, picture: picture8, task, infoOf, introOf, outroOf, ...EXTRA2 };
     const things2 = (id4, f, o = {}) => {
       const P2 = poseAt(id4, f, o), { g, phase, it, part: q } = P2._, a2 = A[id4], alone3 = (fn2) => {
         const l = layer();
@@ -120582,7 +121312,7 @@ var HOME = { PIXEL_MASCOTS };
       const a2 = A[id4], S3 = a2.item ? PULL3 : 0, I = S3 + (a2.intro?.len || 0), E3 = I + a2.len;
       return [S3, I, E3, E3 + (a2.outro?.len || 0)];
     };
-    const api = { id: ID3, name: NAME3, OUTFITS, SLOTS: SLOTS2, COLOURS: COLOURS7, CREW: [], fpsOf, A, ANIMS, ITEMS, W: W16, H: H16, OX, OY, FPS, FLOOR: FLOOR5, PULL: PULL3, total, draw: draw5, things: things2, seams, layer, paint: paint2, Mascot, kit: kit3, tailor };
+    const api = { id: ID3, name: NAME3, OUTFITS, SLOTS: SLOTS2, COLOURS: COLOURS7, CREW: [], fpsOf, A, ANIMS, ITEMS, W: W16, H: H16, OX, OY, FPS, FLOOR: FLOOR5, PULL: PULL3, total, draw: draw6, things: things2, seams, layer, paint: paint2, Mascot, kit: kit3, tailor };
     if (typeof module !== "undefined") module.exports = api;
     else (root.PIXEL_MASCOTS ??= {})[ID3] = api;
   })(typeof globalThis2 !== "undefined" ? globalThis2 : this);
@@ -121169,7 +121899,7 @@ var HOME = { PIXEL_MASCOTS };
 (function(globalThis2, module) {
   ((root) => {
     const W16 = 136, H16 = 92, OX = 30, OY = 34, FLOOR5 = 55, FPS = 16, LOOP12 = 48;
-    const INK28 = "#17131f", WHITE4 = "#ffffff", PAPER5 = "#fbf5ea";
+    const INK29 = "#17131f", WHITE4 = "#ffffff", PAPER5 = "#fbf5ea";
     const layer = () => new Array(W16 * H16).fill(null);
     let M2 = [1, 0, 0, 1, 0, 0];
     const at4 = (x, y) => [M2[0] * x + M2[2] * y + M2[4], M2[1] * x + M2[3] * y + M2[5]];
@@ -121318,7 +122048,7 @@ var HOME = { PIXEL_MASCOTS };
       if (o.tidy !== false) tidy2(s, a2, b, c, e2);
       const g = (x, y) => x < 0 || y < 0 || x >= W16 || y >= H16 ? null : s[y * W16 + x], [dk, base, hi] = ramp4.length > 2 ? ramp4 : ramp4.length > 1 ? [ramp4[0], ramp4[1], ramp4[1]] : [ramp4[0], ramp4[0], ramp4[0]], n = o.n ?? 1, q = Math.ceil(n * 0.7), h = Math.max(1, n - 1);
       for (let y = b; y <= e2; y++) for (let x = a2; x <= c; x++) if (g(x, y)) d[y * W16 + x] = s[y * W16 + x] !== 1 ? s[y * W16 + x] : !g(x, y + n) || !g(x + h, y) || !g(x + q, y + q) ? dk : !g(x, y - 1) || !g(x - 1, y - 1) ? hi : base;
-      else if (o.ink !== null && (g(x - 1, y) || g(x + 1, y) || g(x, y - 1) || g(x, y + 1))) d[y * W16 + x] = o.ink || INK28;
+      else if (o.ink !== null && (g(x - 1, y) || g(x + 1, y) || g(x, y - 1) || g(x, y + 1))) d[y * W16 + x] = o.ink || INK29;
       return s;
     }
     const inked = (d, x, y, rows3, pal, flip2) => part7(d, (l) => art2(l, x, y, rows3, pal, flip2), [WHITE4], { tidy: false });
@@ -121368,7 +122098,7 @@ var HOME = { PIXEL_MASCOTS };
       let edge4 = 0, ink4 = 0, n = 0;
       for (let i = W16; i < W16 * H16 - W16; i++) if (t[i] && side2(t, i)) {
         edge4++;
-        if (t[i] === INK28) ink4++;
+        if (t[i] === INK29) ink4++;
       }
       for (let v = 0; v < H16; v++) for (let u = 0; u < W16; u++) {
         const p = Math.round(cx2 + (u - cx2) / k), q = Math.round(cy2 + (v - cy2) / k), c = p >= 0 && q >= 0 && p < W16 && q < H16 && t[q * W16 + p];
@@ -121380,7 +122110,7 @@ var HOME = { PIXEL_MASCOTS };
       if (ink4 > edge4 * 0.6) {
         if (n < 14) return;
         const o = s.slice();
-        for (let i = W16; i < W16 * H16 - W16; i++) if (!s[i] && [i - 1, i + 1, i - W16, i + W16].some((j) => s[j] && s[j] !== INK28)) o[i] = INK28;
+        for (let i = W16; i < W16 * H16 - W16; i++) if (!s[i] && [i - 1, i + 1, i - W16, i + W16].some((j) => s[j] && s[j] !== INK29)) o[i] = INK29;
         for (let i = 0; i < o.length; i++) s[i] = o[i];
       }
       s.forEach((c, i) => {
@@ -121505,7 +122235,7 @@ var HOME = { PIXEL_MASCOTS };
       const lo = 38 - ROOM5[0] + 2, hi = 38 + ROOM5[1] - w - 2;
       return [Math.max(lo, Math.min(x, Math.max(lo, hi))), Math.max(y, FLOOR5 - ROOM5[2] + 2)];
     };
-    const bubble2 = (d, x0, y0, w, h, draw6, k = 1, tail = 1) => {
+    const bubble2 = (d, x0, y0, w, h, draw7, k = 1, tail = 1) => {
       const [x, y] = onPage(x0, y0, w, h + 2);
       return grow(d, k, tail > 0 ? x + w - 3 : x + 3, y + h + 2, (d2) => still3(() => {
         part7(d2, (t) => {
@@ -121514,7 +122244,7 @@ var HOME = { PIXEL_MASCOTS };
           rect(t, tail > 0 ? x + w - 6 : x + 3, y + h, 3, 1, PAPER5);
           put4(t, tail > 0 ? x + w - 4 : x + 3, y + h + 1, PAPER5);
         }, [PAPER5], { tidy: false });
-        if (k >= 1) draw6?.(x, y, d2);
+        if (k >= 1) draw7?.(x, y, d2);
       }));
     };
     const LETTERS2 = { H: ["#.#", "#.#", "###", "#.#", "#.#"], O: ["###", "#.#", "#.#", "#.#", "###"], N: ["#..#", "##.#", "#.##", "#..#", "#..#"], K: ["#.#", "#.#", "##.", "#.#", "#.#"], "!": ["#", "#", "#", ".", "#"], "?": ["##.", "..#", ".#.", "...", ".#."], Z: ["###", "..#", ".#.", "#..", "###"], F: ["###", "#..", "##.", "#..", "#.."], I: ["#", "#", "#", "#", "#"], E: ["###", "#..", "##.", "#..", "###"], ".": [".", ".", ".", ".", "#"], Y: ["#.#", "#.#", ".#.", ".#.", ".#."], B: ["##.", "#.#", "##.", "#.#", "##."], A: [".#.", "#.#", "###", "#.#", "#.#"], G: [".##", "#..", "#.#", "#.#", ".##"], " ": [".."] };
@@ -121529,7 +122259,7 @@ var HOME = { PIXEL_MASCOTS };
         LOOK = was;
       }
     };
-    const word5 = (d, x, y, t, c = INK28) => {
+    const word5 = (d, x, y, t, c = INK29) => {
       for (const k of MIRROR ? [...t].reverse() : t) {
         still3(() => art2(d, x, y, LETTERS2[k], { "#": c }, MIRROR));
         x += LETTERS2[k][0].length + 1;
@@ -121623,7 +122353,7 @@ var HOME = { PIXEL_MASCOTS };
       };
       if (k < 0.04) {
         part7(d, (l) => rect(l, x2, y2 - h + 1, w, h), C3, { tidy: false });
-        rect(d, x2 - 1, y2 - h + 1, 1, h, INK28);
+        rect(d, x2 - 1, y2 - h + 1, 1, h, INK29);
         rect(d, x2 + Math.round(w * 0.35), y2 - (h >> 1), Math.round(w * 0.4), 1, GOLD9[1]);
         return;
       }
@@ -121659,7 +122389,7 @@ var HOME = { PIXEL_MASCOTS };
       const lim = (v) => Math.round(lerp4(a2, b + 1, left)) - [0, 1, 2, 1, 0][v % 5];
       for (let i = 0; i < t.length; i++) {
         const u = i % W16, v = i / W16 | 0, l = lim(v);
-        if (t[i] && u <= l) d[i] = u === l ? INK28 : t[i];
+        if (t[i] && u <= l) d[i] = u === l ? INK29 : t[i];
       }
     };
     const ID3 = "lump", NAME3 = "Lump", SHADE7 = 38, WIDE9 = 22, PULL3 = 36;
@@ -121769,7 +122499,7 @@ var HOME = { PIXEL_MASCOTS };
       }
       x = Math.round(x);
       y = Math.round(y);
-      const R6 = o.ramp || suitOf(look5)?.m || toneOf(look5)[3], [dk, md, hi] = R6, FD = mix7(dk, INK28, 0.25), q = Math.max(0, Math.round(o.sq || 0)), suit = suitOf(look5), hat3 = o.bare ? null : wears(look5).map((k) => MINI[k]).find(Boolean);
+      const R6 = o.ramp || suitOf(look5)?.m || toneOf(look5)[3], [dk, md, hi] = R6, FD = mix7(dk, INK29, 0.25), q = Math.max(0, Math.round(o.sq || 0)), suit = suitOf(look5), hat3 = o.bare ? null : wears(look5).map((k) => MINI[k]).find(Boolean);
       suit?.mouse?.(d, x, y, o, "back");
       if (o.side) {
         const flip2 = o.side < 0, X4 = (i, w = 1) => x + (flip2 ? 1 - i - w : i), px = (c, ...l) => l.forEach(([i, j, w = 1, h = 1]) => rect(d, X4(i, w), y + j, w, h, c)), t = Math.sin(o.tail || 0) > 0 ? 1 : 0;
@@ -121777,25 +122507,25 @@ var HOME = { PIXEL_MASCOTS };
           a2 = Math.round(a2);
           b = Math.round(b);
           const u = a2, v = b, h = Math.round(a2 * 0.5), n = Math.max(1, v + 1);
-          px(INK28, [h - 1, -1, 4, n], [u - 2, v, 4, 1]);
+          px(INK29, [h - 1, -1, 4, n], [u - 2, v, 4, 1]);
           px(c, [h, -1, 2, 1]);
           if (n > 1) px(c, [Math.round((h + u) / 2), 0, 2, n - 1]);
           if (v > -1) px(i, [u - 1, v, 3, 1]);
           else px(i, [u - 1, v, 2, 1]);
         };
         if (!o.notail) {
-          px(INK28, [6, -4, 1, 2], [7, -5 - t, 2, 3]);
+          px(INK29, [6, -4, 1, 2], [7, -5 - t, 2, 3]);
           px(PK, [6, -3], [7, -4], [8, -5 - t]);
         }
         leg(o.b || [3, 0], dk, "#c97884");
         leg(o.a || [-2, 0], md, PK);
-        art2(d, flip2 ? x - 5 : x - 7, y - 9 + (q ? 1 : 0), MOUSE, { K: INK28, L: hi, M: md, D: dk, P: PK }, flip2);
+        art2(d, flip2 ? x - 5 : x - 7, y - 9 + (q ? 1 : 0), MOUSE, { K: INK29, L: hi, M: md, D: dk, P: PK }, flip2);
         const e2 = q ? 1 : 0;
-        if (o.shut) px(INK28, [-5, -4 + e2, 2, 1]);
+        if (o.shut) px(INK29, [-5, -4 + e2, 2, 1]);
         else {
-          px(INK28, [-4, -5 + e2, 1, 2]);
+          px(INK29, [-4, -5 + e2, 1, 2]);
           if (o.wide) {
-            px(INK28, [-5, -5 + e2, 1, 2]);
+            px(INK29, [-5, -5 + e2, 1, 2]);
             px(WHITE4, [-5, -5 + e2]);
           }
         }
@@ -121825,14 +122555,14 @@ var HOME = { PIXEL_MASCOTS };
           rect(l, x - 2.6, c + e2 + 2 - Math.round(q * 0.7), 5, 2);
         }, R6, { n: 2 });
         const f = c + e2, gx = lean3 + (o.gx || 0);
-        if (o.happy) row3(d, x + gx, f, INK28, [-3, 0], [-2, -1], [-1, 0], [1, 0], [2, -1], [3, 0]);
-        else if (o.shut) row3(d, x + gx, f, INK28, [-2, 0, 2], [1, 0, 2]);
-        else if (o.up) row3(d, x + gx, f, INK28, [-2, -2, 1, 2], [2, -2, 1, 2]);
-        else if (q > 1) row3(d, x, f, INK28, [-3, 0], [-2, -1], [2, -1], [3, 0]);
+        if (o.happy) row3(d, x + gx, f, INK29, [-3, 0], [-2, -1], [-1, 0], [1, 0], [2, -1], [3, 0]);
+        else if (o.shut) row3(d, x + gx, f, INK29, [-2, 0, 2], [1, 0, 2]);
+        else if (o.up) row3(d, x + gx, f, INK29, [-2, -2, 1, 2], [2, -2, 1, 2]);
+        else if (q > 1) row3(d, x, f, INK29, [-3, 0], [-2, -1], [2, -1], [3, 0]);
         else if (o.wide) {
           row3(d, x + gx, f, WHITE4, [-3, -2, 2, 3], [2, -2, 2, 3]);
-          row3(d, x + gx, f, INK28, [-2, -1, 1, 2], [2, -1, 1, 2]);
-        } else row3(d, x + gx, f, INK28, [-2, -1, 1, 2], [2, -1, 1, 2]);
+          row3(d, x + gx, f, INK29, [-2, -1, 1, 2], [2, -1, 1, 2]);
+        } else row3(d, x + gx, f, INK29, [-2, -1, 1, 2], [2, -1, 1, 2]);
         rect(d, x + gx, f + (q > 1 ? 0 : 1), 1, 1, PK);
         if (o.open) rect(d, x + gx - 1, f + 2, 3, 1, MOUTH4[0]);
         if (o.arms === "in") row3(d, x, f, hi, [-2, 2], [2, 2]);
@@ -121861,7 +122591,7 @@ var HOME = { PIXEL_MASCOTS };
       const t = layer();
       fn2(t);
       shape2.forEach((c, i) => {
-        if (c && t[i] && d[i] && d[i] !== INK28) d[i] = t[i] === 1 ? col2 : t[i];
+        if (c && t[i] && d[i] && d[i] !== INK29) d[i] = t[i] === 1 ? col2 : t[i];
       });
     };
     const dyed = (d, s, from2, fn2, to) => {
@@ -121881,64 +122611,64 @@ var HOME = { PIXEL_MASCOTS };
       const e2 = P2.eye || "calm", k = clamp4(Math.round(1.5 + 1.6 * P2.lx), 0, 3), v = Math.round(P2.ly), F0 = C3[0][0], G2 = C3[4];
       for (const m of [-1, 1]) {
         const u = x + (m < 0 ? -7 : 3), R6 = (c, i, j, w = 1, h = 1) => rect(d, u + (m < 0 ? 4 - i - (w - 1) : i), y + j, w, h, c), pupil = (j, h, w = 2) => {
-          rect(d, u + k, y + j, w, h, INK28);
+          rect(d, u + k, y + j, w, h, INK29);
           rect(d, u + k, y + j, 1, 1, WHITE4);
         };
         if (e2 === "shut") {
-          row3(d, u, y, INK28, [0, 1], [1, 2, 3], [4, 1]);
-        } else if (e2 === "happy") row3(d, u, y, INK28, [0, 2], [1, 1], [2, 0], [3, 1], [4, 2]);
-        else if (e2 === "x") row3(d, u, y, INK28, [0, -1], [1, 0], [2, 1], [3, 2], [3, -1], [2, 0, 1, 1], [1, 1], [0, 2]);
+          row3(d, u, y, INK29, [0, 1], [1, 2, 3], [4, 1]);
+        } else if (e2 === "happy") row3(d, u, y, INK29, [0, 2], [1, 1], [2, 0], [3, 1], [4, 2]);
+        else if (e2 === "x") row3(d, u, y, INK29, [0, -1], [1, 0], [2, 1], [3, 2], [3, -1], [2, 0, 1, 1], [1, 1], [0, 2]);
         else if (e2 === "wide") {
           part7(d, (l) => {
             rect(l, u, y - 1, 5, 4);
             rect(l, u + 1, y - 2, 3, 6);
           }, [WHITE4], { tidy: false });
-          rect(d, u + 1 + Math.round(P2.lx), y + v, 2, 2, INK28);
+          rect(d, u + 1 + Math.round(P2.lx), y + v, 2, 2, INK29);
         } else if (e2 === "open") {
-          row3(d, u, y, INK28, [0, -2, 5], [-1, -1, 1, 3], [5, -1, 1, 3]);
+          row3(d, u, y, INK29, [0, -2, 5], [-1, -1, 1, 3], [5, -1, 1, 3]);
           rect(d, u, y - 1, 5, 4, G2);
           pupil(v < 0 ? -1 : 0, 3);
           row3(d, u, y, F0, [1, 3, 3]);
         } else if (e2 === "mad") {
           rect(d, u, y, 5, 3, G2);
-          R6(INK28, 0, 1, 2);
-          R6(INK28, 1, 0, 2);
-          R6(INK28, 3, -1, 3);
+          R6(INK29, 0, 1, 2);
+          R6(INK29, 1, 0, 2);
+          R6(INK29, 3, -1, 3);
           R6(F0, 3, -2, 2);
           pupil(1, 2);
           R6(C3[0][1], 0, 0);
           row3(d, u, y, F0, [1, 3, 3]);
         } else if (e2 === "sad") {
           rect(d, u, y, 5, 3, G2);
-          R6(INK28, 0, -1, 2);
-          R6(INK28, 2, 0, 2);
-          R6(INK28, 4, 1, 2);
+          R6(INK29, 0, -1, 2);
+          R6(INK29, 2, 0, 2);
+          R6(INK29, 4, 1, 2);
           R6(C3[0][1], 4, 0);
           pupil(1, 2);
           row3(d, u, y, F0, [1, 3, 3]);
         } else if (e2 === "slit") {
-          row3(d, u, y, INK28, [m < 0 ? -1 : 0, 1, 6]);
+          row3(d, u, y, INK29, [m < 0 ? -1 : 0, 1, 6]);
           row3(d, u, y, F0, [0, 0, 5], [0, 3, 5]);
           rect(d, u, y + 2, 5, 1, G2);
-          rect(d, u + k, y + 2, 2, 1, INK28);
+          rect(d, u + k, y + 2, 2, 1, INK29);
         } else if (e2 === "plead") {
           const c = u + 2 + (m < 0 ? -1 : 1);
           part7(d, (l) => ell(l, c, y + 1, 3.2, 3.6), [G2], { tidy: false });
-          ell(d, c + Math.round(P2.lx * 0.7), y + 1, 2.7, 3, INK28);
+          ell(d, c + Math.round(P2.lx * 0.7), y + 1, 2.7, 3, INK29);
           rect(d, c - 2, y - 1, 2, 2, WHITE4);
           rect(d, c + 1, y + 3, 1, 1, WHITE4);
           rect(d, c - 1, y + 4, 2, 1, G2);
         } else if (e2 === "cross") {
-          row3(d, u, y, INK28, [0, -2, 5], [-1, -1, 1, 4], [5, -1, 1, 4], [0, 3, 5]);
+          row3(d, u, y, INK29, [0, -2, 5], [-1, -1, 1, 4], [5, -1, 1, 4], [0, 3, 5]);
           rect(d, u, y - 1, 5, 4, G2);
-          rect(d, u + (m < 0 ? 3 : 0), y - 1, 2, 2, INK28);
+          rect(d, u + (m < 0 ? 3 : 0), y - 1, 2, 2, INK29);
         } else if (e2 === "love") art2(d, u, y - 2, ["#.#.", "####", "####", ".##."].map((r2) => r2 + "."), { "#": "#ff4d6d" });
         else {
           rect(d, u, y - 1, 5, 1, F0);
-          rect(d, u - (m < 0 ? 1 : 0), y, 6, 1, INK28);
+          rect(d, u - (m < 0 ? 1 : 0), y, 6, 1, INK29);
           rect(d, u, y + 1, 5, 2, G2);
           if (v > 0) {
-            rect(d, u + k, y + 1, 2, 2, INK28);
+            rect(d, u + k, y + 1, 2, 2, INK29);
           } else pupil(1, 2);
           rect(d, u, y + 3, 5, 1, F0);
         }
@@ -121956,23 +122686,23 @@ var HOME = { PIXEL_MASCOTS };
         if (w > 2) row3(d, x, y, WHITE4, [-2, 5], [2, 5]);
         return;
       }
-      if (P2.eye === "happy" && b === "chew") row3(d, x, y, INK28, [-2, 6, 5], [-3, 5], [3, 5]);
-      else if (P2.eye === "happy" && !b) row3(d, x, y, INK28, [-3, 6, 7], [-4, 5], [4, 5]);
+      if (P2.eye === "happy" && b === "chew") row3(d, x, y, INK29, [-2, 6, 5], [-3, 5], [3, 5]);
+      else if (P2.eye === "happy" && !b) row3(d, x, y, INK29, [-3, 6, 7], [-4, 5], [4, 5]);
       else if (b === "yell") {
-        row3(d, x, y, INK28, [-3, 6, 7], [-2, 7, 5, 2]);
+        row3(d, x, y, INK29, [-3, 6, 7], [-2, 7, 5, 2]);
         row3(d, x, y, MOUTH4[1], [-1, 8, 3]);
         row3(d, x, y, WHITE4, [-2, 7]);
-      } else if (b === "smile") row3(d, x, y, INK28, [-5, 5], [-4, 6, 3], [-1, 5], [1, 5], [2, 6, 3], [5, 5]);
-      else if (b === "smug") row3(d, x, y, INK28, [-3, 6, 7], [4, 5], [5, 4]);
-      else if (b === "chew") row3(d, x, y, INK28, [-2, 6, 5], [-3, 7], [3, 7]);
+      } else if (b === "smile") row3(d, x, y, INK29, [-5, 5], [-4, 6, 3], [-1, 5], [1, 5], [2, 6, 3], [5, 5]);
+      else if (b === "smug") row3(d, x, y, INK29, [-3, 6, 7], [4, 5], [5, 4]);
+      else if (b === "chew") row3(d, x, y, INK29, [-2, 6, 5], [-3, 7], [3, 7]);
       else if (b === "puh") {
-        row3(d, x, y, INK28, [-1, 6, 3], [-2, 7], [2, 7], [-1, 8, 3]);
+        row3(d, x, y, INK29, [-1, 6, 3], [-2, 7], [2, 7], [-1, 8, 3]);
         row3(d, x, y, MOUTH4[0], [-1, 7, 3]);
       } else if (b === "lick") {
-        row3(d, x, y, INK28, [-3, 6, 7], [-4, 7], [4, 7]);
+        row3(d, x, y, INK29, [-3, 6, 7], [-4, 7], [4, 7]);
         row3(d, x, y, MOUTH4[1], [-1, 7, 3, 2]);
-      } else if (b === "wave") row3(d, x, y, INK28, [-4, 7], [-3, 6, 2], [-1, 7, 2], [1, 6, 2], [3, 7, 2]);
-      else row3(d, x, y, INK28, [-3, 6, 7], [-4, 7], [4, 7]);
+      } else if (b === "wave") row3(d, x, y, INK29, [-4, 7], [-3, 6, 2], [-1, 7, 2], [1, 6, 2], [3, 7, 2]);
+      else row3(d, x, y, INK29, [-3, 6, 7], [-4, 7], [4, 7]);
       row3(d, x, y, F0, [-5, 9, 2], [-3, 10, 7], [4, 9, 2]);
     };
     const SKULL = (c) => [[-9, -4], [-5, -6.6], [5, -6.6], [9, -4], [12 + c * 0.4, 3 + c * 0.5], [11 + c, 8 - c * 0.5], [4 + c * 1.6, 10 + c * 0.2], [-4 - c * 1.6, 10 + c * 0.2], [-11 - c, 8 - c * 0.5], [-12 - c * 0.4, 3 + c * 0.5]];
@@ -121997,7 +122727,7 @@ var HOME = { PIXEL_MASCOTS };
         suit?.mask?.(t, S3);
         if (P2.shades) {
           const y0 = y - Math.round(P2.shadesUp || 0);
-          row3(t, x + P2.fx, y0 - 3, INK28, [-9, 0, 19, 1], [-8, 1, 7, 3], [2, 1, 7, 3], [-7, 4, 5], [3, 4, 5]);
+          row3(t, x + P2.fx, y0 - 3, INK29, [-9, 0, 19, 1], [-8, 1, 7, 3], [2, 1, 7, 3], [-7, 4, 5], [3, 4, 5]);
           row3(t, x + P2.fx, y0 - 3, "#8f8bb8", [-7, 1, 2], [3, 1, 2]);
         }
         const hat3 = P2.nohat ? 0 : on2.find((k2) => HATS2[k2]);
@@ -122057,11 +122787,11 @@ var HOME = { PIXEL_MASCOTS };
       mitt(s);
       const white = (a2, b) => {
         const k = b * W16 + a2;
-        return s[k] && l[k] && l[k] !== INK28;
+        return s[k] && l[k] && l[k] !== INK29;
       };
       const [px, py] = at4(x, y), dir = sleeve ? Math.atan2(A2[3][1] - A2[2][1], A2[3][0] - A2[2][0]) : Math.PI / 2;
-      for (let b = 1; b < H16 - 1; b++) for (let a2 = 1; a2 < W16 - 1; a2++) if (white(a2, b)) l[b * W16 + a2] = l[(b + 1) * W16 + a2] === INK28 || l[b * W16 + a2 + 1] === INK28 ? paw[0] : paw[1];
-      const down2 = Math.abs(Math.sin(dir)) > 0.6 || !sleeve, dk = mix7(paw[0], INK28, 0.45);
+      for (let b = 1; b < H16 - 1; b++) for (let a2 = 1; a2 < W16 - 1; a2++) if (white(a2, b)) l[b * W16 + a2] = l[(b + 1) * W16 + a2] === INK29 || l[b * W16 + a2 + 1] === INK29 ? paw[0] : paw[1];
+      const down2 = Math.abs(Math.sin(dir)) > 0.6 || !sleeve, dk = mix7(paw[0], INK29, 0.45);
       let r2 = down2 ? Math.sin(dir) : Math.cos(dir);
       r2 = !sleeve || r2 > 0 ? 1 : -1;
       for (const k of [-1, 1]) for (const e2 of [0, 1]) {
@@ -122072,8 +122802,8 @@ var HOME = { PIXEL_MASCOTS };
         const [su, sv] = at4(...A2[0]), R6 = w * 0.5 + (P2.sit > 0.5 ? 0.6 : 2.4);
         for (let k = 0; k < l.length; k++) if (l[k]) {
           const a2 = k % W16 - OX, b = (k / W16 | 0) - OY;
-          if ((Math.hypot(a2 - su, b - sv) < R6 || P2.sit > 0.5 && b < sv + 4 && (i ? a2 < su + 3 : a2 > su - 3)) && Math.hypot(a2 - px, b - py) > end + 1.6 && d[k] && d[k] !== INK28) {
-            if (l[k] === INK28) l[k] = null;
+          if ((Math.hypot(a2 - su, b - sv) < R6 || P2.sit > 0.5 && b < sv + 4 && (i ? a2 < su + 3 : a2 > su - 3)) && Math.hypot(a2 - px, b - py) > end + 1.6 && d[k] && d[k] !== INK29) {
+            if (l[k] === INK29) l[k] = null;
             else if (P2.sit > 0.5) l[k] = null;
           }
         }
@@ -122147,9 +122877,9 @@ var HOME = { PIXEL_MASCOTS };
                 ell(m, x, y, 3.8, 2.2);
                 rect(m, x, y - 1, 5, 3);
               }, paw, { n: 1 });
-              row3(l, x, 44, mix7(paw[0], INK28, 0.45), [-2, 0, 1, 2], [0, 0, 1, 2]);
+              row3(l, x, 44, mix7(paw[0], INK29, 0.45), [-2, 0, 1, 2], [0, 0, 1, 2]);
               l.forEach((c, i) => {
-                if (c && (f[i] || c !== INK28 || i / W16 - OY < 44.5)) d[i] = c;
+                if (c && (f[i] || c !== INK29 || i / W16 - OY < 44.5)) d[i] = c;
               });
             }
           }
@@ -122227,7 +122957,7 @@ var HOME = { PIXEL_MASCOTS };
         else delete LENT[id4];
       },
       colour: (id4, c, eye) => {
-        if (c) COLOURS7[id4] = [c, [mix7(c[0], INK28, 0.15), mix7(c[1], c[0], 0.6), mix7(c[2], c[1], 0.6)], COLOURS7.cream[2], COLOURS7.cream[3], eye || COLOURS7.cream[4]];
+        if (c) COLOURS7[id4] = [c, [mix7(c[0], INK29, 0.15), mix7(c[1], c[0], 0.6), mix7(c[2], c[1], 0.6)], COLOURS7.cream[2], COLOURS7.cream[3], eye || COLOURS7.cream[4]];
         else delete COLOURS7[id4];
       }
     };
@@ -122252,7 +122982,7 @@ var HOME = { PIXEL_MASCOTS };
         ell(l, x, y - 3, 5, 2.8);
         poly2(l, [[X4(4), y - 3], [X4(9), y - 6.6], [X4(8), y - 3], [X4(9), y + 0.6]]);
       }, C3, { tidy: false });
-      rect(d, X4(-3), y - 4, 1, 1, INK28);
+      rect(d, X4(-3), y - 4, 1, 1, INK29);
       for (const i of [0, 2]) rect(d, X4(i), y - 4, 1, 2, C3[0]);
     };
     Object.assign(ITEMS, {
@@ -122262,10 +122992,10 @@ var HOME = { PIXEL_MASCOTS };
         rect(d, x - 3, y - 3, 8, 1, PAPER5);
         for (const i of [-1, 1, 3]) rect(d, x + i, y - 5, 1, 5, PAPER5);
         part7(d, (l) => ell(l, x - 4, y - 3, 2, 2), [PAPER5], { tidy: false });
-        rect(d, x - 5, y - 4, 1, 1, INK28);
+        rect(d, x - 5, y - 4, 1, 1, INK29);
         part7(d, (l) => poly2(l, [[x + 5, y - 3], [x + 8, y - 6], [x + 8, y]]), [PAPER5], { tidy: false });
       },
-      shrimp: (d, x, y) => inked(d, x - 5, y - 8, ["...hhoo...", "..hooooo..", ".hoosooso.", "hoKosssoso", "ooos...oos", ".s.....oo.", "......ooss", ".....hosoo", "......s.s."], { o: SALMON[1], h: SALMON[2], s: SALMON[0], K: INK28 }),
+      shrimp: (d, x, y) => inked(d, x - 5, y - 8, ["...hhoo...", "..hooooo..", ".hoosooso.", "hoKosssoso", "ooos...oos", ".s.....oo.", "......ooss", ".....hosoo", "......s.s."], { o: SALMON[1], h: SALMON[2], s: SALMON[0], K: INK29 }),
       dish: (d, x, y) => part7(d, (l) => {
         rect(l, x - 8, y - 1, 17, 1);
         rect(l, x - 5, y, 11, 1);
@@ -122383,7 +123113,7 @@ var HOME = { PIXEL_MASCOTS };
           ell(l, x, y - 4, 5, 4);
           rect(l, x - 5, y - 3, 11, 1);
         }, GOLD9, { tidy: false });
-        for (let i = -6; i < 7; i++) rect(d, x + i, y - 2, 1, 1, INK28);
+        for (let i = -6; i < 7; i++) rect(d, x + i, y - 2, 1, 1, INK29);
         for (let j = -1; j < 1; j++) rect(d, x - 6, y + j, 13, 1, WOOD5[1 - j - 1]);
         part7(d, (l) => rect(l, x, y - 10, 1, 2), GOLD9, { tidy: false });
       },
@@ -122402,7 +123132,7 @@ var HOME = { PIXEL_MASCOTS };
         for (const [i, c] of [[-4, "#ffd97a"], [-1, "#e6b06a"], [2, "#ffd97a"]]) rect(d, x + i, y - 1, 3, 1, c);
         const u = 3.4 * Math.sin(f * TAU5 / 48), v = Math.cos(f * TAU5 / 48) > 0 ? -1 : 1, X4 = (i) => Math.round(x + u) + i * v;
         rect(d, Math.min(X4(-2), X4(1)), y - 7, 4, 3, "#ff7a3a");
-        rect(d, X4(-2), y - 7, 1, 1, INK28);
+        rect(d, X4(-2), y - 7, 1, 1, INK29);
         rect(d, X4(3), y - 8, 1, 2, "#ff7a3a");
         rect(d, X4(3), y - 5, 1, 2, "#ff7a3a");
         rect(d, X4(2), y - 6, 1, 1, "#ff7a3a");
@@ -122597,7 +123327,7 @@ var HOME = { PIXEL_MASCOTS };
       },
       cowboy: (t, x, y) => {
         part7(t, (l) => blob(l, [[x - 10, y - 6], [x - 9, y - 16], [x - 4, y - 17], [x, y - 14.6], [x + 4, y - 17], [x + 9, y - 16], [x + 10, y - 6]]), WOOD5, { n: 2 });
-        rect(t, x - 9, y - 9, 20, 2, INK28);
+        rect(t, x - 9, y - 9, 20, 2, INK29);
         rect(t, x - 1, y - 9, 3, 2, GOLD9[1]);
         part7(t, (l) => blob(l, [[x - 20, y - 10], [x - 14, y - 7], [x, y - 6.4], [x + 14, y - 7], [x + 20, y - 10], [x + 16, y - 4.6], [x, y - 3.4], [x - 16, y - 4.6]]), WOOD5, { n: 1 });
       },
@@ -122691,14 +123421,14 @@ var HOME = { PIXEL_MASCOTS };
           rect(t, x + i, y + j, 1, 1, "#fff3b8");
         }
         part7(t, (l) => ell(l, x, y - 14, 3.7, 3.7), [CHINA[0], WHITE4], { n: 1, tidy: false });
-        rect(t, x, y - 17, 1, 4, INK28);
-        rect(t, x - 1, y - 16, 1, 1, INK28);
+        rect(t, x, y - 17, 1, 4, INK29);
+        rect(t, x - 1, y - 16, 1, 1, INK29);
         part7(t, (l) => blob(l, [[x - 15, y - 7], [x, y - 7], [x + 15, y - 7], [x + 14, y - 4.4], [x, y - 3.8], [x - 14, y - 4.4]]), GOLD9, { n: 1 });
       },
       hearts: (t, x, y) => {
         part7(t, (l) => curve(l, [[x - 9, y - 5], [x - 5, y - 8], [x + 5, y - 8], [x + 9, y - 5]], 2, 2), REDS2, { tidy: false });
         for (const m of [-1, 1]) {
-          line5(t, x + m * 5, y - 8, x + m * 6, y - 13, INK28);
+          line5(t, x + m * 5, y - 8, x + m * 6, y - 13, INK29);
           inked(t, x + m * 7 - 3, y - 19, [".##.##.", "#######", "#######", ".#####.", "..###..", "...#..."], { "#": "#ff4d6d" });
           rect(t, x + m * 7 - 2, y - 18, 1, 1, "#ffc0cc");
         }
@@ -122723,7 +123453,7 @@ var HOME = { PIXEL_MASCOTS };
       eggshell: [[".www.", "wpwsw", "w.w.w"], { w: WHITE4, p: PINK2[1], s: SKY[1] }],
       sprout: [["gg.gg", ".ggg.", "..g.."], { g: LEAF2[1] }],
       glitter: [[".ppp.", ".pyp.", "yyyyy"], { p: PLUMY[1], y: GOLD9[1] }],
-      hearts: [["r...r", ".k.k.", ".rrr."], { r: "#ff4d6d", k: INK28 }]
+      hearts: [["r...r", ".k.k.", ".rrr."], { r: "#ff4d6d", k: INK29 }]
     });
     const nape = (S3, a2, b, deep6, r2 = 1.1) => {
       const [x, y] = headAt2(S3.P), e2 = [], up = S3.P.sit > 0.5;
@@ -122758,7 +123488,7 @@ var HOME = { PIXEL_MASCOTS };
         const [x, y] = chin(S3);
         part7(d, (l) => ell(l, x, y, 2.8, 2.8), GOLD9, { tidy: false });
         rect(d, x - 2, y, 5, 1, GOLD9[0]);
-        rect(d, x, y + 1, 1, 1, INK28);
+        rect(d, x, y + 1, 1, 1, INK29);
       } },
       scarf: {
         stripes: (d, s, S3, from2) => {
@@ -122851,7 +123581,7 @@ var HOME = { PIXEL_MASCOTS };
           for (let j = 0.45; j < 0.93; j += 0.03) put4(p, x + rx * j * Math.cos(a2), cy2 + ry * j * Math.sin(a2), "#aab3d2");
         }
         p.forEach((c, k) => {
-          if (c && s[k] && t[k] !== INK28) t[k] = c;
+          if (c && s[k] && t[k] !== INK29) t[k] = c;
         });
         t.forEach((c, k) => {
           if (c) d[k] = c;
@@ -122882,7 +123612,7 @@ var HOME = { PIXEL_MASCOTS };
       if (!o.side) return q > 1 ? 0 : rect(d, x - 3, y - 1, 7, 1, c);
       for (let i = 0; i < n; i++) for (let j = -7 + q; j < -1; j++) for (let k = 0; k < (n > 1 ? 2 : 3); k++) {
         const X4 = x + (o.side < 0 ? 0 - i * 4 - k + 1 : i * 4 + k), v = cell2(d, X4, y + j);
-        if (v && v !== INK28 && v !== PK) raw(d, X4, y + j, c);
+        if (v && v !== INK29 && v !== PK) raw(d, X4, y + j, c);
       }
     };
     const YELL = ["#c98a14", "#ffd23a", "#fff0a0"], STEEL3 = ["#7d86a5", "#c9d2ea", "#ffffff"], COAL3 = ["#15131f", "#2c2940", "#565078"];
@@ -122909,8 +123639,8 @@ var HOME = { PIXEL_MASCOTS };
         for (let k = 0; k <= n; k++) {
           const [u, v] = at22(j, k);
           if (ink4) {
-            if (k === n) rect(d, u, v, 1, 1, INK28);
-            else if (k) rect(d, down2 ? u - 1 : u, down2 ? v : v - 1, down2 ? 3 : 1, down2 ? 1 : 3, INK28);
+            if (k === n) rect(d, u, v, 1, 1, INK29);
+            else if (k) rect(d, down2 ? u - 1 : u, down2 ? v : v - 1, down2 ? 3 : 1, down2 ? 1 : 3, INK29);
           } else if (k < n) rect(d, u, v, 1, 1, k < 1 ? STEEL3[0] : k < 3 ? STEEL3[1] : WHITE4);
         }
       }
@@ -122975,7 +123705,7 @@ var HOME = { PIXEL_MASCOTS };
         dyed(d, S3.body, S3.C[0], (l) => {
           if (S3.P.sit > 0.5) for (const x of [28, 38, 48]) curve(l, [[38 + (x - 38) * 0.3, 22], [x, 30], [x + (x - 38) * 0.3, 38], [x, 46]], 1.6, 1.6);
           else for (const x of [37, 44, 51]) curve(l, [[46, 22 + S3.P.nap * 5], [x + 2, 28], [x + 5, 36], [x + 1, 46]], 1.8, 1.8);
-        }, [mix7(ORANGE2[0], INK28, 0.25), ORANGE2[0], ORANGE2[1]]);
+        }, [mix7(ORANGE2[0], INK29, 0.25), ORANGE2[0], ORANGE2[1]]);
       }, hat: (t, x, y) => {
         const s = dome2(t, x, y, 8, ORANGE2, 11, 7);
         dyed(t, s, ORANGE2, (l) => {
@@ -122992,8 +123722,8 @@ var HOME = { PIXEL_MASCOTS };
         }, FLUFF, { n: 1 });
         for (const i of [-4, 0, 4]) rect(d, x + l + i, y + 1, 1, 1, null);
         const e2 = s ? -s * 2 : 0;
-        for (const i of [-2, 2]) rect(d, x + l + i + e2, y - 5 + q, o.shut ? 2 : 1, o.shut ? 1 : 2, INK28);
-        if (o.open || o.wide) rect(d, x + l + e2, y - 2 + q, 1, 2, INK28);
+        for (const i of [-2, 2]) rect(d, x + l + i + e2, y - 5 + q, o.shut ? 2 : 1, o.shut ? 1 : 2, INK29);
+        if (o.open || o.wide) rect(d, x + l + e2, y - 2 + q, 1, 2, INK29);
       } },
       /* Father Christmas; the staff is the reindeer */
       sleigh: { own: 1, c: [REDS2, REDS2], plain: 1, tail: (d, S3, T2) => {
@@ -123035,7 +123765,7 @@ var HOME = { PIXEL_MASCOTS };
       }, face: (t, S3, s) => facing2(t, S3, s, S3.C[0], 14, 14), hat: (t, x, y) => {
         part7(t, (l) => curve(l, [[x - 9, y - 4], [x - 5, y - 8], [x + 5, y - 8], [x + 9, y - 4]], 2, 2), BLACK, { tidy: false });
         for (const m of [-1, 1]) {
-          line5(t, x + m * 4, y - 8, x + m * 7, y - 15, INK28);
+          line5(t, x + m * 4, y - 8, x + m * 7, y - 15, INK29);
           part7(t, (l) => ell(l, x + m * 7.4, y - 16, 1.8, 1.8), GOLD9, { tidy: false });
         }
       }, tail: (d, S3, T2) => part7(d, (l) => poly2(l, [[T2[0][0], T2[0][1] - 3], [T2[0][0] + 10, T2[0][1] + 1 - S3.P.lift * 2], [T2[0][0], T2[0][1] + 4]]), BLACK, { n: 1 }), cushion: (d, dent) => {
@@ -123054,7 +123784,7 @@ var HOME = { PIXEL_MASCOTS };
         part7(d, (l) => curve(l, [[20, 49], [4, 50], [10, 40], [4, 33]], 4.6, 3.8), PINK2, { n: 2 });
         part7(d, (l) => ell(l, 3, 32, 3.6, 3.2), PINK2, { n: 1 });
         part7(d, (l) => poly2(l, [[0, 31], [-5, 34], [-3, 37], [1, 34]]), BLACK, { tidy: false });
-        rect(d, 2, 31, 1, 1, INK28);
+        rect(d, 2, 31, 1, 1, INK29);
       }), mouse: (d, x, y, o, w) => {
         if (w !== "front") return;
         const e2 = Math.round((o.sq || 0) * 0.7), l = Math.round(o.lean || 0);
@@ -123091,7 +123821,7 @@ var HOME = { PIXEL_MASCOTS };
         }, "#ffd9c4");
         if (S3.P.sit < 0.5) {
           const x = S3.lerp(41, 40, 0), Y3 = S3.P.nap * 5, B3 = (o) => [[x + 1 + o, 14 + Y3], [x + 4 + o, 26 + Y3], [x + 4 + o, 38], [x + 1 + o, 50]];
-          for (const [o, w, c] of [[0, 5, INK29], [0, 3.8, "#1f4635"], [2.4, 1.1, "#12281f"], [-2.2, 1, "#37705a"]]) inside5(d, S3.body, (l) => curve(l, B3(o), w, w), c);
+          for (const [o, w, c] of [[0, 5, INK210], [0, 3.8, "#1f4635"], [2.4, 1.1, "#12281f"], [-2.2, 1, "#37705a"]]) inside5(d, S3.body, (l) => curve(l, B3(o), w, w), c);
         }
       }, cushion: (d, dent) => {
         part7(d, (l) => blob(l, [[15, 45], [20, 43], [38, 43.6 + dent], [56, 43], [61, 45], [61, 50], [56, 52], [20, 52], [15, 50]]), CHINA, { n: 2 });
@@ -123201,7 +123931,7 @@ var HOME = { PIXEL_MASCOTS };
           if (S3.P.sit > 0.5) {
             inside5(d, s, (l) => rect(l, 18, 38, 50, 3), "#d62f3f");
             inside5(d, s, (l) => rect(l, 18, 40, 50, 1), "#7d1422");
-            art2(d, 34, 35, ["..kkkkk..", ".kyyyyyk.", "kykyyykyk", "kyykykyyk", "kyyykyyyk", "kyykykyyk", "kykyyykyk", ".koooook.", "..kkkkk.."], { k: INK28, y: "#ff6a5a", o: "#a32030" });
+            art2(d, 34, 35, ["..kkkkk..", ".kyyyyyk.", "kykyyykyk", "kyykykyyk", "kyyykyyyk", "kyykykyyk", "kykyyykyk", ".koooook.", "..kkkkk.."], { k: INK29, y: "#ff6a5a", o: "#a32030" });
           }
         },
         cuff: (d, p, S3) => {
@@ -123235,7 +123965,7 @@ var HOME = { PIXEL_MASCOTS };
         part7(t, (l) => ell(l, x, y - 10, 9, 6), VELVET, { n: 1 });
         part7(t, (l) => poly2(l, [[x - 10, y - 5], [x - 12, y - 16], [x - 6, y - 11], [x, y - 19], [x + 6, y - 11], [x + 12, y - 16], [x + 10, y - 5]]), GOLD9, { n: 2 });
         rim(t, x, y - 7, 11, 3, FLUFF);
-        for (const i of [-7, -1, 5, 9]) rect(t, x + i, y - 6, 1, 1, INK28);
+        for (const i of [-7, -1, 5, 9]) rect(t, x + i, y - 6, 1, 1, INK29);
         for (const [i, j, c] of [[-12, -17, SKY[1]], [0, -20, REDS2[1]], [12, -17, SKY[1]]]) part7(t, (l) => ell(l, x + i, y + j, 1.6, 1.6), [c], { tidy: false });
         rect(t, x - 1, y - 11, 3, 3, REDS2[1]);
         rect(t, x - 1, y - 11, 1, 1, "#ffb0b8");
@@ -123250,12 +123980,12 @@ var HOME = { PIXEL_MASCOTS };
         }
         part7(d, (l) => blob(l, [[33, 26 + q + n], [44, 22 + q + n], [55, 26 + q + n], [61, 34 + q], [64, 47], [57, 49], [46, 44], [36, 45]]), VELVET, { n: 3 });
         part7(d, (l) => curve(l, [[36, 44], [46, 43], [56, 50], [64, 47]], 4, 4), FLUFF, { n: 1 });
-        for (const [x, y] of [[40, 43], [46, 44], [52, 46], [58, 48]]) rect(d, x, y, 1, 2, INK28);
+        for (const [x, y] of [[40, 43], [46, 44], [52, 46], [58, 48]]) rect(d, x, y, 1, 2, INK29);
         star(d, 50, 33 + Math.round(q), 2, GOLD9[1]);
       }, collar: (d, S3) => {
         part7(d, (l) => poly2(l, nape(S3, -1.4, 2.3, 5, 1.2)), FLUFF, { n: 1 });
         const e2 = nape(S3, -1.2, 2.2, 5, 1.12);
-        for (const i of [1, 5, 9, 12, 15]) rect(d, e2[i][0], e2[i][1] - 2, 1, 2, INK28);
+        for (const i of [1, 5, 9, 12, 15]) rect(d, e2[i][0], e2[i][1] - 2, 1, 2, INK29);
         const [x, y] = chin(S3);
         part7(d, (l) => ell(l, x, y, 2.4, 2.4), GOLD9, { tidy: false });
       }, mouse: (d, x, y, o, w) => {
@@ -123286,7 +124016,7 @@ var HOME = { PIXEL_MASCOTS };
           on: (d, S3) => {
             const q = S3.P.sq - S3.P.puff, n = S3.P.nap * 4, B3 = d.slice();
             mantle(d, S3, TEAL22, null);
-            const s = d.map((c, i) => c !== B3[i] && c !== INK28 ? 1 : null);
+            const s = d.map((c, i) => c !== B3[i] && c !== INK29 ? 1 : null);
             if (S3.P.sit > 0.5) {
               inside5(d, s, (l) => {
                 for (const m of [-1, 1]) {
@@ -123325,7 +124055,7 @@ var HOME = { PIXEL_MASCOTS };
                 rect(l, a2 + 1, b + 4, 2, 1);
                 rect(l, a2 + 1, b + 6, 2, 1);
               }, C3, { tidy: false });
-              rect(d, a2 - 1, b - 1, 2, 2, INK28);
+              rect(d, a2 - 1, b - 1, 2, 2, INK29);
             };
             key(x + 3, y + k + 1, GOLD9);
             key(x - 1, y + k + 1, SILV);
@@ -123657,7 +124387,7 @@ var HOME = { PIXEL_MASCOTS };
       part7(d, (l) => blob(l, [[x, y - 6], [x + 3, y - 2], [x + 2, y + 3], [x, y + 5], [x - 2, y + 2], [x - 2, y - 3]]), ROSY, { tidy: false });
       line5(d, x, y - 5, x, y + 3, ROSY[0]);
     }, ROSY = ["#d2557f", "#ff8fb0", "#ffd0dc"];
-    const SITTER = [[-5, 11, 11, 4, "#f3cf92"], [-7, 8, 6, 5, "#f3cf92"], [-7, 6, 1, 2, "#d59a55"], [-3, 6, 1, 2, "#d59a55"], [-6, 9, 1, 1, INK28], [-4, 9, 1, 1, INK28], [-7, 15, 14, 1, "#c22c4b"]];
+    const SITTER = [[-5, 11, 11, 4, "#f3cf92"], [-7, 8, 6, 5, "#f3cf92"], [-7, 6, 1, 2, "#d59a55"], [-3, 6, 1, 2, "#d59a55"], [-6, 9, 1, 1, INK29], [-4, 9, 1, 1, INK29], [-7, 15, 14, 1, "#c22c4b"]];
     const easel2 = (d, k, done2, x = -8) => sunk(d, k, 34, (l) => {
       part7(l, (q) => {
         line5(q, x - 7, 55, x - 2, 26, 1, 2);
@@ -123686,38 +124416,38 @@ var HOME = { PIXEL_MASCOTS };
       if (!p.on) return;
       const a2 = Math.round(p.at) - 7;
       line5(d, a2, 50, p.x + (a2 - p.x) * 0.15, p.y + (50 - p.y) * 0.15, WOOD5[2]);
-      rect(d, p.x, p.y, 2, 2, p.c === INK28 ? INK28 : p.c);
+      rect(d, p.x, p.y, 2, 2, p.c === INK29 ? INK29 : p.c);
     } });
-    const CHESS = -6, board3 = (d, k, x = CHESS) => sunk(d, k, 26, (l) => {
+    const CHESS = -6, board4 = (d, k, x = CHESS) => sunk(d, k, 26, (l) => {
       part7(l, (q) => {
         rect(q, x - 11, 43, 23, 3);
         rect(q, x - 8, 46, 2, 10);
         rect(q, x + 7, 46, 2, 10);
       }, WOOD5, { tidy: false });
-      for (let i = 0; i < 10; i++) rect(l, x - 10 + i * 2 + (i % 2 ? 0 : 0), 43, 1, 1, i % 2 ? PAPER5 : INK28);
+      for (let i = 0; i < 10; i++) rect(l, x - 10 + i * 2 + (i % 2 ? 0 : 0), 43, 1, 1, i % 2 ? PAPER5 : INK29);
     });
     const men = (d, x, y, c, h) => part7(d, (l) => {
       rect(l, x, y - h, 2, h + 1);
       rect(l, x - 1, y, 4, 1);
     }, c, { tidy: false });
     add("chess", TOYS, "Is losing at chess, so the board has to go", { len: 128, intro: { len: 16, pose: goLeft(16, -20).pose, bg: (d, f) => {
-      board3(d, ramp3(f, 0, 12));
+      board4(d, ramp3(f, 0, 12));
       chessmen(d, -1, ramp3(f, 0, 12));
-    } }, outro: { len: 16, pose: goBack(16, -20).pose, bg: (d, f) => board3(d, 1 - ramp3(f, 2, 14)) }, pose: (f) => {
+    } }, outro: { len: 16, pose: goBack(16, -20).pose, bg: (d, f) => board4(d, 1 - ramp3(f, 2, 14)) }, pose: (f) => {
       const s = bump2(f, 88, 91, 94, 106), P2 = part22(seek({}, f < 91 ? lerp4(8, 3, go(f, 88, 91)) : 3, 39), s);
       return out0(f, -20, { side: f > 90 && f < 116 ? 0 : -1, wide: f > 90 && f < 116, up: 0 }, { ...P2, lx: -1, ly: 1, fx: -1, eye: f > 60 && f < 84 ? "slit" : f > 108 ? "shut" : "calm", say: f > 92 ? "smug" : "", tail: Math.round(2 * wave2(f, 128 / 48 * 1)), hx: -1 });
     }, bg: (d, f) => {
-      board3(d, 1);
+      board4(d, 1);
       chessmen(d, f, 1);
     } });
     const chessmen = (d, f, k) => {
-      const L8 = [[-9, PAPER5, 5], [-5, PAPER5, 3], [2, INK29, 5], [6, INK29, 3], [-1, PAPER5, 3]];
+      const L8 = [[-9, PAPER5, 5], [-5, PAPER5, 3], [2, INK210, 5], [6, INK210, 3], [-1, PAPER5, 3]];
       sunk(d, k, 26, (l) => L8.forEach(([i, c, h], n) => {
         const mv = n === 4 ? 2 * go(f, 24, 32) : n === 1 ? 2 * go(f, 50, 58) : 0, t = f > 90 ? ramp3(f, 91 + n, 105 + n) : 0;
         if (t >= 1) return;
         men(l, CHESS + i + mv - 20 * t * (n % 2 ? 0.8 : 1) * (i > 0 ? 1 : 0.6), 42 - 12 * arc2(Math.min(1, t * 1.2)) * (n % 2 ? 1 : 0.7) + 24 * t * t, [c], h - (t > 0.8 ? 1 : 0));
       }));
-    }, INK29 = "#5a5b78";
+    }, INK210 = "#5a5b78";
     const slice3 = (d, x, y) => {
       part7(d, (l) => ell(l, x, y, 3, 3), ["#3f9a4e", "#c8f0a0", "#eaffd0"], { tidy: false });
       row3(d, x, y, "#8fcf6a", [0, -1], [-1, 1], [1, 1]);
@@ -123845,7 +124575,7 @@ var HOME = { PIXEL_MASCOTS };
       const s = layer();
       part7(s, (q) => {
         ell(q, WX, 40, 14, 14);
-      }, ["#5b9bec"], { ink: INK28, tidy: false });
+      }, ["#5b9bec"], { ink: INK29, tidy: false });
       const h = layer();
       ell(h, WX, 40, 12, 12);
       s.forEach((c, i) => {
@@ -123896,7 +124626,7 @@ var HOME = { PIXEL_MASCOTS };
         rect(q, -11, 51, 7, 4);
         rect(q, -14, 55, 13, 1);
       }, REDS2, { tidy: false });
-      curve(l, [[-4, 53], [4, 57], [14, 55], [20, 45]], 2, 2, INK28);
+      curve(l, [[-4, 53], [4, 57], [14, 55], [20, 45]], 2, 2, INK29);
       curve(l, [[-4, 53], [4, 57], [14, 55], [20, 45]], 1, 1, "#8f8bb8");
     });
     const THINK = "Thinking", TOOLS3 = "Using tools", WRITING = "Writing the answer", CREW = "Using subagents", NEEDS2 = "Needs you", DONE = "Done", FAILED = "Something failed", ASLEEP2 = "Asleep", WAKING = "Waking up";
@@ -123927,7 +124657,7 @@ var HOME = { PIXEL_MASCOTS };
         fishy(t, -4 + Math.round(wave2(f, 2) + 24 * (1 - go(s, 44, 54)) - 24 * go(s, 86, 95)), 15);
         const o = l.slice();
         t.forEach((c, i) => {
-          if (c && o[i] && o[i] !== INK28) l[i] = c;
+          if (c && o[i] && o[i] !== INK29) l[i] = c;
         });
       }
     }) });
@@ -124001,7 +124731,7 @@ var HOME = { PIXEL_MASCOTS };
         ell(q, -7, 47, 5, 5);
         for (let i = 0; i < 6; i++) rect(q, -7 + Math.cos(a2 + i * TAU5 / 6) * 6 - 0.5, 47 + Math.sin(a2 + i * TAU5 / 6) * 6 - 0.5, 2, 2);
       }, GOLD9, { tidy: false });
-      rect(l, -8, 46, 2, 2, INK28);
+      rect(l, -8, 46, 2, 2, INK29);
     });
     const spanner = (d, a2) => part7(d, (l) => {
       line5(l, 3, 51, -3, 48 + a2, 1, 2);
@@ -124251,7 +124981,7 @@ var HOME = { PIXEL_MASCOTS };
       const s = bump2(f, 8, 22, 40, 54);
       return { lean: 0, ...part22({ ...seek({ hx: -1, hy: 5 }, 4, 47) }, s), hx: -2 * s, hy: Math.round(4 * s), a2: 6 * s, lift: 1.6 * s, tail: f > 22 && f < 40 && f % 4 < 2 ? 1 : 0, mouth: 3 * bump2(f, 24, 30, 38, 44), eye: s > 0.4 ? "shut" : f < 8 ? "slit" : "calm", back: 0.8 * s, puff: s, m: all3((i) => ({ shut: f > 28 + i * 3 && f < 40 + i * 3, open: f > 28 + i * 3 && f < 40 + i * 3, arms: f > 28 + i * 3 && f < 40 + i * 3 ? "out" : 0 })) };
     } });
-    const CLICK = "You click", AGAIN7 = "You keep clicking", LIFTED = "You pick it up", MOVING = "Getting around", BRINGS = "Bringing you things", EATING = "Eating", HUNGRY2 = "Hungry", CARE = "Looking after him", OTHERS = "With the others", WINTER = "In winter";
+    const CLICK = "You click", AGAIN8 = "You keep clicking", LIFTED = "You pick it up", MOVING = "Getting around", BRINGS = "Bringing you things", EATING = "Eating", HUNGRY2 = "Hungry", CARE = "Looking after him", OTHERS = "With the others", WINTER = "In winter";
     add("hearts", CLICK, "Purrs, and hopes nobody heard", { len: 48, once: 1, pose: (f) => {
       const k = bump2(f, 2, 8, 38, 46);
       return { hy: Math.round(k), tilt: k > 0.5 ? -1 : 0, eye: k > 0.5 ? "happy" : "calm", say: k > 0.5 ? "smile" : "", tail: Math.round(3 * Math.sin(f / 6)), lift: 0.8 * k, dx: k > 0.8 && f % 4 < 2 ? 1 : 0, m: all3(() => ({ happy: k > 0.5 })) };
@@ -124267,19 +124997,19 @@ var HOME = { PIXEL_MASCOTS };
       if (f > 11 && f < 16) star(d, 10, 28, 2);
     } });
     const arrowAt = (d, x, y) => inked(d, x, y, ["#", "##", "###", "####", "#####", "######", "#######", "####", "#.##", "...##", "...##"], { "#": WHITE4 });
-    add("enough", AGAIN7, "Puts a paw on it. Enough", { len: 64, once: 1, pose: (f) => {
+    add("enough", AGAIN8, "Puts a paw on it. Enough", { len: 64, once: 1, pose: (f) => {
       const u = bump2(f, 4, 10, 12, 16), k = bump2(f, 4, 10, 48, 58), y = f < 12 ? 24 : lerp4(24, 47, go(f, 12, 16));
       return { ...part22(seek({}, 8, y), k), eye: f > 24 && f < 28 ? "shut" : f > 14 ? "slit" : "mad", lx: -1, ly: 1, say: f > 18 ? "smug" : "", sq: f > 15 && f < 19 ? 1 : 0, back: 0.5 * u, tail: f % 10 < 5 ? 2 : -2, m: all3(() => ({ wide: f > 14 && f < 40 })) };
     }, fx: (d, f) => {
       if (f > 15 && f < 20) dust2(d, f - 15, 8, 6);
     } });
-    add("puffed", AGAIN7, "Is twice the size, all of a sudden", { len: 56, once: 1, pose: (f) => {
+    add("puffed", AGAIN8, "Is twice the size, all of a sudden", { len: 56, once: 1, pose: (f) => {
       const k = bump2(f, 4, 8, 34, 48), s = k > 0.8 && f % 4 < 2 ? 1 : 0;
       return { puff: 3 * k, ch: 2 * k, lift: 2 * k, tail: s, back: k, hy: -Math.round(k), dx: s, eye: k > 0.4 ? "mad" : f > 46 ? "slit" : "calm", say: k > 0.5 ? "yell" : "", lx: 0, m: all3(() => ({ wide: k > 0.4, sweat: k > 0.5 && f % 16 < 9 ? f % 16 : null })) };
     }, fx: (d, f) => {
       if (f > 6 && f < 34) {
         const m = f % 6 < 3 ? 0 : 1;
-        for (const [x, y] of [[36, 13], [43, 11], [50, 13], [57, 18]]) line5(d, x, y, x + (x - 44) * 0.3, y - 4 - m, INK29);
+        for (const [x, y] of [[36, 13], [43, 11], [50, 13], [57, 18]]) line5(d, x, y, x + (x - 44) * 0.3, y - 4 - m, INK210);
       }
     } });
     const dangling = (f, l, o) => {
@@ -124792,7 +125522,7 @@ var HOME = { PIXEL_MASCOTS };
       return { sit: s, long: (34 - tall(o)) * k, eye: f > 88 && f < 91 || f > 112 && f < 115 ? "shut" : "calm", lx: f > 78 && f < 96 ? -1 : f > 96 && f < 112 ? 1 : 0, ly: k > 0.5 ? 1 : 0, a1: -2 * k, b1: -17 * k, a2: 2 * k, b2: -17 * k, tail: Math.round(2 * wave2(f, 3)), say: f > 80 && f < 120 ? "smug" : "", m: all3(() => ({ up: f > 24 && f < 146 })) };
     }, bg: (d, f) => sunk(d, bump2(f, 8, 20, 150, 164), 88, (l) => {
       part7(l, (q) => rect(q, 66, -28, 5, 84), ["#c98a1b", "#ffd34d", "#fff0b0"], { tidy: false });
-      for (let y = -26; y < 55; y += 4) rect(l, 66, y, y % 3 ? 2 : 4, 1, INK28);
+      for (let y = -26; y < 55; y += 4) rect(l, 66, y, y % 3 ? 2 : 4, 1, INK29);
     }) });
     add("cheshire", EGG, "Leaves. The smile follows later", { len: 160, once: 1, keep: 1, pose: (f) => ({ ...breathe2(f), eye: f > 20 && f < 130 ? "slit" : "calm", say: f > 14 && f < 134 ? "smug" : "", tail: Math.round(2 * wave2(f, 3)), m: all3((i) => ({ up: f > 50 && f < 118, wide: f > 78 && f < 84 + i * 3 })) }), post: (d, f, P2, o) => {
       const k = bump2(f, 26, 66, 100, 134) * 1.3, l = d.slice();
@@ -124804,9 +125534,9 @@ var HOME = { PIXEL_MASCOTS };
         const x = 29, y = 34;
         if (f < 74 || f > 98) for (const m of [-1, 1]) {
           rect(l, x + (m < 0 ? -7 : 3), y - 4, 5, 2, toneOf(o)[4]);
-          rect(l, x + (m < 0 ? -5 : 5), y - 4, 1, 2, INK28);
+          rect(l, x + (m < 0 ? -5 : 5), y - 4, 1, 2, INK29);
         }
-        art2(l, x - 8, y, ["K...............K", "WK.............KW", "WWKKK.......KKKWW", ".WKWWKKKKKKKWWKW.", "..WWKWWKWWKWWKW..", "....WWWKWWKWW...."], { K: INK28, W: WHITE4 });
+        art2(l, x - 8, y, ["K...............K", "WK.............KW", "WWKKK.......KKKWW", ".WKWWKKKKKKKWWKW.", "..WWKWWKWWKWWKW..", "....WWWKWWKWW...."], { K: INK29, W: WHITE4 });
       }
       return l;
     } });
@@ -124852,7 +125582,7 @@ var HOME = { PIXEL_MASCOTS };
     } });
     ITEMS.flute = (d, x, y) => {
       part7(d, (l) => rect(l, x - 9, y - 2, 19, 2), SILVER, { tidy: false });
-      for (let i = -3; i < 8; i += 2) rect(d, x + i, y - 2, 1, 1, INK28);
+      for (let i = -3; i < 8; i += 2) rect(d, x + i, y - 2, 1, 1, INK29);
     };
     add("piper", EGG, "Plays the flute, and is followed", { len: 160, once: 1, item: "flute", at: [4, 55], pose: (f) => {
       const k = bump2(f, 0, 10, 146, 158), n = f > 14 && f < 142;
@@ -124907,7 +125637,7 @@ var HOME = { PIXEL_MASCOTS };
     } });
     const PLATES = ["fish", "shrimp", "fish", 0], beltAt = (d, k, f) => sunk(d, k, 26, (l) => {
       part7(l, (q) => rect(q, -27, 45, 39, 4), GREY, { tidy: false });
-      for (let i = 0; i < 8; i++) rect(l, -26 + (i * 5 + f * 0.5) % 37, 45, 2, 1, INK28);
+      for (let i = 0; i < 8; i++) rect(l, -26 + (i * 5 + f * 0.5) % 37, 45, 2, 1, INK29);
       for (const x of [-22, 6]) part7(l, (q) => rect(q, x, 49, 3, 7), SILVER, { tidy: false });
     });
     add("belt", EGG, "Is at the end of the conveyor", { len: 216, once: 1, keep: 1, pose: (f) => {
@@ -124959,7 +125689,7 @@ var HOME = { PIXEL_MASCOTS };
         rect(l, x - 14, y - 4, 29, 4);
         rect(l, x - 12, y - 5, 25, 1);
       }, ["#34364f", "#5a5d80", "#9095bd"], { n: 1 });
-      rect(d, x - 13, y, 27, 1, INK28);
+      rect(d, x - 13, y, 27, 1, INK29);
       rect(d, x - 11, y - 3, 2, 1, f % 16 < 8 ? "#7ed957" : "#2f6b2a");
     };
     add("vacuum", EGG, "Has gone electric", { len: 208, once: 1, keep: 1, pose: (f) => {
@@ -124976,11 +125706,11 @@ var HOME = { PIXEL_MASCOTS };
         raw(d, 38 + P2.dx + (f < 71 || f > 126 ? -20 - k : 20 + k) + 0, 55 - (i + k) % 3, "#8f8bab");
       }
     } });
-    const placard = (d, x, y, k, draw6, w = 17) => {
+    const placard = (d, x, y, k, draw7, w = 17) => {
       const l = layer();
       part7(l, (q) => rect(q, x, y - 12, 1, 14), [WOOD5[1]], { tidy: false });
       part7(l, (q) => rect(q, x - (w >> 1), y - 24, w, 12), [PAPER5], { tidy: false });
-      draw6(l, x - (w >> 1), y - 24);
+      draw7(l, x - (w >> 1), y - 24);
       lower(d, l, 28 * (1 - k));
     };
     add("strike", EGG, "Has a labour dispute", { len: 208, once: 1, keep: 1, pose: (f) => {
@@ -124997,7 +125727,7 @@ var HOME = { PIXEL_MASCOTS };
             if (v) l[i] = v;
           });
         }, 18);
-        placard(d, 93, 47 + b(2), k, (l, x, y) => word5(l, x + 5, y + 4, "NO", INK28), 17);
+        placard(d, 93, 47 + b(2), k, (l, x, y) => word5(l, x + 5, y + 4, "NO", INK29), 17);
       }
       const c = ramp3(f, 140, 150), s = ramp3(f, 172, 182);
       if (c > 0 && s < 1) {
@@ -125039,11 +125769,11 @@ var HOME = { PIXEL_MASCOTS };
     } });
     const toaster = (d, k, f, glow) => sunk(d, k, 24, (l) => {
       part7(l, (q) => blob(q, [[10, 40], [15, 37], [61, 37], [67, 40], [69, 52], [65, 55.9], [12, 55.9], [8, 52]]), SILVER, { n: 3 });
-      rect(l, 14, 39, 49, 2, glow ? "#ff7a1f" : INK28);
-      rect(l, 14, 40, 49, 1, glow && f % 8 < 4 ? "#ffd166" : INK28);
+      rect(l, 14, 39, 49, 2, glow ? "#ff7a1f" : INK29);
+      rect(l, 14, 40, 49, 1, glow && f % 8 < 4 ? "#ffd166" : INK29);
       part7(l, (q) => rect(q, 69, 42 + (glow ? 6 : 0), 4, 3), REDS2, { tidy: false });
       rect(l, 18, 50, 41, 1, SILVER[0]);
-      for (const x of [16, 57]) part7(l, (q) => rect(q, x, 55, 5, 1), [INK28], { ink: null });
+      for (const x of [16, 57]) part7(l, (q) => rect(q, x, 55, 5, 1), [INK29], { ink: null });
     });
     const TOAST = ["#8a4f1d", "#c98440", "#e9b26c"];
     add("loaf", EGG, "Is done on both sides", { len: 176, once: 1, keep: 1, pose: (f) => {
@@ -125105,7 +125835,7 @@ var HOME = { PIXEL_MASCOTS };
       if (k >= 1 && P2.back > 0) {
         const t = layer(), from2 = Math.round(lerp4(38, 8, clamp4(P2.back * 1.5)) + OY) * W16;
         inFrame(P2.dx, P2.dy, 0, 38, 43, () => onCat(P2, () => {
-          part7(t, (l) => poly2(l, SKULL(P2.ch).map(([i, j]) => [headAt2(P2)[0] + i * 1.16, headAt2(P2)[1] + j * 1.2])), [INK29], { tidy: false });
+          part7(t, (l) => poly2(l, SKULL(P2.ch).map(([i, j]) => [headAt2(P2)[0] + i * 1.16, headAt2(P2)[1] + j * 1.2])), [INK210], { tidy: false });
           head3(t, P2, o, toneOf(o));
         }));
         const cut3 = (56 + OY - 0) * W16;
@@ -125126,7 +125856,7 @@ var HOME = { PIXEL_MASCOTS };
       if (r2 > 0) {
         part7(jar, VASE, ["#7fb4d8", "#cfeaff33", "#ffffff"], { tidy: false, n: 1 });
         jar.forEach((c, i) => {
-          if (c && c !== INK28 && c !== "#ffffff") jar[i] = "#cfeaff30";
+          if (c && c !== INK29 && c !== "#ffffff") jar[i] = "#cfeaff30";
         });
       }
       const cat = alone3(P2, o), rim2 = (10 + OY) * W16;
@@ -125258,11 +125988,11 @@ var HOME = { PIXEL_MASCOTS };
         rect(q, X4, y0 - 3, w, y1 - y0 + 6);
         for (const x of [2, w - 5]) rect(q, X4 + x, y1 + 3, 3, 7);
       }, GREY, { tidy: false });
-      for (const x of [3, w - 4]) part7(l, (q) => ell(q, X4 + x, 54, 2, 2), [INK29], { tidy: false });
+      for (const x of [3, w - 4]) part7(l, (q) => ell(q, X4 + x, 54, 2, 2), [INK210], { tidy: false });
       rect(l, X4 + 2, y0 - 1, w - 4, y1 - y0 + 2, "#0f2338");
       const b = layer(), B3 = "#bfeaff", D2 = "#6fb4d8", cat = alone3(P2, o);
       cat.forEach((c, i) => {
-        if (c) b[i] = c === INK28 ? "#2c5a80" : "#1b3f60";
+        if (c) b[i] = c === INK29 ? "#2c5a80" : "#1b3f60";
       });
       const [hx, hy] = [29 + P2.hx, 28];
       ell(b, hx, hy, 8, 6.4, B3);
@@ -125319,7 +126049,7 @@ var HOME = { PIXEL_MASCOTS };
       const k = bump2(f, 26, 34, 164, 170);
       if (k > 0 && !tall(o)) {
         const l = layer();
-        inked(l, x - 3, y - 11 + Math.round(6 * (1 - k)), ["..##...", ".####..", "######.", "..###.."], { "#": INK29 });
+        inked(l, x - 3, y - 11 + Math.round(6 * (1 - k)), ["..##...", ".####..", "######.", "..###.."], { "#": INK210 });
         l.forEach((c, i) => {
           if (c && (k >= 1 || !d[i])) d[i] = c;
         });
@@ -125414,7 +126144,7 @@ var HOME = { PIXEL_MASCOTS };
     }), fx: (d, f) => {
       sunk(d, bump2(f, 18, 34, 148, 160), 78, (l) => {
         part7(l, (q) => rect(q, 8, 51, 60, 5), GOLD9, { n: 1 });
-        rect(l, 30, 52, 17, 3, INK28);
+        rect(l, 30, 52, 17, 3, INK29);
         rect(l, 32, 53, 13, 1, GOLD9[1]);
       });
       for (const [a2, x] of [[62, -14], [92, 78], [116, 90]]) if (f >= a2 && f < a2 + 5) {
@@ -125549,7 +126279,7 @@ var HOME = { PIXEL_MASCOTS };
       for (const i of [3, 6]) rect(d, x + i, z - 8, 1, 3, C3[1][1]);
       const hx = x - 3, hy = z - 7 - (o.happy ? 1 : 0);
       const E2 = n ? o.nap ? ["#hffffffff#", "#fKKKfKKKd#"] : ["#ffKfffKfd#", "#fKfKfKfKd#"] : ["#fKKfffKKd#", "#fGKfffGKd#"];
-      art2(d, hx - 5, hy - 6, [".##.....##.", "#hm#...#mk#", "#hpm###mpk#", "#hffsfsffd#", "#hffsfsffd#", ...E2, "#ffmmpmmdd#", o.open ? ".#dmOOOmd#." : ".#dmKmKmd#.", "..#######.."], { "#": INK28, K: INK28, h: F[2], f: F[1], d: F[0], s: C3[1][1], m: C3[5] ? C3[5][1] : F[1], k: M0[0], p: PK, G: C3[4], O: MOUTH4[1] });
+      art2(d, hx - 5, hy - 6, [".##.....##.", "#hm#...#mk#", "#hpm###mpk#", "#hffsfsffd#", "#hffsfsffd#", ...E2, "#ffmmpmmdd#", o.open ? ".#dmOOOmd#." : ".#dmKmKmd#.", "..#######.."], { "#": INK29, K: INK29, h: F[2], f: F[1], d: F[0], s: C3[1][1], m: C3[5] ? C3[5][1] : F[1], k: M0[0], p: PK, G: C3[4], O: MOUTH4[1] });
       part7(d, (l) => {
         rect(l, x - 5, z - 3, 2, 2);
         rect(l, x - 1, z - 3, 2, 2);
@@ -125845,7 +126575,7 @@ var HOME = { PIXEL_MASCOTS };
         tip3(d, p, C3, suitOf(o)?.paw || C3[5] || PAW, P2, n);
       }));
     };
-    const around3 = (P2, o) => {
+    const around4 = (P2, o) => {
       const { id: id4, g, phase, it, part: q } = P2._, a2 = A[id4], under4 = layer(), over9 = layer();
       if (phase === "loop") {
         q.bg?.(under4, g, P2, o);
@@ -125853,7 +126583,7 @@ var HOME = { PIXEL_MASCOTS };
       } else if (it && it.size !== 0) ITEMS[phase === "out" && a2.back || a2.item](over9, it.x, it.y);
       return [under4, over9];
     };
-    const draw5 = (id4, f, o) => render(poseAt(id4, f, o), o);
+    const draw6 = (id4, f, o) => render(poseAt(id4, f, o), o);
     const paint2 = (canvas, d) => {
       const x = canvas.getContext("2d"), img = x.createImageData(W16, H16);
       for (let i = 0; i < d.length; i++) if (d[i]) {
@@ -125891,7 +126621,7 @@ var HOME = { PIXEL_MASCOTS };
         this.end?.(false);
         this.from = this.pose;
         const p = this.pose?._;
-        if (p && p.left > 5 && id4 !== this.id) this.rest = { l: around3(this.pose, { ...this.opts, ...this.o }), n: 5 };
+        if (p && p.left > 5 && id4 !== this.id) this.rest = { l: around4(this.pose, { ...this.opts, ...this.o }), n: 5 };
         this.blend = this.pose ? 6 : 0;
         this.id = id4;
         this.o = { cycles: 1, ...o };
@@ -125974,7 +126704,7 @@ var HOME = { PIXEL_MASCOTS };
         }
         const last = was?.P?._.id, d = render(P2, k < 1 && last !== id4 && !(HANDED.includes(last) && HANDED.includes(id4)) ? { ...o, coming: k } : o);
         if (k < 1 && was.P._.left > 5 && was.P._.id !== id4) {
-          was.rest ??= around3(was.P, was.o);
+          was.rest ??= around4(was.P, was.o);
           pieces3(d, was.rest[0], 1 - k, true);
           pieces3(d, was.rest[1], 1 - k);
         }
@@ -126059,7 +126789,7 @@ var HOME = { PIXEL_MASCOTS };
       }
     };
     const infoOf = () => Object.fromEntries(ANIMS.map((k) => [k, { name: A[k].name, group: A[k].group, once: !!A[k].once, ...A[k].reward && { reward: A[k].reward } }])), introOf = inLen, outroOf = outLen;
-    const kit3 = { as, turned: inFrame, REST: REST7, INK: INK28, WHITE: WHITE4, PAPER: PAPER5, layer, part: part7, inked, ell, rect, line: line5, blob, poly: poly2, still: still3, lerp: lerp4, ease: ease5, clamp: clamp4, wave: wave2, ITEMS, frame: frame4, crop, picture: picture8, task, infoOf, introOf, outroOf, ...EXTRA2 };
+    const kit3 = { as, turned: inFrame, REST: REST7, INK: INK29, WHITE: WHITE4, PAPER: PAPER5, layer, part: part7, inked, ell, rect, line: line5, blob, poly: poly2, still: still3, lerp: lerp4, ease: ease5, clamp: clamp4, wave: wave2, ITEMS, frame: frame4, crop, picture: picture8, task, infoOf, introOf, outroOf, ...EXTRA2 };
     const things2 = (id4, f, o = {}) => {
       const P2 = poseAt(id4, f, o), { g, phase, it, part: q } = P2._, a2 = A[id4], alone4 = (fn2) => {
         const l = layer();
@@ -126073,7 +126803,7 @@ var HOME = { PIXEL_MASCOTS };
       const a2 = A[id4], S3 = a2.item ? PULL3 : 0, I = S3 + (a2.intro?.len || 0), E2 = I + a2.len;
       return [S3, I, E2, E2 + (a2.outro?.len || 0)];
     };
-    const api = { id: ID3, name: NAME3, OUTFITS, SLOTS: SLOTS2, COLOURS: COLOURS7, CREW: [], fpsOf, A, ANIMS, ITEMS, W: W16, H: H16, OX, OY, FPS, FLOOR: FLOOR5, PULL: PULL3, total, draw: draw5, things: things2, seams, layer, paint: paint2, Mascot, kit: kit3, tailor };
+    const api = { id: ID3, name: NAME3, OUTFITS, SLOTS: SLOTS2, COLOURS: COLOURS7, CREW: [], fpsOf, A, ANIMS, ITEMS, W: W16, H: H16, OX, OY, FPS, FLOOR: FLOOR5, PULL: PULL3, total, draw: draw6, things: things2, seams, layer, paint: paint2, Mascot, kit: kit3, tailor };
     if (typeof module !== "undefined") module.exports = api;
     else (root.PIXEL_MASCOTS ??= {})[ID3] = api;
   })(typeof globalThis2 !== "undefined" ? globalThis2 : this);
@@ -126872,7 +127602,7 @@ var HOME = { PIXEL_MASCOTS };
 (function(globalThis2, module) {
   ((root) => {
     const W16 = 104, H16 = 80, OX = 16, OY = 20, FLOOR5 = 55, FPS = 16, LOOP12 = 48;
-    const INK28 = "#17131f", WHITE4 = "#ffffff", PAPER5 = "#fbf5ea";
+    const INK29 = "#17131f", WHITE4 = "#ffffff", PAPER5 = "#fbf5ea";
     const layer = () => new Array(W16 * H16).fill(null);
     let M2 = [1, 0, 0, 1, 0, 0];
     const at4 = (x, y) => [M2[0] * x + M2[2] * y + M2[4], M2[1] * x + M2[3] * y + M2[5]];
@@ -127031,7 +127761,7 @@ var HOME = { PIXEL_MASCOTS };
       if (o.tidy !== false) tidy2(s, a2, b, c, e2);
       const g = (x, y) => x < 0 || y < 0 || x >= W16 || y >= H16 ? null : s[y * W16 + x], [dk, base, hi] = ramp4.length > 2 ? ramp4 : ramp4.length > 1 ? [ramp4[0], ramp4[1], ramp4[1]] : [ramp4[0], ramp4[0], ramp4[0]], n = o.n ?? 1, q = Math.ceil(n * 0.7), h = Math.max(1, n - 1);
       for (let y = b; y <= e2; y++) for (let x = a2; x <= c; x++) if (g(x, y)) d[y * W16 + x] = s[y * W16 + x] !== 1 ? s[y * W16 + x] : !g(x, y + n) || !g(x + h, y) || !g(x + q, y + q) ? dk : !g(x, y - 1) || !g(x - 1, y - 1) ? hi : base;
-      else if (o.ink !== null && (g(x - 1, y) || g(x + 1, y) || g(x, y - 1) || g(x, y + 1))) d[y * W16 + x] = o.ink || INK28;
+      else if (o.ink !== null && (g(x - 1, y) || g(x + 1, y) || g(x, y - 1) || g(x, y + 1))) d[y * W16 + x] = o.ink || INK29;
       return s;
     }
     const inked = (d, x, y, rows3, pal, flip2) => part7(d, (l) => art2(l, x, y, rows3, pal, flip2), [WHITE4], { tidy: false });
@@ -127081,7 +127811,7 @@ var HOME = { PIXEL_MASCOTS };
       let edge4 = 0, ink4 = 0, n = 0;
       for (let i = W16; i < W16 * H16 - W16; i++) if (t[i] && side3(t, i)) {
         edge4++;
-        if (t[i] === INK28) ink4++;
+        if (t[i] === INK29) ink4++;
       }
       for (let v = 0; v < H16; v++) for (let u = 0; u < W16; u++) {
         const p = Math.round(cx2 + (u - cx2) / k), q = Math.round(cy2 + (v - cy2) / k), c = p >= 0 && q >= 0 && p < W16 && q < H16 && t[q * W16 + p];
@@ -127093,7 +127823,7 @@ var HOME = { PIXEL_MASCOTS };
       if (ink4 > edge4 * 0.6) {
         if (n < 14) return;
         const o = s.slice();
-        for (let i = W16; i < W16 * H16 - W16; i++) if (!s[i] && [i - 1, i + 1, i - W16, i + W16].some((j) => s[j] && s[j] !== INK28)) o[i] = INK28;
+        for (let i = W16; i < W16 * H16 - W16; i++) if (!s[i] && [i - 1, i + 1, i - W16, i + W16].some((j) => s[j] && s[j] !== INK29)) o[i] = INK29;
         for (let i = 0; i < o.length; i++) s[i] = o[i];
       }
       s.forEach((c, i) => {
@@ -127213,7 +127943,7 @@ var HOME = { PIXEL_MASCOTS };
       const lo = 38 - ROOM5[0] + 2, hi = 38 + ROOM5[1] - w - 2;
       return [Math.max(lo, Math.min(x, Math.max(lo, hi))), Math.max(y, FLOOR5 - ROOM5[2] + 2)];
     };
-    const bubble2 = (d, x0, y0, w, h, draw6, k = 1, tail = 1) => {
+    const bubble2 = (d, x0, y0, w, h, draw7, k = 1, tail = 1) => {
       const [x, y] = onPage(x0, y0, w, h + 2);
       return grow(d, k, tail > 0 ? x + w - 3 : x + 3, y + h + 2, (d2) => still3(() => {
         part7(d2, (t) => {
@@ -127222,7 +127952,7 @@ var HOME = { PIXEL_MASCOTS };
           rect(t, tail > 0 ? x + w - 6 : x + 3, y + h, 3, 1, PAPER5);
           put4(t, tail > 0 ? x + w - 4 : x + 3, y + h + 1, PAPER5);
         }, [PAPER5], { tidy: false });
-        if (k >= 1) draw6?.(x, y, d2);
+        if (k >= 1) draw7?.(x, y, d2);
       }));
     };
     const LETTERS2 = { H: ["#.#", "#.#", "###", "#.#", "#.#"], O: ["###", "#.#", "#.#", "#.#", "###"], N: ["#..#", "##.#", "#.##", "#..#", "#..#"], K: ["#.#", "#.#", "##.", "#.#", "#.#"], "!": ["#", "#", "#", ".", "#"], "?": ["##.", "..#", ".#.", "...", ".#."], Z: ["###", "..#", ".#.", "#..", "###"], F: ["###", "#..", "##.", "#..", "#.."], I: ["#", "#", "#", "#", "#"], E: ["###", "#..", "##.", "#..", "###"], ".": [".", ".", ".", ".", "#"], Y: ["#.#", "#.#", ".#.", ".#.", ".#."], B: ["##.", "#.#", "##.", "#.#", "##."], A: [".#.", "#.#", "###", "#.#", "#.#"], G: [".##", "#..", "#.#", "#.#", ".##"], " ": [".."], P: ["##.", "#.#", "##.", "#..", "#.."], R: ["##.", "#.#", "##.", "#.#", "#.#"], D: ["##.", "#.#", "#.#", "#.#", "##."], S: [".##", "#..", ".#.", "..#", "##."], T: ["###", ".#.", ".#.", ".#.", ".#."], Q: ["###", "#.#", "#.#", "###", "..#"], U: ["#.#", "#.#", "#.#", "#.#", "###"], C: [".##", "#..", "#..", "#..", ".##"], L: ["#..", "#..", "#..", "#..", "###"], M: ["#...#", "##.##", "#.#.#", "#...#", "#...#"], W: ["#...#", "#...#", "#.#.#", "##.##", "#...#"], V: ["#.#", "#.#", "#.#", "#.#", ".#."], J: ["..#", "..#", "..#", "#.#", ".#."], X: ["#.#", "#.#", ".#.", "#.#", "#.#"], ",": [".", ".", ".", "#", "#"], 1: [".#", "##", ".#", ".#", ".#"], 2: ["##.", "..#", ".#.", "#..", "###"], 3: ["##.", "..#", ".#.", "..#", "##."], 4: ["#.#", "#.#", "###", "..#", "..#"], 5: ["###", "#..", "##.", "..#", "##."], 7: ["###", "..#", ".#.", ".#.", ".#."], 0: ["###", "#.#", "#.#", "#.#", "###"] };
@@ -127237,7 +127967,7 @@ var HOME = { PIXEL_MASCOTS };
         LOOK = was;
       }
     };
-    const word5 = (d, x, y, t, c = INK28) => {
+    const word5 = (d, x, y, t, c = INK29) => {
       for (const k of MIRROR ? [...t].reverse() : t) {
         still3(() => art2(d, x, y, LETTERS2[k], { "#": c }, MIRROR));
         x += LETTERS2[k][0].length + 1;
@@ -127276,7 +128006,7 @@ var HOME = { PIXEL_MASCOTS };
       melon: (d, x, y, k = 3) => {
         part7(d, (l) => poly2(l, [[x - 7, y - 7], [x + 8, y - 7], [x + 5, y - 2], [x + 2, y + 0.9], [x - 2, y + 0.9], [x - 5, y - 2]]), ["#2c7a4b", "#46b06a", "#46b06a"]);
         poly2(d, [[x - 5, y - 7], [x + 6, y - 7], [x + 3, y - 2], [x + 1, y - 0.9], [x - 1, y - 0.9], [x - 3, y - 2]], "#ff5f6d");
-        for (const [i, j] of [[-2, -5], [1, -4], [3, -6], [0, -2]]) put4(d, x + i, y + j, INK28);
+        for (const [i, j] of [[-2, -5], [1, -4], [3, -6], [0, -2]]) put4(d, x + i, y + j, INK29);
       },
       pear: (d, x, y, bare4 = 0) => {
         part7(d, (l) => ell(l, x, y - 4.6, 4.8, 5.4), ["#a01f58", "#d93d7a", "#ff8fb0"]);
@@ -127303,7 +128033,7 @@ var HOME = { PIXEL_MASCOTS };
           ell(l, x, y - 2, 4, 2.2);
           poly2(l, [[x + 3, y - 2], [x + 7, y - 5], [x + 7, y + 1]]);
         }, BLUE4, { tidy: false });
-        put4(d, x - 2, y - 2, INK28);
+        put4(d, x - 2, y - 2, INK29);
       },
       gift: (d, x, y) => {
         part7(d, (l) => rect(l, x - 5, y - 8, 11, 9), REDS2, { tidy: false });
@@ -127363,7 +128093,7 @@ var HOME = { PIXEL_MASCOTS };
       };
       if (k < 0.04) {
         part7(d, (l) => rect(l, x2, y2 - h + 1, w, h), C3, { tidy: false });
-        rect(d, x2 - 1, y2 - h + 1, 1, h, INK28);
+        rect(d, x2 - 1, y2 - h + 1, 1, h, INK29);
         rect(d, x2 + Math.round(w * 0.35), y2 - (h >> 1), Math.round(w * 0.4), 1, GOLD9[1]);
         return;
       }
@@ -127399,15 +128129,15 @@ var HOME = { PIXEL_MASCOTS };
       const lim = (v) => Math.round(lerp3(a2, b + 1, left)) - [0, 1, 2, 1, 0][v % 5];
       for (let i = 0; i < t.length; i++) {
         const u = i % W16, v = i / W16 | 0, l = lim(v);
-        if (t[i] && u <= l) d[i] = u === l ? INK28 : t[i];
+        if (t[i] && u <= l) d[i] = u === l ? INK29 : t[i];
       }
     };
-    const ID3 = "noodle", NAME3 = "Noodle", SHADE7 = 38, WIDE9 = 20, PULL3 = 34;
+    const ID3 = "noodle", NAME3 = "Noodle", SHADE7 = 38, WIDE9 = 20, PULL3 = 54;
     const SLOTS2 = { head: [], neck: [], full: [] };
     const wears = (o) => (o.outfit || "plain").split("+");
     const fox = (F, WH, PK, TIP, far3, back8) => {
-      const L8 = far3 || [mix7(F[0], INK28, 0.3), mix7(F[0], F[1], 0.18), mix7(F[0], F[1], 0.4)];
-      return { F, L: F, H: F, T: F, WH, PK, TIP, FL: L8, EB: back8 || L8, PW: [mix7(WH[0], INK28, 0.14), WH[0], WH[1]] };
+      const L8 = far3 || [mix7(F[0], INK29, 0.3), mix7(F[0], F[1], 0.18), mix7(F[0], F[1], 0.4)];
+      return { F, L: F, H: F, T: F, WH, PK, TIP, FL: L8, EB: back8 || L8, PW: [mix7(WH[0], INK29, 0.14), WH[0], WH[1]] };
     };
     const COLOURS7 = {
       sand: fox(["#c98548", "#f0bf7c", "#ffe2ae"], ["#e0cdb2", "#fff4e2", "#ffffff"], ["#d9786c", "#f2a493", "#f9bfae"], ["#3d2a2b", "#5c4040", "#7d5a55"], ["#8f5830", "#b97a41", "#c98548"]),
@@ -127608,7 +128338,7 @@ var HOME = { PIXEL_MASCOTS };
         if (t[i]) {
           if (y < low2) d[i] = was[i] === ramp4[2] ? ramp4[2] : d[i] === ramp4[0] && y > top2 ? ramp4[0] : ramp4[1];
           else if (d[i] === ramp4[2]) d[i] = ramp4[1];
-        } else if (d[i] === INK28 && was[i] !== INK28) d[i] = (t[i - 1] || t[i - W16]) && y > top2 ? ramp4[0] : was[i];
+        } else if (d[i] === INK29 && was[i] !== INK29) d[i] = (t[i - 1] || t[i - W16]) && y > top2 ? ramp4[0] : was[i];
       }
       const w = layer(), to = o.paw || (far3 ? C3.PW : C3.WH), [r2, q] = o.sock || [5, 1.5];
       poly2(w, [[fx2 - r2, fy - q], [fx2 + r2, fy - q], [fx2 + r2, fy + 4], [fx2 - r2, fy + 4]]);
@@ -127645,9 +128375,9 @@ var HOME = { PIXEL_MASCOTS };
     };
     const elbow = (a2, b, r2, m) => [-1, 1].map((k) => joint(a2, b, r2, r2, k)).sort((p, q) => q[1] + q[0] * m * 0.9 - p[1] - p[0] * m * 0.9)[0];
     const foreleg = (d, s, C3, o, fn2, white, top2) => {
-      const was = d.slice(), L8 = o.ramp || C3.L, F = o.paw || C3.WH, edge4 = mix7(L8[0], INK28, 0.42), t = part7(d, fn2, L8), w = layer();
+      const was = d.slice(), L8 = o.ramp || C3.L, F = o.paw || C3.WH, edge4 = mix7(L8[0], INK29, 0.42), t = part7(d, fn2, L8), w = layer();
       white(w);
-      for (let n = 0; n < t.length; n++) if (!t[n] && d[n] === INK28 && was[n] !== INK28 && s && s[n] && (t[n - 1] || t[n + 1] || t[n - W16] || t[n + W16])) d[n] = (n / W16 | 0) - OY < top2 ? was[n] : edge4;
+      for (let n = 0; n < t.length; n++) if (!t[n] && d[n] === INK29 && was[n] !== INK29 && s && s[n] && (t[n - 1] || t[n + 1] || t[n - W16] || t[n + W16])) d[n] = (n / W16 | 0) - OY < top2 ? was[n] : edge4;
       swap(d, t, w, L8, F);
       return t;
     };
@@ -127817,7 +128547,7 @@ var HOME = { PIXEL_MASCOTS };
       colour: (id4, c) => {
         if (c) {
           const q = COLOURS7.sand;
-          COLOURS7[id4] = fox(c, q.WH, q.PK, [mix7(c[0], INK28, 0.7), mix7(c[0], INK28, 0.5), mix7(c[0], INK28, 0.3)]);
+          COLOURS7[id4] = fox(c, q.WH, q.PK, [mix7(c[0], INK29, 0.7), mix7(c[0], INK29, 0.5), mix7(c[0], INK29, 0.3)]);
         } else delete COLOURS7[id4];
       }
     };
@@ -127852,7 +128582,7 @@ var HOME = { PIXEL_MASCOTS };
           const s = tailPart(d, tailPath(P2), ...tailWide(P2), C3);
           suit?.tail?.(d, s, P2, C3);
           if (P2.noise > 0.02) unfinished(d, s, P2.noise, P2.f);
-        }, boots = suit?.boots || on2.map((k) => HATS2[k]?.boots || NECKS2[k]?.boots).find(Boolean), lo = (far3) => ({ far: far3, ...suit?.sock && { sock: suit.sock }, ...boots && { paw: far3 ? boots.map((c) => mix7(c, INK28, 0.2)) : boots } });
+        }, boots = suit?.boots || on2.map((k) => HATS2[k]?.boots || NECKS2[k]?.boots).find(Boolean), lo = (far3) => ({ far: far3, ...suit?.sock && { sock: suit.sock }, ...boots && { paw: far3 ? boots.map((c) => mix7(c, INK29, 0.2)) : boots } });
         suit?.back?.(d, P2, X4);
         for (const k of on2) NECKS2[k]?.back?.(d, P2, X4);
         o.behind?.(d);
@@ -127881,7 +128611,7 @@ var HOME = { PIXEL_MASCOTS };
           }
           if (!suit?.nobib && hand(P2, 2)[0] > 31 && hand(P2, 1)[0] < 37) {
             const was = d.slice(), t = bib(d, 34 + Math.round(P2.hx * 0.3), 42 + Y3, C3);
-            for (let n = 0; n < d.length; n++) if (shape2[n] && !t[n] && d[n] === INK28) d[n] = C3.WH.includes(was[n]) ? C3.WH[0] : was[n];
+            for (let n = 0; n < d.length; n++) if (shape2[n] && !t[n] && d[n] === INK29) d[n] = C3.WH.includes(was[n]) ? C3.WH[0] : was[n];
           }
           suit?.on?.(d, P2, X4, shape2);
         } else {
@@ -127974,13 +128704,13 @@ var HOME = { PIXEL_MASCOTS };
     }
     const given2 = (o) => !!(o?.inHand || o?.lying);
     const pull = (a2, k, P2) => {
-      const [tx] = a2.at, id4 = a2.item, p = holdOf(id4), y0 = clamp4(55 - (p.h - 1 - p.y), 30, 50), dn = go(k, 0.1, 0.28), up = go(k, 0.54, 0.68), put5 = go(k, 0.7, 0.84), w = bump2(k, 0.1, 0.28, 0.88, 1), stir = bump2(k, 0.26, 0.3, 0.48, 0.54), j = stir * Math.sin(k * 80);
+      const [tx] = a2.at, id4 = a2.item, p = holdOf(id4), y0 = clamp4(55 - (p.h - 1 - p.y), 30, 50), dn = go(k, 0.1, 0.28), up = go(k, 0.54, 0.68), put5 = go(k, 0.7, 0.84), w = bump2(k, 0.1, 0.28, 0.88, 1), stir = bump2(k, 0.26, 0.3, 0.48, 0.54), j = stir * Math.sin(k * 50);
       P2.wrap = Math.max(P2.wrap * go(k, 0.8, 1), go(k, 0, 0.22) * (1 - go(k, 0.62, 0.88)));
-      P2.sit = k > 0.9 ? P2.sit : 0;
-      P2.lie = k > 0.9 ? P2.lie : 0;
+      P2.sit *= go(k, 0.86, 1);
+      P2.lie *= go(k, 0.86, 1);
       const hx = lerp3(-5, tx - 22, put5), hy = lerp3(lerp3(8, 0, up), y0 - 41, put5);
       P2.hx = lerp3(P2.hx, hx, w) + 1.4 * j;
-      P2.hy = lerp3(P2.hy, hy + stir * (Math.sin(k * 50) > 0 ? 1 : 0), w);
+      P2.hy = lerp3(P2.hy, hy + stir * (Math.sin(k * 34) > 0 ? 1 : 0), w);
       P2.a = lerp3(P2.a, 2 * dn * (1 - up), w);
       P2.ha = lerp3(P2.ha, 6 * j, w);
       P2.face = lerp3(P2.face, 1, w);
@@ -128026,17 +128756,17 @@ var HOME = { PIXEL_MASCOTS };
       rect(m, hx - 6, hy + 1, 13, 4);
       swap(d, s, m, C3.H, C3.WH);
       if (o.shut || f % 60 > 57) {
-        rect(d, hx - 3, hy, 2, 1, INK28);
-        rect(d, hx + 2, hy, 2, 1, INK28);
+        rect(d, hx - 3, hy, 2, 1, INK29);
+        rect(d, hx + 2, hy, 2, 1, INK29);
       } else {
-        rect(d, hx - 3, hy - 1, 2, 2, INK28);
-        rect(d, hx + 2, hy - 1, 2, 2, INK28);
+        rect(d, hx - 3, hy - 1, 2, 2, INK29);
+        rect(d, hx + 2, hy - 1, 2, 2, INK29);
         rect(d, hx - 3, hy - 1, 1, 1, WHITE4);
         rect(d, hx + 2, hy - 1, 1, 1, WHITE4);
       }
-      rect(d, hx, hy + 1, 1, 1, INK28);
+      rect(d, hx, hy + 1, 1, 1, INK29);
       if (o.open) {
-        rect(d, hx - 1, hy + 2, 3, 2, INK28);
+        rect(d, hx - 1, hy + 2, 3, 2, INK29);
         rect(d, hx, hy + 3, 1, 1, "#ff8fa3");
       }
     };
@@ -128069,7 +128799,7 @@ var HOME = { PIXEL_MASCOTS };
         flat3(d, GOLD9, (l) => rect(l, x - 1, y - 11, 2, 9));
         rect(d, x - 1, y - 12, 2, 2, ROSE[1]);
         rect(d, x - 1, y - 2, 2, 1, "#f8d9a2");
-        rect(d, x - 1, y - 1, 1, 2, INK28);
+        rect(d, x - 1, y - 1, 1, 2, INK29);
       },
       lamp: (d, x, y, on2 = 0) => {
         flat3(d, GREY, (l) => {
@@ -128139,7 +128869,7 @@ var HOME = { PIXEL_MASCOTS };
     };
     const plugOf = (d, x, y, c = PINKW) => {
       part7(d, (l) => ell(l, x, y, 2.2, 2.2), c);
-      rect(d, Math.round(x) - 1, Math.round(y) - 1, 2, 2, INK28);
+      rect(d, Math.round(x) - 1, Math.round(y) - 1, 2, 2, INK29);
     };
     const boxOf3 = (d, x, y, w = 15, h = 12, c = VIOLET3, k = 9, o = {}) => {
       flat3(d, o.c || BOX7, (l) => rect(l, x - (w >> 1), y - h + 1, w, h));
@@ -128193,8 +128923,8 @@ var HOME = { PIXEL_MASCOTS };
           line5(l, x + 2, y - 3, x + 4, y - 6);
           line5(l, x + 4, y - 6, x + 6, y);
         });
-        rect(d, x - 3, y - 3, 1, 1, INK28);
-        line5(d, x - 4, y - 4, x - 6, y - 7, INK28);
+        rect(d, x - 3, y - 3, 1, 1, INK29);
+        line5(d, x - 4, y - 4, x - 6, y - 7, INK29);
       },
       box: (d, x, y) => boxOf3(d, x, y),
       spool: (d, x, y, a2 = 0) => {
@@ -128238,7 +128968,7 @@ var HOME = { PIXEL_MASCOTS };
           rect(l, x - 4, y - 7, 9, 8);
           rect(l, x - 1, y - 10, 3, 3);
         });
-        rect(d, x + 3, y - 4, 2, 2, INK28);
+        rect(d, x + 3, y - 4, 2, 2, INK29);
       },
       pillow: (d, x, y) => {
         part7(d, (l) => blob(l, [[x - 9, y - 7], [x, y - 6], [x + 9, y - 7], [x + 8, y - 3], [x + 9, y + 0.9], [x, y], [x - 9, y + 0.9], [x - 8, y - 3]]), ["#cfc3e6", "#f6f0ff", WHITE4]);
@@ -128265,8 +128995,8 @@ var HOME = { PIXEL_MASCOTS };
         });
         part7(d, (l) => ell(l, x, y - 5, 5, 5), REDS2);
         ell(d, x, y - 5, 3.4, 3.4, WHITE4);
-        line5(d, x, y - 5, x + 2 * Math.sin(a2), y - 5 - 2 * Math.cos(a2), INK28);
-        rect(d, x, y - 7, 1, 2, INK28);
+        line5(d, x, y - 5, x + 2 * Math.sin(a2), y - 5 - 2 * Math.cos(a2), INK29);
+        rect(d, x, y - 7, 1, 2, INK29);
       },
       static: (d, x, y) => ITEMS.picture(d, x, y, 0),
       picture: (d, x, y, k = 1, n = 0) => {
@@ -128340,7 +129070,7 @@ var HOME = { PIXEL_MASCOTS };
         });
         for (const m of [-1, 1]) {
           const w = Math.round(Math.sin((P2.f || 0) / 5 + m)), h = at4(X4, CY - 17)[1] > 50 ? 1 : 5;
-          line5(d, X4 + m * 3, CY - 10, X4 + m * 5 + w, CY - 10 - h, INK28);
+          line5(d, X4 + m * 3, CY - 10, X4 + m * 5 + w, CY - 10 - h, INK29);
           inked(d, X4 + m * 5 + w - (m < 0 ? 3 : 1), CY - 15 - h, ["rr.rr", "rprrr", "rrrrR", ".rrR.", "..R.."], HP);
         }
       },
@@ -128456,7 +129186,7 @@ var HOME = { PIXEL_MASCOTS };
         fn2(l, x, y, ...r2);
       }
       l.forEach((c, i) => {
-        if (c && s[i] && d[i] !== INK28) d[i] = c;
+        if (c && s[i] && d[i] !== INK29) d[i] = c;
       });
     };
     const stripes2 = (R6, S3, k, up) => (d, P2, X4) => dye(d, X4.shape, R6, (x, y) => ((up ? y - P2.by : x) % (k * 2) + k * 2) % (k * 2) < k ? S3 : null);
@@ -128485,7 +129215,7 @@ var HOME = { PIXEL_MASCOTS };
       smooth: 1,
       barehands: 1,
       boots: SOCK2,
-      c: { F: DV, L: DV, FL: DV.map((c) => mix7(c, INK28, 0.2)), H: DV },
+      c: { F: DV, L: DV, FL: DV.map((c) => mix7(c, INK29, 0.2)), H: DV },
       back: (d, P2) => {
         SUITS.duvet.nolegs = !sat(P2);
         if (sat(P2)) return;
@@ -128493,7 +129223,7 @@ var HOME = { PIXEL_MASCOTS };
         for (const [x, v, far3] of P2.lie > 0.5 ? [[18, 54]] : [[35.6 + P2.l2x, 53.4 + P2.l2y, 1], [44.4 + P2.l4x, 53.4 + P2.l4y, 1], [30.4 + P2.l1x, 53.6 + P2.l1y], [50 + P2.l3x, 53.6 + P2.l3y]]) part7(d, (l) => {
           rect(l, x - 1.6, v - 6, 4, 6);
           paw(l, x, v);
-        }, far3 ? SOCK2.map((c) => mix7(c, INK28, 0.2)) : SOCK2);
+        }, far3 ? SOCK2.map((c) => mix7(c, INK29, 0.2)) : SOCK2);
       },
       shape: (l, P2) => {
         const y = P2.by, w = Math.round(Math.sin((P2.f || 0) / 5) * (P2.speed || P2.l1x ? 1 : 0));
@@ -128512,7 +129242,7 @@ var HOME = { PIXEL_MASCOTS };
       paint: hoodOn(DV, { rx: 11.6, ry: 8.4, y: 1.4, trim: ["#c9b4f5", "#e9def8", "#ffffff"] })
     };
     const PJ = ["#4a78b8", "#7fb2ee", "#b9dcff"];
-    SUITS.pyjamas = { nobib: 1, smooth: 1, c: { F: PJ, L: PJ, FL: PJ.map((c) => mix7(c, INK28, 0.2)) }, on: (d, P2, X4, s) => {
+    SUITS.pyjamas = { nobib: 1, smooth: 1, c: { F: PJ, L: PJ, FL: PJ.map((c) => mix7(c, INK29, 0.2)) }, on: (d, P2, X4, s) => {
       spots2(d, P2, s, [[0.1, 0.5], [0.36, 0.25], [0.62, 0.55], [0.88, 0.3], [0.3, 0.8], [0.85, 0.85]], (l, x, y) => {
         art2(l, x, y, [".hh", "hh.", "hhh"], { h: "#ffe9a0" });
       });
@@ -128534,8 +129264,8 @@ var HOME = { PIXEL_MASCOTS };
       }, BOX7, { tidy: false });
       flat3(d, PINE, (l) => rect(l, x, y, w, 3));
       rect(d, x + 1, y + 1, 1, 1, WHITE4);
-      const dots4 = [[PINKW, 5], [GOLD9, 8], [GREEN2, 11]];
-      for (const [c, j] of dots4) {
+      const dots5 = [[PINKW, 5], [GOLD9, 8], [GREEN2, 11]];
+      for (const [c, j] of dots5) {
         if (j > h - 2) continue;
         part7(d, (l) => ell(l, x, y + j, 1.3, 1.3), c, { tidy: false });
         rect(d, x + 3, y + j, 5, 1, "#8b899f");
@@ -128551,10 +129281,10 @@ var HOME = { PIXEL_MASCOTS };
     const seaweed = (d, P2, X4, a2, b) => {
       for (let y = 45; y < 51; y++) for (let x = a2; x < b; x++) {
         const n = (y + OY) * W16 + x + OX, c = d[n];
-        if (c && c !== INK28 && X4.shape[n]) d[n] = y === 45 ? "#3d7a5c" : y === 50 || c === RICE[0] || !RICE.includes(c) ? "#1b3a2c" : "#28543f";
+        if (c && c !== INK29 && X4.shape[n]) d[n] = y === 45 ? "#3d7a5c" : y === 50 || c === RICE[0] || !RICE.includes(c) ? "#1b3a2c" : "#28543f";
       }
     };
-    SUITS.sushi = { nobib: 1, smooth: 1, c: { F: RICE, L: RICE, FL: RICE.map((c) => mix7(c, INK28, 0.16)) }, on: (d, P2, X4, s) => spots2(d, P2, s, [[0.1, 0.7], [0.3, 0.85], [0.5, 0.7], [0.7, 0.85], [0.9, 0.7], [0.2, 0.5], [0.6, 0.55]], (l, x, y) => rect(l, x, y, 2, 1, RICE[0])), sleeve: (d, P2, X4, i) => {
+    SUITS.sushi = { nobib: 1, smooth: 1, c: { F: RICE, L: RICE, FL: RICE.map((c) => mix7(c, INK29, 0.16)) }, on: (d, P2, X4, s) => spots2(d, P2, s, [[0.1, 0.7], [0.3, 0.85], [0.5, 0.7], [0.7, 0.85], [0.9, 0.7], [0.2, 0.5], [0.6, 0.55]], (l, x, y) => rect(l, x, y, 2, 1, RICE[0])), sleeve: (d, P2, X4, i) => {
       if (hand(P2, i)[1] > 52.4) seaweed(d, P2, X4, i < 2 ? 27 : 34, i < 2 ? 34 : 41);
     }, over: (d, P2, X4) => {
       if (sat(P2)) {
@@ -128578,7 +129308,7 @@ var HOME = { PIXEL_MASCOTS };
     SUITS.bat = {
       nobib: 1,
       smooth: 1,
-      c: { F: NIGHT2, L: NIGHT2, H: NIGHT2, EB: NIGHT2, T: NIGHT2, FL: NIGHT2.map((c) => mix7(c, INK28, 0.3)), PK: ["#7a4fae", "#a678dc", "#c9a5f2"], TIP: WING },
+      c: { F: NIGHT2, L: NIGHT2, H: NIGHT2, EB: NIGHT2, T: NIGHT2, FL: NIGHT2.map((c) => mix7(c, INK29, 0.3)), PK: ["#7a4fae", "#a678dc", "#c9a5f2"], TIP: WING },
       paint: hoodOn(NIGHT2),
       face: (d, P2) => {
         const n = -side2(P2), y = CY + Math.round(P2.ny);
@@ -128598,7 +129328,7 @@ var HOME = { PIXEL_MASCOTS };
       }
     };
     const DEER = ["#6b4226", "#99623a", "#c08a5a"];
-    SUITS.reindeer = { smooth: 1, c: { F: DEER, L: DEER, H: DEER, EB: DEER, T: DEER, FL: DEER.map((c) => mix7(c, INK28, 0.25)), TIP: ["#d9cfae", "#fff8e6", WHITE4] }, paint: hoodOn(DEER), boots: ["#2a1d1a", "#4a3430", "#6b504a"], over: (d, P2) => {
+    SUITS.reindeer = { smooth: 1, c: { F: DEER, L: DEER, H: DEER, EB: DEER, T: DEER, FL: DEER.map((c) => mix7(c, INK29, 0.25)), TIP: ["#d9cfae", "#fff8e6", WHITE4] }, paint: hoodOn(DEER), boots: ["#2a1d1a", "#4a3430", "#6b504a"], over: (d, P2) => {
       const [X4, Y3] = band2(d, P2, REDS2, 3, 9);
       planted(X4, Math.min(Y3 + 6, hem(P2)), (x, y) => ITEMS.bell(d, x, y, 0));
     }, face: (d, P2) => {
@@ -128615,7 +129345,7 @@ var HOME = { PIXEL_MASCOTS };
     SUITS.rose = {
       nobib: 1,
       smooth: 1,
-      c: { F: LEAFY, L: LEAFY, FL: LEAFY.map((c) => mix7(c, INK28, 0.25)), T: LEAFY, TIP: REDS2 },
+      c: { F: LEAFY, L: LEAFY, FL: LEAFY.map((c) => mix7(c, INK29, 0.25)), T: LEAFY, TIP: REDS2 },
       over: (d, P2) => {
         for (const m of [-1, 1]) {
           const [x, y] = sat(P2) ? [34 + m * 9, 45 + P2.by] : [...onBody(P2, m > 0 ? 0.85 : 0.4, 0)];
@@ -128630,7 +129360,7 @@ var HOME = { PIXEL_MASCOTS };
         }
       }
     };
-    SUITS.sunflower = { nobib: 1, smooth: 1, c: { F: LEAFY, L: LEAFY, FL: LEAFY.map((c) => mix7(c, INK28, 0.25)), T: LEAFY, TIP: ["#5f3b20", "#8a5a34", "#b98154"] }, over: (d, P2) => SUITS.rose.over(d, P2), petals: (d, P2) => {
+    SUITS.sunflower = { nobib: 1, smooth: 1, c: { F: LEAFY, L: LEAFY, FL: LEAFY.map((c) => mix7(c, INK29, 0.25)), T: LEAFY, TIP: ["#5f3b20", "#8a5a34", "#b98154"] }, over: (d, P2) => SUITS.rose.over(d, P2), petals: (d, P2) => {
       for (let i = 0; i < 14; i++) {
         const a2 = i / 14 * TAU5 + 0.2, c = Math.cos(a2), s = Math.sin(a2), x = CX2 + c * 11, y = CY + 1 + s * 9;
         if (at4(x, y + s * 7)[1] > 55) continue;
@@ -128638,7 +129368,7 @@ var HOME = { PIXEL_MASCOTS };
       }
     } };
     const DOWNY = ["#d9a02c", "#ffd95a", "#fff2ad"];
-    SUITS.chick = { nobib: 1, smooth: 1, c: { F: DOWNY, L: ORANGE2, FL: ORANGE2.map((c) => mix7(c, INK28, 0.2)), H: DOWNY, EB: DOWNY, T: DOWNY, TIP: DOWNY }, paint: hoodOn(DOWNY, { trim: ORANGE2, y: 2.8 }), boots: ORANGE2, over: (d, P2) => {
+    SUITS.chick = { nobib: 1, smooth: 1, c: { F: DOWNY, L: ORANGE2, FL: ORANGE2.map((c) => mix7(c, INK29, 0.2)), H: DOWNY, EB: DOWNY, T: DOWNY, TIP: DOWNY }, paint: hoodOn(DOWNY, { trim: ORANGE2, y: 2.8 }), boots: ORANGE2, over: (d, P2) => {
       const u = Math.round(1.5 * Math.sin((P2.f || 0) / (P2.speed ? 2 : 6)));
       if (sat(P2)) return;
       const [x, y] = onBody(P2, 0.5, 0.35);
@@ -128651,7 +129381,7 @@ var HOME = { PIXEL_MASCOTS };
     const pricks = (d, P2, X4, s) => spots2(d, P2, s, [[0.06, 0.4], [0.22, 0.75], [0.36, 0.3], [0.5, 0.7], [0.66, 0.3], [0.8, 0.75], [0.94, 0.4]], (l, x, y) => {
       rect(l, x, y, 1, 2, "#e7ffe0");
     });
-    SUITS.cactus = { nobib: 1, smooth: 1, c: { F: CACT, L: CACT, H: CACT, EB: CACT, T: CACT, FL: CACT.map((c) => mix7(c, INK28, 0.25)), PK: ["#3d9656", "#63c27a", "#a5e6ac"], TIP: ROSE }, paint: hoodOn(CACT, { fn: (x, y) => Math.floor(x) % 4 === 0 && Math.floor(y) % 3 === 0 ? ["#e7ffe0", "#e7ffe0", "#e7ffe0"] : null }), on: pricks, hat: (d, P2, X4) => inked(d, X4 - 5, CY - 15, ["...mm.mm...", "..mCmmCmm..", ".mmCmhmCmc.", ".cmmhyhmmc.", "..cmmhmmc..", "...cc.cc..."], HP) };
+    SUITS.cactus = { nobib: 1, smooth: 1, c: { F: CACT, L: CACT, H: CACT, EB: CACT, T: CACT, FL: CACT.map((c) => mix7(c, INK29, 0.25)), PK: ["#3d9656", "#63c27a", "#a5e6ac"], TIP: ROSE }, paint: hoodOn(CACT, { fn: (x, y) => Math.floor(x) % 4 === 0 && Math.floor(y) % 3 === 0 ? ["#e7ffe0", "#e7ffe0", "#e7ffe0"] : null }), on: pricks, hat: (d, P2, X4) => inked(d, X4 - 5, CY - 15, ["...mm.mm...", "..mCmmCmm..", ".mmCmhmCmc.", ".cmmhyhmmc.", "..cmmhmmc..", "...cc.cc..."], HP) };
     const ICING = ["#c763a0", "#ff9fd0", "#ffd6ec"], SPONGE = ["#b5782f", "#e0ab5c", "#f7d28f"];
     const candles2 = (d, P2, x, y, n) => {
       for (let i = 0; i < n; i++) {
@@ -128706,7 +129436,7 @@ var HOME = { PIXEL_MASCOTS };
     SUITS.dino = {
       nobib: 1,
       smooth: 1,
-      c: { F: REX, L: REX, H: REX, EB: REX, T: REX, FL: REX.map((c) => mix7(c, INK28, 0.25)), PK: ["#c9601a", "#f58a35", "#ffb668"], TIP: REX },
+      c: { F: REX, L: REX, H: REX, EB: REX, T: REX, FL: REX.map((c) => mix7(c, INK29, 0.25)), PK: ["#c9601a", "#f58a35", "#ffb668"], TIP: REX },
       skull: (l, P2) => {
       },
       paint: hoodOn(REX, { trim: ["#fff4e2", WHITE4, WHITE4] }),
@@ -128732,7 +129462,7 @@ var HOME = { PIXEL_MASCOTS };
       }
     };
     const SHIRT = ["#a83a34", "#d85a4c", "#f58a78"];
-    SUITS.scarecrow = { nobib: 1, smooth: 1, c: { F: SHIRT, L: SHIRT, FL: SHIRT.map((c) => mix7(c, INK28, 0.25)) }, sock: [5, 2.6], on: (d, P2, X4, s) => {
+    SUITS.scarecrow = { nobib: 1, smooth: 1, c: { F: SHIRT, L: SHIRT, FL: SHIRT.map((c) => mix7(c, INK29, 0.25)) }, sock: [5, 2.6], on: (d, P2, X4, s) => {
       dye(d, s, SHIRT, (x, y) => Math.floor(x) % 5 === 0 || Math.floor(y - P2.by) % 5 === 0 ? ["#6d2430", "#8c2f3a", "#a8434a"] : null);
       spots2(d, P2, s, [[0.62, 0.55]], (l, x, y) => {
         rect(l, x - 3, y - 2, 6, 5, "#5b9bec");
@@ -128746,7 +129476,7 @@ var HOME = { PIXEL_MASCOTS };
     SUITS.hero = {
       nobib: 1,
       smooth: 1,
-      c: { F: DEVIL, L: DEVIL, H: DEVIL, EB: DEVIL, FL: DEVIL.map((c) => mix7(c, INK28, 0.3)) },
+      c: { F: DEVIL, L: DEVIL, H: DEVIL, EB: DEVIL, FL: DEVIL.map((c) => mix7(c, INK29, 0.3)) },
       boots: DARK5,
       sock: [5, 3.4],
       paint: (d, s, P2, C3, o) => {
@@ -128772,7 +129502,7 @@ var HOME = { PIXEL_MASCOTS };
         const t = layer();
         tube2(t, [[bx, by - 2], [cx2, cy2 + 2]], 2.4, 2.4);
         t.forEach((c, i) => {
-          if (c && s[i] && d[i] !== INK28) d[i] = d[i - 1] && !t[i - 1] ? DARK5[2] : DARK5[1];
+          if (c && s[i] && d[i] !== INK29) d[i] = d[i - 1] && !t[i - 1] ? DARK5[2] : DARK5[1];
         });
       },
       over: (d, P2) => {
@@ -128813,7 +129543,7 @@ var HOME = { PIXEL_MASCOTS };
       }
     };
     const COAT = ["#22306e", "#33479c", "#6b82d6"];
-    SUITS.postie = { nobib: 1, smooth: 1, sock: [5, 3], c: { F: COAT, L: COAT, FL: COAT.map((c) => mix7(c, INK28, 0.25)) }, on: (d, P2, X4, s) => {
+    SUITS.postie = { nobib: 1, smooth: 1, sock: [5, 3], c: { F: COAT, L: COAT, FL: COAT.map((c) => mix7(c, INK29, 0.25)) }, on: (d, P2, X4, s) => {
       band2(d, P2, REDS2, 2, 8);
       if (sat(P2)) for (const y of [46, 49]) rect(d, 34, y + P2.by, 1, 1, POST.y);
     }, over: (d, P2) => {
@@ -128863,6 +129593,18 @@ var HOME = { PIXEL_MASCOTS };
       const [a2, p] = k[i], [b, q] = k[i + 1] || k[i], u = b > a2 ? ramp3(f, a2, b) : 1, o = {}, turns = (p.face ?? 1) * (q.face ?? 1) < 0;
       for (const n of /* @__PURE__ */ new Set([...Object.keys(p), ...Object.keys(q)])) o[n] = n in REST7 ? lerp3(p[n] ?? REST7[n], q[n] ?? REST7[n], turns && n === "face" ? u : ease5(u)) : (u < 0.5 ? p : q)[n];
       return o;
+    };
+    const HEAVY2 = { e1: 0.5, e2: 0.5, tail: 1.3 };
+    const trail = (part8, g, o, round10) => {
+      const p = part8.pose(g, o), L8 = part8.len;
+      if (part8.quick) return p;
+      const old = Array.from({ length: 7 }, (_, i) => part8.pose(round10 ? (g - 7 + i + L8) % L8 : Math.max(0, g - 7 + i), o));
+      for (const k in HEAVY2) {
+        let v = old[0][k] || 0;
+        for (const q of [...old, p]) v += clamp4((q[k] || 0) - v, -HEAVY2[k], HEAVY2[k]);
+        if (k in p || v) p[k] = v;
+      }
+      return p;
     };
     const plus = (...p) => {
       const o = {};
@@ -128922,7 +129664,7 @@ var HOME = { PIXEL_MASCOTS };
       const inside22 = (d, s, fn2) => {
         const t = layer();
         fn2(t);
-        for (let i = 0; i < s.length; i++) if (s[i] && t[i] && d[i] && d[i] !== INK28) d[i] = t[i];
+        for (let i = 0; i < s.length; i++) if (s[i] && t[i] && d[i] && d[i] !== INK29) d[i] = t[i];
       };
       Object.assign(SUITS, {
         /* the princess who sleeps for a hundred years. A pointed hat for each ear */
@@ -129061,13 +129803,13 @@ var HOME = { PIXEL_MASCOTS };
       ITEMS.ticket(d, 34, 47);
       const k = pop(f, 40, 120);
       if (k > 0) bubble2(d, -8, 8, 21, 13, (x, y) => {
-        rect(d, x + 2, y + 2, 17, 9, INK28);
+        rect(d, x + 2, y + 2, 17, 9, INK29);
         word5(d, x + 7 + (f < 80 ? 1 : 0), y + 4, f < 80 ? "1" : "2", "#ff7a7a");
       }, k, 1);
     }, grip: [1, 2] });
-    add("shake", "Small moments", "Shakes himself. The ears need a little longer", { len: 56, once: 1, pose: (f) => {
-      const k = bump2(f, 4, 8, 26, 34), s = f % 4 < 2 ? 1 : -1, e2 = bump2(f, 8, 12, 36, 48);
-      return { hx: 2 * s * k, ha: 11 * s * k, e1: 0.8 * e2 + 1.1 * s * e2, e2: 0.8 * e2 - 1.1 * s * e2, tail: 2.6 * s * bump2(f, 12, 16, 30, 40), fluff: 0.5 * bump2(f, 26, 32, 40, 52), eye: f < 38 && f > 3 ? "tight" : "calm", b: s > 0 && k > 0.5 ? 1 : 0 };
+    add("shake", "Small moments", "Shakes himself. The ears need a little longer", { len: 56, once: 1, quick: 1, pose: (f) => {
+      const k = bump2(f, 4, 8, 26, 34), s = Math.sin(TAU5 * f / 6), t = Math.sin(TAU5 * f / 6 - 1), e2 = bump2(f, 8, 12, 36, 48);
+      return { hx: 2 * s * k, ha: 10 * s * k, e1: 0.8 * e2 + 0.9 * t * e2, e2: 0.8 * e2 - 0.9 * t * e2, tail: 2.4 * t * bump2(f, 12, 16, 30, 40), fluff: 0.5 * bump2(f, 26, 32, 40, 52), eye: f < 38 && f > 3 ? "tight" : "calm", b: s > 0 && k > 0.5 ? 1 : 0 };
     }, fx: (d, f) => {
       const c = coat2(LOOK);
       for (let i = 0; i < 9; i++) {
@@ -129148,10 +129890,10 @@ var HOME = { PIXEL_MASCOTS };
       if (f > 14 && f < 58) dust2(d, (f - 14) % 14, 38, 16);
     } });
     add("scratch", "Small moments", "Scratches an ear. There is a lot of it", { len: 80, once: 1, pose: (f) => {
-      const k = bump2(f, 4, 14, 58, 70), s = f > 13 && f < 58 ? f % 4 < 2 ? 1 : -1 : 0;
+      const k = bump2(f, 4, 14, 58, 70), s = f > 13 && f < 58 ? Math.sin(TAU5 * f / 6) : 0;
       return { ...SIT2, ha: 12 * k + 1.5 * s, hx: 3 * k, hy: 2 * k, ...k > 0.3 ? { l4x: -8, l4y: -5 } : {}, e1: 0.5 * k + 0.2 * s, eye: k > 0.5 ? "glad" : "calm", grin: k > 0.5 ? "tongue" : 0, tail: s };
     }, fx: (d, f) => {
-      const c = coat2(LOOK), k = bump2(f, 4, 14, 58, 70), g = f > 13 && f < 58 ? f % 4 < 2 ? 1 : -1 : 0, x = lerp3(47, 49 + g, k), y = lerp3(53, 33 - 2 * g, k);
+      const c = coat2(LOOK), k = bump2(f, 4, 14, 58, 70), g = f > 13 && f < 58 ? Math.sin(TAU5 * f / 6) : 0, x = lerp3(47, 49 + g, k), y = lerp3(53, 33 - 2 * g, k);
       if (k > 0.3) foreleg(d, null, toneOf(LOOK), {}, (l) => {
         tube2(l, [[42.6, 49], [lerp3(47, 53, k), 47 - g]], 7, 5);
         tube2(l, [[lerp3(47, 53, k), 47 - g], [x, y]], 4.8, 3.4);
@@ -129163,7 +129905,7 @@ var HOME = { PIXEL_MASCOTS };
       }
     } });
     const gnat = (d, x, y, f) => {
-      rect(d, Math.round(x), Math.round(y), 2, 2, INK28);
+      rect(d, Math.round(x), Math.round(y), 2, 2, INK29);
       if (f % 4 < 2) {
         rect(d, Math.round(x) - 1, Math.round(y) - 1, 1, 1, "#d8e4ff");
         rect(d, Math.round(x) + 2, Math.round(y) - 1, 1, 1, "#d8e4ff");
@@ -129293,7 +130035,7 @@ var HOME = { PIXEL_MASCOTS };
     } });
     const flat22 = (d, x, k) => {
       if (k > 0.2) {
-        rect(d, Math.round(x - 7 * k), 55, Math.round(14 * k), 1, INK28);
+        rect(d, Math.round(x - 7 * k), 55, Math.round(14 * k), 1, INK29);
         rect(d, Math.round(x - 5 * k), 54, Math.round(10 * k), 1, "#5f3b20");
       }
     };
@@ -129386,13 +130128,13 @@ var HOME = { PIXEL_MASCOTS };
       const s = go(f, 20, 100) * (1 - go(f, 144, 154));
       return { ...SIT2, hx: lerp3(-3, 4, s), hy: 7 * s, ha: 10 * s, ny: 2, eye: s > 0.4 ? "shut" : "calm", e1: 1.1 * s, e2: 1.1 * s, tail: 0.8 * wave2(f / 10 * 3, 1), ...breathe2(f), l1x: lerp3(-8, 0, go(f, 0, 10)), l1y: lerp3(-3, 0, go(f, 0, 10)) + 0 };
     }, outro: { len: 8, pose: (f) => ({ ...SIT2, eye: f < 6 ? "shut" : "calm", hx: -3 + 3 * f / 7 }), bg: (d) => ITEMS.musicbox(d, 13, 55, 0) }, fx: (d, f) => notes(d, f, 80, [[6, 38, 0, "#ffd166"], [16, 36, 27, "#8be0da"], [10, 40, 53, "#f79bee"]]) });
-    const WALLP = ["rabbit", "wolf", "crab"], SHAPES = { rabbit: [".##..##.", ".##..##.", ".##..##.", ".##..##.", ".######.", "########", "########", ".######."], wolf: [".#.#....", ".####...", "######..", "#######.", "..#####.", "######..", "..####..", "..####.."], crab: ["##....##", "#......#", "##.##.##", ".######.", ".######.", "#.####.#", "#.#..#.#", "........"] };
+    const WALLP = ["rabbit", "wolf", "crab"], SHAPES2 = { rabbit: [".##..##.", ".##..##.", ".##..##.", ".##..##.", ".######.", "########", "########", ".######."], wolf: [".#.#....", ".####...", "######..", "#######.", "..#####.", "######..", "..####..", "..####.."], crab: ["##....##", "#......#", "##.##.##", ".######.", ".######.", "#.####.#", "#.#..#.#", "........"] };
     add("shadows", "Toys and hobbies", "Shadow puppets, all with the ears", { len: 144, intro: { len: 18, pose: (f) => glide(f, [0, {}], [17, { ...SIT2, lx: -1 }]), bg: (d, f) => sunk(d, go(f, 0, 16), 38, (l) => ITEMS.lamp(l, 66, 55)) }, bg: (d, f) => {
       ITEMS.lamp(d, 66, 55, 0);
       const i = Math.floor(f / 48) % 3;
       for (let r2 = -10; r2 <= 10; r2++) for (let c = -10; c <= 10; c++) if (c * c + r2 * r2 < 104) rect(d, -3 + c, 10 + r2, 1, 1, "#ffe9a0");
       const g = f % 48;
-      if (g > 6 && g < 44) SHAPES[WALLP[i]].forEach((q, j) => [...q].forEach((k, m) => {
+      if (g > 6 && g < 44) SHAPES2[WALLP[i]].forEach((q, j) => [...q].forEach((k, m) => {
         if (k === "#") rect(d, -11 + m * 2 + (g % 16 < 8 ? 0 : 1), 2 + j * 2, 2, 2, "#5b4a7a");
       }));
     }, pose: (f) => {
@@ -129475,8 +130217,8 @@ var HOME = { PIXEL_MASCOTS };
     } });
     add("pace", "Thinking", "Walks up and down until it comes to him, or until he sits", { len: 96, speed: 0.8, pose: (f) => ({ ...WALK(f, 0.8), hy: 3 + beat(f, 8), ny: 1, lx: -1, ly: 1, tail: 1.8 * wave2(f, 2), e1: 0.3 + 0.2 * wave2(f, 6), e2: 0.3, grin: "flat", eye: f > 60 && f < 78 ? "shut" : "calm" }) });
     add("ponder", "Thinking", "Leaves it to the dice", { len: 128, item: "dice", at: [14, 55], intro: { len: 10, pose: (f) => glide(f, [0, SIT2], [9, { ...paws([20, 49]), hx: -3, ny: 2 }]), fx: (d) => ITEMS.dice(d, 14, 55) }, pose: (f) => {
-      const g = f % 64, t = within4(g, 6, 34), s = f % 4 < 2 ? 1 : -1;
-      return { ...SIT2, ...t ? paws([29 + s, 45], [40 + s, 45]) : g < 6 || g > 56 ? paws([lerp3(20, 29, ramp3(g, 0, 6) * (g < 32 ? 1 : 0)), 49]) : paws([20, 50]), hx: t ? 0 : -3, ny: t ? 0 : 2, ha: t ? 3 * s : 0, lx: t ? 0 : -1, eye: t ? "shut" : g > 40 ? "open" : "calm", e1: t ? 0.3 + 0.2 * s : 0, e2: t ? 0.3 - 0.2 * s : 0, tail: 1.2 * wave2(f, 2) };
+      const g = f % 64, t = within4(g, 6, 34), s = f % 4 < 2 ? 1 : -1, u = bump2(g, 1, 7, 32, 39);
+      return { ...SIT2, ...paws([lerp3(20, 29, u) + (t ? s : 0), lerp3(50, 45, u)], [lerp3(37.3, 40, u) + (t ? s : 0), lerp3(53.4, 45, u)]), hx: 3 * u - 3, ny: 2 - 2 * u, ha: t ? 3 * s : 0, lx: t ? 0 : -1, eye: t ? "shut" : g > 40 ? "open" : "calm", e1: t ? 0.3 + 0.2 * s : 0, e2: t ? 0.3 - 0.2 * s : 0, tail: 1.2 * wave2(f, 2) };
     }, fx: (d, f) => {
       const g = f % 64, n = [3, 6][Math.floor(f / 64) % 2], p = [6, 3][Math.floor(f / 64) % 2];
       if (g < 6) ITEMS.dice(d, lerp3(14, 34, ramp3(g, 0, 6)), lerp3(55, 49, ramp3(g, 0, 6)), p);
@@ -129558,7 +130300,7 @@ var HOME = { PIXEL_MASCOTS };
     } });
     add("rush", "Writing the answer", "Types with four paws and an ear", { len: 48, item: "keyboard", at: [KEYX, 55], intro: { len: 14, pose: (f) => glide(f, [0, SIT2], [13, { ...paws([17, 49], [25, 49]), hx: -4, ny: 2 }]), fx: (d) => ITEMS.keyboard(d, KEYX, 55), grip: [1, 2] }, grip: [1, 2], pose: (f) => {
       const l = f % 4 < 2, w = Math.sin(TAU5 * f / 24);
-      return { ...paws([16 + Math.round(2 * w), l ? 51 : 45], [25 + Math.round(2 * w), l ? 45 : 51]), hx: -4, hy: l ? 1 : 0, ha: 3 * w, ny: 2, eye: "wide", e1: 0.2 + (l ? 0.3 : 0), e2: 0.2 + (l ? 0 : 0.3), tail: l ? 1.4 : -1.4, by: l ? 0 : -1 };
+      return { ...paws([16 + Math.round(2 * w), l ? 51 : 45], [25 + Math.round(2 * w), l ? 45 : 51]), hx: -4, hy: l ? 1 : 0, ha: 3 * w, ny: 2, eye: "wide", e1: 0.35 + 0.15 * w, e2: 0.35 - 0.15 * w, tail: 1.4 * w, by: l ? 0 : -1 };
     }, fx: (d, f) => {
       ITEMS.keyboard(d, KEYX + (f % 4 < 2 ? 0 : 1), 55);
       for (let i = 0; i < 4; i++) {
@@ -129654,8 +130396,8 @@ var HOME = { PIXEL_MASCOTS };
     } });
     add("ask", "Needs you", "Has a question. It is a yes or no one", { len: 96, pose: (f) => ({ ...SIT2, ...breathe2(f), ha: 9 * bump2(f, 4, 14, 70, 84), hx: 2 * bump2(f, 4, 14, 70, 84), e1: -0.3, e2: 0.5 * bump2(f, 4, 14, 70, 84), eye: "open", lx: 0, tail: wave2(f, 1) }), fx: (d, f) => saysAt(d, f, 10, 88, -4, 6, "?") });
     add("knock", "Needs you", "Knocks on the glass, softly. People are sleeping", { len: 64, pose: (f) => {
-      const n = [8, 16, 24].reduce((q, s) => q + bump2(f, s - 3, s, s + 1, s + 4), 0), e2 = f > 30 && f < 56;
-      return { ...paws([f > 34 ? 24 : 16 - 2 * n, f > 34 ? 47 : 41 - 3 * n]), hx: f > 34 ? 0 : 2, hy: n > 0.5 ? 1 : 0, eye: e2 ? "open" : "calm", e1: e2 ? -0.5 : 0.1, e2: e2 ? -0.5 : 0.1, face: 0, tail: wave2(f, 1) };
+      const n = [8, 16, 24].reduce((q, s) => q + bump2(f, s - 3, s, s + 1, s + 4), 0), e2 = f > 30 && f < 56, m = bump2(f, 28, 35, 56, 63);
+      return { ...paws([lerp3(16 - 2 * n, 24, m), lerp3(41 - 3 * n, 47, m)]), hx: 2 - 2 * m, hy: n > 0.5 ? 1 : 0, eye: e2 ? "open" : "calm", e1: e2 ? -0.5 : 0.1, e2: e2 ? -0.5 : 0.1, face: 0, tail: wave2(f, 1) };
     }, fx: (d, f) => {
       for (const s of [8, 16, 24]) {
         const k = f - s;
@@ -129685,18 +130427,18 @@ var HOME = { PIXEL_MASCOTS };
       if (k) word5(d, x - 8, y - 4, "HERE", "#d62f3f", 0.9);
     };
     add("party", "Done", "Is awake for this", { len: 64, pose: (f) => {
-      const g = f % 16, j = g > 2 && g < 13 ? arc2((g - 2) / 11) : 0;
-      return { dy: -9 * j, by: g < 3 ? 2 : g > 13 ? 1 : 0, e1: j > 0.2 ? g < 8 ? 1.1 : -0.5 : 0.3, e2: j > 0.2 ? g < 8 ? 1.1 : -0.5 : 0.3, l1x: -4 * j, l2x: -2 * j, l3x: 2 * j, l4x: 4 * j, l1y: -2 * j, l4y: -2 * j, tail: g < 8 ? 2.6 : -2.6, eye: "glad", beak: j > 0.3 ? 0.5 : 0, face: f % 32 < 16 ? 1 : 0 };
+      const g = f % 32, up = g > 5 && g < 20, t = up ? (g - 5) / 15 : 0, j = arc2(t), low2 = Math.max(bump2(g, 0, 4, 4, 7), bump2(g, 19, 21, 22, 27)), turn4 = go(g, 9, 16), to = f < 32 ? 1 - turn4 : turn4;
+      return { dy: -10 * j, by: 2 * low2, hy: low2 - (up && t < 0.5 ? 1 : 0), e1: up ? 1.1 - 1.7 * t : 0.3 + 0.8 * low2, e2: up ? 1.1 - 1.7 * t : 0.3 + 0.8 * low2, l1x: -4 * j, l2x: -2 * j, l3x: 2 * j, l4x: 4 * j, l1y: -2 * j, l4y: -2 * j, tail: 2.2 * Math.sin(TAU5 * (f - 4) / 32), ty: up ? 3 - 6 * t : 2 * low2, eye: "glad", beak: 0.5 * bump2(g, 5, 8, 15, 20), face: to };
     }, fx: (d, f) => {
       confetti(d, f, 14, 14, 4);
-      confetti(d, f, 60, 12, 34);
-      dust2(d, f % 16 - 13, 38, 14);
+      confetti(d, f, 60, 12, 36);
+      dust2(d, f % 32 - 20, 38, 14);
     } });
     add("dance", "Done", "Dances. Mostly from the neck up", { len: 64, pose: (f) => {
-      const s = Math.sin(TAU5 * f / 32), b = f % 8 < 3;
-      return { ...paws([28 + (s > 0 ? -11 : 0), s > 0 ? 36 : 46], [40 + (s > 0 ? 0 : 11), s > 0 ? 46 : 36]), hx: Math.round(3 * s), ha: 9 * s, hy: b ? 1 : 0, e1: 0.4 + 0.6 * s, e2: 0.4 - 0.6 * s, tail: -2.6 * s, eye: "glad", grin: "tongue" };
+      const s = Math.sin(TAU5 * f / 32), b = f % 8 < 3, l = ease5(clamp4(0.5 + s));
+      return { ...paws([28 - 11 * l, 46 - 10 * l], [51 - 11 * l, 36 + 10 * l]), hx: Math.round(3 * s), ha: 9 * s, hy: b ? 1 : 0, e1: 0.4 + 0.6 * s, e2: 0.4 - 0.6 * s, tail: -2.6 * s, eye: "glad", grin: "tongue" };
     }, fx: (d, f) => notes(d, f, 64, [[2, 26, 0, "#ffd166"], [64, 24, 32, "#f79bee"]]) });
-    add("proud", "Done", "Shows you the picture. It only took four hundred tries", { len: 96, item: "picture", at: [8, 55], intro: { len: 14, pose: (f) => glide(f, [0, SIT2], [13, { ...paws([24, 47], [44, 47]) }]), fx: (d, f) => ITEMS.picture(d, lerp3(8, 34, go(f, 2, 13)), lerp3(55, 54, go(f, 2, 13))) }, pose: (f) => ({ ...paws([25, 46], [43, 46]), hy: -2, eye: f % 48 < 30 ? "glad" : "open", e1: 0.15 * wave2(f, 4), e2: -0.15 * wave2(f, 4), tail: 2 * wave2(f, 3), blush: 1 }), fx: (d, f) => {
+    add("proud", "Done", "Shows you the picture. It only took four hundred tries", { len: 96, item: "picture", at: [8, 55], intro: { len: 22, pose: (f) => glide(f, [0, SIT2], [21, { ...paws([24, 47], [44, 47]) }]), fx: (d, f) => ITEMS.picture(d, lerp3(8, 34, go(f, 3, 21)), lerp3(55, 54, go(f, 3, 21))) }, pose: (f) => ({ ...paws([25, 46], [43, 46]), hy: -2, eye: f % 48 < 30 ? "glad" : "open", e1: 0.15 * wave2(f, 4), e2: -0.15 * wave2(f, 4), tail: 2 * wave2(f, 3), blush: 1 }), fx: (d, f) => {
       ITEMS.picture(d, 34, 54);
       twinkle2(d, f, [[22, 38, 4], [48, 44, 20]]);
     }, grip: [1, 2] });
@@ -129898,7 +130640,7 @@ var HOME = { PIXEL_MASCOTS };
       if (f <= 16 && o.item) hold2(d, o.item, 0, 0, 0, 8, 55);
     } });
     add("coin", "Bringing you things", "Shakes the tail. Something was still in there", { len: 88, once: 1, pose: (f) => {
-      const s = f > 6 && f < 22 ? f % 4 < 2 ? 1 : -1 : 0;
+      const s = f > 6 && f < 22 ? Math.sin(TAU5 * f / 6) : 0;
       return { face: f > 4 && f < 34 ? f > 7 && f < 31 ? -1 : 0 : 1, hx: f > 4 && f < 34 ? 3 : 0, tail: 2.6 * s, ty: f > 4 && f < 24 ? -2 : 0, fluff: 0.4 * bump2(f, 6, 10, 20, 26), eye: f > 24 && f < 40 ? "wide" : f > 70 ? "glad" : "calm", e2: f > 24 && f < 40 ? -0.5 : 0, ...f > 48 ? glide(f, [48, {}], [58, NOSE3(8, 50)], [66, NOSE3(8, 50)], [78, {}]) : {} };
     }, bg: (d, f) => {
       if (f > 17 && f < 24) ITEMS.coin(d, lerp3(56, 66, go(f, 14, 23)), lerp3(38, 33, go(f, 14, 23)));
@@ -130030,7 +130772,7 @@ var HOME = { PIXEL_MASCOTS };
     add("over", "Looking after him", "Goes down behind the edge. The ears stay up a while", { len: 128, intro: { len: 20, pose: (f) => ({ sunk: DEEP7 * go(f, 2, 19), e1: -0.4, e2: -0.4, noshadow: 1 }) }, pose: (f) => ({ sunk: DEEP7 - 26 * bump2(f, 26, 44, 88, 104), noshadow: 1, e1: -0.4 + 0.4 * Math.sin(f / 3) * bump2(f, 40, 46, 80, 86), e2: -0.4 - 0.4 * Math.sin(f / 4) * bump2(f, 40, 46, 80, 86), eye: "open", face: f > 58 && f < 80 ? 0 : 1 }), outro: { len: 20, pose: (f) => ({ sunk: DEEP7 * (1 - go(f, 1, 17)), noshadow: f < 17 ? 1 : 0 }) } });
     add("full", "Looking after him", "Is full, and warm, and gone", { len: 88, once: 1, pose: (f) => {
       const k = go(f, 4, 16) * (1 - go(f, 74, 86));
-      return { ...glide(f, [0, {}], [14, { ...SIT2, hy: 1, hx: 1 }], [40, { ...SIT2, hy: 2 }], [56, { ...SIT2, hy: 6, hx: 3, ha: 8 }], [74, { ...SIT2, hy: 6, hx: 3, ha: 8 }], [87, {}]), ...k > 0.5 ? paws([30, 48 + (f % 16 < 8 ? 1 : 0)], [38, 48 + (f % 16 < 8 ? 0 : 1)]) : {}, hy: f > 56 && f < 76 ? 6 : 2 * k, eye: f > 34 && f < 76 ? "shut" : "glad", puff: f > 22 && f < 28 ? 1 : 0, beak: f > 27 && f < 34 ? 0.6 : 0, e1: 0.8 * k, e2: 0.9 * k, sit: k > 0.5 ? 1 : 0 };
+      return { ...glide(f, [0, {}], [14, { ...SIT2, hy: 1, hx: 1 }], [40, { ...SIT2, hy: 2 }], [56, { ...SIT2, hy: 6, hx: 3, ha: 8 }], [74, { ...SIT2, hy: 6, hx: 3, ha: 8 }], [87, {}]), ...k > 0.5 ? paws([30, 48 + (f % 16 < 8 ? 1 : 0)], [38, 48 + (f % 16 < 8 ? 0 : 1)]) : {}, hy: 2 * k + 4 * bump2(f, 50, 60, 72, 82), eye: f > 34 && f < 76 ? "shut" : "glad", puff: f > 22 && f < 28 ? 1 : 0, beak: f > 27 && f < 34 ? 0.6 : 0, e1: 0.8 * k, e2: 0.9 * k, sit: k };
     }, fx: (d, f) => {
       if (f > 26 && f < 40) shout3(d, 2, 22, "BURP", Math.min(ramp3(f, 26, 29), 1 - ramp3(f, 36, 40)), "#fff3d6");
       if (f > 52 && f < 78) zzz(d, f, 48, 18);
@@ -130102,10 +130844,10 @@ var HOME = { PIXEL_MASCOTS };
       const u = f >= 10;
       return u ? { dy: -10, e1: 0.95, e2: 0.95, l1x: -4, l2x: -3, l3x: 3, l4x: 5, l1y: -1, l2y: -1, l3y: -1, l4y: -1, str: 1, ty: 6, tail: Math.sin(f), eye: "open", noshadow: 1 } : { by: 3 * bump2(f, 0, 4, 6, 9), hy: 2 * bump2(f, 0, 4, 6, 9), dy: -10 * go(f, 6, 10), e1: 0.95 * go(f, 5, 10), e2: 0.95 * go(f, 5, 10), eye: "open" };
     } });
-    add("cheer", "With the others", "Cheers with both ears", { pose: (f) => {
-      const g = f % 16, k = g < 8 ? 1 : 0;
-      return { ...paws([k ? 17 : 24, k ? 34 : 46], [k ? 51 : 44, k ? 34 : 46]), hy: k ? -2 : 1, hx: 0, ny: -1, beak: k ? 0.7 : 0.2, e1: k ? -0.7 : 0.8, e2: k ? -0.7 : 0.8, eye: "glad", tail: k ? 2.4 : -2.4 };
-    } });
+    add("cheer", "With the others", "Cheers with one ear, then the other, then all of him", { len: 64, pose: (f) => {
+      const a2 = bump2(f, 0, 6, 9, 16), b = bump2(f, 13, 19, 22, 29), up = f > 32 && f < 45, t = up ? (f - 32) / 13 : 0, low2 = Math.max(bump2(f, 27, 31, 31, 33), bump2(f, 44, 46, 46, 52)), c = bump2(f, 31, 37, 42, 52), l = Math.max(a2, c), r2 = Math.max(b, c);
+      return { ...paws([24 - 7 * l, 46 - 12 * l], [44 + 7 * r2, 46 - 12 * r2]), dy: -8 * arc2(t), by: low2, hx: -2 * a2 + 2 * b, ha: -6 * a2 + 6 * b, hy: 2 * low2 - 2 * c, ny: -1, beak: 0.1 + 0.3 * (a2 + b) + 0.6 * c, e1: up ? 1.1 - 1.8 * t : 0.7 - 1.4 * b + 0.6 * low2, e2: up ? 1.1 - 1.8 * t : 0.7 - 1.4 * a2 + 0.6 * low2, eye: "glad", tail: 1.6 * Math.sin(TAU5 * f / 32), blush: f > 46 && f < 62 ? 1 : 0 };
+    }, fx: (d, f) => dust2(d, f - 45, 34, 14) });
     add("hero", "With the others", "Stands like a hero. It is mostly the ears", { len: 64, pose: (f) => ({ ...breathe2(f), hy: -3, a: -1, ny: -1, ha: 3, e1: -0.5, e2: -0.5, eye: "open", wind: 0.6, ty: -3, tail: 1.6 * wave2(f * 0.75, 2), l1x: -3, l4x: 2 }) });
     add("slip", "With the others", "Slips. He lies there and does not see the harm", { len: 80, once: 1, pose: (f) => {
       const k = go(f, 10, 18) * (1 - go(f, 56, 70)), s = f < 14 ? Math.sin(f * 1.6) : 0;
@@ -130175,9 +130917,9 @@ var HOME = { PIXEL_MASCOTS };
         const t = layer();
         heap3(t, 0, 55, k);
         if (f > 92) {
-          rect(t, -5, 42, 2, 1, INK28);
-          rect(t, 0, 42, 2, 1, INK28);
-          rect(t, -2, 44, 1, 1, INK28);
+          rect(t, -5, 42, 2, 1, INK29);
+          rect(t, 0, 42, 2, 1, INK29);
+          rect(t, -2, 44, 1, 1, INK29);
         }
         lower(d, t, 32 * (1 - m));
       }
@@ -130249,7 +130991,7 @@ var HOME = { PIXEL_MASCOTS };
         ell(l, x - 3, v - 18, 2, 2.4);
         ell(l, x + 2, v - 22, 2, 1.6);
       }, GOLD9, { tidy: false });
-      rect(d, x + 2, v - 18, 1, 2, INK28);
+      rect(d, x + 2, v - 18, 1, 2, INK29);
     };
     E2("prince", "Tame me", 176, { pose: (f) => ({ ...SIT2, ...breathe2(f), face: f < 110 ? -0 + 0.6 : 0.5, hx: -3 * go(f, 92, 106) * (1 - go(f, 146, 158)), hy: 2 * go(f, 98, 108) * (1 - go(f, 146, 158)), eye: f > 104 && f < 148 ? "glad" : f > 60 ? "open" : "calm", e1: f > 104 && f < 148 ? 1 : 0, e2: f > 104 && f < 148 ? 1.2 : 0, blush: 1, tail: f > 104 && f < 156 ? 1.6 * wave2(f, 3) : 0 }), bg: (d, f, P2, o) => scene(d, f, 176, (l) => {
       if (o.plain) part7(l, (m) => ell(m, 36, 60, 50, 7), ["#5a9a4a", "#86c866", "#b8e88a"], { n: 2 });
@@ -130328,17 +131070,17 @@ var HOME = { PIXEL_MASCOTS };
         ell(l, x + 7, y - 18, 1.6, 2);
       }, B3, { n: 2 });
       for (const i of [-3, 2]) {
-        if (wink) rect(d, x + i, y - 19, 3, 1, INK28);
+        if (wink) rect(d, x + i, y - 19, 3, 1, INK29);
         else {
           rect(d, x + i, y - 21, 3, 3, WHITE4);
-          rect(d, x + i + 1, y - 21, 2, 3, INK28);
+          rect(d, x + i + 1, y - 21, 2, 3, INK29);
           rect(d, x + i + 1, y - 21, 1, 1, WHITE4);
         }
-        rect(d, x + i + (i < 0 ? -1 : 0), y - 23, 4, 1, INK28);
+        rect(d, x + i + (i < 0 ? -1 : 0), y - 23, 4, 1, INK29);
       }
-      rect(d, x - 2, y - 16, 6, 1, INK28);
+      rect(d, x - 2, y - 16, 6, 1, INK29);
       rect(d, x - 1, y - 15, 4, 1, WHITE4);
-      rect(d, x, y - 13, 2, 3, INK28);
+      rect(d, x, y - 13, 2, 3, INK29);
       rect(d, x - 6, y - 16, 1, 2, GOLD9[1]);
       rect(d, x + 7, y - 16, 1, 2, GOLD9[1]);
     };
@@ -130353,7 +131095,7 @@ var HOME = { PIXEL_MASCOTS };
     };
     E2("genie", "Three wishes", 184, { pose: (f) => {
       const rub = f > 14 && f < 36, z = go(f, 128, 142) * (1 - go(f, 172, 182));
-      if (z > 0.5 || f > 134 && f < 182) return { ...pose2({ ...LIE, hy: 4 }, z), eye: f > 176 ? "open" : "shut", dy: -4 * z };
+      if (z > 0.5) return { ...pose2({ ...LIE, hy: 4 }, z), eye: f > 176 ? "open" : "shut", dy: -4 * z };
       return { ...SIT2, sit: 1 - z, ...rub ? paws([19 + (f % 8 < 4 ? 2 : -1), 50], null, { hx: -3, hy: 3 }) : {}, ...breathe2(f), face: f > 40 ? 0.6 : 0, ny: f > 40 && !rub ? -1 : 0, eye: within4(f, 38, 60) ? "wide" : "calm", beak: within4(f, 60, 74) || within4(f, 88, 98) || within4(f, 112, 122) ? 0.4 : 0, e1: rub ? 0.3 : 0, e2: within4(f, 38, 46) ? 1.4 : 0 };
     }, bg: (d, f) => {
       const n = f > 124 ? 2 : f > 100 ? 1 : 0;
@@ -130525,8 +131267,8 @@ var HOME = { PIXEL_MASCOTS };
     const socketAt = (l, x, y) => {
       flat3(l, CREAM3, (m) => rect(m, x, y, 11, 11));
       part7(l, (m) => ell(m, x + 5.5, y + 5, 3.6, 3.6), ["#b9c3e2", "#d9dff0", WHITE4], { tidy: false });
-      rect(l, x + 4, y + 5, 1, 1, INK28);
-      rect(l, x + 7, y + 5, 1, 1, INK28);
+      rect(l, x + 4, y + 5, 1, 1, INK29);
+      rect(l, x + 7, y + 5, 1, 1, INK29);
     };
     const DARKOUT = (f, a2, b) => within4(f, a2, b);
     E2("plug", "What was that one for?", 168, { pose: (f) => {
@@ -130558,7 +131300,7 @@ var HOME = { PIXEL_MASCOTS };
         if (b) rect(l, x + m, y + 1, 4, 1, WHITE4);
         else {
           rect(l, x + m, y - 2, 4, 4, WHITE4);
-          rect(l, x + m + (f > 90 && f < 106 ? 2 : 1), y - 1, 2, 3, INK28);
+          rect(l, x + m + (f > 90 && f < 106 ? 2 : 1), y - 1, 2, 3, INK29);
         }
       }
       if (f > 76 && f < 112) {
@@ -130596,9 +131338,9 @@ var HOME = { PIXEL_MASCOTS };
       const leg = ([i, q]) => {
         const a2 = 5 * Math.sin(t + q * TAU5), b = Math.max(0, 3 * Math.cos(t + q * TAU5));
         return [[x + i, y - 15], [x + i + a2 * 0.6 + (i < 0 ? -1 : 1), y - 8 - b * 0.4], [x + i + a2, y - b]];
-      }, hoof = ([, , [u, v]]) => rect(d, u - 1, v - 1, 4, 2, INK28), FAR7 = [[-10, 0.5], [13, 0.1]].map(leg), NEAR8 = [[-13, 0], [10, 0.6]].map(leg);
-      for (const p of FAR7) {
-        part7(d, (l) => tube2(l, p, 5, 3), C3.map((c) => mix7(c, INK28, 0.3)));
+      }, hoof = ([, , [u, v]]) => rect(d, u - 1, v - 1, 4, 2, INK29), FAR8 = [[-10, 0.5], [13, 0.1]].map(leg), NEAR8 = [[-13, 0], [10, 0.6]].map(leg);
+      for (const p of FAR8) {
+        part7(d, (l) => tube2(l, p, 5, 3), C3.map((c) => mix7(c, INK29, 0.3)));
         hoof(p);
       }
       part7(d, (l) => {
@@ -130616,9 +131358,9 @@ var HOME = { PIXEL_MASCOTS };
       part7(d, (l) => {
         poly2(l, [[x - 21, y - 34], [x - 17, y - 34], [x - 8, y - 20], [x - 13, y - 21]]);
       }, M22, { tidy: false });
-      rect(d, x - 26, y - 31, 2, 3, INK28);
+      rect(d, x - 26, y - 31, 2, 3, INK29);
       rect(d, x - 26, y - 31, 1, 1, WHITE4);
-      rect(d, x - 33, y - 28, 1, 1, INK28);
+      rect(d, x - 33, y - 28, 1, 1, INK29);
       rect(d, x - 33, y - 25, 4, 1, C3[0]);
     };
     SUITS.astro = { hidden: 1, nobib: 1, smooth: 1, c: { F: ["#a9b0c9", "#e4e8f4", WHITE4], L: ["#a9b0c9", "#e4e8f4", WHITE4], FL: ["#7d84a0", "#b4bbd2", "#d5daea"], T: ["#a9b0c9", "#e4e8f4", WHITE4], TIP: REDS2 }, on: (d, P2) => {
@@ -130671,11 +131413,11 @@ var HOME = { PIXEL_MASCOTS };
       flat3(d, SKIN22, (l) => ell(l, x + 0.5, y - 9 + n, 5, 4.4));
       part7(d, (l) => blob(l, [[x - 4, y - 8 + n], [x + 0.5, y - 7 + n], [x + 5, y - 8 + n], [x + 4, y - 3 + n], [x + 0.5, y + 1 + n], [x - 3, y - 3 + n]]), LINEN, { tidy: false });
       if (z) {
-        rect(d, x - 3, y - 9, 2, 1, INK28);
-        rect(d, x + 2, y - 9, 2, 1, INK28);
+        rect(d, x - 3, y - 9, 2, 1, INK29);
+        rect(d, x + 2, y - 9, 2, 1, INK29);
       } else {
-        rect(d, x - 2, y - 11, 1, 2, INK28);
-        rect(d, x + 3, y - 11, 1, 2, INK28);
+        rect(d, x - 2, y - 11, 1, 2, INK29);
+        rect(d, x + 3, y - 11, 1, 2, INK29);
       }
       rect(d, x, y - 9 + n, 2, 1, "#e88a7a");
       part7(d, (l) => {
@@ -130821,7 +131563,7 @@ var HOME = { PIXEL_MASCOTS };
         ell(t, cx2 + r2 * Math.sin(a2), cy2 - 8 + y * 1.3, Math.max(1, w * Math.cos(a2)), h);
       }
       t.forEach((c, i) => {
-        if (c && s[i] && l[i] !== INK28) l[i] = !t[i + W16] || !t[i + 1] ? GREEN2[0] : GREEN2[1];
+        if (c && s[i] && l[i] !== INK29) l[i] = !t[i + W16] || !t[i + 1] ? GREEN2[0] : GREEN2[1];
       });
       for (const [x, y] of [[20, 44], [48, 40], [60, 52]]) {
         const q = (x + f * 1.3) % 60 + 8;
@@ -130837,7 +131579,7 @@ var HOME = { PIXEL_MASCOTS };
     } });
     const FACES = [["cow", "#f4f3fb", "#5b5478", "MOO"], ["cat", "#a3a5bd", "#6b6c86", "MEOW"], ["duck", "#ffd95a", "#f58a35", "QUACK"]];
     const animal = (l, x, y, i, open3) => {
-      const [k, c, c2] = FACES[i], C3 = [mix7(c, INK28, 0.25), c, mix7(c, WHITE4, 0.5)];
+      const [k, c, c2] = FACES[i], C3 = [mix7(c, INK29, 0.25), c, mix7(c, WHITE4, 0.5)];
       if (k === "cat") for (const m of [-1, 1]) part7(l, (n) => poly2(n, [[x + m * 1, y - 14], [x + m * 6, y - 14], [x + m * 5.4, y - 20]]), C3, { tidy: false });
       if (k === "cow") for (const m of [-1, 1]) {
         part7(l, (n) => ell(n, x + m * 7, y - 13, 2.6, 1.6), C3, { tidy: false });
@@ -130854,8 +131596,8 @@ var HOME = { PIXEL_MASCOTS };
       if (k === "duck") part7(l, (n) => {
         rect(n, x - 3, y - 10, 7, open3 ? 4 : 2);
       }, ORANGE2, { tidy: false });
-      for (const m of [-3, 3]) rect(l, x + m, y - 13, 1, 2, INK28);
-      if (open3 && k !== "duck") rect(l, x, y - 7, 2, 2, INK28);
+      for (const m of [-3, 3]) rect(l, x + m, y - 13, 1, 2, INK29);
+      if (open3 && k !== "duck") rect(l, x, y - 7, 2, 2, INK29);
     };
     E2("say", "And what do you say?", 184, { pose: (f) => {
       const s = f > 100 && f < 150;
@@ -130889,7 +131631,7 @@ var HOME = { PIXEL_MASCOTS };
       return { ...breathe2(f), dx: 6 * go(f, 10, 20) * (1 - go(f, 100, 112)) + (sc && f % 4 < 2 ? 1 : 0), hx: f > 96 && f < 150 ? -2 : 0, hy: f > 108 && f < 128 ? 4 * bump2(f, 108, 114, 122, 128) : 0, eye: sc ? "wide" : f > 128 && f < 160 ? "glad" : f > 40 ? "open" : "calm", fluff: sc ? 1 : 0, e1: sc ? -1 : f > 104 && f < 108 ? 1 : 0, e2: sc ? -1 : f > 112 && f < 118 ? 1 : 0, tail: f > 126 ? 1.8 * wave2(f, 4) : 0, beak: sc ? 0.6 : 0 };
     }, bg: (d, f) => scene(d, f, 184, (l) => {
       part7(l, (m) => blob(m, [[-6, -6], [2, -6], [7, 0], [8, 12], [6, 56], [-10, 56], [-13, 12], [-11, 0]]), GOLD9, { n: 2 });
-      part7(l, (m) => blob(m, [[-5, -2], [1, -2], [4, 4], [4, 14], [3, 53], [-8, 53], [-9, 14], [-9, 4]]), [INK28, "#2a1f1a", "#3d2e26"]);
+      part7(l, (m) => blob(m, [[-5, -2], [1, -2], [4, 4], [4, 14], [3, 53], [-8, 53], [-9, 14], [-9, 4]]), [INK29, "#2a1f1a", "#3d2e26"]);
     }, -2), fx: (d, f) => {
       const o = go(f, 34, 54), sw = o * 14;
       const C3 = LAPIS2;
@@ -130899,10 +131641,10 @@ var HOME = { PIXEL_MASCOTS };
           for (let i = 0; i < 6; i++) rect(l2, -11, 26 + i * 5, 18, 2, i % 2 ? REDS2[1] : C3[1]);
           flat3(l2, ["#c98548", "#f0bf7c", "#ffe2ae"], (m) => ell(m, -2, 8, 6, 5));
           for (const x of [-6, 1]) {
-            rect(l2, x, 7, 3, 2, INK28);
-            rect(l2, x + 2, 9, 1, 1, INK28);
+            rect(l2, x, 7, 3, 2, INK29);
+            rect(l2, x + 2, 9, 1, 1, INK29);
           }
-          rect(l2, -3, 11, 3, 1, INK28);
+          rect(l2, -3, 11, 3, 1, INK29);
           for (const m of [-1, 1]) for (let i = 0; i < 4; i++) rect(l2, -2.5 + m * 8 - 1, 2 + i * 4, 3, 2, C3[1]);
         }, -2);
       });
@@ -130923,15 +131665,15 @@ var HOME = { PIXEL_MASCOTS };
     const bigClock = (d, x, y, f, ring2, h) => {
       const j = ring2 ? f % 4 < 2 ? 1 : -1 : 0;
       for (const m of [-1, 1]) {
-        line5(d, x + m * 6, y - 5, x + m * 9, y, INK28, 2);
+        line5(d, x + m * 6, y - 5, x + m * 9, y, INK29, 2);
         part7(d, (l) => ell(l, x + m * 7 + j, y - 26, 5, 4), GOLD9);
       }
       rect(d, x + j * 2, y - 30, 2, 4, GREY[0]);
       part7(d, (l) => ell(l, x + j, y - 14, 12, 12), REDS2, { n: 2 });
       part7(d, (l) => ell(l, x + j, y - 14, 9, 9), CREAM3, { tidy: false });
       for (let i = 0; i < 12; i++) put4(d, x + j + 7.4 * Math.cos(i * TAU5 / 12), y - 14 + 7.4 * Math.sin(i * TAU5 / 12), "#5b5478");
-      line5(d, x + j, y - 14, x + j - 4, y - 14 + 3, INK28, 1);
-      line5(d, x + j, y - 14, x + j + 6 * Math.sin(h), y - 14 - 6 * Math.cos(h), INK28);
+      line5(d, x + j, y - 14, x + j - 4, y - 14 + 3, INK29, 1);
+      line5(d, x + j, y - 14, x + j + 6 * Math.sin(h), y - 14 - 6 * Math.cos(h), INK29);
       rect(d, x + j, y - 14, 1, 1, REDS2[1]);
     };
     const RINGS3 = [[18, 34], [58, 74], [98, 130]];
@@ -131178,7 +131920,7 @@ var HOME = { PIXEL_MASCOTS };
           rect(m, 17 + j, 38, 35, 17);
         }, C3, { n: 2 });
         for (const m of [-1, 1]) part7(l, (n) => poly2(n, m < 0 ? [[17 + j, 42], [17 + j, 55], [7 + j, 57], [9 + j, 50]] : [[52 + j, 42], [52 + j, 55], [62 + j, 57], [60 + j, 50]]), REDS2, { tidy: false });
-        word5(l, 22 + j, 44, "ROCKET", INK28);
+        word5(l, 22 + j, 44, "ROCKET", INK29);
         rect(l, 34 + j, 38, 1, 4, C3[0]);
       }, 34);
       if (g) for (let i = 0; i < 7; i++) {
@@ -131285,8 +132027,8 @@ var HOME = { PIXEL_MASCOTS };
           const i = Math.min(p.length - 2, Math.floor(t)), [x, y] = cat4(p[i - 1] || p[i], p[i], p[i + 1], p[i + 2] || p[i + 1], t - i), m = Math.round(t * 2) % 2 ? 1 : -1;
           if (Math.round(t * 2) % 3 === 0) rose.push([x + m, y, L8 - t]);
           else if (Math.round(t * 2) % 3 === 1) {
-            rect(l, x + 2 * m, y - 1, 1, 1, INK28);
-            rect(l, x + 3 * m, y - 2, 1, 1, INK28);
+            rect(l, x + 2 * m, y - 1, 1, 1, INK29);
+            rect(l, x + 3 * m, y - 2, 1, 1, INK29);
           } else flat3(l, [PINE[0], PINE[1], PINE[2]], (q) => ell(q, x + 3 * m, y, 2, 1.4));
         }
       });
@@ -131373,7 +132115,7 @@ var HOME = { PIXEL_MASCOTS };
       } else g = f - S3 - I - E3;
       if (phase === "loop") {
         g = part8 !== a2 ? g : a2.once ? Math.min(g, L8 - 1) : (g % L8 + L8) % L8;
-        Object.assign(P2, part8.pose(g, o));
+        Object.assign(P2, trail(part8, g, o, part8 === a2 && !a2.once));
         if (part8 === a2.outro && E3 && g < 5) {
           const q = { ...REST7, ...a2.pose((o.cut ?? L8 - 1) % L8, o) };
           for (const key in REST7) P2[key] = lerp3(q[key], P2[key], ease5((g + 1) / 6));
@@ -131442,7 +132184,7 @@ var HOME = { PIXEL_MASCOTS };
       const all2 = now2 && q.post && !o.nopost ? q.post(d, g, P2, o) : d;
       return P2.sunk > 0.4 ? peeping(all2, P2, q.edge && now2 ? (l) => q.edge(l, g, P2, o) : null) : all2;
     }
-    const around3 = (P2, o) => {
+    const around4 = (P2, o) => {
       const { id: id4, g, phase, it, part: q } = P2._, a2 = A[id4], under4 = layer(), over9 = layer();
       if (phase === "loop") {
         q.bg?.(under4, g, P2, o);
@@ -131459,7 +132201,7 @@ var HOME = { PIXEL_MASCOTS };
       }
       return [under4, over9];
     };
-    const draw5 = (id4, f, o) => render(poseAt(id4, f, o), o);
+    const draw6 = (id4, f, o) => render(poseAt(id4, f, o), o);
     const paint2 = (canvas, d) => {
       const x = canvas.getContext("2d"), img = x.createImageData(W16, H16);
       for (let i = 0; i < d.length; i++) if (d[i]) {
@@ -131497,7 +132239,7 @@ var HOME = { PIXEL_MASCOTS };
         this.end?.(false);
         this.from = this.pose;
         const p = this.pose?._;
-        if (p && p.left > 5 && id4 !== this.id) this.rest = { l: around3(this.pose, { ...this.opts, ...this.o }), n: 5 };
+        if (p && p.left > 5 && id4 !== this.id) this.rest = { l: around4(this.pose, { ...this.opts, ...this.o }), n: 5 };
         this.blend = this.pose ? 6 : 0;
         this.id = id4;
         this.o = { cycles: 1, ...o };
@@ -131580,7 +132322,7 @@ var HOME = { PIXEL_MASCOTS };
         }
         const last = was?.P?._.id, d = render(P2, k < 1 && last !== id4 && !(HANDED.includes(last) && HANDED.includes(id4)) ? { ...o, coming: k } : o);
         if (k < 1 && was.P._.left > 5 && was.P._.id !== id4) {
-          was.rest ??= around3(was.P, was.o);
+          was.rest ??= around4(was.P, was.o);
           pieces3(d, was.rest[0], 1 - k, true);
           pieces3(d, was.rest[1], 1 - k);
         }
@@ -131654,7 +132396,7 @@ var HOME = { PIXEL_MASCOTS };
       }
     };
     const infoOf = () => Object.fromEntries(ANIMS.map((k) => [k, { name: A[k].name, group: A[k].group, once: !!A[k].once, ...A[k].reward && { reward: A[k].reward } }])), introOf = inLen, outroOf = outLen;
-    const kit3 = { as, turned: inFrame, REST: REST7, INK: INK28, WHITE: WHITE4, PAPER: PAPER5, layer, part: part7, inked, ell, rect, line: line5, blob, poly: poly2, still: still3, lerp: lerp3, ease: ease5, clamp: clamp4, wave: wave2, ITEMS, frame: frame4, crop, picture: picture8, task, infoOf, introOf, outroOf, ...EXTRA2 };
+    const kit3 = { as, turned: inFrame, REST: REST7, INK: INK29, WHITE: WHITE4, PAPER: PAPER5, layer, part: part7, inked, ell, rect, line: line5, blob, poly: poly2, still: still3, lerp: lerp3, ease: ease5, clamp: clamp4, wave: wave2, ITEMS, frame: frame4, crop, picture: picture8, task, infoOf, introOf, outroOf, ...EXTRA2 };
     const things2 = (id4, f, o = {}) => {
       const P2 = poseAt(id4, f, o), { g, phase, it, part: q } = P2._, a2 = A[id4], alone3 = (fn2) => {
         const l = layer();
@@ -131671,7 +132413,7 @@ var HOME = { PIXEL_MASCOTS };
       const a2 = A[id4], S3 = a2.item ? PULL3 : 0, I = S3 + (a2.intro?.len || 0), E3 = I + a2.len;
       return [S3, I, E3, E3 + (a2.outro?.len || 0)];
     };
-    const api = { id: ID3, name: NAME3, OUTFITS, SLOTS: SLOTS2, COLOURS: COLOURS7, CREW: [], fpsOf, A, ANIMS, ITEMS, W: W16, H: H16, OX, OY, FPS, FLOOR: FLOOR5, PULL: PULL3, total, draw: draw5, things: things2, seams, layer, paint: paint2, Mascot, kit: kit3, tailor };
+    const api = { id: ID3, name: NAME3, OUTFITS, SLOTS: SLOTS2, COLOURS: COLOURS7, CREW: [], fpsOf, A, ANIMS, ITEMS, W: W16, H: H16, OX, OY, FPS, FLOOR: FLOOR5, PULL: PULL3, total, draw: draw6, things: things2, seams, layer, paint: paint2, Mascot, kit: kit3, tailor };
     if (typeof module !== "undefined") module.exports = api;
     else (root.PIXEL_MASCOTS ??= {})[ID3] = api;
   })(typeof globalThis2 !== "undefined" ? globalThis2 : this);
@@ -131820,7 +132562,7 @@ var HOME = { PIXEL_MASCOTS };
     thing: (id4) => kit2.crop((l) => kit2.ITEMS[id4](l, 30, 50)),
     /* a thing of his own that stays on the page (player/spot.js) */
     spot: { kind: "wires", sits: ["sleep", "plump", "doze"], leads: ["plump"], unpacks: { in: "nest", out: "unnest" }, name: "A nest of wires", moved: ["Mind the plug.", "I was nearly asleep.", "It is still loading."] },
-    games: { hand: "stays", glad: "proud", bite: [16, 10, 14] },
+    games: { hand: "stays", glad: "party", bite: [16, 10, 14] },
     // when it plays with you, see mascots/README.md
     wish: { act: "harp", pic: "harp-10" },
     // what only he wishes for
@@ -132115,9 +132857,9 @@ var HOME = { PIXEL_MASCOTS };
         knock: again([8, 16, 24], "knock"),
         ring: { 0: "bell", 8: "bell", 32: "bell", 40: "bell", 52: "hm" },
         sign: { 6: "rustle", 44: "sigh" },
-        party: { 3: "hop", 14: "thump", 30: "thump", 46: "thump", 52: "glad" },
+        party: { 5: "hop", 20: "thump", 37: "hop", 40: "glad", 52: "thump" },
         dance: { 2: "bossa" },
-        cheer: { 2: "glad" },
+        cheer: { 33: "hop", 36: "glad", 45: "thump" },
         proud: { 6: "glad", 40: "camera" },
         drop: { 3: "glad", 21: "fluff", 36: "snooze" },
         red: { 16: "buzz", 20: "oh", 44: "hm" },
@@ -132492,7 +133234,7 @@ function boxed(e2, g, to, u, more, within4) {
 var poseOf = ({ pack: pack3, shown }) => pack3.exact ? pack3.exact(...shown) : pack3.draw(...shown);
 function look3(w, now2) {
   const u = w.unit, [on2 = null, ...also] = goings(w), pets = new Map(w.pets.map((p) => [p.root, p])), parts4 = [], stages2 = [], crew2 = [], keys2 = new Map(goings(w).flatMap((o) => (o.run.key?.things || []).map((e2) => [e2, o.run]))), out2 = new Set(w.pets.flatMap((p) => p.scene?.unseen ? [...p.scene.parts] : []));
-  let said3 = "", dark3 = 0;
+  let said4 = "", dark3 = 0;
   for (const e2 of w.layer.children) {
     const pet = pets.get(e2);
     if (pet) {
@@ -132588,10 +133330,10 @@ function look3(w, now2) {
     }
   }
   const says8 = (p) => p?.bubble && !p.bubble.own && !p.asking && p.bubble.tagName === "DIV" ? p.bubble.textContent : "";
-  if (on2) for (const p of [on2.run.pet, ...also.length ? [] : w.pets]) said3 ||= says8(p);
+  if (on2) for (const p of [on2.run.pet, ...also.length ? [] : w.pets]) said4 ||= says8(p);
   for (const o of also) o.said = says8(o.run.pet);
   parts4.sort((a2, b) => a2.z - b.z);
-  return { t: now2, on: on2, ...also.length && { also }, parts: parts4, crew: crew2, said: said3, ...dark3 && { dark: dark3 }, ...stages2.length && { stages: stages2 } };
+  return { t: now2, on: on2, ...also.length && { also }, parts: parts4, crew: crew2, said: said4, ...dark3 && { dark: dark3 }, ...stages2.length && { stages: stages2 } };
 }
 var Moments = class {
   /* tape: writes down what it sounded like (tape.js), where that can be used */
@@ -132907,7 +133649,7 @@ function spot3(p) {
     }
   return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
 }
-var around = (a2, b) => a2 && b ? [Math.min(a2[0], b[0]), Math.min(a2[1], b[1]), Math.max(a2[2], b[2]), Math.max(a2[3], b[3])] : a2 || b;
+var around2 = (a2, b) => a2 && b ? [Math.min(a2[0], b[0]), Math.min(a2[1], b[1]), Math.max(a2[2], b[2]), Math.max(a2[3], b[3])] : a2 || b;
 var SMALL6 = 114;
 var NEAR6 = 60;
 var WIDE7 = 254;
@@ -132918,11 +133660,11 @@ var cast2 = (m, only3) => {
   const l = m.on ? [m.on.by, ...m.on.with || []] : [only3];
   return m.crew.filter((c) => l.includes(c.id));
 };
-var boxAround = (m, c) => m.parts.reduce((b, p) => p.pet === c.id ? around(b, spot3(p)) : b, null) || [c.x - c.half, c.y - c.high, c.x + c.half, c.y];
+var boxAround = (m, c) => m.parts.reduce((b, p) => p.pet === c.id ? around2(b, spot3(p)) : b, null) || [c.x - c.half, c.y - c.high, c.x + c.half, c.y];
 var keyBox = (m) => m.on?.key && [
   ...m.crew.filter((c) => m.on.key.includes(c.id)).map((c) => boxAround(m, c)),
   ...m.parts.filter((p) => p.key === m.on.run && p.fade !== 0).map(spot3)
-].reduce(around, null);
+].reduce(around2, null);
 function frame2(m, only3, stay = []) {
   let who2 = cast2(m, only3), box4 = null;
   const key = keyBox(m), must = key ? who2.filter((c) => m.on.key.includes(c.id)) : [], first = key ? null : who2.find((c) => c.id === m.on?.by) || who2[0], mid = key ? (key[0] + key[2]) / 2 : first?.x;
@@ -132931,7 +133673,7 @@ function frame2(m, only3, stay = []) {
     who2 = [...must];
     box4 = key;
     for (const { c, b } of l) {
-      const all3 = around(box4, b);
+      const all3 = around2(box4, b);
       const more = stay.includes(c.id) ? LOOSE2 : 0;
       if (c !== first && (all3[2] - all3[0] > WIDE7 + more || all3[3] - all3[1] > HIGH7 + more)) continue;
       box4 = all3;
@@ -132961,7 +133703,7 @@ function frame2(m, only3, stay = []) {
     }
     if (!s || s[0] > near6[2] || s[2] < near6[0] || s[1] > near6[3] || s[3] < near6[1]) continue;
     all2.push(p);
-    const more = around(box4, s);
+    const more = around2(box4, s);
     if (p.px && more[2] - more[0] < WIDE7 && more[3] - more[1] < HIGH7) box4 = more;
   }
   return { parts: all2, box: box4, who: who2 };
@@ -133058,7 +133800,7 @@ function apart3(list7, i) {
   const as = (id4) => m.on.key?.includes(id4) ? BLOCK : id4, names = new Set(x.who.map((c) => c.id)), parts4 = x.parts.filter((p) => p.pet && p.pack && names.has(p.pet)).map((p) => as(p.pet) === p.pet ? p : { ...p, pet: BLOCK });
   if (!over6(parts4, {}, CLEAR2[0]).length) return list7;
   const l = [...new Set(x.who.map((c) => as(c.id)))].map((id4) => {
-    const c = x.who.find((c2) => as(c2.id) === id4), [a2, , b] = parts4.filter((p) => p.pet === id4).reduce((q, p) => around(q, spot3(p)), null) || [c.x, 0, c.x];
+    const c = x.who.find((c2) => as(c2.id) === id4), [a2, , b] = parts4.filter((p) => p.pet === id4).reduce((q, p) => around2(q, spot3(p)), null) || [c.x, 0, c.x];
     return { id: id4, x: id4 === BLOCK ? (a2 + b) / 2 : c.x, a: a2, b };
   }).sort((p, q) => p.x - q.x);
   let by = null, most2 = null;
@@ -133194,7 +133936,7 @@ var whose = (name, what2) => `${name}’${/s$/i.test(name) ? "" : "s"} ${what2}`
 // desktop/src/pictures/index.js
 var pictures_exports = {};
 __export(pictures_exports, {
-  KINDS: () => KINDS6,
+  KINDS: () => KINDS7,
   airmail: () => airmail_exports,
   backdrop: () => backdrop2,
   book: () => book_exports,
@@ -133306,7 +134048,7 @@ var line4 = (x, colour4, a2, b, w, h) => {
   box(x, colour4, a2, b, 1, h);
   box(x, colour4, a2 + w - 1, b, 1, h);
 };
-var dots3 = (x, rows3, colours, a2, b) => rows3.forEach((r2, j) => [...r2].forEach((k, i) => k !== "." && box(x, colours[k], a2 + i, b + j)));
+var dots4 = (x, rows3, colours, a2, b) => rows3.forEach((r2, j) => [...r2].forEach((k, i) => k !== "." && box(x, colours[k], a2 + i, b + j)));
 var inks3 = /* @__PURE__ */ new Map();
 function ink3(text6) {
   if (inks3.has(text6)) return inks3.get(text6);
@@ -134141,6 +134883,7 @@ var SCENES4 = {
   tower: "The tower",
   campfire: "Around the fire",
   birthday: "Happy birthday!",
+  newyear: "Happy New Year!",
   cupcake: "One month already!",
   fountain: "The fountain",
   bath: "The hot bath",
@@ -134198,7 +134941,7 @@ var SCENES4 = {
   fence: "A wall between them",
   tornmap: "The torn map"
 };
-var ALONE2 = [
+var ALONE3 = [
   [/^(honk|loud)/, "Honk!"],
   [/^(flap|stretch|preen)/, "A good stretch"],
   [/^(sleep|oneleg|bathnap|snore|nap|hang-sleep)/, "Fast asleep"],
@@ -134237,7 +134980,7 @@ function recordOf({ m, at: at4, store, now: now2 = /* @__PURE__ */ new Date() })
     of: on2?.id || of?.anim || "",
     by: lead2,
     who: who2,
-    name: egg2 ? egg2.name : on2?.kind === "group" ? line5(SCENES4[on2.id]) || store.world.together.nameOf(on2.id) || line5("All together") : who2.length > 1 ? line5("Side by side") : line5(ALONE2.find(([r2]) => r2.test(of?.anim || ""))?.[1]) || say("justOne", { name: store.nameOf(lead2) }),
+    name: egg2 ? egg2.name : on2?.kind === "group" ? line5(SCENES4[on2.id]) || store.world.together.nameOf(on2.id) || line5("All together") : who2.length > 1 ? line5("Side by side") : line5(ALONE3.find(([r2]) => r2.test(of?.anim || ""))?.[1]) || say("justOne", { name: store.nameOf(lead2) }),
     names: who2.map((id4) => store.nameOf(id4)),
     wears: wornBy(pack3, wear),
     said: m.said || "",
@@ -134274,7 +135017,7 @@ __export(airmail_exports, {
   CREAM: () => CREAM2,
   RED: () => RED5,
   SIZES: () => SIZES3,
-  around: () => around2,
+  around: () => around3,
   found: () => found,
   guard: () => guard,
   hash: () => hash2,
@@ -134287,7 +135030,7 @@ __export(airmail_exports, {
 var RED5 = [214, 64, 60];
 var CREAM2 = [251, 241, 220];
 var BLUE2 = [58, 98, 190];
-var HUES = [RED5, CREAM2, BLUE2];
+var HUES2 = [RED5, CREAM2, BLUE2];
 var LONG6 = 3;
 var DEEP6 = 6;
 var PIECES2 = 4;
@@ -134402,7 +135145,7 @@ function meant(b, packs2, scenes) {
     nr: n(4)
   };
 }
-function around2(w, h) {
+function around3(w, h) {
   const nx = Math.ceil((w + 2) / LONG6), ny = Math.ceil((h + 2) / LONG6), W16 = nx * LONG6 + 2 * DEEP6, H16 = ny * LONG6 + 2 * DEEP6, along6 = (n) => Array.from({ length: n }, (_, i) => DEEP6 + i * LONG6), cells = [
     ...along6(nx).map((x) => [x, 0, LONG6, DEEP6]),
     ...along6(ny).map((y) => [W16 - DEEP6, y, DEEP6, LONG6]),
@@ -134425,10 +135168,10 @@ function stripes(visit, cells) {
 }
 function found({ data, width, height }) {
   for (const [w, h] of SIZES3) {
-    const a2 = around2(w, h);
+    const a2 = around3(w, h);
     if (Math.abs(width / height / (a2.w / a2.h) - 1) > 0.02) continue;
     const hue = ([x, y, cw, ch]) => {
-      const px = Math.min(width - 1, Math.floor((x + cw / 2) * width / a2.w)), py = Math.min(height - 1, Math.floor((y + ch / 2) * height / a2.h)), i = 4 * (py * width + px), far3 = HUES.map((c) => c.reduce((s, v, k) => s + (v - data[i + k]) ** 2, 0));
+      const px = Math.min(width - 1, Math.floor((x + cw / 2) * width / a2.w)), py = Math.min(height - 1, Math.floor((y + ch / 2) * height / a2.h)), i = 4 * (py * width + px), far3 = HUES2.map((c) => c.reduce((s, v, k) => s + (v - data[i + k]) ** 2, 0));
       return far3.indexOf(Math.min(...far3));
     };
     const all2 = a2.cells.map(hue), n = room3(a2.cells), bytes2 = new Array(n).fill(0);
@@ -134534,7 +135277,7 @@ function postcard({ facts, cut: cut3, look: look4, face: face12 }) {
   return { print: p, ...at4 };
 }
 function airmail({ visit, ...o }) {
-  const card2 = postcard(o), { print: q } = card2, a2 = around2(q.w, q.h), p = new Print(a2.w, a2.h), ink4 = (c) => `rgb(${c.join()})`;
+  const card2 = postcard(o), { print: q } = card2, a2 = around3(q.w, q.h), p = new Print(a2.w, a2.h), ink4 = (c) => `rgb(${c.join()})`;
   box(p.x, ink4(BLUE2), 0, 0, a2.w, a2.h);
   box(p.x, ink4(CREAM2), 6, 6, a2.w - 12, a2.h - 12);
   stripes(visit, a2.cells).forEach((s, i) => box(p.x, ink4([RED5, CREAM2, BLUE2][s]), ...a2.cells[i]));
@@ -134543,7 +135286,7 @@ function airmail({ visit, ...o }) {
   p.words = q.words.map((w) => ({ ...w, x: w.x + a2.x, y: w.y + a2.y }));
   return { ...card2, print: p };
 }
-var KINDS3 = {
+var KINDS4 = {
   everyday: {
     stars: 1,
     a: "#d9b98a",
@@ -134593,10 +135336,10 @@ var KINDS3 = {
     soft: "#77679f"
   }
 };
-var STARS = Math.max(...Object.values(KINDS3).map((k) => k.stars));
+var STARS = Math.max(...Object.values(KINDS4).map((k) => k.stars));
 var RAINBOW = ["#ff9fb2", "#ffc78f", "#fff0a0", "#a9ecb4", "#9fdcff", "#c3b2ff", "#f5b0f0"];
 var shine3 = (kind2, a2, y, long2 = 100) => {
-  const m = KINDS3[kind2], v = (a2 + y * 0.9 + 4 * long2) % long2 / long2;
+  const m = KINDS4[kind2], v = (a2 + y * 0.9 + 4 * long2) % long2 / long2;
   if (kind2 !== "egg") return v < 0.12 || v > 0.62 && v < 0.68 ? m.c : v < 0.5 ? m.a : m.b;
   const k = Math.floor(v * 7);
   return mix6(RAINBOW[k % 7], RAINBOW[(k + 1) % 7], Math.floor((v * 7 - k) * 3) / 3);
@@ -134636,7 +135379,7 @@ function rays(w, h, cy2) {
   return c;
 }
 function card({ facts, cut: cut3, look: look4, words: words2 }) {
-  const { kind: kind2 } = facts, m = KINDS3[kind2], tall = Math.max(0, highOf(cut3) - 92), W16 = wideOf(cut3) > 114 ? 280 : 140, H16 = 214 + tall, p = new Print(W16, H16), { x } = p, w = W16 - 16, h = 108 + tall;
+  const { kind: kind2 } = facts, m = KINDS4[kind2], tall = Math.max(0, highOf(cut3) - 92), W16 = wideOf(cut3) > 114 ? 280 : 140, H16 = 214 + tall, p = new Print(W16, H16), { x } = p, w = W16 - 16, h = 108 + tall;
   for (let b = 0; b < H16; b++) {
     const k = [3, 1, 1][Math.min(b, H16 - 1 - b)] || 0;
     box(x, DARK4, k, b, W16 - 2 * k, 1);
@@ -134681,13 +135424,13 @@ function card({ facts, cut: cut3, look: look4, words: words2 }) {
   });
   const none2 = mix6(m.plate, m.a, 0.45);
   for (let i = 0; i < STARS; i++)
-    dots3(x, STAR2, i < m.stars ? { k: DARK4, y: "#ffcf3f" } : { k: none2, y: none2 }, 14 + i * 9, H16 - 20);
+    dots4(x, STAR2, i < m.stars ? { k: DARK4, y: "#ffcf3f" } : { k: none2, y: none2 }, 14 + i * 9, H16 - 20);
   p.small(words2[kind2], 53, H16 - 13, { colour: m.ink });
   p.small(facts.nr, W16 - 14, H16 - 13, { align: "right", colour: m.soft });
   return { print: p, ...at4 };
 }
 function little({ facts, cut: cut3, look: look4 }) {
-  const m = KINDS3[facts.kind], W16 = wideOf(cut3) > 112 ? 186 : 88, p = new Print(W16, 132), s = [1, 1.5, 2, 3].find((q) => wideOf(cut3) <= (W16 - 10) * q && highOf(cut3) <= 74 * q) || 3;
+  const m = KINDS4[facts.kind], W16 = wideOf(cut3) > 112 ? 186 : 88, p = new Print(W16, 132), s = [1, 1.5, 2, 3].find((q) => wideOf(cut3) <= (W16 - 10) * q && highOf(cut3) <= 74 * q) || 3;
   box(p.x, DARK4, 1, 0, W16 - 2, 132);
   box(p.x, DARK4, 0, 1, W16, 130);
   for (let y = 1; y < 131; y++)
@@ -134725,12 +135468,12 @@ var ICONS2 = {
 var INKS = { k: "#2b2433", w: "#ffffff", y: "#ffd45e", r: "#e2495b", g: "#8fb4d8" };
 
 // desktop/src/pictures/paper.js
-var INK22 = "#2f2a2a";
+var INK23 = "#2f2a2a";
 var SOFT2 = "#7b746a";
 var PAPER2 = "#f3efe4";
 var M = 13;
 var SHEET_OF_PAPER = { w: 300, h: 338 };
-var rule = (p, y, thick = 1) => box(p.x, INK22, M, y, p.w - 2 * M, thick);
+var rule = (p, y, thick = 1) => box(p.x, INK23, M, y, p.w - 2 * M, thick);
 var sheet5 = (w, h, seed2) => {
   const p = new Print(w, h), r2 = dice(seed2);
   box(p.x, PAPER2, 0, 0, w, h);
@@ -134742,23 +135485,23 @@ var sheet5 = (w, h, seed2) => {
 };
 var between3 = (p, text6, y) => {
   const c = p.w / 2, n = wide4(text6) / 2 + 9;
-  p.title(text6, c, y, { align: "center", colour: INK22, lines: 1 });
+  p.title(text6, c, y, { align: "center", colour: INK23, lines: 1 });
   for (const s of [-1, 1])
     for (const [long2, down2] of [
       [p.w / 2 - M - n, 0],
       [p.w / 2 - M - n - 18, 3]
     ])
-      box(p.x, INK22, s < 0 ? c - n - long2 : c + n, y - 7 + down2, Math.round(long2), 1);
+      box(p.x, INK23, s < 0 ? c - n - long2 : c + n, y - 7 + down2, Math.round(long2), 1);
 };
-var said2 = (p, [icon2, text6], x, y, most2) => {
-  dots3(p.x, ICONS2[icon2], INKS, x, y - 7);
-  p.small(text6, x + 12, y, { colour: INK22, size: 8.2, most: most2 });
+var said3 = (p, [icon2, text6], x, y, most2) => {
+  dots4(p.x, ICONS2[icon2], INKS, x, y - 7);
+  p.small(text6, x + 12, y, { colour: INK23, size: 8.2, most: most2 });
 };
 var row2 = (p, l, a2, y, w) => l.forEach(({ head: head3, word: word5 }, i) => {
   const each3 = Math.min(w / l.length, 64), c = Math.round(a2 + each3 * (i + 0.5));
   p.x.drawImage(head3, Math.round(c - head3.width / 2), y - head3.height);
   box(p.x, SOFT2, c - Math.floor(each3 / 2) + 2, y, Math.floor(each3) - 4, 1);
-  p.small(word5, c, y + 9, { align: "center", colour: INK22, size: 6.8, most: each3 - 4 });
+  p.small(word5, c, y + 9, { align: "center", colour: INK23, size: 6.8, most: each3 - 4 });
 });
 function paper4({ facts, cut: cut3, look: look4, issue, low: low2 }) {
   const wideIt = cut3.box[2] - cut3.box[0] > 168 ? 254 : 212, high2 = low2 ? 100 : Math.max(100, Math.min(236, Math.ceil(cut3.ground - cut3.box[1]) + 18)), p = sheet5(SHEET_OF_PAPER.w, SHEET_OF_PAPER.h - 100 + high2, 8), s = [1, 1.5, 2, 3].find((q) => cut3.box[2] - cut3.box[0] <= (wideIt - 8) * q && cut3.ground - cut3.box[1] <= (high2 - 16) * q) || 3, c = p.w / 2;
@@ -134769,9 +135512,9 @@ function paper4({ facts, cut: cut3, look: look4, issue, low: low2 }) {
   between3(p, issue.name, 38);
   rule(p, 45, 2);
   rule(p, 48);
-  p.title(facts.name, c, 67, { align: "center", colour: INK22, most: p.w - 2 * M, lines: 1 });
+  p.title(facts.name, c, 67, { align: "center", colour: INK23, most: p.w - 2 * M, lines: 1 });
   const a2 = Math.round((p.w - wideIt) / 2), { under: under4, ...at4 } = behind2(wideIt * s, high2 * s, Math.round((high2 - 11) * s), cut3, look4);
-  line4(p.x, INK22, a2 - 1, 74, wideIt + 2, high2 + 2);
+  line4(p.x, INK23, a2 - 1, 74, wideIt + 2, high2 + 2);
   p.window(a2, 75, under4);
   p.far = s;
   let y = 75 + high2 + 11;
@@ -134779,21 +135522,21 @@ function paper4({ facts, cut: cut3, look: look4, issue, low: low2 }) {
   rule(p, y += 6);
   y += 17;
   const half2 = p.w - 112;
-  box(p.x, INK22, half2 - 8, y - 11, 1, p.h - y + 1);
-  p.title(issue.fashion.title, M, y, { colour: INK22, lines: 1, most: half2 - M - 12 });
+  box(p.x, INK23, half2 - 8, y - 11, 1, p.h - y + 1);
+  p.title(issue.fashion.title, M, y, { colour: INK23, lines: 1, most: half2 - M - 12 });
   row2(p, issue.fashion.l, M - 2, y + 66, half2 - M - 6);
-  issue.fashion.words.forEach((l, i) => p.small(l, M, y + 91 + i * 11, { colour: INK22, size: 8, most: half2 - M - 12 }));
-  p.title(issue.title, half2, y, { colour: INK22, lines: 1 });
-  issue.numbers.slice(0, 5).forEach((n, i) => said2(p, n, half2, y + 18 + i * 17, 88));
+  issue.fashion.words.forEach((l, i) => p.small(l, M, y + 91 + i * 11, { colour: INK23, size: 8, most: half2 - M - 12 }));
+  p.title(issue.title, half2, y, { colour: INK23, lines: 1 });
+  issue.numbers.slice(0, 5).forEach((n, i) => said3(p, n, half2, y + 18 + i * 17, 88));
   return { print: p, ...at4 };
 }
 function ad(p, { title: title2, words: words2, by }, x, y, w, h, large) {
-  line4(p.x, INK22, x, y, w, h);
-  line4(p.x, INK22, x + 2, y + 2, w - 4, h - 4);
+  line4(p.x, INK23, x, y, w, h);
+  line4(p.x, INK23, x + 2, y + 2, w - 4, h - 4);
   const seen3 = large && by && by.height <= h - 12 && by, c = x + (seen3 ? Math.round((w + seen3.width + 20) / 2) : w / 2), most2 = seen3 ? w - seen3.width - 36 : w - 12, b = y + Math.round((h - 12 - words2.length * 11) / 2);
   if (seen3) p.x.drawImage(seen3, x + 14, y + h - 7 - seen3.height);
-  p.small(title2, c, b + 9, { colour: INK22, size: large ? 12 : 9.6, align: "center", most: most2 });
-  words2.forEach((l, i) => p.small(l, c, b + 23 + i * 11, { colour: INK22, size: large ? 9 : 7.8, align: "center", most: most2 }));
+  p.small(title2, c, b + 9, { colour: INK23, size: large ? 12 : 9.6, align: "center", most: most2 });
+  words2.forEach((l, i) => p.small(l, c, b + 23 + i * 11, { colour: INK23, size: large ? 9 : 7.8, align: "center", most: most2 }));
 }
 function inside4({ issue, stories }) {
   const p = sheet5(SHEET_OF_PAPER.w, SHEET_OF_PAPER.h, 21);
@@ -134802,25 +135545,25 @@ function inside4({ issue, stories }) {
   rule(p, 18);
   let y = 35;
   if (stories.length) {
-    p.title(issue.also, M, y, { colour: INK22, lines: 1 });
+    p.title(issue.also, M, y, { colour: INK23, lines: 1 });
     const each3 = (p.w - 2 * M + 8) / stories.length;
     y += 8;
     p.room = stories.map((s, i) => {
       const w = Math.floor(each3) - 8, x = Math.round(M + i * each3);
-      line4(p.x, INK22, x, y, w, 74);
-      p.small(s.name, x, y + 84, { colour: INK22, size: 8.4, most: w });
+      line4(p.x, INK23, x, y, w, 74);
+      p.small(s.name, x, y + 84, { colour: INK23, size: 8.4, most: w });
       p.small(s.day, x, y + 94, { colour: SOFT2, size: 7.2 });
       return { x: x + 1, y: y + 1, w: w - 2, h: 72 };
     });
     rule(p, y + 101);
     y += 118;
   }
-  p.title(issue.briefly, M, y, { colour: INK22, lines: 1 });
+  p.title(issue.briefly, M, y, { colour: INK23, lines: 1 });
   const lines = issue.short.slice(0, stories.length ? 5 : 11);
   lines.forEach(([icon2, day3, text6], i) => {
-    dots3(p.x, ICONS2[icon2], INKS, M, y + 9 + i * 13);
+    dots4(p.x, ICONS2[icon2], INKS, M, y + 9 + i * 13);
     p.small(day3, M + 12, y + 16 + i * 13, { colour: SOFT2, size: 7.6 });
-    p.small(text6, M + 38, y + 16 + i * 13, { colour: INK22, size: 8.4, most: p.w - 2 * M - 40 });
+    p.small(text6, M + 38, y + 16 + i * 13, { colour: INK23, size: 8.4, most: p.w - 2 * M - 40 });
   });
   y += 16 + lines.length * 13;
   if (issue.rest) p.small(issue.rest, M + 12, y, { colour: SOFT2, size: 8.2, most: p.w - 2 * M - 14 });
@@ -134828,7 +135571,7 @@ function inside4({ issue, stories }) {
   if (room4 > 70)
     ad(p, issue.ads[1], M, y + Math.max(4, Math.round((room4 - 100) / 2)), p.w - 2 * M, Math.min(92, room4 - 10), true);
   rule(p, foot);
-  p.title(issue.most, M, foot + 17, { colour: INK22, lines: 1 });
+  p.title(issue.most, M, foot + 17, { colour: INK23, lines: 1 });
   row2(p, issue.stars, M - 2, foot + 74, 162);
   ad(p, issue.ads[0], p.w - M - 108, foot + 8, 108, 74);
   return p;
@@ -135196,13 +135939,13 @@ async function packed(Coder, config, feed) {
   return { l, description };
 }
 var LOUD3 = 128e3;
-var KINDS4 = [
+var KINDS5 = [
   ["aac", "mp4a.40.2", 1024],
   ["opus", "opus", 960]
 ];
 async function packSound(buffer, from2 = 0) {
   const { sampleRate: rate, numberOfChannels: channels } = buffer, first = Math.round(from2 * rate), length = buffer.length - first;
-  for (const [kind2, codec, step3] of KINDS4) {
+  for (const [kind2, codec, step3] of KINDS5) {
     const config = { codec, sampleRate: rate, numberOfChannels: channels, bitrate: LOUD3 };
     try {
       if (!(await AudioEncoder.isConfigSupported(config)).supported) continue;
@@ -135251,7 +135994,7 @@ function lead(ms, begins2) {
   else break;
   return at4 / 1e3;
 }
-async function movie({ w, h, draw: draw5, ms, sound }) {
+async function movie({ w, h, draw: draw6, ms, sound }) {
   const [W16, H16] = [w + w % 2, h + h % 2], base = { width: W16, height: H16, bitrate: 6e6, framerate: 12, avc: { format: "avc" }, latencyMode: "quality" }, c = new OffscreenCanvas(W16, H16), x = c.getContext("2d");
   let config = null;
   for (const hardwareAcceleration of ["prefer-software", "no-preference"])
@@ -135265,7 +136008,7 @@ async function movie({ w, h, draw: draw5, ms, sound }) {
     for (const [i, long2] of ms.entries()) {
       x.fillStyle = "#2b2638";
       x.fillRect(0, 0, W16, H16);
-      x.drawImage(draw5(i), 0, 0);
+      x.drawImage(draw6(i), 0, 0);
       const frame4 = new VideoFrame(c, { timestamp: at4 * 1e3, duration: long2 * 1e3 });
       coder.encode(frame4, { keyFrame: i % 48 === 0 });
       frame4.close();
@@ -135293,7 +136036,7 @@ __export(book_exports, {
   BOOK: () => BOOK,
   FACE: () => FACE4,
   GREEN: () => GREEN,
-  INK: () => INK23,
+  INK: () => INK24,
   LEFT: () => LEFT4,
   PAGE: () => PAGE,
   RIGHT: () => RIGHT2,
@@ -135334,7 +136077,7 @@ __export(book_exports, {
   whole: () => whole6,
   write: () => write
 });
-var INK23 = "#4a3a30";
+var INK24 = "#4a3a30";
 var SOFT3 = "#94806a";
 var PAPER3 = "#fdf4df";
 var SHADE2 = "#eddfc1";
@@ -135511,7 +136254,7 @@ function* open2(tab, t, half2, news2) {
     box(x, mix6(c, "#ffffff", 0.4), BX + BW2, y + 1, w - 3, 1);
     box(x, mix6(c, "#000000", 0.25), BX + BW2, y + 38, w - 3, 1);
     for (let q = 0; q < 5; q++) box(x, `rgba(20,10,20,${0.3 - q * 0.05})`, BX + BW2 + q, y + 1, 1, 38);
-    dots3(x, icon2, { w: "#ffffff" }, BX + BW2 + (on2 ? 12 : 9) - at4, y + 8);
+    dots4(x, icon2, { w: "#ffffff" }, BX + BW2 + (on2 ? 12 : 9) - at4, y + 8);
     spot4(p, { tab: k }, BX + BW2, y, w, 40, told2(t, t(`book_${k}`), news2?.[k]), { on: on2, lit: [0, 1, 1, 1] });
     p.small(t(`book_${k}`), BX + BW2 + (on2 ? 16 : 13), y + 28, {
       colour: "#ffffff",
@@ -135619,7 +136362,7 @@ function clip2(p, a2, b) {
     "ksksk.ksk",
     "ksksk.ksk"
   ], end = ["ksksk.ksk", "kskskkksk", ".k.ksssk.", "....kkk.."];
-  dots3(p.top, [...l, ...end], { k: "#54607c", s: "#dfe7f5", d: "#a9b6d0" }, a2, b);
+  dots4(p.top, [...l, ...end], { k: "#54607c", s: "#dfe7f5", d: "#a9b6d0" }, a2, b);
 }
 function put3(p, laid, cut3, x, y) {
   under3(p.x, x + 1, y + 1, laid.print.w - 2, laid.print.h - 2);
@@ -135671,7 +136414,7 @@ function steps4(p, id4, a2, b, n, colour4 = "#e4d2ab") {
     const turned4 = l[0].split("").map(
       (_, q) => l.map((r2) => r2[q]).reverse().join("")
     );
-    dots3(p.x, turned4, { o: colour4 }, a2 + i * 12, b + (i % 2 ? 6 : 0) - Math.round(4 * Math.sin(i / 3)));
+    dots4(p.x, turned4, { o: colour4 }, a2 + i * 12, b + (i % 2 ? 6 : 0) - Math.round(4 * Math.sin(i / 3)));
   }
 }
 var told2 = (t, word5, n) => n ? `${word5}. ${t(n > 1 ? "book_new_n" : "book_new_1", { n })}` : word5;
@@ -135709,8 +136452,8 @@ function* dayPages(day3, t) {
     align: "center",
     size: 7.4
   });
-  p.title(String(d.getDate()), LEFT4 + 19, PY2 + 48, { align: "center", colour: INK23 });
-  p.title(weekday(day3.at), LEFT4 + 48, PY2 + 34, { colour: INK23 });
+  p.title(String(d.getDate()), LEFT4 + 19, PY2 + 48, { align: "center", colour: INK24 });
+  p.title(weekday(day3.at), LEFT4 + 48, PY2 + 34, { colour: INK24 });
   p.small(day3.under, LEFT4 + 48, PY2 + 49, { colour: SOFT3, size: 9 });
   const stick2 = (m, as, a2, b) => {
     put3(p, as.laid, as.cut, a2, b);
@@ -135726,8 +136469,8 @@ function* dayPages(day3, t) {
   } else p.small(t("book_none"), LEFT4 + 142, PY2 + 140, { colour: SOFT3, size: 9, align: "center" });
   const y = PY2 + 232;
   day3.lines.slice(0, 6).forEach(([icon2, text6], i) => {
-    dots3(x, ICONS2[icon2], INKS, LEFT4 + 2, y + i * 17 - 7);
-    p.small(text6, LEFT4 + 15, y + i * 17, { colour: INK23, size: 9, most: 268 });
+    dots4(x, ICONS2[icon2], INKS, LEFT4 + 2, y + i * 17 - 7);
+    p.small(text6, LEFT4 + 15, y + i * 17, { colour: INK24, size: 9, most: 268 });
   });
   for (let i = 0; day3.first && i < 6; i++) for (let a2 = 0; a2 < 284; a2 += 3) box(x, RULE, LEFT4 + 2 + a2, y + 4 + i * 17, 2, 1);
   steps4(p, day3.feet, LEFT4 + 112, y + 5 * 17 + 13, 11);
@@ -135756,7 +136499,7 @@ function* dayPages(day3, t) {
     [240, 38],
     [276, 44]
   ])
-    dots3(x, ...SCATTER[day3.season], LEFT4 + a2, PY2 + b);
+    dots4(x, ...SCATTER[day3.season], LEFT4 + a2, PY2 + b);
   numbers(p, day3.page);
   turn3(p, day3.turns, t, day3.news);
   ribbon(p);
@@ -135873,7 +136616,7 @@ function* cardPages({ who: who2, crew: crew2, slots, kept: kept5, page, turns, h
   soft3(x, GOLD8[1], LEFT4, PY2 + 7, 48, 47, 4);
   soft3(x, mix6(who2.colour, "#ffffff", 0.62), LEFT4 + 2, PY2 + 9, 44, 43, 3);
   x.drawImage(who2.head, LEFT4 + 2 + Math.round((44 - who2.head.width) / 2), PY2 + 52 - who2.head.height);
-  p.title(who2.name, LEFT4 + 58, PY2 + 29, { colour: INK23 });
+  p.title(who2.name, LEFT4 + 58, PY2 + 29, { colour: INK24 });
   p.small(who2.count, LEFT4 + 284, PY2 + 28, { colour: SOFT3, size: 9, align: "right" });
   const all2 = who2.all, w = 226;
   soft3(x, DARK4, LEFT4 + 58, PY2 + 38, w, 11, 2);
@@ -135913,7 +136656,7 @@ function* cardPages({ who: who2, crew: crew2, slots, kept: kept5, page, turns, h
     }
   };
   yield* fill4(0, slots);
-  p.title(t("book_rest"), RIGHT2 + 4, PY2 + 29, { colour: INK23 });
+  p.title(t("book_rest"), RIGHT2 + 4, PY2 + 29, { colour: INK24 });
   p.small(who2.rest, RIGHT2 + 4, PY2 + 45, { colour: SOFT3, size: 9 });
   yield* fill4(1, kept5);
   numbers(p, page);
@@ -135968,7 +136711,7 @@ function cover({ crew: crew2, name, count: count3, since: since2 }, t) {
   p.title(name, mid, b + 63, { colour: LEATHER[0], align: "center" });
   const rule2 = (y) => {
     for (let i = 0; i < 70; i++) for (const s of [-1, 1]) box(x, i % 9 === 8 ? GOLD8[3] : GOLD8[1], mid + s * (12 + i), y);
-    dots3(
+    dots4(
       x,
       ["...g...", "..gwg..", ".gwggg.", "gwggggg", ".ggggg.", "..ggg..", "...g..."],
       { g: GOLD8[1], w: GOLD8[3] },
@@ -136005,7 +136748,7 @@ function touch2(p, { laid, left, top: top2 }, people, does) {
   });
 }
 var cross = (p, W16, down2, close) => {
-  dots3(p.x, ["kk...kk", ".kk.kk.", "..kkk..", "..kkk..", ".kk.kk.", "kk...kk"], { k: SOFT3 }, W16 - 26, down2 + 18);
+  dots4(p.x, ["kk...kk", ".kk.kk.", "..kkk..", "..kkk..", ".kk.kk.", "kk...kk"], { k: SOFT3 }, W16 - 26, down2 + 18);
   spot4(p, close, W16 - 31, down2 + 12, 18, 18, "close");
 };
 function oneOf(p, l, on2, does, c, y, w) {
@@ -136017,7 +136760,7 @@ function oneOf(p, l, on2, does, c, y, w) {
       soft3(p.x, DARK4, f, y + 1, m, 18, 2);
       soft3(p.x, "#fffdf7", f + 1, y + 2, m - 2, 16, 2);
     }
-    p.small(word5, f + m / 2, y + 13, { colour: v === on2 ? INK23 : SOFT3, align: "center", size: 9, most: m - 6 });
+    p.small(word5, f + m / 2, y + 13, { colour: v === on2 ? INK24 : SOFT3, align: "center", size: 9, most: m - 6 });
     spot4(p, does(v), f, y + 1, m, 18, word5, { on: v === on2, lit: [1, 1, 1, 1] });
   });
 }
@@ -136029,7 +136772,7 @@ function buttons(p, keys2, c, y, w) {
     soft3(p.x, DARK4, k, y, m, 24, 3);
     soft3(p.x, main2 ? "#d99a2b" : SHADE2, k + 1, y + 1, m - 2, 22, 2);
     soft3(p.x, main2 ? "#f3c74b" : "#fffdf7", k + 1, y + 1, m - 2, 19, 2);
-    p.small(word5, k + m / 2, y + 14, { colour: INK23, align: "center", size: 9.6, most: m - 8 });
+    p.small(word5, k + m / 2, y + 14, { colour: INK24, align: "center", size: 9.6, most: m - 8 });
     spot4(p, does, k, y, m, 24, word5, { lit: [1, 1, 1, 2] });
     k += m + 6;
   }
@@ -136068,12 +136811,12 @@ function wardrobe({
   below
 }) {
   const { w: cw } = laid.print, w = below ? Math.max(270, cw) : 222, q = windowFor({ laid, cut: cut3, w, tall: 322, below }), { p, x, W: W16, c, down: down2 } = q, each3 = (w + 2) / 3, wide5 = Math.floor(each3) - 4, tall = SHELVES / rows3 - 4;
-  p.title(name, c, down2 + 33, { colour: INK23, most: w - 26, lines: 1 });
+  p.title(name, c, down2 + 33, { colour: INK24, most: w - 26, lines: 1 });
   p.small(wears, c, down2 + 48, { colour: SOFT3, size: 9, most: w - 4 });
   cross(p, W16, down2, close);
   const at4 = touch2(p, { laid, ...q }, people, (id4) => ({ dress: id4 })).find(([id4]) => id4 === who2)?.[1];
   if (at4 && people.length > 1)
-    dots3(
+    dots4(
       p.top,
       ["kkkkkkkkk", "kyyyyyyyk", ".kyyyyyk.", "..kyyyk..", "...kyk...", "....k...."],
       { k: DARK4, y: GOLD8[2] },
@@ -136096,13 +136839,13 @@ function wardrobe({
   y += SHELVES;
   const [page, many] = pages, side2 = (by, f, l) => {
     const can2 = by < 0 ? page > 0 : page < many - 1;
-    dots3(x, l, { k: can2 ? INK23 : "#d9cbae" }, f, y + 4);
+    dots4(x, l, { k: can2 ? INK24 : "#d9cbae" }, f, y + 4);
     if (can2) spot4(p, { turn: by }, f - 7, y - 2, 19, 18, String(page + by + 1), { lit: [0, 0, 0, 0] });
   };
   if (hint) p.small(hint, c, y + 10, { colour: SOFT3, size: 8.4, most: w - 66 });
   if (many > 1) {
     side2(-1, c + w - 56, ["..kk", ".kk.", "kk..", ".kk.", "..kk"]);
-    p.small(`${page + 1} / ${many}`, c + w - 30, y + 10, { colour: INK23, size: 9, align: "center" });
+    p.small(`${page + 1} / ${many}`, c + w - 30, y + 10, { colour: INK24, size: 9, align: "center" });
     side2(1, c + w - 9, ["kk..", ".kk.", "..kk", ".kk.", "kk.."]);
   }
   buttons(p, keys2, c, y + 20, w);
@@ -136126,9 +136869,9 @@ function alone2({
 }) {
   const { w: cw } = laid.print, w = below ? Math.max(270, cw) : beside5(people.length), ROW2 = w < 270 ? 5 : 6, tall = ([, l, , , faces]) => faces ? FACE4 + 18 : l[0][2] ? 13 + 28 * Math.ceil(l.length / ROW2) : 40, taken = rows3.reduce((n2, r3) => n2 + tall(r3), 0), asks2 = 115 + taken + 12 * lines, win = windowFor({ laid, cut: cut3, w, tall: asks2, below, foot: strip3 ? 68 : 0 }), { p, x, W: W16, high: high2, down: down2, c } = win, a2 = 16;
   touch2(p, { laid, ...win }, people, (id4) => ({ dress: id4 }));
-  const n = p.title(name, c, down2 + 33, { colour: INK23, most: w - (renames ? 42 : 26) });
+  const n = p.title(name, c, down2 + 33, { colour: INK24, most: w - (renames ? 42 : 26) });
   if (renames) {
-    dots3(
+    dots4(
       x,
       [".....kk", "....kyk", "...kyk.", "..kyk..", ".kyk...", "kwk....", "kk....."],
       { k: SOFT3, y: "#f3c74b", w: "#fffdf7" },
@@ -136145,7 +136888,7 @@ function alone2({
     const [what2, l, on2, does, faces] = row3, step3 = faces ? besides(l.length) : 45, wide5 = step3 - 3, high3 = faces ? FACE4 : 23;
     p.small(what2, c, q + 6, { colour: SOFT3, size: 8.4 });
     if (l[0][2]) {
-      p.small(l.find(([v]) => v === on2)?.[1] || "", c + w - 3, q + 6, { colour: INK23, size: 8.4, align: "right" });
+      p.small(l.find(([v]) => v === on2)?.[1] || "", c + w - 3, q + 6, { colour: INK24, size: 8.4, align: "right" });
       l.forEach(([v, word5, picture8], k) => {
         const f = c - 1 + (faces ? k : k % ROW2) * step3, g = q + 11 + (faces ? 0 : Math.floor(k / ROW2) * 28), is2 = v === on2;
         soft3(x, DARK4, f, g, wide5, high3 + 2, 1);
@@ -136170,7 +136913,7 @@ function alone2({
     const RED7 = "#b3483f", wide5 = Math.ceil(measure(more[0], 9)) + 32;
     soft3(x, RED7, c, r2 - 14, wide5, 21, 3);
     soft3(x, "#fff6ee", c + 1, r2 - 13, wide5 - 2, 19, 2);
-    dots3(
+    dots4(
       x,
       ["...kkk...", "kkkkkkkkk", ".........", ".kkkkkkk.", ".k.k.k.k.", ".k.k.k.k.", ".k.k.k.k.", ".kkkkkkk."],
       { k: RED7 },
@@ -136209,7 +136952,7 @@ function asks({ laid, cut: cut3, word: word5, keys: keys2 }) {
   soft3(x, DARK4, 0, 0, W16, H16, 3);
   soft3(x, PAPER3, 1, 1, W16 - 2, H16 - 2, 2);
   box(x, SHADE2, 3, H16 - 3, W16 - 6, 1);
-  p.title(word5, W16 / 2, 20, { colour: INK23, align: "center", most: W16 - 16, lines: 1 });
+  p.title(word5, W16 / 2, 20, { colour: INK24, align: "center", most: W16 - 16, lines: 1 });
   under3(x, a2 + 1, 28, cw - 2, ch - 1);
   p.lies.push({ laid, cut: cut3, x: a2, y: 27 });
   const room4 = Math.min(W16 - 16, 184) - 8;
@@ -136219,7 +136962,7 @@ function asks({ laid, cut: cut3, word: word5, keys: keys2 }) {
     soft3(x, DARK4, k, y, m, 23, 3);
     soft3(x, main2 ? "#d99a2b" : SHADE2, k + 1, y + 1, m - 2, 21, 2);
     soft3(x, main2 ? "#f3c74b" : "#fffdf7", k + 1, y + 1, m - 2, 18, 2);
-    p.small(text6, k + m / 2, y + 14, { colour: INK23, align: "center", size: 9.6, most: m - 6 });
+    p.small(text6, k + m / 2, y + 14, { colour: INK24, align: "center", size: 9.6, most: m - 6 });
     spot4(p, does, k, y, m, 23, text6, { lit: [1, 1, 1, 2] });
     k += m + 4;
   }
@@ -136267,8 +137010,8 @@ var clam2 = picture6("clam");
 var aloft3 = picture6("aloft");
 
 // desktop/src/pictures/land.js
-var INK24 = "#4b2f22";
-var L3 = INK24;
+var INK25 = "#4b2f22";
+var L3 = INK25;
 var noise2 = (seed2) => {
   const v = (x, y) => {
     let n = Math.imul(x * 374761393 + y * 668265263 + seed2 * 69069, 1274126177);
@@ -136285,7 +137028,7 @@ var steps5 = (list7, v, x, y) => {
   const t = Math.max(0, Math.min(0.9999, v)) * (list7.length - 1), i = Math.floor(t);
   return list7[t - i > grain(x, y) ? i + 1 : i];
 };
-var S2 = (x, rows3, ink4, a2, b) => dots3(x, rows3, { k: L3, ...ink4 }, Math.round(a2 - rows3[0].length / 2), Math.round(b - rows3.length));
+var S2 = (x, rows3, ink4, a2, b) => dots4(x, rows3, { k: L3, ...ink4 }, Math.round(a2 - rows3[0].length / 2), Math.round(b - rows3.length));
 function shadow3(x, a2, b, rx, ry, c = "#3b2a1c40") {
   for (let j = Math.ceil(-ry); j <= ry; j++) {
     const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (j / ry) ** 2)));
@@ -136299,8 +137042,8 @@ function footing(x, a2, b, w, bulge, seed2, { grass = GRASS2, stone: stone3 = ["
   const r2 = dice(seed2);
   for (let i = 0; i < n; i++) {
     const u = r2() * 2 - 1, y = b + bulge * (1 - u * u) + r2() * 3;
-    if (r2() < 0.6 && grass) dots3(x, TUFT, { g: grass[i % grass.length] }, Math.round(a2 + u * w), Math.round(y - 1));
-    else dots3(x, PEBBLE, { l: stone3[0], s: stone3[1] }, Math.round(a2 + u * w), Math.round(y - 1));
+    if (r2() < 0.6 && grass) dots4(x, TUFT, { g: grass[i % grass.length] }, Math.round(a2 + u * w), Math.round(y - 1));
+    else dots4(x, PEBBLE, { l: stone3[0], s: stone3[1] }, Math.round(a2 + u * w), Math.round(y - 1));
   }
 }
 function drift(x, a2, b, w, c, { tall = 4, seed: seed2 = a2, low: low2 = 3 } = {}) {
@@ -136386,7 +137129,7 @@ function tree3(x, a2, b, k = 0, s = (a2 * 7 + b * 3) % 3) {
             b - h - 2 + j
           );
     }
-    dots3(x, TUFT, { g: "#5c8440" }, a2 - 5, b - 1);
+    dots4(x, TUFT, { g: "#5c8440" }, a2 - 5, b - 1);
     return;
   }
   const R6 = 6 + s * 0.7, y = b - 9 - s;
@@ -136400,7 +137143,7 @@ function tree3(x, a2, b, k = 0, s = (a2 * 7 + b * 3) % 3) {
       if (d < R6)
         box(x, d > R6 - 1.1 ? "#2c4a2f" : v < -4 ? "#c3dc84" : v < 1 ? "#8fbd62" : v < 5 ? "#649a4c" : "#467a40", a2 + i, y + j);
     }
-  dots3(x, TUFT, { g: "#6f9145" }, a2 + 3, b - 1);
+  dots4(x, TUFT, { g: "#6f9145" }, a2 + 3, b - 1);
 }
 function hill3(x, a2, b, w, c = ["#d9dc96", "#b9c878", "#8fa858"], edge4 = "#6d7d42") {
   const h = Math.round(w * 0.5);
@@ -136416,8 +137159,8 @@ function built(x, rows3, ink4, a2, b, w = rows3[0].length / 2, { shade: shade2, 
   shadow3(x, a2 + w * 0.7, b - 0.5, w + 1, 3, shade2);
   S2(x, rows3, ink4, a2, b);
   if (!grass) return;
-  dots3(x, TUFT, { g: grass[1] }, Math.round(a2 - w - 1), b - 1);
-  dots3(x, TUFT, { g: grass[0] }, Math.round(a2 + w * 0.4), b);
+  dots4(x, TUFT, { g: grass[1] }, Math.round(a2 - w - 1), b - 1);
+  dots4(x, TUFT, { g: grass[0] }, Math.round(a2 + w * 0.4), b);
 }
 function afloat(x, a2, b, w, { foam = "#ffffff", deep: deep6 = "#3f7f94" } = {}) {
   for (let j = 0; j < 5; j++)
@@ -136606,10 +137349,10 @@ function compass(x, a2, b, R6 = 25, north2 = L3) {
   box(x, "#ffd95e", a2 - 1, b - 1, 3, 3);
   title(x, "N", a2 + 1, b - R6 - 3, { colour: north2, align: "center" });
 }
-function stand2(x, [w, h], draw5, a2, b, ink4 = INK24) {
+function stand2(x, [w, h], draw6, a2, b, ink4 = INK25) {
   const [c, y] = make2(w + 2, h + 2);
   y.translate(1, 1);
-  draw5((k, ...at4) => k && box(y, k, ...at4), y);
+  draw6((k, ...at4) => k && box(y, k, ...at4), y);
   const { data } = y.getImageData(0, 0, w + 2, h + 2), is2 = (i, j) => i >= 0 && j >= 0 && i < w + 2 && j < h + 2 && data[(j * (w + 2) + i) * 4 + 3] > 200, [l, t] = [Math.round(a2 - w / 2) - 1, Math.round(b) - h - 1];
   if (ink4) {
     for (let j = 0; j < h + 2; j++)
@@ -136969,10 +137712,10 @@ var deep5 = {
       const [a2, b] = [Math.floor(8 + r2() * (W9 - 20)), Math.floor(8 + r2() * (H9 - 20))];
       if (!M2[b * W9 + a2] || !M2[(b + 7) * W9 + a2 + 5] || !M2[(b - 6) * W9 + a2 - 4]) continue;
       const w = r2();
-      if (w < 0.4) dots3(x, [".ll.", "lsss"], { l: "#fff0c4", s: "#8a9a86" }, a2, b);
-      else if (w < 0.62) dots3(x, ["..o..", "ooooo", ".ooo.", ".o.o."], { o: "#f0825e" }, a2, b);
-      else if (w < 0.8) dots3(x, [".p.p.", "ppppp", ".ppp."], { p: "#fbe6ee" }, a2, b);
-      else dots3(x, ["g..g", ".gg."], { g: "#4f9468" }, a2, b);
+      if (w < 0.4) dots4(x, [".ll.", "lsss"], { l: "#fff0c4", s: "#8a9a86" }, a2, b);
+      else if (w < 0.62) dots4(x, ["..o..", "ooooo", ".ooo.", ".o.o."], { o: "#f0825e" }, a2, b);
+      else if (w < 0.8) dots4(x, [".p.p.", "ppppp", ".ppp."], { p: "#fbe6ee" }, a2, b);
+      else dots4(x, ["g..g", ".gg."], { g: "#4f9468" }, a2, b);
     }
     for (let k = 0; k < 90; k++) {
       const [a2, b] = [Math.floor(r2() * W9), Math.floor(r2() * H9)];
@@ -137125,7 +137868,7 @@ var igloo = (x, a2, b) => {
 var PENGUIN = ["..kkk..", ".kddwk.", ".kdkwoo", ".kdwwk.", "kddwwwk", "kddwwwk", "kddwwwk", ".kdwwk.", ".koook."];
 var penguin = (x, a2, b, flip) => {
   shadow3(x, a2 + 6, b, 5, 1.6, SHADE4);
-  dots3(
+  dots4(
     x,
     flip ? PENGUIN.map((r2) => [...r2].reverse().join("")) : PENGUIN,
     { k: L5, d: "#3d4a68", w: "#ffffff", o: "#ffa53c" },
@@ -137152,7 +137895,7 @@ var BEAR = [
 var bear = (x, a2, b) => {
   shadow3(x, a2 + 4, b, 14, 2.6, SHADE4);
   S2(x, BEAR, { k: L5, w: "#fffdf6", s: "#cddbe8" }, a2, b);
-  for (let i = 0; i < 7; i++) dots3(x, ["oo"], { o: "#a8c4dc" }, a2 - 20 - i * 6, b - 1 + i % 2 * 2 + Math.round(i * 0.7));
+  for (let i = 0; i < 7; i++) dots4(x, ["oo"], { o: "#a8c4dc" }, a2 - 20 - i * 6, b - 1 + i % 2 * 2 + Math.round(i * 0.7));
 };
 var MAMMOTH = [
   "......hhhhh.........",
@@ -138034,7 +138777,7 @@ var sky3 = {
       [0.13, 0.7]
     ]) {
       const [i, j] = q(a2, b);
-      put4(j, () => dots3(x, STAR3, { w: "#fff0b0", y: "#ffc93f" }, i, j - 7));
+      put4(j, () => dots4(x, STAR3, { w: "#fff0b0", y: "#ffc93f" }, i, j - 7));
     }
   },
   loose({ x }) {
@@ -138054,7 +138797,7 @@ var sky3 = {
       [608, 126],
       [250, 300]
     ])
-      dots3(x, BIRD, { k: L7 }, a2, b);
+      dots4(x, BIRD, { k: L7 }, a2, b);
   }
 };
 
@@ -138092,13 +138835,13 @@ var field2 = (x, a2, b, w, h, [c, d]) => {
 };
 var jetty = (x, a2, b) => {
   for (let j = 0; j < 24; j++) {
-    if (j % 6 === 0) box(x, INK24, a2 - 1, b - j, 2, 5), box(x, INK24, a2 + 8, b - j, 2, 5);
-    box(x, INK24, a2, b - j, 9, 1);
+    if (j % 6 === 0) box(x, INK25, a2 - 1, b - j, 2, 5), box(x, INK25, a2 + 8, b - j, 2, 5);
+    box(x, INK25, a2, b - j, 9, 1);
     box(x, j % 3 ? PLANK2[0] : PLANK2[1], a2 + 1, b - j, 7, 1);
   }
-  box(x, INK24, a2, b - 24, 9);
+  box(x, INK25, a2, b - 24, 9);
   const rows3 = [".....k......", "....kwk.....", "....kwwk....", "....kwwwk...", "....kwwwsk..", "....kkkkkkk.", ".....k......", "kkkkkkkkkkkk", "krrrrrrrrrrk", ".kRRRRRRRRk.", "..kkkkkkkk.."];
-  dots3(x, rows3, { k: INK24, w: "#fff3da", s: "#d8c199", r: "#dc5240", R: "#a83a30" }, a2 - 17, b - 26);
+  dots4(x, rows3, { k: INK25, w: "#fff3da", s: "#d8c199", r: "#dc5240", R: "#a83a30" }, a2 - 17, b - 26);
   afloat(x, a2 - 11, b - 16, 6);
 };
 var torn2 = {
@@ -138138,9 +138881,9 @@ var torn2 = {
     for (let i = 0; i < 420; i++) {
       const a2 = Math.floor(r2() * W13), b = Math.floor(r2() * H13), k = r2();
       if (!M2[b * W13 + a2] || D2[b * W13 + a2] < 6) continue;
-      if (k < 0.72) dots3(x, ["g..g", ".gg."], { g: k < 0.35 ? "#a9b56a" : "#94a859" }, a2, b);
-      else if (k < 0.86) dots3(x, [".ll", "lss"], { l: "#f7ebc4", s: "#b79a68" }, a2, b);
-      else dots3(x, [".f.", "fyf", ".f."], { f: k < 0.93 ? "#fff6e4" : "#ef9a86", y: "#ffc93f" }, a2, b);
+      if (k < 0.72) dots4(x, ["g..g", ".gg."], { g: k < 0.35 ? "#a9b56a" : "#94a859" }, a2, b);
+      else if (k < 0.86) dots4(x, [".ll", "lss"], { l: "#f7ebc4", s: "#b79a68" }, a2, b);
+      else dots4(x, [".f.", "fyf", ".f."], { f: k < 0.93 ? "#fff6e4" : "#ef9a86", y: "#ffc93f" }, a2, b);
     }
     river2(x, [[306, 168], [300, 188], [286, 204], [292, 224], [283, 242], [280, 257]]);
     fall(x, 280, 258, 8);
@@ -138176,9 +138919,9 @@ var torn2 = {
         put4(b + j, () => mount(x, a2 + i, b + j, s));
       put4(
         b + 13,
-        () => dots3(x, [".lll..", "lssdd.", "ssdddk"], { l: "#f7ebc4", s: "#c9b083", d: "#94744c", k: INK24 }, a2 + 22, b + 7)
+        () => dots4(x, [".lll..", "lssdd.", "ssdddk"], { l: "#f7ebc4", s: "#c9b083", d: "#94744c", k: INK25 }, a2 + 22, b + 7)
       );
-      put4(b + 13, () => dots3(x, [".ll.", "lssd", "sddk"], { l: "#f7ebc4", s: "#c9b083", d: "#94744c", k: INK24 }, a2 - 27, b + 6));
+      put4(b + 13, () => dots4(x, [".ll.", "lssd", "sddk"], { l: "#f7ebc4", s: "#c9b083", d: "#94744c", k: INK25 }, a2 - 27, b + 6));
     }
     {
       const [a2, b] = at4(2);
@@ -138287,7 +139030,7 @@ function cliffs(x, M2, n, { rock: rock2, tall = 5, foam }) {
     }
 }
 function island2(name, def) {
-  const { ink: L8 = INK24, spots: spots2, old = "#b98a4c" } = def;
+  const { ink: L8 = INK25, spots: spots2, old = "#b98a4c" } = def;
   const [c, x] = make2(W14, H14), n1 = noise2(def.seeds[0]), n2 = noise2(def.seeds[1]), r2 = dice(def.seeds[2]);
   const land3 = (a2, b) => def.is(a2, b, n1);
   const M2 = new Uint8Array(W14 * H14), D2 = new Int16Array(W14 * H14).fill(999);
@@ -138345,7 +139088,7 @@ function island2(name, def) {
   for (let i = 0; i < 60; i++) {
     const a2 = Math.floor(12 + r2() * (W14 - 30)), y = Math.floor(12 + r2() * (H14 - 24));
     if (!M2[y * W14 + a2] && D2[y * W14 + a2] > 13) {
-      for (const q2 of [0, 6]) dots3(x, [".ww...", "w..w.."], { w: def.wave }, a2 + q2, y);
+      for (const q2 of [0, 6]) dots4(x, [".ww...", "w..w.."], { w: def.wave }, a2 + q2, y);
     }
   }
   if (def.cliff) cliffs(x, M2, n1, { foam: def.foam, ...def.cliff });
@@ -138399,7 +139142,7 @@ function island2(name, def) {
     box(x, L8, a2, Y3, t, 21);
     box(x, "#fbeac0", a2 + 1, Y3 + 1, t - 2, 19);
     box(x, "#e6c98e", a2 + 1, Y3 + 17, t - 2, 3);
-    title(x, name, m, Y3 + 16, { colour: INK24, align: "center" });
+    title(x, name, m, Y3 + 16, { colour: INK25, align: "center" });
   }
   return c;
 }
@@ -138530,7 +139273,7 @@ var DOODLES = {
   fish: ["....kkkk....k", "..kk....kk.kk", ".k.k......k.k", "k..........kk", ".k......k.k.k", "..kk....kk.kk", "....kkkk....k"],
   fly: [".kk...kk.", "k..k.k..k", "k...k...k", ".kkkkkkk.", "...k.k...", "..k.k.k..", "...kkk..."]
 };
-var pencil = (x, what2, a2, y) => dots3(x, DOODLES[what2], { k: PENCIL }, AT8[0] + a2, AT8[1] + y);
+var pencil = (x, what2, a2, y) => dots4(x, DOODLES[what2], { k: PENCIL }, AT8[0] + a2, AT8[1] + y);
 function outline2(x) {
   const [a2, b] = AT8.map((v) => v + 4), [w, h] = [W14 - 8, H14 - 8];
   for (let i = 0; i < w; i++) if (i % 6 < 3) for (const y of [b, b + h - 1]) box(x, PENCIL, a2 + i, y);
@@ -138582,7 +139325,7 @@ function tag(p, n, day3, a2, y, now2) {
   soft3(x, now2 ? "#ffe28a" : "#fff9ea", a2 + 1, y + 1, w - 2, 12, 1);
   soft3(x, RED6, a2 + 2, y + 2, 11, 10, 2);
   p.small(String(n), a2 + 7.5, y + 10, { colour: "#ffffff", align: "center", size: 8 });
-  p.small(day3, a2 + 30, y + 10, { colour: INK23, align: "center", size: 8.2 });
+  p.small(day3, a2 + 30, y + 10, { colour: INK24, align: "center", size: 8.2 });
 }
 var paper5 = (x, a2, y, w, h) => {
   under3(x, a2, y, w, h);
@@ -138612,7 +139355,7 @@ function* storyPages({ parts: parts4, pieces: pieces3, words: words2, half: half
     const w = 236, q = a2 + W14 - (turns[1] ? 44 : 14) - w;
     paper5(x, q, y + 314, w, 18);
     p.small(words2.lines.join(SPACELESS.test(words2.lines[0]) ? "" : " "), q + w / 2, y + 326, {
-      colour: INK23,
+      colour: INK24,
       size: 9.2,
       align: "center",
       most: w - 12
@@ -138620,8 +139363,8 @@ function* storyPages({ parts: parts4, pieces: pieces3, words: words2, half: half
   } else {
     const [q, r2] = [a2 + 440, y + (n < 4 ? 116 : 236)];
     paper5(x, q, r2, 186, 88);
-    p.title(words2.title, q + 12, r2 + 21, { colour: INK23, most: 164, lines: 1 });
-    words2.lines.forEach((l, i) => p.small(l, q + 12, r2 + 37 + i * 13, { colour: INK23, size: 9.6, most: 164 }));
+    p.title(words2.title, q + 12, r2 + 21, { colour: INK24, most: 164, lines: 1 });
+    words2.lines.forEach((l, i) => p.small(l, q + 12, r2 + 37 + i * 13, { colour: INK24, size: 9.6, most: 164 }));
     p.small(words2.count, q + 12, r2 + 79, { colour: SOFT3, size: 8.4 });
     if (n < 4) {
       pencil(x, "bread", 474, 262);
@@ -138643,9 +139386,9 @@ __export(little_exports, {
   framed: () => framed2,
   tome: () => tome
 });
-var sheet6 = (w, h, draw5) => {
+var sheet6 = (w, h, draw6) => {
   const [c, x] = make2(w, h);
-  draw5((colour4, a2, b, m = 1, n = 1) => box(x, colour4, a2, b, m, n), x);
+  draw6((colour4, a2, b, m = 1, n = 1) => box(x, colour4, a2, b, m, n), x);
   return c;
 };
 var book = () => sheet6(30, 36, (b) => {
@@ -138780,12 +139523,12 @@ __export(clothes_exports, {
   worn: () => worn3
 });
 var pieces2 = (wear) => String(wear).split("+");
-var KINDS5 = ["head", "neck", "hand"];
-var kindOf = (pack3, id4) => KINDS5.find((k) => pack3.slots?.[k]?.includes(id4));
+var KINDS6 = ["head", "neck", "hand"];
+var kindOf = (pack3, id4) => KINDS6.find((k) => pack3.slots?.[k]?.includes(id4));
 var bare3 = (pack3) => pack3.wear[0].id;
 function racks(pack3, mine, on2 = "") {
   const has13 = (x) => x.id === bare3(pack3) || mine(x.id) || pieces2(on2).includes(x.id);
-  return [...KINDS5, "full"].map((k) => {
+  return [...KINDS6, "full"].map((k) => {
     const l = pack3.wear.filter((x) => (kindOf(pack3, x.id) || "full") === k && x.id !== bare3(pack3) && has13(x));
     return [k, l.length ? [pack3.wear[0], ...byRarity(l)] : []];
   }).filter(([, l]) => l.length);
@@ -138801,7 +139544,7 @@ function instead(pack3, was, to, now2) {
   const whole9 = (w) => pieces2(w).some((x) => x !== bare3(pack3) && !kindOf(pack3, x));
   if ([was, to, now2].some(whole9)) return now2;
   const of = (w, k) => pieces2(w).find((x) => kindOf(pack3, x) === k);
-  return KINDS5.map((k) => of(now2, k) === of(was, k) ? of(to, k) : of(now2, k)).filter(Boolean).join("+") || bare3(pack3);
+  return KINDS6.map((k) => of(now2, k) === of(was, k) ? of(to, k) : of(now2, k)).filter(Boolean).join("+") || bare3(pack3);
 }
 var same4 = (a2, b) => JSON.stringify(a2) === JSON.stringify(b);
 function wearing2(part7, wear) {
@@ -138820,7 +139563,7 @@ var inThem = (film, i, clothes, things2, packOf) => {
   return partsOf2(film.poses.frames[i], things2, packOf).map((p) => fits2(p, was, clothes));
 };
 function aside2(film, clothes, things2, packOf) {
-  const b = places3(inThem(film, film.still, clothes, things2, packOf)).reduce((n, [, q]) => around(n, q), null);
+  const b = places3(inThem(film, film.still, clothes, things2, packOf)).reduce((n, [, q]) => around2(n, q), null);
   if (!b) return 0;
   const [left, right] = [Math.floor(b[0]), Math.floor(SHEET.w - b[2])];
   return left < 0 && right > 0 ? Math.min(-left, right) : right < 0 && left > 0 ? -Math.min(-right, left) : 0;
@@ -138858,16 +139601,16 @@ function dressed(film, clothes, things2, packOf) {
 }
 function places3(l) {
   const at4 = /* @__PURE__ */ new Map();
-  for (const p of l) if (p.pet) at4.set(p.pet, around(at4.get(p.pet), spot3(p)));
+  for (const p of l) if (p.pet) at4.set(p.pet, around2(at4.get(p.pet), spot3(p)));
   return [...at4].filter(([, b]) => b);
 }
-var boxWith = (box4, l) => places3(l).reduce((b, [, q]) => around(b, q), box4).map((v, i) => Math.round(Math.min(i % 2 ? SHEET.most : SHEET.w, Math.max(0, v))));
+var boxWith = (box4, l) => places3(l).reduce((b, [, q]) => around2(b, q), box4).map((v, i) => Math.round(Math.min(i % 2 ? SHEET.most : SHEET.w, Math.max(0, v))));
 
 // desktop/src/pictures/index.js
-var KINDS6 = Object.keys(FORMATS);
+var KINDS7 = Object.keys(FORMATS);
 var K = 4;
 var ready = () => Promise.all([document.fonts.load(`19px '${TITLE}'`), document.fonts.load(`700 9px '${SMALL7}'`)]);
-function take3({ list: all2, i, only: only3, store, now: now2, film = true, from: from2, later: later2 = (draw5) => draw5() }) {
+function take3({ list: all2, i, only: only3, store, now: now2, film = true, from: from2, later: later2 = (draw6) => draw6() }) {
   const list7 = apart3(moveUp(all2, i), i), m = list7[i], lead2 = only3 || m.on?.by || m.crew[0]?.id, at4 = aim(m, lead2);
   if (!at4) return null;
   const { l, still: still3 } = film ? round8(list7, i, from2) : { l: [m], still: 0 }, stage2 = stageIn([m, ...l], at4, lead2), on2 = l.map((x) => stageIn([x], at4, lead2)?.on ?? 1);
@@ -138924,12 +139667,12 @@ var talking = (r2, as, o) => {
   const k = 4, laid = layOut(r2, as, o), to = show3(laid, r2.cuts[0], k);
   let first = 0, ms = 0;
   while (r2.sound && ms < r2.sound.from && first < r2.cuts.length - 1) ms += r2.ms[first++];
-  const draw5 = (i) => {
+  const draw6 = (i) => {
     show3(laid, r2.cuts[first + i], k, to, ms);
     ms += r2.ms[first + i];
     return to[0];
   };
-  return movie({ w: to[0].width, h: to[0].height, draw: draw5, ms: r2.ms.slice(first), sound: r2.sound });
+  return movie({ w: to[0].width, h: to[0].height, draw: draw6, ms: r2.ms.slice(first), sound: r2.sound });
 };
 var strip2 = (r2, cuts, n) => ({
   cuts: Array.from({ length: n }, (_, i) => cuts[Math.round(i / (n - 1) * (cuts.length - 1))]),
@@ -139266,7 +140009,7 @@ var FLOOR4 = HIGH8 - 58;
 var STAND4 = FLOOR4 + 34;
 
 // desktop/src/pictures/thanks.js
-var INK25 = "#4a3a30";
+var INK26 = "#4a3a30";
 var SOFT4 = "#94806a";
 var NAME2 = "#3a2208";
 var BIG = { x: 28, y: 22, w: 236, h: 150, b: 10 };
@@ -139296,7 +140039,7 @@ function* thanksPages({ donors, packs: packs2, i, says: says8, half: half2, news
   };
   if (!i) {
     const [d] = donors, pic3 = new Picture(292, 248), a2 = LEFT4 - 4, b = top2 + 42, name = d ? d.name || t("thanks_somebody") : says8.length ? "…" : t("thanks_free");
-    p.title(t("thanks_title"), LEFT4, PAGE.y + 30, { colour: INK25 });
+    p.title(t("thanks_title"), LEFT4, PAGE.y + 30, { colour: INK26 });
     p.small(t("thanks_about"), LEFT4, PAGE.y + 45, { colour: SOFT4, size: 9, most: 284 });
     painting(pic3, BIG.x, BIG.y, BIG.w, BIG.h, d, packs2, BIG.b);
     plate3(pic3, 66, 196, 160, 40, "#d9a33c");
@@ -139389,12 +140132,12 @@ var bent2 = (q, dir, all2) => {
   const [near6, far3] = [soft4(within3((q - 0.16) / 0.84)), soft4(within3(q / 0.86))].map((v) => (dir > 0 ? v : 1 - v) * all2);
   return [near6, far3];
 };
-var only2 = (x, k, a2, b, w, h, draw5) => {
+var only2 = (x, k, a2, b, w, h, draw6) => {
   x.save();
   x.beginPath();
   x.rect(a2 * k, b * k, w * k, h * k);
   x.clip();
-  draw5();
+  draw6();
   x.restore();
 };
 var shade = (x, k, from2, dir, page, wide5, up) => {
@@ -139629,7 +140372,7 @@ var BIRD2 = "bird";
 var W15 = 30;
 var H15 = 24;
 var FEET4 = 17;
-var INK26 = "#17131f";
+var INK27 = "#17131f";
 var BLUE3 = {
   "#fff0a0": "#d3f3ff",
   "#ffd04f": "#79c8f5",
@@ -139638,8 +140381,8 @@ var BLUE3 = {
   "#906426": "#2b5a92"
 };
 var BOX6 = ["...rkk...", "kkkkkkkkk", "kllkccccK", "kwlkbbbbk", "kllkbbbbk", "kkkkkkkkk"];
-var KEY3 = { k: INK26, K: INK26, r: "#ff5f6d", l: "#9fdcff", w: "#ffffff", c: "#8d87ab", b: "#6b6588" };
-function draw4(pack3, f, { fly: fly2 = false, up = 0 } = {}) {
+var KEY4 = { k: INK27, K: INK27, r: "#ff5f6d", l: "#9fdcff", w: "#ffffff", c: "#8d87ab", b: "#6b6588" };
+function draw5(pack3, f, { fly: fly2 = false, up = 0 } = {}) {
   const from2 = pack3.draw("bird", f, { colour: "brown", fly: fly2, shadow: false }), px = Array(W15 * H15).fill(null), put4 = (x, y, c) => {
     if (x >= 0 && x < W15 && y >= 0 && y < H15) px[y * W15 + x] = c;
   }, has13 = [];
@@ -139653,7 +140396,7 @@ function draw4(pack3, f, { fly: fly2 = false, up = 0 } = {}) {
       [8, 9]
     ])
       for (let y = neck; y < cy2; y++) put4(Math.round(lerp(x0 + b, cx2 + a2, (y - neck) / Math.max(1, cy2 - neck))), y, "#d8475c");
-  BOX6.forEach((row3, y) => [...row3].forEach((c, x) => KEY3[c] && put4(cx2 + x, cy2 + y, KEY3[c])));
+  BOX6.forEach((row3, y) => [...row3].forEach((c, x) => KEY4[c] && put4(cx2 + x, cy2 + y, KEY4[c])));
   return px;
 }
 function perch({ x, y, half: half2, high: high2, x0, x1, top: top2, u }) {
@@ -139681,7 +140424,7 @@ var Reporter = class {
     const f = Math.floor(t / 1e3 * 30) % 60, up = Math.round(this.up * 4) / 4, key = [f, this.fly, up].join();
     if (key !== this.last) {
       this.last = key;
-      paint(this.el, W15, H15, draw4(this.pack, f, { fly: this.fly, up }));
+      paint(this.el, W15, H15, draw5(this.pack, f, { fly: this.fly, up }));
     }
     const bob3 = this.fly ? 2 * this.u * Math.sin(t / 260) : 0;
     this.el.style.transform = `translate(${crisp(this.x - (FEET4 + 0.5) * this.u)}px,${crisp(this.y - H15 * this.u + bob3)}px)` + (this.dir > 0 ? " scaleX(-1)" : "");
@@ -139955,7 +140698,7 @@ var LARGE = 4e5;
 var ID2 = /^[0-9a-f]{12}$/;
 var DAY4 = /^\d{4}-\d\d-\d\d$/;
 var PNG = /^data:image\/png;base64,[A-Za-z0-9+/=]+$/;
-var KINDS7 = ["everyday", "season", "together", "egg"];
+var KINDS8 = ["everyday", "season", "together", "egg"];
 var AS = ["card", "photo", "postcard", "airmail"];
 var PLACE = /^(room:)?[a-z]{2,20}$/;
 var CHANGES = ["as", "back", "fresh", "diary", "waits", "pic", "name", "clothes", "box", "wears", "was", "auto"];
@@ -139970,7 +140713,7 @@ var cleanClothes = (raw) => Object.fromEntries(
   Object.entries(raw && typeof raw === "object" ? raw : {}).filter(([k, v]) => k.length <= 60 && k !== "__proto__" && typeof v === "string" && WEAR.test(v)).slice(0, 20)
 );
 function cleanMoment(raw) {
-  if (!raw || typeof raw !== "object" || !ID2.test(raw.id) || !KINDS7.includes(raw.kind) || !Number.isFinite(raw.at)) return null;
+  if (!raw || typeof raw !== "object" || !ID2.test(raw.id) || !KINDS8.includes(raw.kind) || !Number.isFinite(raw.at)) return null;
   if (!Number.isFinite(new Date(raw.at).getTime()) || !Array.isArray(raw.box) || raw.box.length !== 4) return null;
   const who2 = list6(raw.who, 20, (x) => text5(x, 60)).filter(Boolean);
   if (!who2.length) return null;
@@ -141018,11 +141761,11 @@ function createAlbum({
     });
   }
   const turned4 = (all2, side2) => ({ ...all2, side: side2, ...onePage(all2.both, all2.whole, all2.fine, side2, t) });
-  const fits3 = async (draw5, it) => {
+  const fits3 = async (draw6, it) => {
     await pause2?.();
-    const beside7 = draw5(it);
+    const beside7 = draw6(it);
     await pause2?.();
-    const below = draw5({ ...it, below: true }), [a2, b] = [beside7, below].map((p) => sizeOf4(p.w, p.h));
+    const below = draw6({ ...it, below: true }), [a2, b] = [beside7, below].map((p) => sizeOf4(p.w, p.h));
     return b > a2 || b === a2 && beside7.w * a2 > room4().w ? below : beside7;
   };
   const printed = function* (v, p, b, first) {
@@ -141550,7 +142293,7 @@ function createAsked({
   t = (k) => k,
   asks: asks2 = () => true,
   keeps = () => false,
-  clock = () => performance.now()
+  clock: clock2 = () => performance.now()
 }) {
   let now2 = null, pending = false, missed = 0;
   const hide = () => {
@@ -141571,7 +142314,7 @@ function createAsked({
   };
   const step3 = () => {
     if (!now2) return;
-    const t2 = clock();
+    const t2 = clock2();
     if (!now2.card.matches(":hover, :focus-within")) now2.left -= t2 - now2.last;
     now2.last = t2;
     if (now2.left < INTO && now2.slip) now2.card.classList.add("pxm-in");
@@ -141604,12 +142347,12 @@ function createAsked({
             album2.answer(m.id, "open");
           });
           root.append(card3);
-          now2 = { m, by: x.by, who: x.who, card: card3, slip: true, left: SHORT3, last: clock() };
+          now2 = { m, by: x.by, who: x.who, card: card3, slip: true, left: SHORT3, last: clock2() };
           step3();
           return m;
         }
         if (!x.asked && !asks2()) return m;
-        for (const from2 = clock(); !closed() && clock() - from2 < LONG8 * 3; ) await new Promise((r2) => setTimeout(r2, 250));
+        for (const from2 = clock2(); !closed() && clock2() - from2 < LONG8 * 3; ) await new Promise((r2) => setTimeout(r2, 250));
         if (!closed() || !x.asked && !asks2()) return m;
         hide();
         const send = async (what2, card3) => {
@@ -141630,7 +142373,7 @@ function createAsked({
           x.asked
         );
         root.append(card2);
-        now2 = { m, by: x.by, who: x.who, card: card2, left: LONG8, last: clock() };
+        now2 = { m, by: x.by, who: x.who, card: card2, left: LONG8, last: clock2() };
         step3();
       } catch (e2) {
         console.error(e2);
@@ -141697,11 +142440,11 @@ var MORE3 = 6e4;
 var LOOKS6 = [2e3, 3600];
 var STAYS3 = 6e4;
 var HEARS = 12e3;
-var LATE3 = 6e4;
+var LATE4 = 6e4;
 var LANDS = 6e3;
 var TAKES3 = ["photo", "selfie"];
 var STORY = "tornmap";
-var BIG2 = "party birthday heroes race snow campfire fountain bath tower band carol story lullaby ice ride hide goal standoff bathhouse pile tilt vee heist wall shimmer street tempest fountains taller headcount".split(
+var BIG2 = "party birthday newyear heroes race snow campfire fountain bath tower band carol story lullaby ice ride hide goal standoff bathhouse pile tilt vee heist wall shimmer street tempest fountains taller headcount".split(
   " "
 );
 var free3 = (w, on2) => w.pets.filter((p) => {
@@ -141735,10 +142478,10 @@ var Photographer = class {
     asking = () => false,
     missed = () => 0,
     dice: dice2 = Math.random,
-    clock = () => performance.now(),
+    clock: clock2 = () => performance.now(),
     top: top2 = () => 0
   }) {
-    Object.assign(this, { world, list: list7, on: on2, hush, known: known4, pictured, part: part7, taken, asking, missed, dice: dice2, clock, top: top2 });
+    Object.assign(this, { world, list: list7, on: on2, hush, known: known4, pictured, part: part7, taken, asking, missed, dice: dice2, clock: clock2, top: top2 });
     this.last = -Infinity;
     this.runs = /* @__PURE__ */ new Map();
     this.owed = [];
@@ -141845,7 +142588,7 @@ var Photographer = class {
       const { r: r2 } = o, p = o.on.run.pet;
       if (r2.done || r2.shows || this.shot.has(o.key) || !o.shots.length) return !!r2.shows && !r2.done;
       if (r2.flies || r2.who?.scene?.open && r2.who.scene.unseen) return true;
-      if (hush || w.gone || now2 - o.over > LATE3 || !this.flown(w)) {
+      if (hush || w.gone || now2 - o.over > LATE4 || !this.flown(w)) {
         this.show(BIRD2, o.on, { shots: o.shots, r: r2, quiet: true });
         return true;
       }
@@ -142192,14 +142935,14 @@ var SMALL9 = [
   "gggggggggggggg",
   ".gggggggggggg."
 ];
-var INK27 = { g: "#7cb85c", w: "#ffffff", k: "#23241f" };
+var INK28 = { g: "#7cb85c", w: "#ffffff", k: "#23241f" };
 function placed(n) {
   const wide5 = (l) => l[0].length * Math.floor(n / l[0].length), rows3 = wide5(SMALL9) > wide5(FACE5) * 1.2 ? SMALL9 : FACE5, [w, h] = [rows3[0].length, rows3.length], u = Math.max(1, Math.floor(n / w));
   return { n, u, x: Math.floor((n - w * u) / 2), y: Math.floor((n - h * u) / 2), rows: rows3 };
 }
 function logoPaths(n) {
   const { u, x, y, rows: rows3 } = placed(n);
-  return Object.entries(INK27).map(([k, ink4]) => [
+  return Object.entries(INK28).map(([k, ink4]) => [
     ink4,
     rows3.flatMap(
       (row3, j) => [...row3.matchAll(new RegExp(`${k}+`, "g"))].map(
@@ -142377,8 +143120,8 @@ var portrait4 = (pack3, dress) => {
     return X4 >= 0 && X4 < W16 && Y3 >= 0 && Y3 < H16 ? px[Y3 * W16 + X4] : null;
   };
 };
-function drawBoard(packs2, board3, dressOf, chosen = "", wordOf = null) {
-  const { w, h } = board3, px = new Array(w * h), dot = (x, y, c) => {
+function drawBoard(packs2, board4, dressOf, chosen = "", wordOf = null) {
+  const { w, h } = board4, px = new Array(w * h), dot = (x, y, c) => {
     x = Math.round(x);
     y = Math.round(y);
     if (c && x >= 0 && x < w && y >= 0 && y < h) px[y * w + x] = c;
@@ -142390,7 +143133,7 @@ function drawBoard(packs2, board3, dressOf, chosen = "", wordOf = null) {
       const n = ((x >> 1) * 73856093 ^ y * 19349663) >>> 0;
       px[y * w + x] = CORK[n % 23 === 0 ? 1 : n % 31 === 0 ? 2 : n % 47 === 0 ? 3 : 0];
     }
-  for (const { id: id4, x, y } of board3.photos) {
+  for (const { id: id4, x, y } of board4.photos) {
     const pack3 = packs2.find((p) => p.id === id4), at4 = pack3 && portrait4(pack3, dressOf(pack3));
     box4(x + 1, y + 2, PHOTO.w, PHOTO.h, "#96683a");
     box4(x, y, PHOTO.w, PHOTO.h, id4 === chosen ? "#fff0b8" : "#fffdf5");
@@ -142401,14 +143144,14 @@ function drawBoard(packs2, board3, dressOf, chosen = "", wordOf = null) {
     const word5 = wordOf?.(id4), x0 = word5 && x + Math.max(3, Math.round((PHOTO.w + 1 - word5.wide) / 2));
     for (const [i, j] of word5?.dots || []) if (x0 + i < x + PHOTO.w - 2) dot(x0 + i, y + PHOTO.h - 4 + j, LINE6);
   }
-  const pins = /* @__PURE__ */ new Map(), photo2 = (id4) => board3.photos.find((q) => q.id === id4), pin = (id4, to = id4) => {
+  const pins = /* @__PURE__ */ new Map(), photo2 = (id4) => board4.photos.find((q) => q.id === id4), pin = (id4, to = id4) => {
     const [p, q] = [photo2(id4), photo2(to)], at4 = [p.x + PHOTO.w / 2, q.y - p.y > PHOTO.h / 2 ? p.y + PHOTO.h : p.y + 1];
     pins.set(at4.join(), at4);
     return at4;
   };
-  for (const { id: id4 } of board3.photos) pin(id4);
+  for (const { id: id4 } of board4.photos) pin(id4);
   const ours2 = (s) => !chosen || s.a === chosen || s.b === chosen;
-  for (const s of [...board3.strings].sort((a2, b) => ours2(a2) - ours2(b))) {
+  for (const s of [...board4.strings].sort((a2, b) => ours2(a2) - ours2(b))) {
     const [a2, b] = [pin(s.a, s.b), pin(s.b, s.a)], long2 = Math.hypot(b[0] - a2[0], b[1] - a2[1]), n = Math.ceil(long2 * 3), [light4, dark3] = STRING2[s.tie], path3 = [];
     for (let i = 0; i <= n; i++) {
       const t = i / n;
@@ -142623,14 +143366,14 @@ function createPieces({ React: React2, h, t, useStore, picked }) {
   function View({ scene }) {
     const ref = React2.useRef(null);
     React2.useEffect(() => {
-      const draw5 = () => {
+      const draw6 = () => {
         const key = `${scene} ${seasonOf(/* @__PURE__ */ new Date())}`;
         if (!views.has(key)) views.set(key, cut2(scene, 300, 76, { season: seasonOf(/* @__PURE__ */ new Date()) }));
         if (ref.current) views.get(key).onto(ref.current);
       };
-      queue.push(draw5);
+      queue.push(draw6);
       busy ||= setTimeout(next, 8);
-      return () => queue.includes(draw5) && queue.splice(queue.indexOf(draw5), 1);
+      return () => queue.includes(draw6) && queue.splice(queue.indexOf(draw6), 1);
     }, [scene]);
     return h("canvas", { ref, className: "pxm-view", width: 300, height: 76, "aria-hidden": true });
   }
@@ -143305,14 +144048,14 @@ function createPages(kit2) {
     );
   }
   function Board({ pack: pack3 }) {
-    const s = useStore(), [now2, setNow] = React2.useState(pack3.id), [k, setK] = React2.useState(2), ref = React2.useRef(null), why = React2.useRef(null), ids = here(s), who2 = ids.includes(now2) ? now2 : ids[0], board3 = boardOf(s.save, ids), looks3 = ids.map((id4) => `${id4} ${s.wears(s.pack(id4))} ${coloured(s.pack(id4), s.save.pets[id4], s.settings)}`).join(), data = React2.useMemo(
-      () => drawBoard(s.packs, board3, (p) => p.dress(s.wears(p), coloured(p, s.save.pets[p.id], s.settings)), who2),
-      [JSON.stringify(board3), looks3, who2]
+    const s = useStore(), [now2, setNow] = React2.useState(pack3.id), [k, setK] = React2.useState(2), ref = React2.useRef(null), why = React2.useRef(null), ids = here(s), who2 = ids.includes(now2) ? now2 : ids[0], board4 = boardOf(s.save, ids), looks3 = ids.map((id4) => `${id4} ${s.wears(s.pack(id4))} ${coloured(s.pack(id4), s.save.pets[id4], s.settings)}`).join(), data = React2.useMemo(
+      () => drawBoard(s.packs, board4, (p) => p.dress(s.wears(p), coloured(p, s.save.pets[p.id], s.settings)), who2),
+      [JSON.stringify(board4), looks3, who2]
     );
     React2.useEffect(() => setNow(pack3.id), [pack3.id]);
     React2.useLayoutEffect(() => {
       const room4 = ref.current?.clientWidth;
-      if (room4) setK(Math.max(1, Math.min(3, Math.floor(room4 / board3.w * 2) / 2)));
+      if (room4) setK(Math.max(1, Math.min(3, Math.floor(room4 / board4.w * 2) / 2)));
     });
     const notes = notesOf(s, who2);
     return h(
@@ -143321,9 +144064,9 @@ function createPages(kit2) {
       h("p", null, t("boardHelp")),
       h(
         "div",
-        { className: "pxm-board", style: { width: board3.w * k } },
+        { className: "pxm-board", style: { width: board4.w * k } },
         h(Pic, { data, k }),
-        board3.photos.map(
+        board4.photos.map(
           (p) => h(
             "button",
             {
@@ -144424,7 +145167,7 @@ function createStage({ React: React2, h, t, cue }) {
     React2.useEffect(() => {
       const still3 = matchMedia("(prefers-reduced-motion: reduce)").matches;
       let f = 0, look4 = null;
-      const tick = () => front4.current && moving(scene, f, look4).onto(front4.current), draw5 = () => {
+      const tick = () => front4.current && moving(scene, f, look4).onto(front4.current), draw6 = () => {
         if (!back7.current?.parentNode.clientWidth) return;
         look4 = { width: back7.current.parentNode.clientWidth / UNIT, season: seasonOf(/* @__PURE__ */ new Date()), dark: dark3 };
         const p = backdrop(scene, look4);
@@ -144432,9 +145175,9 @@ function createStage({ React: React2, h, t, cue }) {
         for (const c of [back7.current, front4.current])
           Object.assign(c.style, { width: `${p.w * UNIT}px`, height: `${p.h * UNIT}px`, marginLeft: `${-p.w}px` });
         tick();
-      }, see = new ResizeObserver(draw5);
+      }, see = new ResizeObserver(draw6);
       see.observe(back7.current.parentNode);
-      draw5();
+      draw6();
       const go = !still3 && setInterval(() => {
         if (!look4 || document.hidden) return;
         f++;
@@ -144855,7 +145598,7 @@ function createUi(React2, store, marks, start2, more) {
           ...common2,
           "aria-pressed": true,
           "aria-label": t("unhush"),
-          title: till ? `${t("hushTill", { at: clock(till) })}
+          title: till ? `${t("hushTill", { at: clock2(till) })}
 ${t("unhush")}` : t("unhush"),
           onClick: () => s.hush(0)
         },
@@ -144877,7 +145620,7 @@ ${t("unhush")}` : t("unhush"),
       pick: (how) => s.hush(how)
     });
   }
-  const clock = (d) => d.toTimeString().slice(0, 5);
+  const clock2 = (d) => d.toTimeString().slice(0, 5);
   function Hud({ pack: pack3, close }) {
     const s = useStore(), own4 = s.save.pets[pack3.id], level = levelOf(own4.xp), pct = Math.floor(progress(own4.xp) * 100), { through } = s.settings;
     return h(
@@ -147551,6 +148294,11 @@ var de_default = {
     "Happy birthday, $!": "Alles Gute zum Geburtstag, $!",
     "Happy birthday!": "Alles Gute zum Geburtstag!",
     "One month already!": "Schon einen Monat!",
+    "Almost midnight!": "Gleich ist Mitternacht!",
+    "Somewhere it is almost midnight!": "Irgendwo ist gleich Mitternacht!",
+    "Happy New Year!": "Frohes neues Jahr!",
+    "Hooray!": "Hurra!",
+    "Wow!": "Wow!",
     "Make a wish …": "Wünsch dir was …",
     "Mm.": "Mm.",
     "Mm-hm.": "Mhm.",
@@ -150430,6 +151178,11 @@ var es_default = {
     "Happy birthday, $!": "¡Feliz cumpleaños, $!",
     "Happy birthday!": "¡Feliz cumpleaños!",
     "One month already!": "¡Ya un mes!",
+    "Almost midnight!": "¡Casi medianoche!",
+    "Somewhere it is almost midnight!": "¡En algún lugar es casi medianoche!",
+    "Happy New Year!": "¡Feliz año nuevo!",
+    "Hooray!": "¡Hurra!",
+    "Wow!": "¡Hala!",
     "Make a wish …": "Pide un deseo…",
     "Mm.": "Mm.",
     "Mm-hm.": "Ajá.",
@@ -153309,6 +154062,11 @@ var fr_default = {
     "Happy birthday, $!": "Joyeux anniversaire, $ !",
     "Happy birthday!": "Joyeux anniversaire !",
     "One month already!": "Déjà un mois !",
+    "Almost midnight!": "Bientôt minuit !",
+    "Somewhere it is almost midnight!": "Quelque part, il est bientôt minuit !",
+    "Happy New Year!": "Bonne année !",
+    "Hooray!": "Hourra !",
+    "Wow!": "Waouh !",
     "Make a wish …": "Fais un vœu…",
     "Mm.": "Mm.",
     "Mm-hm.": "Mm-hm.",
@@ -156188,6 +156946,11 @@ var ja_default = {
     "Happy birthday, $!": "お誕生日おめでとう、$！",
     "Happy birthday!": "お誕生日おめでとう！",
     "One month already!": "もう1か月！",
+    "Almost midnight!": "もうすぐ0時！",
+    "Somewhere it is almost midnight!": "どこかでもうすぐ0時！",
+    "Happy New Year!": "あけましておめでとう！",
+    "Hooray!": "やったー！",
+    "Wow!": "わあ！",
     "Make a wish …": "願いごとをして……",
     "Mm.": "んー。",
     "Mm-hm.": "んーん。",
@@ -159067,6 +159830,11 @@ var pt_default = {
     "Happy birthday, $!": "Feliz aniversário, $!",
     "Happy birthday!": "Feliz aniversário!",
     "One month already!": "Já faz um mês!",
+    "Almost midnight!": "Quase meia-noite!",
+    "Somewhere it is almost midnight!": "Em algum lugar é quase meia-noite!",
+    "Happy New Year!": "Feliz Ano Novo!",
+    "Hooray!": "Viva!",
+    "Wow!": "Uau!",
     "Make a wish …": "Faça um pedido…",
     "Mm.": "Mm.",
     "Mm-hm.": "Aham.",
@@ -161946,6 +162714,11 @@ var ru_default = {
     "Happy birthday, $!": "С днём рождения, $!",
     "Happy birthday!": "С днём рождения!",
     "One month already!": "Уже целый месяц!",
+    "Almost midnight!": "Скоро полночь!",
+    "Somewhere it is almost midnight!": "Где-то скоро полночь!",
+    "Happy New Year!": "С Новым годом!",
+    "Hooray!": "Ура!",
+    "Wow!": "Ух ты!",
     "Make a wish …": "Загадай желание…",
     "Mm.": "Мм.",
     "Mm-hm.": "Угу.",
@@ -164825,6 +165598,11 @@ var zh_default = {
     "Happy birthday, $!": "生日快乐，$！",
     "Happy birthday!": "生日快乐！",
     "One month already!": "已经一个月啦！",
+    "Almost midnight!": "快到零点了！",
+    "Somewhere it is almost midnight!": "有个地方快到零点了！",
+    "Happy New Year!": "新年快乐！",
+    "Hooray!": "太棒了！",
+    "Wow!": "哇！",
     "Make a wish …": "许个愿吧……",
     "Mm.": "嗯。",
     "Mm-hm.": "嗯哼。",
@@ -165682,7 +166460,7 @@ function createAlbumKeep(files, { now: now2 = Date.now, film = cleanFilm, locks 
 
 // comfyui/src/keep.js
 var FOLDER = "pixel-mascots";
-var KINDS8 = ["settings", "save"];
+var KINDS9 = ["settings", "save"];
 function createKeep(api) {
   const path3 = (name) => `/userdata/${encodeURIComponent(`${FOLDER}/${name}`)}`;
   const call = async (url, o) => {
@@ -165750,7 +166528,7 @@ function createKeep(api) {
         busy = false;
       };
       const fresh = async () => {
-        for (const kind2 of KINDS8) {
+        for (const kind2 of KINDS9) {
           const theirs2 = await read4(kind2);
           if (off2) return;
           if (theirs2 && !next.has(kind2)) store.receive(kind2, theirs2);
@@ -165986,9 +166764,9 @@ function createPlaces({ app, layer, near: near6 = () => [] }) {
 var SOON2 = 700;
 var STAY = 1300;
 var REAL = 3e3;
-var AGAIN6 = 2e4;
+var AGAIN7 = 2e4;
 function createSignals({ api, onState, onNode, onDone, onFailed, now: now2 = () => performance.now() }) {
-  let run2 = null, state = "idle", cheered = -AGAIN6, waiting = 0, soon = 0, stay = 0;
+  let run2 = null, state = "idle", cheered = -AGAIN7, waiting = 0, soon = 0, stay = 0;
   const say2 = (x) => {
     if (x === state) return;
     state = x;
@@ -166040,7 +166818,7 @@ function createSignals({ api, onState, onNode, onDone, onFailed, now: now2 = () 
     execution_success: () => {
       const r2 = end();
       if (!r2 || now2() - r2.from < REAL) return;
-      const cheer = waiting <= 1 && now2() - cheered > AGAIN6;
+      const cheer = waiting <= 1 && now2() - cheered > AGAIN7;
       if (cheer) cheered = now2();
       onDone(cheer);
     },
@@ -166086,7 +166864,7 @@ var MINE = {
 var RUNS2 = "Finish 100 runs together";
 
 // comfyui/src/mascots.js
-var KEY4 = "comfyui-pixel-mascots";
+var KEY5 = "comfyui-pixel-mascots";
 var APART2 = 6e3;
 Object.assign(WORDS3, MINE);
 for (const p of packs) for (const a2 of p.achievements) if (a2.id === "answers-100") a2.how = RUNS2;
@@ -166099,7 +166877,7 @@ var langs = Object.fromEntries(
 async function start(host) {
   const { app, api } = host, tongue3 = createTongue(langs), keep2 = createKeep(api);
   const style = document.createElement("style");
-  style.dataset.plugin = KEY4;
+  style.dataset.plugin = KEY5;
   style.textContent = `@font-face{font-family:'Pixel Mascots';src:url(${jersey_10_default}) format('woff2')}@font-face{font-family:'Pixel Mascots Small';font-weight:700;src:url(${nunito_bold_default}) format('woff2')}${style_default}${style_default2}${book_default}${style_default3}`;
   document.head.append(style);
   const layer = document.body.appendChild(document.createElement("div")), window_ = document.body.appendChild(document.createElement("div"));
@@ -166117,7 +166895,7 @@ async function start(host) {
   });
   store = createMascots({
     packs,
-    key: KEY4,
+    key: KEY5,
     t: say,
     line: tongue3.line,
     starter: true,
@@ -166140,7 +166918,7 @@ async function start(host) {
   tongue3.use(host.locale(), store);
   store.subscribe(() => tongue3.fresh(store));
   const book2 = createBook({ React: import_react.default, store, desktop: { ...createAlbumKeep(keep2.pages), ...ways2 }, t: say });
-  const shelf = createShelf({ store, name: KEY4, host: keep2.files });
+  const shelf = createShelf({ store, name: KEY5, host: keep2.files });
   const Extra = ({ name, label: label2, help, off: off2 }) => {
     const [on2, set2] = import_react.default.useState(host.get(name));
     return import_react.default.createElement(kit2.Switch, {
@@ -166293,7 +167071,7 @@ async function start(host) {
   book2.start();
   store.known = true;
   store.tell();
-  if (localStorage.getItem(`${KEY4}.debug`)) window.pixelMascots = { store, places: places4, signals };
+  if (localStorage.getItem(`${KEY5}.debug`)) window.pixelMascots = { store, places: places4, signals };
   return {
     dock: (e2) => into(e2, ui.Dock, "pxc-side"),
     letter: (e2) => into(e2, () => import_react.default.createElement("div", { className: "pxm-ui" }, import_react.default.createElement(ui.Letter)), "pxc-letter"),

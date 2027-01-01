@@ -24340,8 +24340,11 @@ var spots = /* @__PURE__ */ new WeakMap();
 function spotOf(pack3, id4, item, dir, last = false) {
   if (!spots.has(pack3)) spots.set(pack3, /* @__PURE__ */ new Map());
   const known4 = spots.get(pack3), d = pack3.turn === "dir" ? dir : pack3.faces, key = `${id4} ${item} ${d} ${last}`;
-  if (!known4.has(key)) known4.set(key, look2(pack3, id4, item, d, last));
-  return known4.get(key);
+  const drawn10 = pack3.hands?.items[item], was = known4.get(key);
+  if (was && was.drawn === drawn10) return was.at;
+  const at4 = look2(pack3, id4, item, d, last);
+  known4.set(key, { drawn: drawn10, at: at4 });
+  return at4;
 }
 function look2(pack3, id4, item, dir, last) {
   const t = trim(pack3.thing(item)), px = last ? pack3.draw(id4, pack3.total(id4) - 1, { item, dir, had: true, steady: true }) : pack3.draw(id4, pack3.intro(id4), { item, dir, lying: true }), { W: W16, feet } = pack3, all2 = t.px.filter(Boolean).length;
@@ -36480,11 +36483,8 @@ var WIRES = [
   ["#d9588c", "#ffb0cf"],
   ["#5b8cff", "#b4ccff"]
 ];
-var wire = (dx, dy, [base, light4]) => {
-  const w = Math.max(4, Math.round(Math.abs(dx))) + 4, sag = clamp3(w / 5, 3, 12), path3 = (t) => [2 + (w - 5) * (dx < 0 ? 1 - t : t), lerp(0, dy, t) + sag * hill(t)], low2 = Math.min(0, dy), h = Math.ceil(Math.abs(dy) + sag) + 6, px = Array(w * h).fill(null), dots5 = Array.from({ length: w * 3 }, (_, i) => path3(i / (w * 3 - 1))).map(([x, y]) => [
-    Math.round(x),
-    Math.round(y - low2) + 2
-  ]), dot = (r2, c) => {
+var wire = (w, h, [x0, y0], [x1, y1], [base, light4]) => {
+  const far3 = Math.abs(x1 - x0), sag = clamp3(far3 / 5, Math.min(3, far3), 12), path3 = (t) => [lerp(x0, x1, t), lerp(y0, y1, t) + sag * hill(t)], px = Array(w * h).fill(null), n = Math.ceil(far3 + Math.abs(y1 - y0)) * 3 + 2, dots5 = Array.from({ length: n }, (_, i) => path3(i / (n - 1)).map(Math.round)), dot = (r2, c) => {
     for (const [x, y] of dots5)
       for (let v = -r2; v <= r2; v++)
         for (let u = -r2; u <= r2; u++)
@@ -36493,8 +36493,18 @@ var wire = (dx, dy, [base, light4]) => {
   };
   dot(2, "#17131f");
   dot(1, base);
-  for (const [x, y] of dots5) px[Math.max(0, y - 1) * w + x] = light4;
-  return { pic: { w, h, px }, path: path3, low: low2 };
+  for (const [x, y] of dots5) if (x >= 0 && x < w && y > 0 && y <= h) px[(y - 1) * w + x] = light4;
+  return { px, path: path3 };
+};
+var cable = (s, p, q, next, port, colours) => {
+  const u = s.u, all2 = [port(p, q), port(q, next), port(next, q)], x = Math.min(...all2.map((a3) => a3[0])) - 4 * u, y = Math.min(...all2.map((a3) => a3[1])) - 4 * u, [from2, a2, b] = all2.map(([v, w2]) => [(v - x) / u, (w2 - y) / u]), w = Math.ceil(Math.max(from2[0], a2[0], b[0])) + 4, h = Math.ceil(Math.max(from2[1], a2[1], b[1])) + 16, mid = (k, c, d) => [lerp(c[0], d[0], k), lerp(c[1], d[1], k)], draw6 = (k) => wire(w, h, mid(ease(clamp3(k / 0.6, 0, 1)), from2, a2), mid(ease(clamp3((k - 0.5) / 0.5, 0, 1)), from2, b), colours), prop = s.prop({ w, h, px: draw6(0).px }, x + w * u / 2, y + h * u, "", { of: [q, next] }), { path: path3 } = draw6(1);
+  return {
+    q,
+    next,
+    pull: (k) => prop.show(draw6(k).px),
+    away: () => prop.away(0),
+    at: (t) => [x + path3(t)[0] * u, y + path3(t)[1] * u]
+  };
 };
 var SPARK = { w: 5, h: 5, px: [..."..y...ywy.ywwwy.ywy...y.."].map((c) => ({ y: "#ffd45e", w: "#ffffff" })[c] || null) };
 var PARTS3 = [
@@ -36534,11 +36544,13 @@ var DROWSY = {
       s.set("ears");
       for (const [i, g] of chain3.entries()) {
         if (!g.here) continue;
-        const q = g.pet, next = chain3.slice(i + 1).find((o) => o.here)?.pet || p, [x0, y0] = port(q, next), [x1, y1] = port(next, q), w = wire((x1 - x0) / u, (y1 - y0) / u, WIRES[i % WIRES.length]), high2 = w.pic.h * u, prop = s.prop(w.pic, (x0 + x1) / 2, Math.min(y0, y1) - 2 * u + high2, "", { of: [q, next] });
-        s.sound("snap", { x: x0 });
-        wires.push({ q, next, at: (t) => [x0 + (x1 - x0) * t, Math.min(y0, y1) + (w.path(t)[1] - w.low) * u], prop });
+        const q = g.pet, next = chain3.slice(i + 1).find((o) => o.here)?.pet || p, w = cable(s, p, q, next, port, WIRES[i % WIRES.length]);
+        s.sound("whoosh", { x: p.x, loud: 0.4 });
+        await s.carry(460, w.pull);
+        s.sound("snap", { x: q.x });
+        wires.push(w);
         s.says(p, PARTS3[i % PARTS3.length], 1250);
-        await s.wait(chain3.length > 5 ? 900 : 1350);
+        await s.wait(chain3.length > 5 ? 700 : 1100);
       }
       await says7(s, p, "And I am the output. I just have to wait.", 2100);
       s.set("idle");
@@ -36573,7 +36585,8 @@ var DROWSY = {
         await says7(s, p, "Is it done? I heard nothing.", 2e3);
       }
       s.sound("unknot");
-      for (const w of wires) w.prop.away(260);
+      await s.carry(460, (t) => wires.forEach((w) => w.pull(1 - t)));
+      for (const w of wires) w.away();
       s.world.count(p, "wired");
     }
   },
@@ -46586,7 +46599,7 @@ var FLIES3 = 0.1;
 var WINDS = [0.06, 0.2, 0.34, 0.48, 0.62, 0.76];
 var WIND = 0.13;
 var N4 = THROWS2.length;
-var cable = (p, points, c, edge4 = EDGE2) => {
+var cable2 = (p, points, c, edge4 = EDGE2) => {
   const low2 = points.map(([x, y]) => [Math.round(x), Math.min(-1, Math.round(y))]);
   p.part((t) => {
     for (const [x, y] of low2) t.rect(x, y, 2, 2, c);
@@ -46622,22 +46635,22 @@ var RINGS2 = [
 ];
 var ends = (p) => {
   const reach3 = (x0, y0, x, y, high2) => Array.from({ length: 34 }, (_, k) => [lerp2(x0, x, k / 33), lerp2(y0, y, k / 33) - high2 * Math.sin(k / 33 * 3.14)]);
-  cable(p, reach3(26, -9, 40, -3, 5), COLOURS3[4]);
+  cable2(p, reach3(26, -9, 40, -3, 5), COLOURS3[4]);
   p.part((t) => {
     t.rect(40, -5, 5, 4, "#f1e3c4");
     t.rect(40, -5, 5, 1, "#ffffff");
   });
   p.rect(46, -5, 2, 1, "#8b8794");
   p.rect(46, -3, 2, 1, "#8b8794");
-  cable(p, reach3(-27, -9, -41, -3, 7), COLOURS3[2]);
+  cable2(p, reach3(-27, -9, -41, -3, 7), COLOURS3[2]);
   p.part((t) => t.ell(-43, -3, 2.4, 2.4, COLOURS3[2]));
 };
 var kept2 = {};
 var heap = (n) => kept2[n] ??= {
-  far: picture5((p) => BACK.slice(0, n * 2).forEach((q) => cable(p, q.l, q.c, mix5(q.c, EDGE2, 0.78)))),
+  far: picture5((p) => BACK.slice(0, n * 2).forEach((q) => cable2(p, q.l, q.c, mix5(q.c, EDGE2, 0.78)))),
   near: picture5((p) => {
-    FRONT.slice(0, n * 4).forEach((q) => cable(p, q.l, q.c, mix5(q.c, EDGE2, 0.78)));
-    for (const [at4, x, y, r2, c] of RINGS2) if (n > at4) cable(p, ring(x, y, r2), c);
+    FRONT.slice(0, n * 4).forEach((q) => cable2(p, q.l, q.c, mix5(q.c, EDGE2, 0.78)));
+    for (const [at4, x, y, r2, c] of RINGS2) if (n > at4) cable2(p, ring(x, y, r2), c);
     if (n === N4) ends(p);
   })
 };
@@ -46670,14 +46683,14 @@ var coming11 = ({ t, at: at4 }) => {
       THROWS2.forEach((a2, i) => {
         const c = COLOURS3[i * 3 % 7], up = ramp(t, a2 - 0.07, a2), k = ramp(t, a2, a2 + FLIES3);
         if (up > 0 && k <= 0)
-          cable(
+          cable2(
             p,
             Array.from({ length: 26 }, (_, j) => [x0 - 5 + j * 0.4, -9 * up * arc(j / 25)]),
             c
           );
         if (k <= 0 || k >= 1) return;
         const x = lerp2(x0, side2 * 6, k), y = lerp2(-6, -10, k) - 34 * arc(k), turn4 = k * 6 * -side2;
-        cable(p, Array.from({ length: 46 }, (_, j) => {
+        cable2(p, Array.from({ length: 46 }, (_, j) => {
           const w = j / 9 + turn4, r2 = 3 + j / 9;
           return [x + Math.cos(w) * r2, y + Math.sin(w) * r2 * 0.8];
         }), c);
@@ -46725,7 +46738,7 @@ var wound = ({ t, at: at4 }) => {
           const v = j / 44 * long2;
           l.push([lerp2(from2[0], to[0], v), lerp2(from2[1], to[1], v) - 5 * arc(v) + whip * v]);
         }
-        cable(p, l, c);
+        cable2(p, l, c);
         const [x, y] = l.at(-1);
         if (k > 0.35) p.part((q) => q.rect(Math.round(x) - 1, Math.round(Math.min(-4, y)) - 1, 4, 4, "#f1e3c4"), INK17);
       });
@@ -71174,6 +71187,25 @@ var HOME = { PIXEL_MASCOTS };
     return to;
   };
   const worn_ = (P2) => [P2.hat, P2.rod, P2.moai, P2.beard].join();
+  const GUITAR = ["guitar", "guitar-wait"];
+  const swaps = (d, P2, o, e2) => {
+    if (e2 <= 0) return;
+    const full3 = render({ ...P2 }, { ...o }), bare4 = render({ ...P2, guitar: 0, rod: "none" }, { ...o }), own4 = full3.map((c, i) => c !== bare4[i] ? c : null);
+    let n = 0, x = 0, y = 0;
+    own4.forEach((c, i) => {
+      if (c) {
+        n++;
+        x += i % W16;
+        y += i / W16 | 0;
+      }
+    });
+    if (!n) return;
+    const u = Math.round((26 + OX - x / n) * (1 - e2)), v = Math.round((30 + OY - y / n) * (1 - e2));
+    own4.forEach((c, i) => {
+      const a2 = i % W16 + u, b = (i / W16 | 0) + v, j = b * W16 + a2;
+      if (c && a2 >= 0 && a2 < W16 && b >= 0 && b < H16 && !(e2 < 0.55 && d[j])) d[j] = c;
+    });
+  };
   const frame4 = (id4, f, o = {}) => {
     if (id4 === "star-alone") {
       const d2 = layer();
@@ -71188,7 +71220,11 @@ var HOME = { PIXEL_MASCOTS };
       if (was.P.ride) P2.hy -= (1 - ease5(k)) * was.P.ride;
       if (A[last.id].curl && !A[id4].curl) unroll(P2, was.P, k);
     }
-    const d = render(P2, opts);
+    const swap = k < 1 && GUITAR.includes(last.id) !== GUITAR.includes(id4) && !P2.ball && !was.P.ball, e2 = ease5(k), d = render(swap ? { ...P2, guitar: 0, rod: "none" } : P2, opts);
+    if (swap) {
+      swaps(d, { ...P2, guitar: was.P.guitar, rod: was.P.rod, _: was.P._ }, was.o, 1 - e2);
+      swaps(d, { ...P2, guitar: GUITAR.includes(id4) ? 0.01 : 0 }, opts, e2);
+    }
     if (k < 1) {
       if (last.left > 5 && last.id !== id4 && !opts.joined) {
         was.rest ??= around4(was.P, was.o);
@@ -78733,7 +78769,7 @@ var HOME = { PIXEL_MASCOTS };
         if (P2.nobird || o.nobird) return;
         const [x, y] = birdAt(P2, o);
         birdie(d, x, y, BIRD3, { a: P2.ba * DEG + (P2.free > 0.5 ? 0 : P2.rot), f: P2.bf, flap: P2.flap, open: P2.bo, eye: P2.beye || (P2.eye === "shut" && !flying2 ? "shut" : "open"), outfit: o.outfit, air: flying2, beat: o.f, shades: P2.birdshades });
-        if (P2.pipe) pipe(d, P2, linen ? SHEET2 : BIRD3, P2.pipe);
+        if (P2.pipe && !o.nohold) pipe(d, P2, linen ? SHEET2 : BIRD3, P2.pipe);
       };
       if (P2.bz === "under") bird2();
       inAll(P2, () => {
@@ -80433,7 +80469,7 @@ var HOME = { PIXEL_MASCOTS };
     } });
     add("ride", "Being a capybara", "A frog wants a lift", { len: 112, speed: 0, once: 1, keep: 1, pose: (f) => ({ ...breathe2(f), back: 0, eye: f > 30 && f < 34 || f > 66 && f < 70 ? "shut" : "calm", lx: 1, bf: f > 20 && f < 100 ? -1 : 1, beye: f > 28 && f < 50 ? "wide" : "open" }), fx: (d, f, P2, o) => {
       const [u, v] = onBack(P2, hatted3(o) ? 40 : 48, 27), hop5 = (a2, b) => ramp3(f, a2, b), k = 1, j = (a2, b) => 7 * Math.abs(Math.sin(Math.PI * 2 * ramp3(f, a2, b)));
-      let x = lerp4(98, 76, ramp3(f, 0, 12)) + 24 * ramp3(f, 99, 111), y = 55 - (f < 14 ? j(0, 12) : f > 98 ? j(99, 111) : 0);
+      let x = lerp4(98, 76, ramp3(f, 0, 12)), y = 55 - (f < 14 ? j(0, 12) : 0);
       if (f > 14) {
         const t = hop5(14, 26);
         x = lerp4(76, u, t);
@@ -80443,6 +80479,10 @@ var HOME = { PIXEL_MASCOTS };
         const t = hop5(86, 98);
         x = lerp4(u, 76, t);
         y = lerp4(v, 55, t) - 14 * arc2(t);
+        if (f > 98) {
+          x += 22 * ramp3(f, 99, 110);
+          y -= j(99, 110);
+        }
       }
       const c = f > 44 && f < 80 && f % 12 < 6;
       climb(d, x, 8, (l, a2) => frog(l, a2, y, c));
@@ -81076,10 +81116,10 @@ var HOME = { PIXEL_MASCOTS };
           line5(l, 16, 57, 62, 57, REDS2[1]);
         });
       });
-      if (k > 0.3) {
+      if (f > 11 && f < 149) {
         ground2(d, (l) => {
-          const p = [[-14, 60]];
-          for (let i = 0; i <= 20; i++) p.push([-14 + i * 4.8, lerp4(60, lerp4(60, 50, k), Math.sin(Math.min(1, i / 4, (20 - i) / 4) * Math.PI / 2)) + 1.6 * Math.sin(i * 0.7 + f / 4)]);
+          const x0 = lerp4(80, -14, ramp3(f, 11, 24) * (1 - ramp3(f, 137, 149))), p = [[x0, 60]];
+          for (let i = 0; i <= 20; i++) p.push([x0 + i * (82 - x0) / 20, lerp4(60, lerp4(60, 50, Math.max(k, 0.5)), Math.sin(Math.min(1, i / 4, (20 - i) / 4) * Math.PI / 2)) + 1.6 * Math.sin(i * 0.7 + f / 4)]);
           p.push([82, 60]);
           part7(l, (m) => poly2(m, p), SEA3, { n: 1, tidy: false });
         }, 57);
@@ -81400,7 +81440,7 @@ var HOME = { PIXEL_MASCOTS };
     add("fanfare", EGG, "His Majesty is not impressed", { len: 184, once: 1, keep: 1, pose: (f) => {
       const k = go(f, 38, 54) * (1 - go(f, 134, 150)), play = f > 62 && f < 120, b = (f - 62) % 28, i = b < 10 ? 0 : b < 16 ? 1 : 2, h = play ? arc2(clamp4((b - [0, 10, 16][i]) / [10, 6, 12][i])) : 0, y = bump2(f, 96, 106, 116, 126);
       return { ...breathe2(f), ...away3(f, k, 8, 52 - 1.5 * h, { fly: k > 0.02 && k < 0.98 ? 1 : 0, bf: 1, bo: 0, beye: play ? "happy" : "open" }), flap: k > 0.02 && k < 0.98 ? beat(f) : 0, pipe: f > 57 && f < 128 ? h > 0.4 ? 2 : 1 : 0, ba: -9 * h, open: y, ha: 8 * y, eye: y > 0.3 ? "shut" : f > 20 && f < 60 ? "open" : f < 62 ? "calm" : f < 128 ? "half" : "calm", lx: f > 16 && f < 62 ? -1 : 0, ly: f > 30 && f < 60 ? 1 : 0, ear: f > 62 && f < 66 || f > 90 && f < 94 ? 1 : 0 };
-    }, bg: (d, f) => CARPET2(d, go(f, 6, 36) * (1 - go(f, 148, 178)), !(f > 57 && f < 128)), fx: (d, f) => {
+    }, bg: (d, f) => sunk(d, go(f, 1, 9) * (1 - go(f, 174, 183)), 14, (l) => CARPET2(l, Math.max(0.011, go(f, 6, 36) * (1 - go(f, 148, 178))), !(f > 57 && f < 128))), fx: (d, f) => {
       if (f > 64 && f < 122) notes(d, f - 64, 0, 34, 3);
     } });
     add("steal-wire", EGG, "It was the bird", { len: 92, once: 1, keep: 1, pose: (f) => {
@@ -81430,11 +81470,11 @@ var HOME = { PIXEL_MASCOTS };
       if (f > 10 && f < 60 || f > 72 && f < 140) zz(d, f % 48, ...hatted3(o) ? [4, 20] : [22, 18]);
     } });
     const CLOTH2 = ["#2a5ea8", "#3f86d8", "#8fc4ff"];
-    const sling = (d, k, s) => {
-      const top2 = 15 + s, m = (v) => 50 + (v - 50) * k;
-      for (const x of [37, 63]) part7(d, (l) => line5(l, m(x), 41, 50 + Math.sign(x - 50), top2 + 2, 1, 2), CLOTH2, { tidy: false });
-      part7(d, (l) => blob(l, [[m(35), 40], [m(50), 43], [m(65), 40], [m(64), 49], [m(57), 53.6], [m(43), 53.6], [m(36), 49]]), CLOTH2, { n: 2 });
-      for (const x of [41, 46, 51, 56]) line5(d, m(x), 46, m(x + 2), 46, "#bfe0ff");
+    const sling = (d, k, s, j = 1) => {
+      const top2 = 15 + s, m = (v) => 50 + (v - 50) * k, n = (v) => top2 + (v - top2) * j;
+      for (const x of [37, 63]) part7(d, (l) => line5(l, m(x), n(41), 50 + Math.sign(x - 50), top2 + 2, 1, 2), CLOTH2, { tidy: false });
+      part7(d, (l) => blob(l, [[m(35), n(40)], [m(50), n(43)], [m(65), n(40)], [m(64), n(49)], [m(57), n(53.6)], [m(43), n(53.6)], [m(36), n(49)]]), CLOTH2, { n: 2 });
+      for (const x of [41, 46, 51, 56]) if (j > 0.9) line5(d, m(x), 46, m(x + 2), 46, "#bfe0ff");
       part7(d, (l) => ell(l, 50.5, top2, 2.6, 2.6), GOLD9, { tidy: false });
       rect(d, 50, top2, 1, 1, INK29);
     };
@@ -81450,9 +81490,10 @@ var HOME = { PIXEL_MASCOTS };
       }
     }, fx: (d, f, P2) => {
       const k = go(f, 14, 22) * (1 - go(f, 126, 136));
-      if (k > 0.1) {
+      const j = go(f, 12, 21) * (1 - go(f, 125, 134));
+      if (j > 0.02) {
         inFrame(P2.dx, P2.dy, P2.rot, 38, 43, () => inBody(P2, () => {
-          sling(d, k, P2.sq);
+          sling(d, Math.max(0.12, k), P2.sq, j);
         }));
       }
       dust2(d, f - 124, 40, 20);
@@ -81790,7 +81831,7 @@ var HOME = { PIXEL_MASCOTS };
       const thing = (l) => still3(() => {
         if (it && it.size !== 0) ITEMS[phase === "out" && a2.back || a2.item](l, it.x, it.y);
       });
-      const him = (l, w) => figure(l, P2, { ...o, f, held: now2 && q.held ? (l2) => still3(() => q.held(l2, g, P2, o)) : it?.beak ? thing : null, far: now2 && q.far ? (l2) => q.far(l2, g, P2, o) : null, near: now2 && q.near ? (l2) => q.near(l2, g, P2, o) : null, onHead: now2 && q.onHead ? (l2, X4) => q.onHead(l2, X4, g, P2, o) : null, behind: it?.under ? thing : now2 && q.mid ? (l2) => q.mid(l2, g, P2, o) : null });
+      const him = (l, w) => figure(l, P2, { ...o, f, held: now2 && q.held && !o.nohold ? (l2) => still3(() => q.held(l2, g, P2, o)) : it?.beak ? thing : null, far: now2 && q.far ? (l2) => q.far(l2, g, P2, o) : null, near: now2 && q.near ? (l2) => q.near(l2, g, P2, o) : null, onHead: now2 && q.onHead && !o.nohold ? (l2, X4) => q.onHead(l2, X4, g, P2, o) : null, behind: it?.under ? thing : now2 && q.mid ? (l2) => q.mid(l2, g, P2, o) : null });
       const own5 = layer();
       if (P2.zoom < 1) grow(own5, P2.zoom, SHADE7 + P2.dx, 43 + P2.dy, him);
       else him(own5);
@@ -81816,6 +81857,16 @@ var HOME = { PIXEL_MASCOTS };
         });
       }
       return [under4, over9];
+    };
+    const OWN5 = { trumpet: "trumpet", "trumpet-wait": "trumpet" };
+    const getsOwn = (d, P2, o, e2) => {
+      if (e2 <= 0) return;
+      const full3 = render(P2, { ...o, steady: 1 }), bare4 = render(P2, { ...o, steady: 1, nohold: 1 }), own5 = full3.map((c, i) => c !== bare4[i] ? c : null);
+      const hides = true, u = 9 * (1 - e2), v = 15 * (1 - e2);
+      for (let i = 0; i < own5.length; i++) if (own5[i]) {
+        const a2 = i % W16 + Math.round(u), b = (i / W16 | 0) + Math.round(v), n = b * W16 + a2;
+        if (a2 >= 0 && a2 < W16 && b >= 0 && b < H16 && !(hides && d[n])) d[n] = own5[i];
+      }
     };
     const draw6 = (id4, f, o) => render(poseAt(id4, f, o), o);
     const paint2 = (canvas, d) => {
@@ -81945,12 +81996,14 @@ var HOME = { PIXEL_MASCOTS };
             grow(d2, 1 - k, u, v, (l) => w(l, X4, front4));
           };
         }
-        const last = was?.P?._.id, d = render(P2, k < 1 && last !== id4 && !(HANDED.includes(last) && HANDED.includes(id4)) ? { ...o, coming: k } : o);
-        if (k < 1 && was.P._.left > 5 && was.P._.id !== id4) {
+        const last = was?.P?._.id, stays2 = HANDED.includes(last) && HANDED.includes(id4), out2 = k < 1 && OWN5[last] && OWN5[last] !== OWN5[id4], in_ = k < 1 && OWN5[id4] && OWN5[last] !== OWN5[id4], d = render(P2, { ...o, ...k < 1 && last !== id4 && !stays2 && { coming: k }, ...(in_ || out2) && { nohold: 1 } });
+        if (k < 1 && last !== id4 && (was.P._.left > 5 || A[last].keep && !stays2)) {
           was.rest ??= around4(was.P, was.o);
           pieces3(d, was.rest[0], 1 - k, true);
           pieces3(d, was.rest[1], 1 - k);
         }
+        if (out2) getsOwn(d, { ...was.P, ...Object.fromEntries(Object.keys(REST7).map((key) => [key, P2[key]])), pipe: was.P.pipe, _: was.P._ }, was.o, 1 - ease5(k));
+        if (in_) getsOwn(d, P2, o, ease5(k));
         d.P = P2;
         d.o = o;
         return d;
@@ -81987,10 +82040,13 @@ var HOME = { PIXEL_MASCOTS };
       ITEMS[k] = Object.assign((d, x, y, ...a2) => planted(x, y, (x2, y2) => fn2(d, x2, y2, ...a2)), fn2);
     }
     const HOLDS = { "cobble mug": [0.5, 0.35], radio: [0.6, 0.3], umbrella: [0.5, 1, -1], pinwheel: [0.5, 1, -1], marsh: [0.5, 1, -1], balloon: [0.5, 1], bottle: [1, 0.5], usb: [1, 0.5], plug: [1, 0.5], paperplane: [1, 0.5], leaf: [1, 0.5], lily: [1, 0.7], cactus: [1, 0.75], plant: [1, 0.75], weight: [0.5, 0.4], feather: [1, 0], camera: [0.7, 0], level: [0.7, 0] }, held2 = {};
-    const holdOf = (id4) => held2[id4 + MIRROR] ??= (() => {
-      const pic3 = crop((l) => ITEMS[id4](l, 30, 50)), own5 = ITEMS[id4].grip, [x, y, turn4 = 0] = HOLDS[id4] || HOLDS[id4.split(" ").pop()] || [0.5, 0];
-      return own5 ? { ...pic3, turn: 0, x: 30 + OX + own5[0] - pic3.x0, y: 50 + OY + own5[1] - pic3.y0 } : { ...pic3, turn: turn4, x: Math.round(x * (pic3.w - 1)), y: Math.round(y * (pic3.h - 1)) };
-    })();
+    const holdOf = (id4) => {
+      const n = id4 + MIRROR, f = ITEMS[id4];
+      return held2[n]?.f === f ? held2[n] : held2[n] = { ...(() => {
+        const pic3 = crop((l) => ITEMS[id4](l, 30, 50)), own5 = ITEMS[id4].grip, [x, y, turn4 = 0] = HOLDS[id4] || HOLDS[id4.split(" ").pop()] || [0.5, 0];
+        return own5 ? { ...pic3, turn: 0, x: 30 + OX + own5[0] - pic3.x0, y: 50 + OY + own5[1] - pic3.y0 } : { ...pic3, turn: turn4, x: Math.round(x * (pic3.w - 1)), y: Math.round(y * (pic3.h - 1)) };
+      })(), f };
+    };
     const hold2 = (d, id4, x, y, k = 1, fx2 = 0, fy = 55) => {
       if (!ITEMS[id4]) return;
       const p = holdOf(id4), gx = Math.round(lerp4(fx2 - (p.w >> 1) + p.x, x, k)), gy = Math.round(Math.min(lerp4(fy - p.h + 1 + p.y, y, k), 55 - (p.turn && k ? 0 : p.h - 1 - p.y))), a2 = p.turn * k * Math.PI / 2, c = Math.cos(a2), s = Math.sin(a2), r2 = p.w + p.h;
@@ -87363,8 +87419,14 @@ var HOME = { PIXEL_MASCOTS };
           };
         }
         const last = was?.P?._.id, d = render(P2, k < 1 && last !== id4 && !(HANDED.includes(last) && HANDED.includes(id4)) ? { ...o, coming: k } : o);
-        if (k < 1 && was.P._.left > 5 && was.P._.id !== id4) {
+        if (k < 1 && last !== id4 && (was.P._.left > 5 || A[last].keep && !(HANDED.includes(last) && HANDED.includes(id4)))) {
           was.rest ??= around4(was.P, was.o);
+          if (HANDED.includes(last)) {
+            was.rest[1].forEach((c, i) => {
+              if (c) was.rest[0][i] = c;
+            });
+            was.rest[1] = layer();
+          }
           pieces3(d, was.rest[0], 1 - k, true);
           pieces3(d, was.rest[1], 1 - k);
         }
@@ -87404,13 +87466,16 @@ var HOME = { PIXEL_MASCOTS };
       ITEMS[k] = Object.assign((d, x, y, ...a2) => planted(x, y, (x2, y2) => fn2(d, x2, y2, ...a2)), fn2);
     }
     const HOLDS = { "cobble mug": [0.5, 0.35], radio: [0.6, 0.3], umbrella: [0.5, 1, -1], pinwheel: [0.5, 1, -1], marsh: [0.5, 1, -1], balloon: [0.5, 1], bottle: [1, 0.5], usb: [1, 0.5], plug: [1, 0.5], paperplane: [1, 0.5], leaf: [1, 0.5], lily: [1, 0.7], cactus: [1, 0.75], plant: [1, 0.75], weight: [0.5, 0.4], feather: [1, 0], camera: [0.7, 0], level: [0.7, 0] }, held2 = {};
-    const holdOf = (id4) => held2[id4 + MIRROR + (id4 === "feather" ? coat2(LOOK) : "")] ??= (() => {
-      const was = [TURN3, GROWN, AWAY];
-      [TURN3, GROWN, AWAY] = [1, 1, 0];
-      const pic3 = crop((l) => ITEMS[id4](l, 30, 50)), own5 = ITEMS[id4].grip, [x, y, turn4 = 0] = HOLDS[id4] || HOLDS[id4.split(" ").pop()] || [0.5, 0];
-      [TURN3, GROWN, AWAY] = was;
-      return own5 ? { ...pic3, turn: 0, x: 30 + OX + own5[0] - pic3.x0, y: 50 + OY + own5[1] - pic3.y0 } : { ...pic3, turn: turn4, x: Math.round(x * (pic3.w - 1)), y: Math.round(y * (pic3.h - 1)) };
-    })();
+    const holdOf = (id4) => {
+      const n = id4 + MIRROR + (id4 === "feather" ? coat2(LOOK) : ""), f = ITEMS[id4];
+      return held2[n]?.f === f ? held2[n] : held2[n] = { ...(() => {
+        const was = [TURN3, GROWN, AWAY];
+        [TURN3, GROWN, AWAY] = [1, 1, 0];
+        const pic3 = crop((l) => ITEMS[id4](l, 30, 50)), own5 = ITEMS[id4].grip, [x, y, turn4 = 0] = HOLDS[id4] || HOLDS[id4.split(" ").pop()] || [0.5, 0];
+        [TURN3, GROWN, AWAY] = was;
+        return own5 ? { ...pic3, turn: 0, x: 30 + OX + own5[0] - pic3.x0, y: 50 + OY + own5[1] - pic3.y0 } : { ...pic3, turn: turn4, x: Math.round(x * (pic3.w - 1)), y: Math.round(y * (pic3.h - 1)) };
+      })(), f };
+    };
     const hold2 = (d, id4, x, y, k = 1, fx2 = 0, fy = 55) => {
       if (!ITEMS[id4]) return;
       const p = holdOf(id4), gx = Math.round(lerp4(fx2 - (p.w >> 1) + p.x, x, k)), gy = Math.round(Math.min(lerp4(fy - p.h + 1 + p.y, y, k), 55 - (p.turn && k ? 0 : p.h - 1 - p.y))), a2 = p.turn * k * Math.PI / 2, c = Math.cos(a2), s = Math.sin(a2), r2 = p.w + p.h;
@@ -92577,10 +92642,13 @@ var HOME = { PIXEL_MASCOTS };
       ITEMS[k] = Object.assign((d, x, y, ...a2) => planted(x, y, (x2, y2) => fn2(d, x2, y2, ...a2)), fn2);
     }
     const HOLDS = { "cobble mug": [0.5, 0.35], radio: [0.6, 0.3], umbrella: [0.5, 1, -1], pinwheel: [0.5, 1, -1], marsh: [0.5, 1, -1], balloon: [0.5, 1], bottle: [1, 0.5], usb: [1, 0.5], plug: [1, 0.5], paperplane: [1, 0.5], leaf: [1, 0.5], lily: [1, 0.7], cactus: [1, 0.75], plant: [1, 0.75], weight: [0.5, 0.4], feather: [1, 0], camera: [0.7, 0], level: [0.7, 0] }, held2 = {};
-    const holdOf = (id4) => held2[id4 + MIRROR] ??= (() => {
-      const pic3 = crop((l) => ITEMS[id4](l, 30, 50)), own5 = ITEMS[id4].grip, [x, y, turn4 = 0] = HOLDS[id4] || HOLDS[id4.split(" ").pop()] || [0.5, 0];
-      return own5 ? { ...pic3, turn: 0, x: 30 + OX + own5[0] - pic3.x0, y: 50 + OY + own5[1] - pic3.y0 } : { ...pic3, turn: turn4, x: Math.round(x * (pic3.w - 1)), y: Math.round(y * (pic3.h - 1)) };
-    })();
+    const holdOf = (id4) => {
+      const n = id4 + MIRROR, f = ITEMS[id4];
+      return held2[n]?.f === f ? held2[n] : held2[n] = { ...(() => {
+        const pic3 = crop((l) => ITEMS[id4](l, 30, 50)), own5 = ITEMS[id4].grip, [x, y, turn4 = 0] = HOLDS[id4] || HOLDS[id4.split(" ").pop()] || [0.5, 0];
+        return own5 ? { ...pic3, turn: 0, x: 30 + OX + own5[0] - pic3.x0, y: 50 + OY + own5[1] - pic3.y0 } : { ...pic3, turn: turn4, x: Math.round(x * (pic3.w - 1)), y: Math.round(y * (pic3.h - 1)) };
+      })(), f };
+    };
     const hold2 = (d, id4, x, y, k = 1, fx2 = 0, fy = 55) => {
       if (!ITEMS[id4]) return;
       const p = holdOf(id4), gx = Math.round(lerp4(fx2 - (p.w >> 1) + p.x, x, k)), gy = Math.round(Math.min(lerp4(fy - p.h + 1 + p.y, y, k), 55 - (p.turn && k ? 0 : p.h - 1 - p.y))), a2 = p.turn * k * Math.PI / 2, c = Math.cos(a2), s = Math.sin(a2), r2 = p.w + p.h;
@@ -96394,7 +96462,7 @@ var HOME = { PIXEL_MASCOTS };
       }),
       cake: (X4, k) => X4.repaint((x, y, n) => {
         const drip = 21 + (5 + 1.8 * Math.sin(x * 0.62)) * k;
-        return y < drip ? y > drip - 1.3 ? "#e8708f" : n === 2 && y < 22.4 ? "#ffd9e4" : "#ff9dbd" : k > 0.8 && y > 45.4 ? "#fff1f5" : 0;
+        return y < drip ? y > drip - 1.3 ? "#e8708f" : n === 2 && y < 22.4 ? "#ffd9e4" : "#ff9dbd" : y > lerp4(51, 45.4, ramp3(k, 0.3, 1)) ? "#fff1f5" : 0;
       }),
       lump: (X4, k) => X4.repaint((x, y, n) => y > 49.6 - 30 * k + 1.8 * Math.sin(x * 0.5) ? ["#4a6f9c", "#7fa6d4", "#bcd7f2"][n] : 0),
       water: (X4, k) => X4.repaint((x, y, n) => y < 21 + 30 * k + 1.4 * Math.sin(x * 0.7) ? [mix7(X4.SKIN[0], "#2a3f6d", 0.3), mix7(X4.SKIN[1], "#4a4a78", 0.3), "#e4f0fb"][(Math.round(x) * 5 + Math.round(y) * 3) % 97 < 1 ? 2 : n ? 1 : 0] : 0)
@@ -97358,8 +97426,8 @@ var HOME = { PIXEL_MASCOTS };
             grow(d2, n[2], a2, 45, (l) => line5(l, a2, 45, b, 37, WOOD5[1], 2));
           }
         }
-        if (f > 51) {
-          const [hx, hy] = HATWAY(f);
+        if (f > 44) {
+          const [q, hy] = HATWAY(f), hx = q + 26 * (1 - go(f, 44, 53));
           part7(d2, (l) => {
             rect(l, hx - 10, hy, 20, 2);
             rect(l, hx - 6, hy - 8, 12, 8);
@@ -97524,7 +97592,10 @@ var HOME = { PIXEL_MASCOTS };
       const u = mul2(H1(-2, 28), out2), v = mul2(H1(24, 38), back8 * (1 - out2));
       return { a1x: u.a1x + v.a1x, a1y: u.a1y + v.a1y, lean: -3 * out2 - 3 * bite2, w1: lerp4(-2.9, -1.57, out2), z1: 1, sq: 0.03 * bite2, eye: f > 66 && f < 84 ? "happy" : bite2 > 0.5 ? "mad" : "calm", lx: -1, ly: f < 66 ? -0.5 : 0 };
     }, bg: (d, f, P2) => {
-      if (f > 5 && f <= 12 || f > 83 && f < 90) shears(d, ...palm2(P2, 0), 0);
+      if (f > 3 && f <= 12 || f > 83 && f < 94) {
+        const [x, y] = palm2(P2, 0);
+        shears(d, x + 24 * (1 - go(f, 3, 11) * (1 - go(f, 84, 94))), y, 0);
+      }
     }, fx: (d, f, P2) => {
       if (f > 12 && f <= 83) shears(d, ...palm2(P2, 0), cutting(f));
     } });
@@ -97731,7 +97802,7 @@ var HOME = { PIXEL_MASCOTS };
       part7(d, (l) => curve(l, [[x0, y0], [x0 - 2, y0 - high2], [x1 + 2, y1 - high2], [x1, y1]], 2.4, 2.4), ["#3b3849", "#8a8da3", "#d6d9e8"], { tidy: false });
       for (const [x, y] of [[x0, y0], [x1, y1]]) planted(1, x, y, (u, v) => part7(d, (l) => rect(l, u - 3, v - 5, 6, 10), ["#c4501a", "#ff8a3d", "#ffc08a"]));
     };
-    const cable2 = (d, [x, y], [u, v]) => curve(d, [[x, y], [x - 7, y + 4], [u - 6, v - 8], [u - 1, v - 6]], 1, 1, INK29);
+    const cable3 = (d, [x, y], [u, v]) => curve(d, [[x, y], [x - 7, y + 4], [u - 6, v - 8], [u - 1, v - 6]], 1, 1, INK29);
     const EARS = (P2) => [15, 57].map((x) => spot6(P2, () => B3(P2, x, 32))), boxAt = (P2) => {
       const [x, y] = palm2(P2, 0);
       return [x - 2, y + 0.5];
@@ -97752,7 +97823,7 @@ var HOME = { PIXEL_MASCOTS };
       held: (d, f, P2) => {
         const [l, r2] = EARS(P2), c = boxAt(P2);
         phones(d, l, r2, 18);
-        cable2(d, [l[0], l[1] + 5], c);
+        cable3(d, [l[0], l[1] + 5], c);
         cassette(d, ...c, f);
       },
       intro: { len: 48, pose: plug, inside: (d, f, P2) => {
@@ -97762,7 +97833,7 @@ var HOME = { PIXEL_MASCOTS };
         const [l, r2, h] = spring2(f, P2), c = boxAt(P2);
         if (f > 25) phones(d, l, r2, h);
         if (taken(f, 0) === 2) {
-          cable2(d, f > 25 ? [l[0], l[1] + 5] : [30, 45], c);
+          cable3(d, f > 25 ? [l[0], l[1] + 5] : [30, 45], c);
           cassette(d, ...c, 0);
         }
       } }
@@ -101050,8 +101121,15 @@ var HOME = { PIXEL_MASCOTS };
       P2.a1x = lerp4(q.a1x, sit, off2);
       P2.a1y = lerp4(q.a1y, sat, off2);
       P2.z1 = k > 0.7 && k < 0.96 ? 1 : 0;
-      const [u, v] = palm2(P2, 0), on2 = k > 0.88;
-      return { x: on2 ? tx : u - 5 * clamp4((k - 0.56) / 0.15) + 7 * (1 - go(k, 0.5, 0.64)), y: on2 ? ty : Math.min(55, v + h * 0.4), size: k < 0.5 ? 0 : 1, under: k < 0.73, beak: k >= 0.73 };
+      const [u, v] = palm2(P2, 0), on2 = k > 0.88, wide6 = a2.item === "plug" || a2.item === "cable";
+      return {
+        x: on2 ? tx : u - 5 * clamp4((k - 0.56) / 0.15) + (wide6 ? 25 * (1 - go(k, 0.42, 0.64)) : 7 * (1 - go(k, 0.5, 0.64))),
+        /* what stands far out to the side comes from further behind him */
+        y: on2 ? ty : Math.min(55, v + h * 0.4),
+        size: k < (wide6 ? 0.42 : 0.5) ? 0 : 1,
+        under: k < 0.73,
+        beak: k >= 0.73
+      };
     };
     const A = {}, back7 = (p) => Object.fromEntries(Object.entries(p).map(([k, v]) => [k, typeof v === "function" ? (...a2) => {
       const i = k === "pose" ? 0 : k === "onHead" ? 2 : 1;
@@ -101873,12 +101951,12 @@ var HOME = { PIXEL_MASCOTS };
         box4(l, Math.round(u) - 1, Math.round(v) - 1, 3, 2, "#ffd84d");
       } };
     } });
-    const cable2 = (d, i, c, x, y) => {
+    const cable3 = (d, i, c, x, y) => {
       curve(d, [[-25 + i * 3, 57], [-23 + i * 3, 51 - i], [x - 8, 58 - i], [x, y]], 2, 2, c);
       part7(d, (l) => rect(l, x - 1, y - 2, 4, 4), GREY, { tidy: false });
     };
     add("cables", "Using tools", "Tries every cable", { len: 72, intro: { len: 16, pose: (f) => glide(f, [0, { z1: 1 }], [8, { lean: 3, lx: -1, ly: 1, eye: "open" }], [16, { ...H1(8, 48), a1x: -6, a1y: 6, lean: 3, z1: 1, lx: -1, ly: 1, eye: "open" }]), fx: (d, f) => ["#ff5d73", "#ffd84d", "#5de08a"].forEach((c, i) => {
-      rise2(d, go(f, i * 2, 11 + i * 2), 10, (l0) => cable2(l0, i, c, -9 + i * 5, 53));
+      rise2(d, go(f, i * 2, 11 + i * 2), 10, (l0) => cable3(l0, i, c, -9 + i * 5, 53));
     }) }, pose: (f) => {
       const g = f % 24, k = bump2(g, 2, 8, 12, 18), n = Math.floor(f / 24);
       return { ...mul2(H1(8, 48), 1), a1x: -6 + 6 * k, a1y: 6 - 3 * k, a2x: 0, lean: 3, z1: 1, eye: n === 2 && g > 10 ? "happy" : g > 9 && g < 16 && n < 2 ? "x" : "open", lx: -1, ly: 1, dx: g > 9 && g < 15 && n < 2 ? wave2(f, 16) : 0 };
@@ -101886,7 +101964,7 @@ var HOME = { PIXEL_MASCOTS };
       const n = Math.floor(f / 24), g = f % 24, C3 = ["#ff5d73", "#ffd84d", "#5de08a"];
       C3.forEach((c, i) => {
         const mine = i === n, [x, y] = mine && g < 20 ? [palm2(P2, 0)[0] - 1, palm2(P2, 0)[1]] : [-9 + i * 5, 53];
-        cable2(d, i, c, x, y);
+        cable3(d, i, c, x, y);
       });
       if (g > 9 && g < 14) bang(d, g - 9, 16, 46, 7);
     } });
@@ -106597,10 +106675,23 @@ var HOME = { PIXEL_MASCOTS };
       rect(d, OPX - 1, OPY - 1, OPW + 2, OPH + 2, INK29);
       rect(t, OPX, OPY, OPW, OPH, lit3 > 0.02 ? mix7(c.dark, "#ffd45e", lit3) : c.dark);
       rect(t, OPX + OPW - 2, OPY, 2, OPH, lit3 > 0.02 ? mix7(c.wall, "#c98a2c", lit3) : c.wall);
-      P2.room?.(t, f, X4);
+      const roll4 = P2.roll ?? 1, scene = (fn2) => {
+        if (roll4 >= 1) return fn2(t, f, X4);
+        const l = layer(), n = Math.round(OPH * (1 - roll4));
+        fn2(l, f, X4);
+        for (let i = (OPY + OY) * W16; i < W16 * (SILL2 + OY - n); i++) if (l[i]) t[i + n * W16] = l[i];
+      };
+      if (P2.room) scene(P2.room);
       const bare4 = t.slice(), him = layer();
-      if (P2.show) P2.show(t, f, X4);
-      else if (P2.in < 20 && !P2.away) {
+      if (P2.show) {
+        if (roll4 < 1 && P2.in < 20 && !P2.away) {
+          fellow(him, X4, c);
+          him.forEach((q, i) => {
+            if (q) t[i] = q;
+          });
+        }
+        scene(P2.show);
+      } else if (P2.in < 20 && !P2.away) {
         fellow(him, X4, c);
         him.forEach((q, i) => {
           if (q) t[i] = q;
@@ -108431,15 +108522,23 @@ var HOME = { PIXEL_MASCOTS };
         else if (f > s) sheetAt(d, lerp4(24, x, t), lerp4(44, y - 2, t * t) - 16 * arc2(t), 2.6 * Math.sin(t * 9) * arc2(t));
       }
     };
+    const flying2 = (d, f, which) => {
+      for (let i = 0; i < 3; i++) {
+        const p = (f + i * 16) % 48, t = p / 40, [x, y] = LYING2(i);
+        if (t < 1 && t > 0.02 && (!which || which(p))) sheetAt(d, lerp4(24, x, t), lerp4(44, y - 2, t * t) - 26 * arc2(t), 2.6 * Math.sin(t * 9) * arc2(t));
+      }
+    };
     add("rush", "Writing the answer", "Buries the garden in it", { pose: (f) => ({ ...typed(f, 4), in: 1 + (f % 4 < 2 ? 0 : 1), eye: "mad", mark: PAGE3(7, -f / 1.5) }), fx: (d, f) => {
       GARDEN2(d, 99);
-      for (let i = 0; i < 3; i++) {
-        const t = (f + i * 16) % 48 / 40;
-        const [x, y] = LYING2(i);
-        if (t < 1 && t > 0.02) sheetAt(d, lerp4(24, x, t), lerp4(44, y - 2, t * t) - 26 * arc2(t), 2.6 * Math.sin(t * 9) * arc2(t));
-      }
+      flying2(d, f);
     } });
-    again("rush", { intro: { len: 36, pose: (f) => ({ ...typed(f, 4), in: 1 + (f % 4 < 2 ? 0 : 1), eye: "mad", mark: PAGE3(Math.round(7 * ramp3(f, 24, 35)), -f / 1.5) }), fx: GARDEN2 }, outro: { len: 40, pose: (f) => ({ ...mul2(H1(lerp4(4, 26, f % 6 / 5), 44), bump2(f, 0, 3, 30, 36)), in: f % 6 > 3 && f < 32 ? 2 : 0, eye: f < 30 ? "open" : "happy", lx: -1, ly: 1, mark: PAGE3(Math.round(7 * (1 - ramp3(f, 0, 6))), 0) }), fx: (d, f) => GARDEN2(d, 34 * (1 - ramp3(f, 2, 33))) } });
+    again("rush", { intro: { len: 36, pose: (f) => ({ ...typed(f, 4), in: 1 + (f % 4 < 2 ? 0 : 1), eye: "mad", mark: PAGE3(Math.round(7 * ramp3(f, 24, 35)), -f / 1.5) }), fx: (d, f) => {
+      GARDEN2(d, f);
+      flying2(d, f + 12, (p) => p < f - 3);
+    } }, outro: { len: 40, pose: (f) => ({ ...mul2(H1(lerp4(4, 26, f % 6 / 5), 44), bump2(f, 0, 3, 30, 36)), in: f % 6 > 3 && f < 32 ? 2 : 0, eye: f < 30 ? "open" : "happy", lx: -1, ly: 1, mark: PAGE3(Math.round(7 * (1 - ramp3(f, 0, 6))), 0) }), fx: (d, f) => {
+      GARDEN2(d, 34 * (1 - ramp3(f, 2, 33)));
+      flying2(d, f, (p) => p > f);
+    } } });
     const sheetHung = (d, u, v, i) => {
       part7(d, (l) => rect(l, u - 5, v + 1, 11, 13), ["#d9cfae", PAPER5, WHITE4], { tidy: false });
       for (let j = 0; j < 4; j++) rect(d, u - 3, v + 4 + j * 2, 7 - (i + j * 3) % 4, 1, "#8f8bb8");
@@ -109065,9 +109164,9 @@ var HOME = { PIXEL_MASCOTS };
       if (f > 84 && f < 120) says22(d, -38, -18, "SUDO MAKE ME", "A SANDWICH", say2(f, 84, 120), -1);
       if (f > 112 && f < 126) says8(d, 6, -6, "OKAY.", say2(f, 112, 128));
     }, held: (d, f, P2) => {
-      if (f > 148 && f <= 170) {
-        const [u, v] = palm2(P2, 0);
-        ITEMS.sandwich(d, u - 6, v - 2);
+      if (f > 143 && f <= 170) {
+        const [u, v] = palm2(P2, 0), k = go(f, 144, 157), fn2 = (l) => ITEMS.sandwich(l, lerp4(MIDDLE3, u - 6, go(k, 0.4, 1)), lerp4(SILLY + 9, v - 2, go(k, 0, 0.6)));
+        k < 0.5 ? inOpening(d, P2, fn2) : fn2(d);
       }
     } });
     const BIGFORK = (d, x, y, a2) => inFrame(x, y, a2, 0, 0, () => part7(d, (l) => {
@@ -109313,8 +109412,9 @@ var HOME = { PIXEL_MASCOTS };
     add("whack", EGG, "One of these times", { len: 200, once: 1, keep: 1, pose: (f) => {
       const H17 = [30, 56, 82, 108], h = H17.find((s) => f >= s - 5 && f < s + 14), v = h ? Math.min(go(f, h - 5, h - 2), 1 - go(f, h + 8, h + 14)) : 0, z = f > 134 && f < 176;
       return { in: 18 * v, steady: 1, eye: f < 120 ? h ? "wide" : "happy" : z ? "happy" : f < 134 ? "open" : "calm", lx: h && Math.floor(f / 26) % 2 ? 1 : -1, ly: -1, dy: H17.some((s) => f >= s && f < s + 3) ? 1.25 : 0, blind: 0, ...mul2(H1(lerp4(-11, -2, go(f, 132, 140)), lerp4(34, 26, go(f, 132, 140))), bump2(f, 122, 131, 163, 172)), front: z ? (t) => {
-        rect(t, OPX - 1, OPY + 1, 13, 4, INK29);
-        rect(t, OPX, OPY, 11, 4, "#ffd23f");
+        const y = OPY - Math.round(5 * (1 - ramp3(f, 134, 139) * (1 - ramp3(f, 171, 176))));
+        rect(t, OPX - 1, y + 1, 13, 4, INK29);
+        rect(t, OPX, y, 11, 4, "#ffd23f");
       } : void 0 };
     }, fx: (d, f, P2) => {
       const H17 = [30, 56, 82, 108], n = H17.find((s2) => f < s2 + 12) ?? 108, k = f > n + 12 ? 0 : Math.min(ramp3(f, n - 5, n) ** 2, 1 - go(f, n + 3, n + 12)), s = go(f, 2, 20), e2 = go(f, 140, 160), x = lerp4(-74, -16, s) - 40 * e2, [u, v] = palm2(P2, 0), t = ramp3(f, 164, 184);
@@ -109463,7 +109563,7 @@ var HOME = { PIXEL_MASCOTS };
     } });
     add("narnia", "In winter", "Through the wardrobe", { len: 208, once: 1, keep: 1, pose: (f) => {
       const o = f > 24 && f < 172, k = go(f, 10, 24), far3 = bump2(f, 40, 84, 110, 150);
-      return { side: f > 8 && f < 28 ? 3 * Math.sin(f / 2) : 0, in: o ? 18 : f < 28 ? 18 * go(f, 16, 26) : 18 * (1 - go(f, 172, 182)), steady: 1, noarms: o, room: f > 16 && f < 176 ? (t) => {
+      return { side: f > 8 && f < 28 ? 3 * Math.sin(f / 2) : 0, in: o ? 18 : f < 28 ? 18 * go(f, 16, 26) : 18 * (1 - go(f, 172, 182)), steady: 1, noarms: o, roll: ramp3(f, 16, 24) * (1 - ramp3(f, 168, 176)), room: f > 16 && f < 176 ? (t) => {
         win(t, 0, 0, 12, 18, "#24406e");
         win(t, 0, 11, 12, 7, "#e4f0fb");
         for (const [x, h] of [[0, 7], [3, 5], [9, 8]]) for (let j = 0; j < h; j++) win(t, x + 1 - (j % 4 >> 1) - (j > 4 ? 1 : 0), 12 - h + j, 1 + (j % 4 >> 1) * 2 + (j > 4 ? 2 : 0), 1, "#1c5a40");
@@ -109499,7 +109599,7 @@ var HOME = { PIXEL_MASCOTS };
     } });
     add("tumble", EGG, "Forty degrees", { len: 200, once: 1, keep: 1, pose: (f) => {
       const o = f > 14 && f < 148, v = o ? f < 40 ? ramp3(f, 14, 40) : f > 112 ? 1.6 : 1 : 0, a2 = f < 112 ? f / 5 : f / 2.4;
-      return { dx: v > 0.9 ? (f > 112 ? 1.4 : 0.7) * Math.sin(f * 2.3) : 0, dy: f > 112 && f < 146 && f % 4 < 2 ? -1.25 : 0, noarms: f > 8 && f < 156, ...o ? { show: (t) => {
+      return { dx: v > 0.9 ? (f > 112 ? 1.4 : 0.7) * Math.sin(f * 2.3) : 0, dy: f > 112 && f < 146 && f % 4 < 2 ? -1.25 : 0, noarms: f > 8 && f < 156, roll: ramp3(f, 14, 22) * (1 - ramp3(f, 140, 148)), ...o ? { show: (t) => {
         win(t, 0, 0, 12, 18, "#5b9bec");
         const L8 = [[0, null], [TAU5 / 3, "#ff6b5a"], [TAU5 * 2 / 3, "#ffd84d"]];
         win(t, 0, 0, 12, 4, "#a8dcf6");
@@ -109518,13 +109618,16 @@ var HOME = { PIXEL_MASCOTS };
           }
         }
         for (let i = 0; i < 5; i++) win(t, (i * 5 + (f >> 2)) % 12, (i * 7 + f) % 16, 2, 2, WHITE4);
-      } } : {}, mark: f > 6 && f < 158 ? onWall((d) => {
-        const c = "#c3cae0";
+      } } : {}, mark: f > 4 && f < 160 ? onWall((d0) => {
+        const d = layer(), top2 = SILL2 + 3 + OY - Math.round(28 * ramp3(f, 4, 12) * (1 - ramp3(f, 151, 160))), c = "#c3cae0";
         for (const [x, y, w, h] of [[-2, -2, 16, 2], [-2, 18, 16, 2], [-2, 0, 2, 18], [12, 0, 2, 18]]) rect(d, OPX + x, OPY + y, w, h, c);
         for (const [x, y] of [[0, 0], [11, 0], [0, 17], [11, 17]]) rect(d, OPX + x, OPY + y, 1, 1, c);
         rect(d, HX + 2, HY + 2, 3, 2, f % 12 < 6 ? "#5de08a" : "#2f6b4a");
         rect(d, HX + 18, HY + 1, 4, 3, INK29);
         rect(d, HX + 19, HY + 2, 2, 1, "#ffd84d");
+        d.forEach((q, i) => {
+          if (q && i >= top2 * W16) d0[i] = q;
+        });
       }) : void 0, tint: "#ff9dbd", gloom: f > 150 ? 1 - go(f, 184, 198) : 0, eye: f > 150 && f < 172 ? "x" : f < 190 ? "half" : "calm" };
     }, fx: (d, f) => {
       if (f > 30 && f < 150) for (let i = 0; i < 5; i++) {
@@ -109617,7 +109720,7 @@ var HOME = { PIXEL_MASCOTS };
     };
     add("droste", EGG, "All the way down", { len: 192, once: 1, keep: 1, pose: (f) => {
       const o = f > 26 && f < 150, g = (f - 26) / 24;
-      return { in: f < 26 ? 18 * go(f, 14, 24) : f > 150 ? 18 * (1 - go(f, 152, 162)) : 18, noarms: o, steady: 1, ...o ? { show: (t) => INTO2(t, 2 ** (1 - g % 1), 1 + Math.floor(g)) } : {}, eye: f > 162 && f < 184 ? "x" : "open", lx: 0 };
+      return { in: f < 26 ? 18 * go(f, 14, 24) : f > 150 ? 18 * (1 - go(f, 152, 162)) : 18, noarms: o, steady: 1, roll: ramp3(f, 26, 34) * (1 - ramp3(f, 142, 150)), ...o ? { show: (t) => INTO2(t, 2 ** (1 - g % 1), 1 + Math.floor(g)) } : {}, eye: f > 162 && f < 184 ? "x" : "open", lx: 0 };
     }, fx: (d, f, P2) => {
       if (f > 60 && f < 96) says8(d, 4, -6, "HELLO?", say2(f, 60, 96));
       if (f > 78 && f < 112) says8(d, -14, 12, "HELLO?", 0.7 * say2(f, 78, 112));
@@ -109706,7 +109809,7 @@ var HOME = { PIXEL_MASCOTS };
     } });
     add("demons", EGG, "Yes, it runs on him", { len: 208, once: 1, keep: 1, pose: (f) => {
       const o = f > 14 && f < 164, sh = [58, 76, 94, 120].some((s) => f >= s && f < s + 3), v = f < 46 || f > 128;
-      return { ...o ? { show: (t) => {
+      return { roll: ramp3(f, 14, 22) * (1 - ramp3(f, 156, 164)), ...o ? { show: (t) => {
         win(t, 0, 0, 12, 15, "#2a2420");
         win(t, 0, 0, 12, 5, "#4a3a34");
         win(t, 0, 9, 12, 6, "#6b5a48");
@@ -114582,9 +114685,9 @@ var HOME = { PIXEL_MASCOTS };
       }
     }, fx: (d, f) => {
       const k = f - 102;
-      if (k >= 0 && k < 40) {
+      if (k >= 0 && k < 41) {
         const y = Math.min(52, 42 + k * k * 0.3);
-        cog(d, 60 + Math.min(k, 14) * 0.5, y, 2.6, k < 14 ? k * 0.3 : 4);
+        sunk(d, 1 - go(k, 30, 40), 9, (l) => cog(l, 60 + Math.min(k, 14) * 0.5, y, 2.6, k < 14 ? k * 0.3 : 4));
       }
       if (f > 36 && f < 108 && f % 8 < 3) shout3(d, 50, 14, "TIC", 1, BRASS[1]);
     } });
@@ -115553,7 +115656,7 @@ var HOME = { PIXEL_MASCOTS };
       const thing = (l) => still3(() => {
         if (it && it.size !== 0) ITEMS[phase === "out" && a2.back || a2.item](l, it.x, it.y);
       });
-      const him = (l, w) => figure(l, P2, { ...o, ...now2 && q.dress ? q.dress(g, o) : null, f, skin: now2 && q.skin ? (l2) => still3(() => q.skin(l2, g, P2, o)) : null, held: now2 && q.held ? (l2) => still3(() => q.held(l2, g, P2, o)) : it?.beak ? thing : null, onHead: now2 && q.onHead ? (l2, X4) => q.onHead(l2, X4, g, P2, o) : null, wear: now2 && q.neck ? (l2) => q.neck(l2, g, P2, o) : null, behind: it?.under ? thing : now2 && q.mid ? (l2) => q.mid(l2, g, P2, o) : null });
+      const him = (l, w) => figure(l, P2, { ...o, ...now2 && q.dress ? q.dress(g, o) : null, f, skin: now2 && q.skin ? (l2) => still3(() => q.skin(l2, g, P2, o)) : null, held: now2 && q.held && !o.nohold ? (l2) => still3(() => q.held(l2, g, P2, o)) : it?.beak ? thing : null, onHead: now2 && q.onHead && !o.nohold ? (l2, X4) => q.onHead(l2, X4, g, P2, o) : null, wear: now2 && q.neck ? (l2) => q.neck(l2, g, P2, o) : null, behind: it?.under ? thing : now2 && q.mid ? (l2) => q.mid(l2, g, P2, o) : null });
       const own5 = layer();
       if (P2.zoom < 1) grow(own5, P2.zoom, SHADE7 + P2.dx, 43 + P2.dy, him);
       else him(own5);
@@ -115568,7 +115671,7 @@ var HOME = { PIXEL_MASCOTS };
       }
       if (it && !it.under && !it.beak) it.size !== 0 && grow(d, it.size ?? 1, it.x, it.y, thing);
       const fist = now2 && !q.flat && P2.zoom >= 1 && P2.fist?.filter(([i, c]) => own5[i] === c && d[i] === c);
-      if (now2 && q.fx) props((l) => q.fx(l, g, P2, o));
+      if (now2 && q.fx && !o.nohold) props((l) => q.fx(l, g, P2, o));
       if (fist) for (const [i, c] of fist) d[i] = c;
       if (o.shadow !== false && !P2.noshadow) shadow4(d, SHADE7 + P2.dx + (P2.sx || 0), Math.max(5, WIDE9 + Math.min(0, P2.dy) * 0.3), 1 + P2.dy / 40);
       const all2 = now2 && q.post && !o.nopost ? q.post(d, g, P2, o) : d;
@@ -115578,7 +115681,7 @@ var HOME = { PIXEL_MASCOTS };
       const { id: id4, g, phase, it, part: q } = P2._, a2 = A[id4], under5 = layer(), over9 = layer();
       if (phase === "loop") {
         q.bg?.(under5, g, P2, o);
-        q.fx?.(over9, g, P2, o);
+        if (!OWN5[id4]) q.fx?.(over9, g, P2, o);
       } else if (it && it.size !== 0) ITEMS[phase === "out" && a2.back || a2.item](over9, it.x, it.y);
       if (phase === "loop" && q.post) {
         const p = { ...P2 }, was = render(p, { ...o, nopost: 1 }), now2 = q.post(was.slice(), g, p, o);
@@ -115587,6 +115690,27 @@ var HOME = { PIXEL_MASCOTS };
         });
       }
       return [under5, over9];
+    };
+    const OWN5 = { fiddle: "violin", "fiddle-wait": "violin" };
+    const midOf = (l) => {
+      let n = 0, x = 0, y = 0;
+      l.forEach((c, i) => {
+        if (c) {
+          n++;
+          x += i % W16;
+          y += i / W16 | 0;
+        }
+      });
+      return [x / (n || 1), y / (n || 1)];
+    };
+    const getsOwn = (d, P2, o, e2) => {
+      if (e2 <= 0) return;
+      const full3 = render(P2, { ...o, steady: 1 }), bare4 = render(P2, { ...o, steady: 1, nohold: 1 }), own5 = full3.map((c, i) => c !== bare4[i] ? c : null);
+      const hides = e2 < 0.55, [x, y] = midOf(own5), u = (SHADE7 + OX - x) * (1 - e2), v = (40 + OY - y) * (1 - e2);
+      for (let i = 0; i < own5.length; i++) if (own5[i]) {
+        const a2 = i % W16 + Math.round(u), b = (i / W16 | 0) + Math.round(v), n = b * W16 + a2;
+        if (a2 >= 0 && a2 < W16 && b >= 0 && b < H16 && !(hides && d[n])) d[n] = own5[i];
+      }
     };
     const draw6 = (id4, f, o) => render(poseAt(id4, f, o), o);
     const paint2 = (canvas, d) => {
@@ -115716,12 +115840,14 @@ var HOME = { PIXEL_MASCOTS };
             grow(d2, 1 - k, u, v, (l) => w(l, X4, front4));
           };
         }
-        const last = was?.P?._.id, d = render(P2, k < 1 && last !== id4 && !(HANDED.includes(last) && HANDED.includes(id4)) ? { ...o, coming: k } : o);
-        if (k < 1 && was.P._.left > 5 && was.P._.id !== id4) {
+        const last = was?.P?._.id, stays = HANDED.includes(last) && HANDED.includes(id4) || OWN5[id4] && OWN5[last] === OWN5[id4], out2 = k < 1 && OWN5[last] && OWN5[last] !== OWN5[id4], in_ = k < 1 && OWN5[id4] && OWN5[last] !== OWN5[id4], d = render(P2, { ...o, ...k < 1 && last !== id4 && !stays && { coming: k }, ...(in_ || out2) && { nohold: 1 } });
+        if (k < 1 && last !== id4 && (was.P._.left > 5 || A[last].keep && !stays)) {
           was.rest ??= around4(was.P, was.o);
           pieces3(d, was.rest[0], 1 - k, true);
           pieces3(d, was.rest[1], 1 - k);
         }
+        if (out2) getsOwn(d, { ...was.P, ...Object.fromEntries(Object.keys(REST7).map((key) => [key, P2[key]])), _: was.P._ }, was.o, 1 - ease5(k));
+        if (in_) getsOwn(d, P2, o, ease5(k));
         d.P = P2;
         d.o = o;
         return d;
@@ -115758,13 +115884,16 @@ var HOME = { PIXEL_MASCOTS };
       ITEMS[k] = Object.assign((d, x, y, ...a2) => planted(x, y, (x2, y2) => fn2(d, x2, y2, ...a2)), fn2);
     }
     const HOLDS = { "cobble mug": [0.5, 0.35], radio: [0.6, 0.3], umbrella: [0.5, 1, -1], pinwheel: [0.5, 1, -1], marsh: [0.5, 1, -1], balloon: [0.5, 1], bottle: [1, 0.5], usb: [1, 0.5], plug: [1, 0.5], paperplane: [1, 0.5], leaf: [1, 0.5], lily: [1, 0.7], cactus: [1, 0.75], plant: [1, 0.75], weight: [0.5, 0.4], feather: [1, 0], camera: [0.7, 0], level: [0.7, 0] }, held2 = {};
-    const holdOf = (id4) => held2[id4 + MIRROR + (id4 === "feather" ? coat2(LOOK) : "")] ??= (() => {
-      const was = [TURN3, GROWN, AWAY];
-      [TURN3, GROWN, AWAY] = [1, 1, 0];
-      const pic3 = crop((l) => ITEMS[id4](l, 30, 50)), own5 = ITEMS[id4].grip, [x, y, turn4 = 0] = HOLDS[id4] || HOLDS[id4.split(" ").pop()] || [0.5, 0];
-      [TURN3, GROWN, AWAY] = was;
-      return own5 ? { ...pic3, turn: 0, x: 30 + OX + own5[0] - pic3.x0, y: 50 + OY + own5[1] - pic3.y0 } : { ...pic3, turn: turn4, x: Math.round(x * (pic3.w - 1)), y: Math.round(y * (pic3.h - 1)) };
-    })();
+    const holdOf = (id4) => {
+      const n = id4 + MIRROR + (id4 === "feather" ? coat2(LOOK) : ""), f = ITEMS[id4];
+      return held2[n]?.f === f ? held2[n] : held2[n] = { ...(() => {
+        const was = [TURN3, GROWN, AWAY];
+        [TURN3, GROWN, AWAY] = [1, 1, 0];
+        const pic3 = crop((l) => ITEMS[id4](l, 30, 50)), own5 = ITEMS[id4].grip, [x, y, turn4 = 0] = HOLDS[id4] || HOLDS[id4.split(" ").pop()] || [0.5, 0];
+        [TURN3, GROWN, AWAY] = was;
+        return own5 ? { ...pic3, turn: 0, x: 30 + OX + own5[0] - pic3.x0, y: 50 + OY + own5[1] - pic3.y0 } : { ...pic3, turn: turn4, x: Math.round(x * (pic3.w - 1)), y: Math.round(y * (pic3.h - 1)) };
+      })(), f };
+    };
     const hold2 = (d, id4, x, y, k = 1, fx2 = 0, fy = 55) => {
       if (!ITEMS[id4]) return;
       const p = holdOf(id4), gx = Math.round(lerp3(fx2 - (p.w >> 1) + p.x, x, k)), gy = Math.round(Math.min(lerp3(fy - p.h + 1 + p.y, y, k), 55 - (p.turn && k ? 0 : p.h - 1 - p.y))), a2 = p.turn * k * Math.PI / 2, c = Math.cos(a2), s = Math.sin(a2), r2 = p.w + p.h;
@@ -119042,25 +119171,30 @@ var HOME = { PIXEL_MASCOTS };
       tossed2(f, 17, 22, [x, y + 5], [27, 28], 5, (u, v) => ITEMS.specs(d, u, v));
       tossed2(f, 102, 106, [27, 28], [x, y + 5], 1, (u, v) => ITEMS.specs(d, u, v));
     } });
-    const PHONES = (d, X4, P2) => {
-      const f = Math.abs(P2.face) < 0.5;
-      if (f) {
-        flat3(d, NAVY, (l) => {
-          for (let i = 0; i <= 12; i++) rect(l, 20 + i, 17 - Math.round(2.4 * arc2(i / 12)), 1, 2);
+    const PHONES = (d, X4, P2, o) => {
+      const under4 = wears(o).some((k) => HATS2[k]), cup = (x, y, u, v) => {
+        flat3(d, REDS2, (l) => ell(l, x, y, u, v));
+        ell(d, x, y, u * 0.4, v * 0.45, REDS2[0]);
+      };
+      if (Math.abs(P2.face) < 0.5) {
+        if (!under4) flat3(d, NAVY, (l) => {
+          for (let i = 0; i <= 13; i++) rect(l, 20 + i, 18 - Math.round(2.6 * arc2(i / 13)), 1, 2);
         });
-        for (const x of [17, 33]) flat3(d, REDS2, (l) => rect(l, x, 21, 3, 7));
+        for (const m of [-1, 1]) cup(26.5 + m * 7.4, 22, 2.2, 3.2);
       } else {
-        flat3(d, NAVY, (l) => {
-          rect(l, Math.min(X4(26), X4(27)), 17, 2, 6);
-          rect(l, Math.min(X4(25), X4(28)), 17, 4, 1);
+        if (!under4) flat3(d, NAVY, (l) => {
+          for (let i = 0; i <= 9; i++) {
+            const x = X4(21.5 + i);
+            rect(l, Math.round(x), 18 - Math.round(2.4 * arc2(i / 9)), 1, 2);
+          }
         });
-        flat3(d, REDS2, (l) => ell(l, X4(27), 25.6, 2.7, 3.2));
+        cup(X4(31), 22, 2.8, 3.3);
       }
     };
     add("tunes", "Listening to music", "Has his headphones on, over the wool", { len: 64, pose: (f) => {
       const s = Math.sin(TAU5 * f / 32), b = f % 8 < 3;
       return { hx: Math.round(-2 * s), hy: b ? 1 : 0, by: b ? 1 : 0, wx: Math.round(-s), tail: s > 0 ? 1 : -1, l1y: f % 16 < 4 ? -2 : 0, chew: 0 };
-    }, onHead: (d, X4, f, P2) => PHONES(d, X4, P2), fx: (d, f) => notes(d, f, 64, [[8, 14, 0, "#ffd166"], [40, 18, 32, "#8be0da"]]) });
+    }, onHead: (d, X4, f, P2, o) => PHONES(d, X4, P2, o), fx: (d, f) => notes(d, f, 64, [[8, 14, 0, "#ffd166"], [40, 18, 32, "#8be0da"]]) });
     add("nod", "Listening to music", "Sways, a little behind the beat", { len: 64, pose: (f) => {
       const s = Math.sin(TAU5 * (f - 2) / 32);
       return { hx: Math.round(-2 * s), hy: (f + 5) % 8 < 3 ? 1 : 0, wx: Math.round(-2 * Math.sin(TAU5 * (f - 5) / 32)), tail: s > 0 ? 1 : -1, by: (f + 6) % 16 < 3 ? 1 : 0 };
@@ -119556,12 +119690,12 @@ var HOME = { PIXEL_MASCOTS };
     }, held: (d, f, P2, o) => {
       if (o.item) carried2(d, P2, o);
     } });
-    add("give", "Bringing you things", "Puts it down, next to where you are", { len: 48, once: 1, pose: (f) => ({ ...glide(f, [0, { hy: -2, ha: 4 }], [16, DOWN6(9, 42)], [22, DOWN6(9, 42)], [36, {}], [48, {}]), tail: wag(f, 26, 44), wy: f > 34 && f < 37 ? -1 : 0 }), held: (d, f, P2, o) => {
+    add("give", "Bringing you things", "Puts it down, next to where you are", { len: 48, once: 1, keep: 1, pose: (f) => ({ ...glide(f, [0, { hy: -2, ha: 4 }], [16, DOWN6(9, 42)], [22, DOWN6(9, 42)], [36, {}], [48, {}]), tail: wag(f, 26, 44), wy: f > 34 && f < 37 ? -1 : 0 }), held: (d, f, P2, o) => {
       if (f < 17 && o.item) carried2(d, P2, o);
     }, fx: (d, f, P2, o) => {
       if (f >= 17 && o.item) hold2(d, o.item, 0, 0, 0, 8, 55);
     } });
-    add("take", "Bringing you things", "Takes it. What is it?", { len: 48, once: 1, pose: (f) => ({ ...glide(f, [0, {}], [14, DOWN6(9, 42)], [19, DOWN6(9, 42)], [32, { hy: -2, ha: 4 }], [48, { hy: -2, ha: 4 }]), e1: f > 32 && f < 40 ? 0.4 : 0, wx: f > 34 && f < 42 ? f % 4 < 2 ? 1 : -1 : 0 }), held: (d, f, P2, o) => {
+    add("take", "Bringing you things", "Takes it. What is it?", { len: 48, once: 1, keep: 1, pose: (f) => ({ ...glide(f, [0, {}], [14, DOWN6(9, 42)], [19, DOWN6(9, 42)], [32, { hy: -2, ha: 4 }], [48, { hy: -2, ha: 4 }]), e1: f > 32 && f < 40 ? 0.4 : 0, wx: f > 34 && f < 42 ? f % 4 < 2 ? 1 : -1 : 0 }), held: (d, f, P2, o) => {
       if (f > 16 && o.item) carried2(d, P2, o);
     }, fx: (d, f, P2, o) => {
       if (f <= 16 && o.item) hold2(d, o.item, 0, 0, 0, 8, 55);
@@ -119739,7 +119873,7 @@ var HOME = { PIXEL_MASCOTS };
     }, fx: (d, f) => {
       if (f > 33 && f < 46) shout3(d, -4, 20, "BURP", Math.min(ramp3(f, 33, 36), 1 - ramp3(f, 42, 46)), "#fff3d6");
     } });
-    add("ball", "Looking after him", "Heads the ball. It was an accident", { len: 96, once: 1, item: "ball", at: [12, 55], bg: 0, pose: (f) => {
+    add("ball", "Looking after him", "Heads the ball. It was an accident", { len: 96, once: 1, item: "ball", at: [12, 55], pose: (f) => {
       const n = [22, 46].reduce((q, s) => q + bump2(f, s - 5, s, s + 1, s + 7), 0), l = bump2(f, 2, 6, 8, 14);
       return { l1x: -8 * l, l1y: -2 * l, hy: 3 * bump2(f, 14, 18, 19, 22) - 4 * n, wy: f > 21 && f < 26 || f > 45 && f < 50 ? 2 : 0, e1: n > 0.6 ? 0.5 : 0, face: f > 62 && f < 78 ? 0 : 1, tail: wag(f, 62, 86) };
     }, fx: (d, f) => {
@@ -120410,7 +120544,7 @@ var HOME = { PIXEL_MASCOTS };
       if (f > 121 && f < 184) {
         const t = go(f, 122, 134), l = layer();
         cria(l, lerp3(7, 47, t), 31 - 14 * arc2(t), f, { kind: 1, wag: 1, open: f % 16 < 6 });
-        lower(d, l, 27 * go(f, 160, 180));
+        lower(d, l, 44 * go(f, 171, 183));
       }
       hearts2(d, f, 40, 18, 3, 136);
     } });
@@ -121076,7 +121210,7 @@ var HOME = { PIXEL_MASCOTS };
         ITEMS[phase === "out" && a2.back || a2.item](t, it.x, it.y);
         for (let i = Math.max(0, (Math.round(it.clip) + OY) * W16); i < t.length; i++) if (t[i]) l[i] = t[i];
       });
-      const him = (l, w) => figure(l, P2, { ...o, ...now2 && q.dress ? q.dress(g, o) : null, f, held: now2 && q.held ? (l2) => still3(() => q.held(l2, g, P2, o)) : it?.beak ? thing : null, onHead: now2 && q.onHead ? (l2, X4) => q.onHead(l2, X4, g, P2, o) : null, wear: now2 && q.neck ? (l2) => q.neck(l2, g, P2, o) : null, behind: it?.under ? thing : now2 && q.mid ? (l2) => q.mid(l2, g, P2, o) : null });
+      const him = (l, w) => figure(l, P2, { ...o, ...now2 && q.dress ? q.dress(g, o) : null, f, held: now2 && q.held && !o.nohold ? (l2) => still3(() => q.held(l2, g, P2, o)) : it?.beak ? thing : null, onHead: now2 && q.onHead && !o.nohold ? (l2, X4) => q.onHead(l2, X4, g, P2, o) : null, wear: now2 && q.neck ? (l2) => q.neck(l2, g, P2, o) : null, behind: it?.under ? thing : now2 && q.mid ? (l2) => q.mid(l2, g, P2, o) : null });
       const own5 = layer();
       if (P2.zoom < 1) grow(own5, P2.zoom, SHADE7 + P2.dx, 43 + P2.dy, him);
       else him(own5);
@@ -121102,6 +121236,16 @@ var HOME = { PIXEL_MASCOTS };
         });
       }
       return [under4, over9];
+    };
+    const OWN5 = { tunes: "headphones" };
+    const getsOwn = (d, P2, o, e2) => {
+      if (e2 <= 0) return;
+      const full3 = render(P2, { ...o, steady: 1 }), bare4 = render(P2, { ...o, steady: 1, nohold: 1 }), own5 = full3.map((c, i) => c !== bare4[i] ? c : null);
+      const over9 = e2 < 0.5, [u, v] = over9 ? [0, lerp3(0, -10, e2 * 2)] : [0, lerp3(-10, 0, e2 * 2 - 1)], hides = over9;
+      for (let i = 0; i < own5.length; i++) if (own5[i]) {
+        const a2 = i % W16 + Math.round(u), b = (i / W16 | 0) + Math.round(v), n = b * W16 + a2;
+        if (a2 >= 0 && a2 < W16 && b >= 0 && b < H16 && !(hides && d[n])) d[n] = own5[i];
+      }
     };
     const draw6 = (id4, f, o) => render(poseAt(id4, f, o), o);
     const paint2 = (canvas, d) => {
@@ -121222,12 +121366,14 @@ var HOME = { PIXEL_MASCOTS };
             P2[key] = lerp3(v, P2[key], e2);
           }
         }
-        const last = was?.P?._.id, d = render(P2, k < 1 && last !== id4 && !(HANDED.includes(last) && HANDED.includes(id4)) ? { ...o, coming: k } : o);
-        if (k < 1 && was.P._.left > 5 && was.P._.id !== id4) {
+        const last = was?.P?._.id, stays = HANDED.includes(last) && HANDED.includes(id4), out2 = k < 1 && OWN5[last] && OWN5[last] !== OWN5[id4], in_ = k < 1 && OWN5[id4] && OWN5[last] !== OWN5[id4], d = render(P2, { ...o, ...k < 1 && last !== id4 && !stays && { coming: k }, ...(in_ || out2) && { nohold: 1 } });
+        if (k < 1 && last !== id4 && (was.P._.left > 5 || A[last].keep && !stays)) {
           was.rest ??= around4(was.P, was.o);
           pieces3(d, was.rest[0], 1 - k, true);
           pieces3(d, was.rest[1], 1 - k);
         }
+        if (out2) getsOwn(d, { ...was.P, ...Object.fromEntries(Object.keys(REST7).map((key) => [key, P2[key]])), _: was.P._ }, was.o, 1 - ease5(k));
+        if (in_) getsOwn(d, P2, o, ease5(k));
         d.P = P2;
         d.o = o;
         return d;
@@ -121264,10 +121410,13 @@ var HOME = { PIXEL_MASCOTS };
       ITEMS[k] = Object.assign((d, x, y, ...a2) => planted(x, y, (x2, y2) => fn2(d, x2, y2, ...a2)), fn2);
     }
     const HOLDS = { "cobble mug": [0.5, 0.35], radio: [0.6, 0.3], umbrella: [0.5, 1, -1], pinwheel: [0.5, 1, -1], marsh: [0.5, 1, -1], balloon: [0.5, 1], bottle: [1, 0.5], usb: [1, 0.5], plug: [1, 0.5], paperplane: [1, 0.5], leaf: [1, 0.5], lily: [1, 0.7], cactus: [1, 0.75], plant: [1, 0.75], weight: [0.5, 0.4], feather: [1, 0], camera: [0.7, 0], level: [0.7, 0] }, held2 = {};
-    const holdOf = (id4) => held2[id4 + MIRROR + (id4 === "wool" ? coat2(LOOK)[2] : "")] ??= (() => {
-      const pic3 = crop((l) => ITEMS[id4](l, 30, 50)), own5 = ITEMS[id4].grip, [x, y, turn4 = 0] = HOLDS[id4] || HOLDS[id4.split(" ").pop()] || [0.5, 0];
-      return own5 ? { ...pic3, turn: 0, x: 30 + OX + own5[0] - pic3.x0, y: 50 + OY + own5[1] - pic3.y0 } : { ...pic3, turn: turn4, x: Math.round(x * (pic3.w - 1)), y: Math.round(y * (pic3.h - 1)) };
-    })();
+    const holdOf = (id4) => {
+      const n = id4 + MIRROR + (id4 === "wool" ? coat2(LOOK)[2] : ""), f = ITEMS[id4];
+      return held2[n]?.f === f ? held2[n] : held2[n] = { ...(() => {
+        const pic3 = crop((l) => ITEMS[id4](l, 30, 50)), own5 = ITEMS[id4].grip, [x, y, turn4 = 0] = HOLDS[id4] || HOLDS[id4.split(" ").pop()] || [0.5, 0];
+        return own5 ? { ...pic3, turn: 0, x: 30 + OX + own5[0] - pic3.x0, y: 50 + OY + own5[1] - pic3.y0 } : { ...pic3, turn: turn4, x: Math.round(x * (pic3.w - 1)), y: Math.round(y * (pic3.h - 1)) };
+      })(), f };
+    };
     const hold2 = (d, id4, x, y, k = 1, fx2 = 0, fy = 55) => {
       if (!ITEMS[id4]) return;
       const p = holdOf(id4), gx = Math.round(lerp3(fx2 - (p.w >> 1) + p.x, x, k)), gy = Math.round(Math.min(lerp3(fy - p.h + 1 + p.y, y, k), 55 - (p.turn && k ? 0 : p.h - 1 - p.y))), a2 = p.turn * k * Math.PI / 2, c = Math.cos(a2), s = Math.sin(a2), r2 = p.w + p.h;
@@ -126755,10 +126904,13 @@ var HOME = { PIXEL_MASCOTS };
       });
       return far3 > 2 ? { x: best2[0], y: best2[1] } : { x: Math.round(x), y: Math.round(y) };
     };
-    const holdOf = (id4) => held2[id4 + MIRROR] ??= (() => {
-      const pic3 = crop((l) => ITEMS[id4](l, 30, 50)), own5 = ITEMS[id4].grip, [x, y, turn4 = 0] = HOLDS[id4] || HOLDS[id4.split(" ").pop()] || [0.5, 0];
-      return own5 ? { ...pic3, turn: 0, x: 30 + OX + own5[0] - pic3.x0, y: 50 + OY + own5[1] - pic3.y0 } : { ...pic3, turn: turn4, ...onIt(pic3, x * (pic3.w - 1), y * (pic3.h - 1)) };
-    })();
+    const holdOf = (id4) => {
+      const n = id4 + MIRROR, f = ITEMS[id4];
+      return held2[n]?.f === f ? held2[n] : held2[n] = { ...(() => {
+        const pic3 = crop((l) => ITEMS[id4](l, 30, 50)), own5 = ITEMS[id4].grip, [x, y, turn4 = 0] = HOLDS[id4] || HOLDS[id4.split(" ").pop()] || [0.5, 0];
+        return own5 ? { ...pic3, turn: 0, x: 30 + OX + own5[0] - pic3.x0, y: 50 + OY + own5[1] - pic3.y0 } : { ...pic3, turn: turn4, ...onIt(pic3, x * (pic3.w - 1), y * (pic3.h - 1)) };
+      })(), f };
+    };
     const hold2 = (d, id4, x, y, k = 1, fx2 = 0, fy = 55) => {
       if (!ITEMS[id4]) return;
       const p = holdOf(id4), gx = Math.round(lerp4(fx2 - (p.w >> 1) + p.x, x, k)), gy = Math.round(Math.min(lerp4(fy - p.h + 1 + p.y, y, k), 55 - (p.turn && k ? 0 : p.h - 1 - p.y))), a2 = p.turn * k * Math.PI / 2, c = Math.cos(a2), s = Math.sin(a2), r2 = p.w + p.h;
@@ -130116,7 +130268,7 @@ var HOME = { PIXEL_MASCOTS };
     } });
     add("sunbath", "Toys and hobbies", "Turns the ears to the sun", { len: 160, intro: { len: 20, pose: (f) => glide(f, [0, {}], [19, { ...LIE, hy: 2, ny: -2 }]), bg: (d, f) => sun(d, 1 - go(f, 0, 19)) }, bg: (d, f) => sun(d, 0, f), pose: (f) => ({ ...LIE, hy: 2, ny: -2, ...breathe2(f), e1: 0.25 + 0.25 * wave2(f / 10 * 3, 1), e2: 0.25 + 0.25 * wave2(f / 10 * 3, 1), eye: f > 90 && f < 100 ? "calm" : "shut", grin: 0, ty: -2 + 2 * wave2(f / 10 * 3, 1), chew: 0 }), fx: (d, f) => steam5(d, f, 26, 14, 2, 26) });
     const sun = (d, k, f = 0) => {
-      const y = -4 + 66 * k, t = layer(), r2 = 9;
+      const y = -4 + 80 * k, t = layer(), r2 = 9;
       for (let i = 0; i < 12; i++) {
         const a2 = i * TAU5 / 12 + f * TAU5 / 480, n = i % 2 ? 4 : 6;
         line5(t, 66 + (r2 + 3) * Math.cos(a2), y + (r2 + 3) * Math.sin(a2), 66 + (r2 + n) * Math.cos(a2), y + (r2 + n) * Math.sin(a2), GOLD9[1], 2);
@@ -130345,7 +130497,7 @@ var HOME = { PIXEL_MASCOTS };
       const a2 = go(k - i * 3, 0, 10), u = o.u ? o.u(f, i) : 0;
       const l = layer();
       pup(l, [-6, 5, 16][i] + (o.x || 0), 55 - u, f + q, { kind: i, open: o.open?.(f, i), up: o.up?.(f, i), wag: 1, walk: o.walk, shut: o.shut });
-      lower(d, l, 16 * (1 - a2));
+      lower(d, l, 24 * (1 - a2));
     });
     add("call", "Using subagents", "Calls the little ones. They heard it the first time", { len: 96, once: 1, item: "horn", at: [12, 55], pose: (f) => {
       const b = bump2(f, 14, 20, 40, 46), t = bump2(f, 4, 10, 48, 56);
@@ -130388,7 +130540,7 @@ var HOME = { PIXEL_MASCOTS };
     const napping = (d, f, k) => {
       const l = layer();
       [[2, 52], [13, 53], [24, 52]].forEach(([x, y], i) => pup(l, x, y, f + i * 9, { kind: i, shut: 1, low: 1 }));
-      lower(d, l, 16 * (1 - k));
+      lower(d, l, 24 * (1 - k));
     };
     add("wave", "Needs you", "Waves. The ear waves too, it is bigger", { len: 64, pose: (f) => {
       const s = Math.sin(TAU5 * f / 16), k = f < 50 ? 1 : 1 - bump2(f, 50, 55, 58, 64);
@@ -130415,13 +130567,26 @@ var HOME = { PIXEL_MASCOTS };
       ITEMS.bell(d, 17 + 2 * s, 40, -0.5 * s);
       if (r2) for (const m of [-1, 1]) for (let i = 0; i < 3; i++) raw(d, 17 + m * (9 + (g >> 1) % 3), 32 + i * 3, "#ffd166");
     }, grip: [1] });
-    add("sign", "Needs you", "Holds up a sign. It took him all day", { len: 96, item: "sheet", at: [14, 55], intro: { len: 14, pose: (f) => glide(f, [0, SIT2], [13, { ...paws([26, 47], [42, 47]) }]), fx: (d, f) => {
-      if (f < 7) ITEMS.sheet(d, 14, 55);
-      else signOf(d, 34, lerp3(56, 50, go(f, 7, 13)), 1);
+    add("sign", "Needs you", "Holds up a sign. It took him all day", { len: 96, item: "sheet", at: [14, 55], intro: { len: 18, pose: (f) => glide(f, [0, SIT2], [5, { ...paws([20, 53], [30, 52]) }], [17, { ...paws([24, 47], [44, 47]) }]), fx: (d, f) => {
+      const k = go(f, 3, 17);
+      if (k < 1) tipped2(d, k);
+      else signOf(d, 34, 50, 1);
     } }, pose: (f) => {
       const u = 6 * bump2(f, 4, 12, 76, 90);
       return { ...paws([24, 47 - u], [44, 47 - u]), hy: -1, eye: f > 40 && f < 52 ? "shut" : "open", e1: 0.2 * wave2(f, 2), e2: -0.2 * wave2(f, 2), tail: wave2(f, 2) };
     }, fx: (d, f) => signOf(d, 34, 50 - 6 * bump2(f, 4, 12, 76, 90), 1), grip: [1, 2] });
+    const tipped2 = (d, k) => {
+      const u = ease5(k), x = lerp3(14, 34, u), y = lerp3(55, 54.4, u) - 5 * arc2(k), t = clamp4((k - 0.45) / 0.55), h = k < 0.45 ? lerp3(6, 1.6, k / 0.45) : lerp3(1.6, 13, ease5(t)), s = 3 * (1 - clamp4(k / 0.45));
+      flat3(d, CREAM3, (l) => poly2(l, [[x - 9 - u, y + 0.9], [x + 10 + u, y + 0.9], [x + 10 + s + u, y + 0.9 - h], [x - 9 + s - u, y + 0.9 - h]]));
+      if (k > 0.45) {
+        const l = layer();
+        word5(l, 26, 20, "HERE", "#d62f3f", 0.9);
+        for (let i = 0; i < l.length; i++) if (l[i]) {
+          const v = (i / W16 | 0) - OY - 16;
+          rect(d, Math.round(i % W16 - OX + x - 34), Math.round(y + 0.9 - h + v * h / 13), 1, 1, l[i]);
+        }
+      }
+    };
     const signOf = (d, x, y, k) => {
       flat3(d, CREAM3, (l) => rect(l, x - 10, y - 8, 21, 13));
       if (k) word5(d, x - 8, y - 4, "HERE", "#d62f3f", 0.9);
@@ -130629,12 +130794,12 @@ var HOME = { PIXEL_MASCOTS };
     add("carry", "Bringing you things", "Brings you something. It is still warm", { len: 48, speed: 1, pose: (f) => ({ ...WALK(f), hy: -2 + beat(f, 8), ny: -1, tail: 2 * wave2(f, 2) }), held: (d, f, P2, o) => {
       if (o.item) carried2(d, P2, o);
     } });
-    add("give", "Bringing you things", "Puts it down, and sits next to it in thought", { len: 48, once: 1, pose: (f) => ({ ...glide(f, [0, { hy: -2, ny: -1 }], [16, NOSE3(9)], [22, NOSE3(9)], [36, {}], [48, {}]), tail: f > 24 ? 2 * Math.sin(f * 0.7) * (1 - ramp3(f, 40, 47)) : 0, eye: f > 32 && f < 44 ? "glad" : "calm" }), held: (d, f, P2, o) => {
+    add("give", "Bringing you things", "Puts it down, and sits next to it in thought", { len: 48, once: 1, keep: 1, pose: (f) => ({ ...glide(f, [0, { hy: -2, ny: -1 }], [16, NOSE3(9)], [22, NOSE3(9)], [36, {}], [48, {}]), tail: f > 24 ? 2 * Math.sin(f * 0.7) * (1 - ramp3(f, 40, 47)) : 0, eye: f > 32 && f < 44 ? "glad" : "calm" }), held: (d, f, P2, o) => {
       if (f < 17 && o.item) carried2(d, P2, o);
     }, fx: (d, f, P2, o) => {
       if (f >= 17 && o.item) hold2(d, o.item, 0, 0, 0, 8, 55);
     } });
-    add("take", "Bringing you things", "Takes it. It will be in the tail, under T", { len: 48, once: 1, pose: (f) => ({ ...glide(f, [0, {}], [14, NOSE3(9)], [19, NOSE3(9)], [32, { hy: -2, ny: -1 }], [48, { hy: -2, ny: -1 }]), eye: f > 30 ? "glad" : "calm", tail: f > 30 ? 2 * Math.sin(f * 0.7) * (1 - ramp3(f, 40, 47)) : 0 }), held: (d, f, P2, o) => {
+    add("take", "Bringing you things", "Takes it. It will be in the tail, under T", { len: 48, once: 1, keep: 1, pose: (f) => ({ ...glide(f, [0, {}], [14, NOSE3(9)], [19, NOSE3(9)], [32, { hy: -2, ny: -1 }], [48, { hy: -2, ny: -1 }]), eye: f > 30 ? "glad" : "calm", tail: f > 30 ? 2 * Math.sin(f * 0.7) * (1 - ramp3(f, 40, 47)) : 0 }), held: (d, f, P2, o) => {
       if (f > 16 && o.item) carried2(d, P2, o);
     }, fx: (d, f, P2, o) => {
       if (f <= 16 && o.item) hold2(d, o.item, 0, 0, 0, 8, 55);
@@ -130777,7 +130942,7 @@ var HOME = { PIXEL_MASCOTS };
       if (f > 26 && f < 40) shout3(d, 2, 22, "BURP", Math.min(ramp3(f, 26, 29), 1 - ramp3(f, 36, 40)), "#fff3d6");
       if (f > 52 && f < 78) zzz(d, f, 48, 18);
     } });
-    add("ball", "Looking after him", "Plays ball with the tail. He need not get up for that", { len: 112, once: 1, item: "ball", at: [10, 55], bg: 0, pose: (f) => {
+    add("ball", "Looking after him", "Plays ball with the tail. He need not get up for that", { len: 112, once: 1, item: "ball", at: [10, 55], pose: (f) => {
       const n = [28, 52, 76].reduce((q, s) => q + bump2(f, s - 6, s, s + 1, s + 8), 0);
       return { ...glide(f, [0, {}], [12, LIE], [96, LIE], [111, {}]), ty: -8 * n, tx: -2 * n, tail: -1 * n, ly: f > 14 && f < 92 ? -1 : 0, lx: 1, face: f > 14 && f < 92 ? -0.2 : 1, eye: f > 16 && f < 94 ? "open" : "calm", e1: 0.3 * n, e2: 0.3 * n };
     }, fx: (d, f) => {
@@ -130882,31 +131047,25 @@ var HOME = { PIXEL_MASCOTS };
     add("flakes", "In winter", "Catches flakes with the ears, and has to tip them out", { len: 160, once: 1, pose: (f) => {
       const k = ramp3(f, 10, 100) * (f < 118 ? 1 : 0), t = bump2(f, 112, 120, 128, 138);
       return { ...breathe2(f), hy: 2 * k + 6 * t, ha: 14 * t, hx: -2 * t, e1: 0.3 * k + 0.8 * t, e2: 0.3 * k + 0.8 * t, eye: f > 20 && f < 60 ? "open" : f > 118 && f < 134 ? "tight" : f > 90 && f < 112 ? "wide" : "calm", ly: f < 90 ? -1 : 0, ny: f < 90 ? -1 : 1, tail: 1.2 * wave2(f, 1) };
-    }, fx: (d, f, P2) => {
-      if (f < 112) {
-        for (let i = 0; i < 9; i++) {
-          const q = (f + i * 13) % 64, y = -14 + q, x = -8 + i * 9 + 3 * Math.sin(q / 9 + i);
-          if (y < 54) raw(d, x, y, i % 3 ? "#eef4ff" : "#b9cdea");
-        }
-        const h = Math.round(5 * ramp3(f, 14, 104));
-        if (h > 0) for (const x of [4, 40]) flat3(d, SNOWY2, (l) => ell(l, x + 2, 14 - h * 0.3, 4, h * 0.7));
-      } else if (f < 140) {
-        const k = f - 118;
-        if (k > 0) for (let i = 0; i < 10; i++) {
-          const y = 28 + k * 1.2 + k * k * 0.06 + i;
-          if (y < 54) rect(d, Math.round((i % 2 ? 44 : 4) - (i - 5) * k * 0.1), Math.round(y), 2, 2, "#eef4ff");
-        }
-        flat3(d, SNOWY2, (l) => {
-          const z = go(f, 128, 134) * (1 - go(f, 136, 140));
-          if (z > 0.1) ell(l, 4, 55 - z, 6 * z, 2 * z);
-        });
+    }, fx: (d, f) => {
+      for (let i = 0; i < 9; i++) {
+        const q = (f + i * 13) % 64, y = -14 + q, x = -8 + i * 9 + 3 * Math.sin(q / 9 + i);
+        if (y < 54 && f >= q && f - q < 100) raw(d, x, y, i % 3 ? "#eef4ff" : "#b9cdea");
+      }
+      const h = Math.round(5 * ramp3(f, 14, 104)), k = f - 117, fall2 = k > 0 ? Math.min(1, k * k / 200) : 0, off2 = go(f, 142, 158);
+      if (h > 0 && off2 < 1) for (const [x, to, sinks] of [[6, 0, 5], [42, 60, 11]]) {
+        const y = 14 - h * 0.3 + sinks * go(f, 111, 117), flatter = go(f, 131, 135);
+        lowerFn(d, 8 * off2, (m) => flat3(m, SNOWY2, (l) => ell(l, lerp3(x, to, Math.min(1, Math.max(0, k) / 14)), lerp3(y, 54 + flatter, fall2), 4 + 2 * flatter, h * 0.7 - 1.4 * flatter)));
       }
     } });
     const heap3 = (d, x, y, k) => flat3(d, SNOWY2, (l) => {
+      const h = go(k, 0.42, 0.66), ear2 = (e2, u, v, p) => {
+        if (e2 > 0.1) poly2(l, p.map(([a2, b]) => [x + lerp3(u, a2, e2), y + lerp3(v, b, e2)]));
+      };
       if (k > 0) ell(l, x, y - 4 * k, 9 * k, 5 * k);
-      if (k > 0.5) ell(l, x - 2, y - 12, 6, 5);
-      if (k > 0.75) poly2(l, [[x - 8, y - 13], [x - 16, y - 23], [x - 15, y - 27], [x - 8, y - 23], [x - 3, y - 16]]);
-      if (k > 0.9) poly2(l, [[x - 1, y - 16], [x + 5, y - 23], [x + 12, y - 27], [x + 13, y - 23], [x + 4, y - 13]]);
+      if (h > 0.1) ell(l, x - 2, y - 7 - 5 * h, 6 * h, 5 * h);
+      ear2(go(k, 0.64, 0.82), -5, -13, [[-8, -13], [-16, -23], [-15, -27], [-8, -23], [-3, -16]]);
+      ear2(go(k, 0.82, 1), 1, -13, [[-1, -16], [5, -23], [12, -27], [13, -23], [4, -13]]);
     });
     add("snowfox", "In winter", "Builds a fennec out of snow. The ears took the longest", { len: 176, once: 1, pose: (f) => {
       const w = f < 90, s = Math.sin(f * 0.45), k = bump2(f, 0, 8, 78, 90);
@@ -131136,9 +131295,9 @@ var HOME = { PIXEL_MASCOTS };
         quill(d, x - 1, y + 1, -1.1);
       }
     }, fx: (d, f, P2) => {
-      if (f >= 94 && f < 130) {
-        const k = f - 94;
-        quill(d, 16 + 6 * Math.sin(k / 6), Math.min(54, 24 + k), -1.1 + 0.5 * Math.sin(k / 6));
+      if (f >= 94 && f < 174) {
+        const k = Math.min(f - 94, 31);
+        lowerFn(d, 12 * go(f, 158, 172), (l) => quill(l, 16 + 6 * Math.sin(k / 6), Math.min(54, 24 + k), -1.1 + 0.5 * Math.sin(k / 6)));
       }
       saysAt(d, f, 120, 144, 48, -14, "OH", -1);
       dust2(d, f - 160, 38, 16);
@@ -132046,14 +132205,12 @@ var HOME = { PIXEL_MASCOTS };
     const day3 = (d, f, a2, b) => {
       const k = ramp3(f, a2, b);
       if (k <= 0 || k >= 1) return;
-      const n = k * k * 5, t = n % 1, sun2 = Math.floor(n) % 2 === 0, x = lerp3(6, 70, t), y = 4 - 14 * arc2(t);
-      if (t > 0.08 && t < 0.92) {
-        if (sun2) flat3(d, GOLD9, (l) => ell(l, x, y, 3.4, 3.4));
-        else {
-          flat3(d, ["#b9b3dc", "#efe9ff", "#ffffff"], (l) => ell(l, x, y, 3.2, 3.2));
-          rect(d, x, y - 1, 2, 1, "#b9b3dc");
-          rect(d, x - 2, y + 1, 1, 1, "#b9b3dc");
-        }
+      const n = k * k * 3, t = n % 1, sun2 = Math.floor(n) % 2 === 0, x = lerp3(6, 70, t), y = 6 - 14 * arc2(t), r2 = 3.4 * ease5(clamp4(Math.min(t, 1 - t) / 0.22));
+      if (r2 < 0.6) return;
+      flat3(d, sun2 ? GOLD9 : ["#b9b3dc", "#efe9ff", "#ffffff"], (l) => ell(l, x, y, r2, r2));
+      if (!sun2 && r2 > 3) {
+        rect(d, x, y - 1, 2, 1, "#b9b3dc");
+        rect(d, x - 2, y + 1, 1, 1, "#b9b3dc");
       }
     };
     E2("spindle", "A hundred years", 288, {
@@ -132172,7 +132329,7 @@ var HOME = { PIXEL_MASCOTS };
         if (it.k < 0.7) into(l, holdOf(what2).h * (1 - go(it.k, 0.46, 0.6)), lerp3(49, 58, go(it.k, 0.58, 0.7)), h);
         else h(l);
       }) : null;
-      const him = (l, w) => figure(l, P2, { ...o, ...now2 && q.dress ? q.dress(g, o) : null, f, held: now2 && q.held ? (l2) => still3(() => q.held(l2, g, P2, o)) : thing, onHead: now2 && q.onHead ? (l2) => q.onHead(l2, g, P2, o) : null, wear: now2 && q.neck ? (l2) => q.neck(l2, g, P2, o) : null, grip: now2 ? q.grip : null, behind: now2 && q.mid ? (l2) => q.mid(l2, g, P2, o) : null });
+      const him = (l, w) => figure(l, P2, { ...o, ...now2 && q.dress ? q.dress(g, o) : null, f, held: now2 && q.held && !o.nohold ? (l2) => still3(() => q.held(l2, g, P2, o)) : thing, onHead: now2 && q.onHead && !o.nohold ? (l2) => q.onHead(l2, g, P2, o) : null, wear: now2 && q.neck ? (l2) => q.neck(l2, g, P2, o) : null, grip: now2 ? q.grip : null, behind: now2 && q.mid ? (l2) => q.mid(l2, g, P2, o) : null });
       const own5 = layer();
       if (P2.zoom < 1) grow(own5, P2.zoom, SHADE7 + P2.dx, 43 + P2.dy, him);
       else him(own5);
@@ -132200,6 +132357,16 @@ var HOME = { PIXEL_MASCOTS };
         });
       }
       return [under4, over9];
+    };
+    const OWN5 = { tunes: "headphones", feather: "quill" };
+    const getsOwn = (d, P2, o, e2) => {
+      if (e2 <= 0) return;
+      const full3 = render(P2, { ...o, steady: 1 }), bare4 = render(P2, { ...o, steady: 1, nohold: 1 }), own5 = full3.map((c, i) => c !== bare4[i] ? c : null);
+      const over9 = e2 < 0.5, [u, v] = over9 ? [0, lerp3(0, -15, e2 * 2)] : [0, lerp3(-15, 0, e2 * 2 - 1)], hides = over9;
+      for (let i = 0; i < own5.length; i++) if (own5[i]) {
+        const a2 = i % W16 + Math.round(u), b = (i / W16 | 0) + Math.round(v), n = b * W16 + a2;
+        if (a2 >= 0 && a2 < W16 && b >= 0 && b < H16 && !(hides && d[n])) d[n] = own5[i];
+      }
     };
     const draw6 = (id4, f, o) => render(poseAt(id4, f, o), o);
     const paint2 = (canvas, d) => {
@@ -132320,12 +132487,14 @@ var HOME = { PIXEL_MASCOTS };
             P2[key] = lerp3(v, P2[key], e2);
           }
         }
-        const last = was?.P?._.id, d = render(P2, k < 1 && last !== id4 && !(HANDED.includes(last) && HANDED.includes(id4)) ? { ...o, coming: k } : o);
-        if (k < 1 && was.P._.left > 5 && was.P._.id !== id4) {
+        const last = was?.P?._.id, stays = HANDED.includes(last) && HANDED.includes(id4), out2 = k < 1 && OWN5[last] && OWN5[last] !== OWN5[id4], in_ = k < 1 && OWN5[id4] && OWN5[last] !== OWN5[id4], d = render(P2, { ...o, ...k < 1 && last !== id4 && !stays && { coming: k }, ...(in_ || out2) && { nohold: 1 } });
+        if (k < 1 && last !== id4 && (was.P._.left > 5 || A[last].keep && !stays)) {
           was.rest ??= around4(was.P, was.o);
           pieces3(d, was.rest[0], 1 - k, true);
           pieces3(d, was.rest[1], 1 - k);
         }
+        if (out2) getsOwn(d, { ...was.P, ...Object.fromEntries(Object.keys(REST7).map((key) => [key, P2[key]])), _: was.P._ }, was.o, 1 - ease5(k));
+        if (in_) getsOwn(d, P2, o, ease5(k));
         d.P = P2;
         d.o = o;
         return d;
@@ -132362,10 +132531,13 @@ var HOME = { PIXEL_MASCOTS };
       ITEMS[k] = Object.assign((d, x, y, ...a2) => planted(x, y, (x2, y2) => fn2(d, x2, y2, ...a2)), fn2);
     }
     const HOLDS = { "cobble mug": [0.5, 0.35], radio: [0.6, 0.3], umbrella: [0.5, 1, -1], pinwheel: [0.5, 1, -1], marsh: [0.5, 1, -1], balloon: [0.5, 1], bottle: [1, 0.5], usb: [1, 0.5], plug: [1, 0.5], paperplane: [1, 0.5], leaf: [1, 0.5], lily: [1, 0.7], cactus: [1, 0.75], plant: [1, 0.75], weight: [0.5, 0.4], feather: [1, 0], camera: [0.7, 0], level: [0.7, 0] }, held2 = {};
-    const holdOf = (id4) => held2[id4 + MIRROR + (id4 === "fluff" ? coat2(LOOK)[1] : "")] ??= (() => {
-      const pic3 = crop((l) => ITEMS[id4](l, 30, 50)), own5 = ITEMS[id4].grip, [x, y, turn4 = 0] = HOLDS[id4] || HOLDS[id4.split(" ").pop()] || [0.5, 0];
-      return own5 ? { ...pic3, turn: 0, x: 30 + OX + own5[0] - pic3.x0, y: 50 + OY + own5[1] - pic3.y0 } : { ...pic3, turn: turn4, x: Math.round(x * (pic3.w - 1)), y: Math.round(y * (pic3.h - 1)) };
-    })();
+    const holdOf = (id4) => {
+      const n = id4 + MIRROR + (id4 === "fluff" ? coat2(LOOK)[1] : ""), f = ITEMS[id4];
+      return held2[n]?.f === f ? held2[n] : held2[n] = { ...(() => {
+        const pic3 = crop((l) => ITEMS[id4](l, 30, 50)), own5 = ITEMS[id4].grip, [x, y, turn4 = 0] = HOLDS[id4] || HOLDS[id4.split(" ").pop()] || [0.5, 0];
+        return own5 ? { ...pic3, turn: 0, x: 30 + OX + own5[0] - pic3.x0, y: 50 + OY + own5[1] - pic3.y0 } : { ...pic3, turn: turn4, x: Math.round(x * (pic3.w - 1)), y: Math.round(y * (pic3.h - 1)) };
+      })(), f };
+    };
     const hold2 = (d, id4, x, y, k = 1, fx2 = 0, fy = 55) => {
       if (!ITEMS[id4]) return;
       const p = holdOf(id4), gx = Math.round(lerp3(fx2 - (p.w >> 1) + p.x, x, k)), gy = Math.round(Math.min(lerp3(fy - p.h + 1 + p.y, y, k), 55 - (p.turn && k ? 0 : p.h - 1 - p.y))), a2 = p.turn * k * Math.PI / 2, c = Math.cos(a2), s = Math.sin(a2), r2 = p.w + p.h;
@@ -134676,6 +134848,7 @@ var WORDS3 = {
   basedOn: "{name} is a fan-made mascot based on {what}. Not affiliated with {owner}.",
   inspiredBy: "Some of {name}'s tricks are inspired by {what}. Not affiliated with them.",
   credits: "Many easter eggs and costumes are a nod to films, games and memes.",
+  fanMade: "Fan-made",
   creditsAll: "All credits",
   fromPlugin: "From the plugin {name}",
   madeBy: "Made by {name}",
@@ -140516,6 +140689,8 @@ var LINKS = [
   ["gallery", "https://mascots.dumiflex.dev/gallery.html"],
   // everybody who left a tip
   ["problem", "https://github.com/DumiFlex/pixel-mascots/issues"],
+  ["fanMade", "https://mascots.dumiflex.dev/fan-made.html"],
+  // whose they are, and how their owners reach us
   ["creditsAll", "https://github.com/DumiFlex/pixel-mascots/blob/main/CREDITS.md"],
   ["impressum", "https://wp.dumiflex.dev/impressum"]
 ];
@@ -142796,7 +142971,7 @@ function createBook({ React: React2, store, desktop, t }) {
     book: () => h(Layer, { name: "book" }, h(album2.View))
   };
   const extra2 = (kit2) => {
-    const { useStore, Switch, Rare, Fold } = kit2;
+    const { useStore, Switch, Keeping, Fold } = kit2;
     const Shown = ({ off: off2, View }) => {
       useStore();
       return here2 ? h(View, { off: off2 }) : null;
@@ -143656,7 +143831,7 @@ function createPieces({ React: React2, h, t, useStore, picked }) {
       )
     )
   );
-  const Keeping2 = (p) => h(OneOf, {
+  const Keeping = (p) => h(OneOf, {
     label: t("keeping"),
     help: t(`keepingHelp_${p.now}`),
     list: CHOICES.keeping.map((x) => [x, t(`keeping_${x}`)]),
@@ -143715,7 +143890,7 @@ function createPieces({ React: React2, h, t, useStore, picked }) {
     Switch,
     Answer,
     OneOf,
-    Keeping: Keeping2
+    Keeping
   };
 }
 
@@ -146423,6 +146598,7 @@ var de_default = {
     basedOn: "{name} ist ein von Fans gemachtes Maskottchen. Vorbild: {what}. Keine Verbindung zu {owner}.",
     inspiredBy: "Einige Streiche von {name} sind angeregt durch: {what}. Keine Verbindung zu ihnen.",
     credits: "Viele Easter Eggs und Kostüme sind eine Anspielung auf Filme, Spiele und Memes.",
+    fanMade: "Von Fans gemacht",
     creditsAll: "Alle Mitwirkenden",
     fromPlugin: "Vom Plugin {name}",
     madeBy: "Gemacht von {name}",
@@ -149307,6 +149483,7 @@ var es_default = {
     basedOn: "{name} es una mascota hecha por fans e inspirada en {what}. Sin relación con {owner}.",
     inspiredBy: "Algunos trucos de {name} están inspirados en {what}. Sin relación con ellos.",
     credits: "Muchos huevos de Pascua y disfraces son un guiño a películas, juegos y memes.",
+    fanMade: "Hechas por fans",
     creditsAll: "Todos los créditos",
     fromPlugin: "Del complemento {name}",
     madeBy: "Hecho por {name}",
@@ -152191,6 +152368,7 @@ var fr_default = {
     basedOn: "{name} est une mascotte faite par des fans, inspirée par {what}. Aucun lien avec {owner}.",
     inspiredBy: "Certains tours de {name} sont inspirés par {what}. Aucun lien avec eux.",
     credits: "Beaucoup d’easter eggs et de costumes sont un clin d’œil à des films, des jeux et des mèmes.",
+    fanMade: "Créations de fans",
     creditsAll: "Tous les crédits",
     fromPlugin: "Du plugin {name}",
     madeBy: "Fait par {name}",
@@ -155075,6 +155253,7 @@ var ja_default = {
     basedOn: "{name}は{what}をもとにしたファンメイドのマスコットです。{owner}とは関係ありません。",
     inspiredBy: "{name}の技には{what}から着想を得たものがあります。関係はありません。",
     credits: "イースターエッグや衣装の多くは、映画、ゲーム、ミームへのオマージュです。",
+    fanMade: "ファンメイドについて",
     creditsAll: "クレジットをすべて見る",
     fromPlugin: "プラグイン「{name}」から",
     madeBy: "{name}が作りました",
@@ -157959,6 +158138,7 @@ var pt_default = {
     basedOn: "{name} é um mascote feito por fãs, com inspiração: {what}. Sem ligação com {owner}.",
     inspiredBy: "Alguns truques de {name} têm inspiração: {what}. Sem ligação com eles.",
     credits: "Muitos easter eggs e fantasias são uma homenagem a filmes, jogos e memes.",
+    fanMade: "Feitos por fãs",
     creditsAll: "Todos os créditos",
     fromPlugin: "Do plug-in {name}",
     madeBy: "Feito por {name}",
@@ -160843,6 +161023,7 @@ var ru_default = {
     basedOn: "{name} — фанатский маскот. Прообраз: {what}. Владелец прообраза с нами не связан: {owner}.",
     inspiredBy: "Некоторые трюки в исполнении {name} навеяны другими. Источник: {what}. Мы с ними не связаны.",
     credits: "Многие пасхалки и костюмы — отсылки к фильмам, играм и мемам.",
+    fanMade: "Фанатские работы",
     creditsAll: "Все благодарности",
     fromPlugin: "Из плагина {name}",
     madeBy: "Автор: {name}",
@@ -163727,6 +163908,7 @@ var zh_default = {
     basedOn: "{name}是以{what}为灵感的同人宠物。与{owner}没有关联。",
     inspiredBy: "{name}的一些绝活灵感来自{what}。与其没有关联。",
     credits: "许多彩蛋和服装是在向电影、游戏和网络梗致敬。",
+    fanMade: "同人作品",
     creditsAll: "全部致谢",
     fromPlugin: "来自插件 {name}",
     madeBy: "{name}制作",
